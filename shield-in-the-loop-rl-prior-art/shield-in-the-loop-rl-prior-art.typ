@@ -70,7 +70,7 @@
 
 #heading(level: 2, numbering: none, outlined: false)[How to read this document]
 
-This document collects the prior work for one project candidate from `RLVR_IDEAS.md`: train a tool-using LLM agent with reinforcement learning *while a temporal-logic shield is active*, so that the shield blocks tool calls that violate a specification during training. The material goes bottom-up. Part I gives the formal basics (temporal logic over finite traces, monitors, enforcement). Part II gives shields in classic RL, where the questions of this project were first asked. Part III gives the RL training methods for LLM agents. Part IV gives runtime enforcement for LLM agents, without training. Part V describes the two closest papers in detail. Part VI lists the benchmarks. Part VII puts the pieces together: what is known, what is not, and which questions remain open.
+This document collects the prior work for one project candidate from `RLVR_IDEAS.md`: train a tool-using LLM agent with reinforcement learning *while a temporal-logic shield is active*, so that the shield blocks tool calls that violate a specification during training. The material goes bottom-up. Part I gives the formal basics (temporal logic over finite traces, monitors, enforcement). Part II gives shields in classic RL, where the questions of this project were first asked. Part III gives the RL training methods for LLM agents, and the other ways (SFT, DPO, a logic loss, gradual removal) in which a shield can change the weights. Part IV gives runtime enforcement for LLM agents, without training. Part V describes the two closest papers in detail. Part VI lists the benchmarks. Part VII puts the pieces together: what is known, what is not, and which questions remain open.
 
 Blue boxes give the one idea to remember. Orange boxes give limitations and failure modes. Green boxes say what a finding means for our project. Grey boxes summarize a part. Each section ends with its references.
 
@@ -82,6 +82,7 @@ Blue boxes give the one idea to remember. Orange boxes give limitations and fail
   [How is a rule like "no refund before identity check" checked online?], [Part I],
   [What did classic RL learn about training with a shield?], [Part II],
   [How are LLM agents trained with RL, and where does a shield message enter the gradient?], [Part III],
+  [How else (SFT, DPO, a logic loss) can a shield reach the weights?], [@sec:fusion],
   [What runtime guardrails for LLM agents exist?], [Part IV],
   [What do AgentLTL and ContrAgent do exactly?], [Part V],
   [Which environments can we use?], [Part VI],
@@ -411,7 +412,75 @@ where $rho_(i,t) = pi_theta (o_(i,t) | x, o_(i,<t)) \/ pi_"old" (o_(i,t) | x, o_
 #link("https://aclanthology.org/2026.findings-acl.1850.pdf")[TS-Guard. ACL Findings 2026]\;
 #link("https://arxiv.org/abs/2607.12640")[GRPO failure in a small web agent. 2026].
 
-#summary[In GRPO for agents, environment tokens are masked from the loss. A shield that blocks a call and returns a message is then just part of the environment, and training stays on-policy. Substitution and constrained decoding need care with the importance ratio. RL for tool agents exists with outcome, compliance and safety rewards, but always without an enforcement layer active during the rollouts.]
+== Putting the shield into the weights without RL rewards <sec:fusion>
+
+#motivation A reward is only one channel through which a shield can change the weights. The shield also produces *data* (corrected traces), *comparisons* (a blocked call against an allowed one), and an exact *set* of allowed continuations (its DFA), which can define a loss. And in classic RL, the shield can be *removed gradually* so that the policy takes over its role. I found no paper that does any of this for an LTL shield and a tool-using LLM agent. The pieces exist separately; this section collects them.
+
+#fig(
+  cetz.canvas(length: 1cm, {
+    import cetz.draw: *
+    node((0, 0), 2.8, 1.3, "sh", [Shield \ (DFA over calls)], frame: okframe, back: okback)
+    let routes = (
+      ("r1", 2.6, [*Reward* \ compliance score, penalty per block], [GRPO (@sec:grpo, AgentLTL)]),
+      ("r2", 1.3, [*Data* \ compliant / corrected traces], [SFT on kept traces \ (expert iteration)]),
+      ("r3", 0.0, [*Comparisons* \ blocked call vs allowed call], [DPO on step-level pairs]),
+      ("r4", -1.3, [*Allowed set* \ DFA as a constraint on outputs], [Semantic / pseudo-semantic loss]),
+      ("r5", -2.6, [*Schedule* \ shield active during training], [Gradual removal (Carr et al.)]),
+    )
+    for (name, y, sig, method) in routes {
+      node((5.6, y), 4.6, 1.05, name, text(size: 8pt, sig))
+      node((10.6, y), 4.4, 1.05, name + "m", text(size: 8pt, method), frame: greyframe, back: greyback)
+      line("sh.east", name + ".west", mark: arr)
+      line(name + ".east", name + "m.west", mark: arr)
+    }
+    content((5.6, 3.55), text(size: 8.5pt, weight: "bold")[What the shield gives])
+    content((10.6, 3.55), text(size: 8.5pt, weight: "bold")[How it reaches the weights])
+  }),
+  [Five channels from a shield to the policy weights. Only the first (reward) has been used for LLM agents with temporal-logic specifications (AgentLTL). The others are known in other settings and are the non-RL baselines for our project.],
+)
+
+*1. Fine-tuning on shield-filtered or shield-corrected traces.* Sample rollouts with the shield active, keep those that end in a correct answer, and fine-tune on them (rejection-sampling fine-tuning, expert iteration; STaR and ReST are the standard LLM versions). With block-and-warn, a kept trace can contain a blocked proposal followed by the corrected call. Two variants: train on the trace as it is (the agent learns to *recover* after a block), or *splice* out the blocked proposal and the shield message (the agent learns to propose the allowed call directly). The second variant is a distillation of the shielded policy into the unshielded one. Its risk: the agent never sees what to do after a block, so it may handle a block worse at test time.
+
+The closest LLM work with formal checking: *Fine-Tuning Language Models Using Formal Methods Feedback* (Yang, Bhatt, Ingebrand, Ward, Carr, Wang, Topcu, 2023). The LM writes automaton-based controllers from task descriptions; a checker tests each controller against specifications in a world model; controllers that satisfy more specifications rank higher, and the ranking drives iterative fine-tuning. In autonomous-driving tasks, satisfied specifications rose from 60% to 90%. The checker is used offline on whole controllers, not as a shield in the loop, and the abstract does not say which loss is used.
+
+*2. Preference optimization on block pairs.* Every block gives a natural step-level pair: in the same context, the blocked call is *rejected* and the call the agent made after the warning (if it was allowed and the trace succeeded) is *chosen*. DPO on such pairs pushes probability from violating calls to compliant ones without a reward model and without on-policy RL. *Agentic-DPO* (arXiv 2607.10601, 2026) builds step-level preferences from expert trajectories, with the corrected step as the positive; on $tau$-bench a 9B model went from 21.7% (SFT) to 41.4%. It uses no shield, but block pairs fit its format directly. *TRACES* (EMNLP 2026) trains a learned auditor of agent trajectories (from hidden states, not LTL) that "can help train a safer agent".
+
+*3. A loss that makes the DFA hold.* The *semantic loss* (Xu et al., ICML 2018) is $L(alpha) = -log p_theta (y models alpha)$: the negative log-probability that an output satisfies a constraint $alpha$. For a fully factorized output distribution, this probability is computed exactly by a circuit. For an autoregressive model it is \#P-hard in general. The *pseudo-semantic loss* (Ahmed, Chang, Van den Broeck, NeurIPS 2023) replaces the autoregressive distribution by a *local, fully factorized approximation centered at a sample* $tilde(y)$ (each position's distribution conditioned on the rest of the sample), and computes the constraint probability under this approximation. Experiments: Sudoku, shortest paths, and LLM detoxification with a "no word from this list" constraint (state of the art at the time). LoCo-LMs (Calanzone, Teso, Vergari, ICLR 2025) use the same family for facts and rules, without time.
+
+For a DFA constraint the factorized probability is a simple dynamic program. With per-position distributions $q_i (a)$ and DFA transition $delta$,
+$ f_0 (q) = [q = q_0], quad f_(i+1)(q') = sum_(q, a : delta(q, a) = q') f_i (q) thin q_i (a), quad tilde(p)(y models alpha) = sum_(q in F) f_n (q), $
+in $O(n dot |Q| dot |Sigma|)$, and it is differentiable in $q_i$. (This is my derivation; it is the standard forward algorithm on the product of the DFA with a factorized distribution.) For a tool-using agent the DFA reads *events* (tool calls), not tokens, so the loss would be applied either at the positions where the tool name is generated, or through a token-level automaton (the shield DFA composed with a parser of the call syntax). I found no work that uses a semantic loss with an automaton or temporal-logic constraint for an LLM. *T-LEAF* (arXiv 2101.11981) embeds LTLf knowledge, via its DFA, into earlier deep sequence models.
+
+*4. Inference-time fusion, for contrast.* *Ctrl-G* (arXiv 2406.13892) distills the LLM into an HMM and combines it with a DFA, so that generation satisfies the constraint; *ABS* (arXiv 2506.09701) is automaton-guided beam search for any DFA-compilable constraint (regex, LTLf). Neither changes the LLM's weights. Both are a preemptive shield at token level, with the off-policy issue of @sec:grpo if used during RL. Ctrl-G's tractable acceptance probability is also a possible training signal.
+
+*5. Classic RL: removing the shield gradually.* These results bear directly on whether a policy can take over the shield's role.
+- *Carr et al.* (AAAI 2023, shielding under partial observability) train under a shield and then switch it off. They say that agents "can learn to mimic the shield" if it is disabled slowly. According to a secondary summary: with a gradual switch-off, 27 violations during learning and 5 after; with an abrupt switch-off, 1867 and 502.
+- *Online shielding* (arXiv 2212.01861): run without a shield, the agent that was *unshielded* in training outperformed all agents that were shielded in training. This is the dependence effect of @sec:later again.
+- *Shielded RL for hybrid systems* (arXiv 2308.14424) separates a pre-shield used in training from a post-shield used after it, and warns that a post-shield on a policy that learned an unsafe strategy can interfere more harmfully.
+
+#keyidea[The shield can reach the weights through data (SFT on corrected traces), comparisons (DPO on blocked vs allowed calls), a loss (a DFA-based pseudo-semantic loss, computed by a forward pass over DFA states), or a schedule (gradual removal). For tool-using LLM agents with temporal-logic shields, none of these is published; only the reward channel is (AgentLTL).]
+
+#failmodes[(1) SFT and DPO are off-policy: they learn from the shielded agent's traces but do not see the unshielded agent's own mistakes. (2) The pseudo-semantic loss is a *local* approximation around one sample; it can say little about violations far from that sample, and tool calls span many tokens. (3) Most papers in this section were read from abstracts only; the Carr et al. numbers come from a secondary summary.]
+
+#project[These are inexpensive baselines to run next to GRPO with the shield in the loop: (a) SFT on shield-corrected traces, with and without splicing out blocks; (b) DPO on block pairs collected from shielded rollouts; (c) a DFA pseudo-semantic loss added to SFT or GRPO (the most novel option); (d) a shield annealing schedule in GRPO, following Carr et al. All four use the same rollouts and the same DFA, so the comparison is clean.]
+
+#refs
+#link("https://arxiv.org/abs/2310.18239")[Yang et al. Fine-tuning language models using formal methods feedback. 2023]\;
+#link("https://arxiv.org/abs/2607.10601")[Agentic-DPO. 2026]\;
+#link("https://arxiv.org/abs/2605.27690")[TRACES. EMNLP 2026]\;
+#link("https://arxiv.org/abs/1711.11157")[Xu et al. A semantic loss function for deep learning with symbolic knowledge. ICML 2018]\;
+#link("https://arxiv.org/abs/2312.03905")[Ahmed, Chang, Van den Broeck. A pseudo-semantic loss for autoregressive models with logical constraints. NeurIPS 2023]\;
+#link("https://arxiv.org/abs/2409.13724")[Calanzone, Teso, Vergari. Logically consistent language models via neuro-symbolic integration. ICLR 2025]\;
+#link("https://arxiv.org/abs/2101.11981")[T-LEAF: embedding symbolic temporal knowledge into deep sequential models. 2021]\;
+#link("https://arxiv.org/abs/2406.13892")[Ctrl-G: adaptable logical control for LLMs. 2024]\;
+#link("https://arxiv.org/abs/2506.09701")[ABS: automata-guided beam search. 2025]\;
+#link("https://arxiv.org/abs/2204.00755")[Carr et al. Safe RL via shielding under partial observability. AAAI 2023]\;
+#link("https://arxiv.org/abs/2212.01861")[Online shielding for RL. 2022]\;
+#link("https://arxiv.org/abs/2308.14424")[Shielded RL for hybrid systems. 2023]\;
+#link("https://arxiv.org/abs/2203.14465")[Zelikman et al. STaR. 2022]\;
+#link("https://arxiv.org/abs/2308.08998")[Gulcehre et al. ReST. 2023].
+
+#summary[In GRPO for agents, environment tokens are masked from the loss. A shield that blocks a call and returns a message is then just part of the environment, and training stays on-policy. Substitution and constrained decoding need care with the importance ratio. RL for tool agents exists with outcome, compliance and safety rewards, but always without an enforcement layer active during the rollouts. Besides rewards, a shield can reach the weights through corrected traces (SFT), block pairs (DPO), a DFA-based semantic loss, or gradual removal; none of these is published for LLM agents with temporal-logic shields.]
 
 // =====================================================================
 = Runtime enforcement for LLM agents (no training)
@@ -594,7 +663,8 @@ where $V$ is the set of violated constraints. The structural layers L3--L5 carry
 2. *Shields at inference work.* A sound temporal shield raises safety from 32% to 98% at almost unchanged task success on SOPBench, where prompting and LLM guards lose a lot of task success (ContrAgent). Block with an explanation beats bare blocking and halting (AgentLTL, RAIL Guard).
 3. *Specification rewards work for training.* GRPO with an LTL compliance reward gives large gains on a synthetic benchmark, also on unseen patterns and renamed tools (AgentLTL).
 4. *Strong agents violate procedures to succeed.* Claude 3.7 has 0% joint#super[4] on all three $tau^2$-bench domains while passing 25--60% of tasks (ContrAgent). So outcome-only RL can *reward* violations.
-5. *Classic RL:* shields speed up learning and remove violations during training (Alshiekh et al.), but agents trained under a mask depend on it (Huang and Ontañón), and Alshiekh et al. keep the shield after training in both update variants.
+5. *Classic RL:* shields speed up learning and remove violations during training (Alshiekh et al.), but agents trained under a mask depend on it (Huang and Ontañón), and Alshiekh et al. keep the shield after training in both update variants. Removing the shield *gradually* lets the policy take over much of its role (Carr et al.).
+6. *Non-RL fusion:* SFT on checked outputs, step-level DPO, and (pseudo-)semantic losses exist for LLMs, but not with temporal-logic shields for agents (@sec:fusion).
 
 == What is open <sec:rqs>
 
@@ -608,6 +678,7 @@ where $V$ is the set of violated constraints. The structural layers L3--L5 carry
   [RQ3. What should a blocked call cost (penalty $lambda$), and what should the message contain (reason; allowed next calls from the DFA)?], [Message content matters at inference (RAIL Guard, AgentLTL), not studied for training], [Alshiekh et al. rankings; Huang and Ontañón: penalties fail with large invalid action spaces],
   [RQ4. Does a small trained agent beat large untrained agents on *joint* success (outcome and no violation)?], [Joint metric exists only for zero-shot models], [ContrAgent $tau^2$ table; MT-GRPO outcome-only gains],
   [RQ5. Vacuity: does training learn to satisfy rules by refusing or doing nothing?], [AgentLTL saw vacuous grounding by refusals; no training study], [Vacuity detection in model checking],
+  [RQ6. How do non-RL ways of fusing the shield (SFT on corrected traces, DPO on block pairs, DFA pseudo-semantic loss, shield annealing) compare with GRPO with the shield in the loop?], [Each exists in another setting; none with an LTL shield for LLM agents], [Formal-methods-feedback fine-tuning; Agentic-DPO; pseudo-semantic loss; Carr et al.],
   table.hline(),
 )
 
