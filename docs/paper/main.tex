@@ -1,0 +1,202 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!60!black,citecolor=blue!50!black]{hyperref}
+
+% Placeholder for text that depends on results not obtained yet. Never replace a \todo with a
+% number that does not come from a logged run (docs/PLAN.md, section 6.3).
+\newcommand{\todo}[1]{{\color{red!70!black}[TODO: #1]}}
+
+\title{Learning with the Shield On:\\
+Do LLM Agents Internalize Temporal-Logic Rules\\ When Trained Under Runtime Enforcement?}
+\author{Igor Buzhinsky}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+Tool-using LLM agents must often follow procedures: verify a customer's identity before
+changing an account, confirm with the user before an irreversible action. Runtime shields
+compiled from temporal-logic specifications can enforce the safety part of such procedures by
+blocking a violating tool call before it executes. Reinforcement learning (RL) can teach the
+procedure, but standard RL training executes the violations that it later penalizes. We study
+what happens when an agent is trained with GRPO \emph{while the shield is active}: violating
+calls are blocked during the rollouts, and the agent receives the reason for the block. A
+shield that blocks a call and returns a message is part of the environment, so standard GRPO can
+be used unchanged. We compare training conditions that differ only in how the shield is used:
+no shield, a compliance reward, the shield with and without a penalty per blocked call, the
+shield with hints about the allowed next calls, and a shield that is switched off gradually
+during training. We evaluate every trained agent with and without the shield, and we also count
+the violations executed during training. \todo{rewrite in the past tense once the experiments
+are done; until then this paragraph describes the planned study.}
+\todo{main findings on internalization vs.\ dependence, training-time violations, and the role
+of the penalty, with numbers; results on $\tau^2$-bench; comparison with non-RL baselines
+(SFT on shield-corrected traces, DPO on block pairs)}.
+Code, specifications and trained adapters are available at \todo{URL}.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+
+LLM agents act through tools: they look up records, issue refunds, change bookings, run code.
+In many deployments the \emph{procedure} is part of correctness. An airline agent that changes a
+reservation without the user's explicit confirmation violates company policy even if the new
+reservation is the one the user wanted. Benchmarks that check only the final state miss such
+violations, and they are common: when Xiao and Nuzzo scored recorded $\tau^2$-bench traces with
+temporal contracts, Claude~3.7 solved 25--60\% of the tasks in all four of four trials
+(pass$^4$), depending on the domain, but had 0\% joint success (pass$^4$ and no contract
+violation)~\citep{xiao2026contragent}.
+
+The safety part of a procedure (``never do $X$ before $Y$'', ``never refund more than the order
+total'') can be written in temporal logic over finite traces~\citep{degiacomo2013ltlf} and
+compiled into an automaton that detects a violation at the tool call that causes it. Such an
+automaton can serve as a \emph{shield}: an enforcement layer between the agent and its tools that
+blocks the violating call and tells the agent why~\citep{schneider2000enforceable,ligatti2005edit}.
+Such shields now exist for LLM agents~\citep{xiao2026contragent,elkoussy2026agentltl,wang2025agentspec}.
+On SOPBench, a sound contract shield raised the safety of a gemini-2.5-flash agent from 32\% to
+98\% at almost unchanged task success (91\% to 90\%), while putting the procedure in the prompt or
+using an LLM guard lost much of the task success~\citep{xiao2026contragent}.
+
+A shield gives guarantees only while it runs, and only for what the specification covers. It is
+therefore natural to also \emph{train} agents to follow the procedure. RL with verifiable rewards
+is the standard tool: AgentLTL uses the compliance of a trace with a first-order LTL
+specification as a GRPO reward and obtains large gains on a synthetic
+benchmark~\citep{elkoussy2026agentltl}; its shield-like harness, however, is not active during
+training, and the trained model is not evaluated under it. Reward-based training lets the agent execute
+violations during training and penalizes them afterwards. In a sandbox this costs nothing; in an
+environment with real side effects (a database, a payment system, a robot) it does.
+
+Classic safe RL has an answer for this: \emph{shielded learning}~\citep{alshiekh2018safe}, where
+the shield is active during training so that the specification holds throughout. The same line
+of work raises a question that, as far as we found (literature search of 07.11.2026), has not
+been studied for LLM agents: what does an agent learn when its unsafe actions are always
+prevented? Alshiekh et al.\ keep the shield active after training
+because the learned policy may still propose unsafe actions; agents trained under an action mask
+execute many invalid actions when the mask is removed~\citep{huang2022closer}; and shields that are
+removed gradually leave fewer violations behind than shields removed at
+once~\citep{carr2023safe} \todo{verify in the full text}.
+LLM agents differ from these classic agents in one important way: they read the shield's
+explanation in natural language and act on it in the same episode.
+
+We study shield-in-the-loop RL for tool-using LLM agents. Our research questions are:
+\begin{itemize}
+  \item \textbf{RQ1.} Does an agent trained with the shield active learn the rules, or learn to
+        rely on the shield? We measure compliance with the shield removed at test time.
+  \item \textbf{RQ2.} How many violations are executed during training under each training
+        condition, and what does preventing them cost in task success and sample efficiency?
+  \item \textbf{RQ3.} What should a blocked call cost (a penalty $\lambda$ per block), and what
+        should the block message contain (the reason only, or also the calls that the automaton
+        allows next)?
+\end{itemize}
+Secondary questions are whether a small trained agent beats larger untrained agents on joint
+success in a realistic benchmark; whether training leads to \emph{vacuous} compliance, where
+the agent breaks no rule only because it refuses or stops early; and how methods without RL
+rewards that use the same shield (supervised fine-tuning, preference optimization) compare
+with RL.
+
+\paragraph{Contributions.} \todo{revise after experiments; planned:}
+\begin{enumerate}
+  \item We show that a shield that blocks a call and returns a message is just part of the
+        environment, so standard GRPO can be used unchanged (Section~\todo{ref}).
+        \todo{confirm against the multi-turn implementation of the training library.}
+  \item A controlled study of training conditions (no shield, compliance reward, shield with
+        penalty $\lambda \in \{\ldots\}$, shield with allowed-call hints, shield annealing) on a
+        synthetic procedural benchmark and on $\tau^2$-bench~\citep{barres2025tau2}, with two
+        measurements that we did not find in prior work on LLM agents: compliance with the shield removed, and
+        violations executed during training.
+  \item A comparison with non-RL baselines that use the same shield: supervised fine-tuning on
+        shield-corrected traces and DPO on blocked-versus-allowed call pairs.
+  \item Open-source code, specifications and trained adapters.
+\end{enumerate}
+
+% =====================================================================
+\section{Related work}
+
+\paragraph{Shielding in reinforcement learning.}
+Alshiekh et al.~\citep{alshiekh2018safe} synthesize a shield from a safety LTL specification and
+an abstraction of the environment, by solving a safety game, and place it either before the
+learner (restricting the available actions) or after it (replacing unsafe actions). When an action
+is replaced, the learner may or may not receive a penalty for it; in both variants the shield is
+kept after training. Later work extends shields to stochastic
+environments~\citep{jansen2020safe}, to differentiable probabilistic-logic
+shields~\citep{yang2023pls}, to partial observability~\citep{carr2023safe}, and to environments
+without a model, where the shield is learned by automata learning during
+training~\citep{waga2022dynamic}. Closest to our RQ1, Carr et al.~\citep{carr2023safe} remove the
+shield after training and find that gradual removal leaves far fewer violations than abrupt
+removal \todo{verify in the full text; currently from a secondary summary}, and Huang and Onta\~n\'on~\citep{huang2022closer} show that agents trained with invalid-action
+masking degrade when the mask is removed. These studies use small policies over symbolic actions;
+our agents are LLMs that read the shield's explanation.
+
+\paragraph{Specifications as rewards.}
+Reward machines~\citep{icarte2022reward} represent non-Markovian rewards as automata, and any
+LTLf formula yields one. For LLM agents, AgentLTL~\citep{elkoussy2026agentltl} scores a tool-call
+trace against a layered first-order LTL specification and uses the score as a GRPO reward
+(with answer correctness and distance to a gold trace), training Qwen3-4B with LoRA; its harness
+can also block calls at inference time, but it is not active during training, and the trained
+model is not evaluated under it. Constrained-MDP
+formulations such as Safe RLHF~\citep{dai2024saferlhf} penalize expected cost. Outcome-reward RL
+for tool-calling agents on $\tau$-bench~\citep{modecrua2026multiturn} does not check the
+procedure at all, so it can reward an agent that succeeds by violating it. RL-based safety
+alignment of agents~\citep{sha2025agent} penalizes unsafe behavior after it happens, in a
+sandbox. Our work keeps the specification as a reward where needed (for
+liveness parts) but moves the safety part into a shield during training.
+
+\paragraph{Runtime enforcement for LLM agents.}
+Runtime enforcement has a long theory: security automata truncate a run before a violating
+action and enforce exactly the safety properties~\citep{schneider2000enforceable}; edit automata
+can also suppress and insert actions~\citep{ligatti2005edit}; LTL monitors give three-valued
+verdicts on prefixes~\citep{bauer2011runtime}. For LLM agents, AgentSpec~\citep{wang2025agentspec}
+provides a rule language with triggers, predicates and enforcement actions; the Safety
+Chip~\citep{yang2023safetychip} monitors an LLM robot planner with LTL; ProbGuard~\citep{wang2025probguard}
+predicts the probability of reaching an unsafe state from a learned Markov chain; ShieldAgent and
+GuardAgent~\citep{chen2025shieldagent,xiang2024guardagent} use LLM-based reasoning over extracted
+rules. ContrAgent~\citep{xiao2026contragent} compiles assume-guarantee contracts in arithmetic LTLf
+into automata that block calls online; on SOPBench it reaches high safety at almost unchanged
+task success, and on AgentDojo~\citep{debenedetti2024agentdojo} it lowers the attack success
+rate from 47.7\% to 11.1\%. All of these protect an agent whose
+weights are fixed; ContrAgent names compiling contracts into reward machines for post-training as
+future work. We study the effect of the shield on training.
+
+\paragraph{Logic in training without RL rewards.}
+A specification can also reach the weights through supervised data or losses. The semantic
+loss~\citep{xu2018semantic} maximizes the probability that an output satisfies a logical
+constraint; its pseudo-likelihood version makes this tractable for autoregressive
+models~\citep{ahmed2023pseudo}, and LoCo-LMs apply it to factual consistency of
+LLMs~\citep{calanzone2025loco}. Yang et al.~\citep{yang2023formal} fine-tune language models on
+automaton-based controllers ranked by a formal checker. Step-level preference optimization on expert agent trajectories, with the corrected step as
+the preferred one~\citep{chen2026agenticdpo}, uses no shield, but its step-level format fits
+blocked-versus-allowed call pairs. We use SFT and DPO on shield-generated data as baselines for shield-in-the-loop RL.
+
+\paragraph{Training tool-using agents with RL.}
+GRPO~\citep{shao2024deepseekmath} estimates advantages by comparing a group of rollouts for the
+same prompt and needs no value network. In multi-turn agent rollouts, tokens produced by the
+environment (tool results, retrieved text) are masked from the loss~\citep{jin2025searchr1}; we rely on
+the same masking for the shield's messages. Benchmarks with policy documents and simulated users,
+$\tau$-bench~\citep{yao2024taubench} and $\tau^2$-bench~\citep{barres2025tau2}, check the final
+database state. ContrAgent~\citep{xiao2026contragent} added procedural checks to recorded
+$\tau^2$-bench traces with temporal contracts; we use such checks during training, and we
+evaluate trained agents with and without the shield.
+
+% =====================================================================
+% Sections to be written later (docs/PLAN.md, "Paper revision steps"):
+% 3. Problem formulation: traces, LTLf/past-LTL safety specs, shield as enforcement monitor,
+%    shielded environment, metrics (success, compliance with/without shield, joint success,
+%    executed violations, blocks, refusals).                                  -> block B1
+% 4. Method: training conditions A0--A5, token masks, penalty and hints; non-RL baselines S1--S3;
+%    implementation (TRL, LoRA, vLLM).                                         -> blocks B2, B5
+% 5. Experimental setup: environments E1 and E2, models, budgets, seeds, statistics. -> B4, B6
+% 6. Results: RQ1--RQ3 on E1; RQ4 on E2; RQ6 baselines; vacuity.             -> B4, B5, B6
+% 7. Discussion and limitations; 8. Conclusion.                               -> B7
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

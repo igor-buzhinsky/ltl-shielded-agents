@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.pyrefly_cache/
+
+# Runs, checkpoints, trackers (durable copies live in GCS / W&B)
+runs/
+wandb/
+tb_logs/
+outputs/
+*.safetensors
+*.pt
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# Local environment
+.env

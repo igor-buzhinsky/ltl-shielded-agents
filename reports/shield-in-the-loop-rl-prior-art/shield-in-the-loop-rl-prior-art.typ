@@ -1,76 +1,13 @@
-#import "@preview/cetz:0.4.2"
-
-// ---------- Colors ----------
-#let kiframe = rgb(52, 101, 164)
-#let kiback = rgb(235, 241, 250)
-#let fmframe = rgb(180, 90, 20)
-#let fmback = rgb(252, 243, 233)
-#let okframe = rgb(40, 130, 70)
-#let okback = rgb(232, 245, 236)
-#let badframe = rgb(190, 50, 50)
-#let badback = rgb(250, 233, 233)
-#let greyframe = rgb(120, 120, 120)
-#let greyback = rgb(240, 240, 240)
-
-// ---------- Page and text ----------
-#set document(title: "Shield-in-the-loop RL for LLM agents: prior art", author: "Prepared with Claude Code")
-#set page(paper: "a4", margin: 2.3cm, numbering: "1")
-#set text(size: 10.5pt, lang: "en")
-#set par(justify: true, leading: 0.6em, spacing: 0.9em)
-#set heading(numbering: (..n) => {
-  let n = n.pos()
-  if n.len() == 1 { "Part " + numbering("I", n.at(0)) + "." }
-  else { numbering("I.1", ..n) }
-})
-#show heading.where(level: 1): it => {
-  pagebreak(weak: true)
-  set text(size: 17pt)
-  block(above: 0.5em, below: 1.2em, it)
-}
-#show heading.where(level: 2): set text(size: 13pt)
-#show heading.where(level: 2): set block(above: 1.6em, below: 0.9em)
-#show link: set text(fill: kiframe.darken(20%))
-#show raw.where(block: false): set text(size: 0.95em)
-#show table: set par(justify: false)
-#show table: set text(size: 9.5pt)
-
-// ---------- Boxes ----------
-#let colorbox(frame, back, title, body) = block(
-  width: 100%, fill: back, stroke: 0.8pt + frame, inset: 7pt, radius: 2pt,
-  above: 0.9em, below: 0.9em,
-  [#text(fill: frame, weight: "bold")[#title] #body],
+#import "../template.typ": *
+#show: report.with(
+  title: [Shield-in-the-loop RL for LLM agents],
+  subtitle: [Prior art: temporal-logic shields, runtime enforcement, and RL training of tool-using agents],
+  date: "07.11.2026",
 )
-#let keyidea(body) = colorbox(kiframe, kiback, "Key idea.", body)
-#let failmodes(body) = colorbox(fmframe, fmback, "Limitations and failure modes.", body)
-#let project(body) = colorbox(okframe, okback, "For our project.", body)
-#let summary(body) = colorbox(greyframe, greyback, "Summary.", body)
-#let motivation = [*Motivation.* ]
-#let refs = [*References.* ]
-#let fig(body, caption) = figure(body, caption: caption, kind: image, supplement: "Figure")
 
-// ---------- Diagram helpers ----------
-#let arr = (end: ">", fill: black, scale: 0.8)
-#let node(pos, w, h, name, body, frame: kiframe, back: kiback) = {
-  import cetz.draw: *
-  let (x, y) = pos
-  rect((x - w / 2, y - h / 2), (x + w / 2, y + h / 2), name: name, fill: back, stroke: 0.8pt + frame, radius: 0.08)
-  content(name, align(center, body))
-}
+#howtoread
 
-// =====================================================================
-#align(center)[
-  #text(size: 20pt, weight: "bold")[Shield-in-the-loop RL for LLM agents]
-  #v(0.2em)
-  #text(size: 14pt)[Prior art: temporal-logic shields, runtime enforcement, and RL training of tool-using agents]
-  #v(0.4em)
-  07.11.2026
-]
-
-#v(1em)
-
-#heading(level: 2, numbering: none, outlined: false)[How to read this document]
-
-This document collects the prior work for one project candidate from `RLVR_IDEAS.md`: train a tool-using LLM agent with reinforcement learning *while a temporal-logic shield is active*, so that the shield blocks tool calls that violate a specification during training. The material goes bottom-up. Part I gives the formal basics (temporal logic over finite traces, monitors, enforcement). Part II gives shields in classic RL, where the questions of this project were first asked. Part III gives the RL training methods for LLM agents, and the other ways (SFT, DPO, a logic loss, gradual removal) in which a shield can change the weights. Part IV gives runtime enforcement for LLM agents, without training. Part V describes the two closest papers in detail. Part VI lists the benchmarks. Part VII puts the pieces together: what is known, what is not, and which questions remain open.
+This document collects the prior work for one project candidate from `docs/old/RLVR_IDEAS.md`: train a tool-using LLM agent with reinforcement learning *while a temporal-logic shield is active*, so that the shield blocks tool calls that violate a specification during training. The material goes bottom-up. Part I gives the formal basics (temporal logic over finite traces, monitors, enforcement). Part II gives shields in classic RL, where the questions of this project were first asked. Part III gives the RL training methods for LLM agents, and the other ways (SFT, DPO, a logic loss, gradual removal) in which a shield can change the weights. Part IV gives runtime enforcement for LLM agents, without training. Part V describes the two closest papers in detail. Part VI lists the benchmarks. Part VII puts the pieces together: what is known, what is not, and which questions remain open.
 
 Blue boxes give the one idea to remember. Orange boxes give limitations and failure modes. Green boxes say what a finding means for our project. Grey boxes summarize a part. Each section ends with its references.
 
@@ -495,7 +432,7 @@ in $O(n dot |Q| dot |Sigma|)$, and it is differentiable in $q_i$. (This is my de
 
 *Safety Chip* (Yang et al., Brown). The closest precedent for LTL shields: constraints in natural language are translated into LTL and composed into one formula that monitors an LLM *robot* planner during planning and execution, pruning unsafe actions.
 
-*Pro2Guard* (arXiv 2508.00500, 2025). Proactive instead of reactive: it abstracts the agent's behavior into symbolic states, learns a discrete-time Markov chain from traces, and at runtime estimates the probability of reaching an unsafe state (CTL specification, probabilistic model checking, PAC bounds). Above a threshold, it adds a risk alert to the agent's prompt. Embodied household tasks: safety enforced early on up to 93.6% of unsafe tasks, with up to 80.4% task completion; 5--30 ms overhead.
+*Pro2Guard* (arXiv 2508.00500, 2025; the current arXiv version is renamed *ProbGuard*). Proactive instead of reactive: it abstracts the agent's behavior into symbolic states, learns a discrete-time Markov chain from traces, and at runtime estimates the probability of reaching an unsafe state (CTL specification, probabilistic model checking, PAC bounds). Above a threshold, it adds a risk alert to the agent's prompt. Embodied household tasks: safety enforced early on up to 93.6% of unsafe tasks, with up to 80.4% task completion; 5--30 ms overhead.
 
 *Feedback beats blocking alone.* RAIL Guard (arXiv 2607.16215, 2026) reports that pre-tool-call evaluation reduces unsafe tool executions by 33% with no loss in task completion, and that feeding the block back to the agent for plan revision "dramatically outperforms block-and-retry" (96.9% vs 49.1%). SafeHarness (2026) and AgentTrust (2026) are further judge-in-the-loop architectures without training.
 

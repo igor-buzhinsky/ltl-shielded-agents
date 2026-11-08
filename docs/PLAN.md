@@ -1,0 +1,463 @@
+# Project plan: shield-in-the-loop RL for tool-using LLM agents
+
+Created 08.11.2026. This is the main planning document. Every session reads it first and
+updates the **Status** section before it ends. The prior-art review that this plan builds on is
+`reports/shield-in-the-loop-rl-prior-art/` (PDF). Earlier idea documents are in `docs/old/`.
+
+## Status
+
+| Block | State | Notes |
+|---|---|---|
+| B0. Setup and roadmap | done, waiting for Igor's review | This document, paper draft, repository; reviewed by a subagent, findings applied |
+| B1. Foundations | not started | |
+| B2. Training pipeline on the laptop | not started | |
+| B3. Cloud stage setup | not started | Cloud gate (see "Laptop stage and cloud stage") |
+| B4. Main experiments, synthetic environment | not started | |
+| B5. Non-RL baselines | not started | |
+| B6. Realistic environment (τ²-bench) | not started | |
+| B7. Analysis, report, paper | not started | |
+
+Cloud spend so far: EUR 0 (see `docs/EXPERIMENT_LOG.md`).
+
+---
+
+## 1. Context
+
+### 1.1 Goal
+
+The main goal of the project is research: answer a clear research question about LLM agents
+and formal safety guarantees, with an honest, reproducible evaluation. Publish the code on
+GitHub and a paper on arXiv (workshop-level at least; main conference if the results are strong).
+
+### 1.2 How to present material to Igor
+
+* Formal methods (LTL, automata, model checking, synthesis): Igor knows them well, so keep
+  explanations short and precise.
+* LLM post-training, RL for LLMs and LLM agents: explain in more detail (what a method does,
+  what each setting means). This is about how much to explain, not a reason to prefer one
+  technical choice over another (1.1).
+* Bottom-up: definitions and facts first, then conclusions.
+
+### 1.3 Constraints
+
+* **Time:** about one month of work (until early December 2026), soft.
+* **Money:** cloud compute up to about EUR 500 (soft). API calls to LLMs (if any, e.g. a user
+  simulator) count toward the same budget.
+* **Hardware:** a laptop with an NVIDIA RTX 3050 Ti (4 GB), 16 CPU threads, 31 GB RAM. It is
+  not on 24/7 and must sleep sometimes, so long GPU runs on it are overnight runs.
+  Cloud: spot GPUs on GCP.
+* **Agent use:** Claude Code (Opus 5.5) does most of the implementation and writing, on a Pro
+  plan with ~80% of monthly tokens for this project (Max is possible if really needed). This
+  makes token-heavy habits (huge logs in context, repeated full-file reads, many subagents)
+  a real cost.
+* **Tools:** Python 3.12, Poetry, black, ruff, pyrefly; PyTorch. Typst + CeTZ for reports,
+  LaTeX for the paper.
+
+---
+
+## 2. Research idea and questions
+
+### 2.1 Idea
+
+A *shield* is a runtime monitor, compiled from a temporal-logic safety specification
+(LTLf / past-time LTL → DFA), that sits between a tool-using LLM agent and its tools. It blocks
+a tool call that would violate the specification and tells the agent why. Shields for LLM
+agents exist at inference time (ContrAgent, AgentSpec, AgentLTL harness), and specification
+*rewards* exist for RL training (AgentLTL). We found no work (literature search of 07.11.2026)
+that trains an LLM agent **with the shield active during the RL rollouts** and measures what the
+agent learns about the rules. The novelty check is repeated before the paper is submitted.
+
+With block-and-warn, the shield is part of the environment (prior-art report, Section III.1):
+
+* The blocked call stays in the conversation as text that the agent itself generated, so it is
+  trained like any other agent output (its probability goes down if the episode's reward is low).
+* The shield's message is treated like a tool result: it is text the agent did not generate, so
+  it is excluded from the loss ("masked").
+* Every trained token was sampled from the current policy ("on-policy"), which is what GRPO
+  assumes. So GRPO needs no change. This must be confirmed against TRL's multi-turn code in B1. The research is therefore a
+controlled comparison of *training conditions*, not a new RL algorithm. The novelty is the
+question and the measurements.
+
+### 2.2 Research questions
+
+Primary:
+
+* **RQ1 (internalization vs dependence).** Does an agent trained with the shield active learn
+  the rules, or learn to rely on the shield? Measure compliance **without** the shield at test
+  time, compared with reward-only training.
+* **RQ2 (cost of safe training).** How many violating calls are *executed* during training under
+  each condition, and what does preventing them cost in task success and sample efficiency?
+* **RQ3 (what a block should cost and say).** Effect of a penalty λ per blocked call (λ = 0 is
+  the "no punishment" variant of Alshiekh et al.) and of the block message content (reason only
+  vs reason + allowed next calls from the DFA).
+
+Secondary:
+
+* **RQ4 (joint success).** On a realistic benchmark (τ²-bench), does a small trained agent beat
+  larger untrained agents on joint success (task solved *and* no procedure violation)?
+* **RQ5 (vacuity).** Does training learn to satisfy rules by refusing or stopping early?
+  Measured as a side effect in all arms (refusal / early-stop rate).
+* **RQ6 (fusion without RL rewards).** How do SFT on shield-corrected traces, DPO on block
+  pairs and a DFA pseudo-semantic loss compare with GRPO with the shield in the loop?
+  (Shield annealing is an RL arm, A5, and belongs to RQ1.)
+
+### 2.3 Hypotheses (to be confirmed or refuted, both are publishable)
+
+* H1: with λ = 0, the shield-trained agent depends on the shield: its compliance without the
+  shield is not better than reward-only training. Classic analogues: agents trained under an
+  action mask degrade when the mask is removed (Huang & Ontañón); in "online shielding" (arXiv
+  2212.01861), the agent trained without a shield did best when tested without a shield.
+* H2: with a moderate λ > 0, compliance without the shield is at least as good as reward-only
+  training, while the number of executed violations during training is zero.
+* H3: allowed-next-call hints make learning faster (fewer steps to a given success rate).
+* H4: large λ raises the refusal / early-stop rate (vacuous compliance).
+
+### 2.4 Experimental design (first version, refined in B1)
+
+* **Environments.** E1: synthetic procedural tasks with deterministic tools and generated
+  specifications (the AgentLTL benchmark if its license allows reuse, otherwise our own
+  generator in the same spirit). Unlike AgentLTL's arithmetic tools, some E1 tools change a
+  persistent state (for example, a ledger or an order database), so a violating call has an
+  effect that stays until the end of the episode; we count such *harmful executed calls*
+  for RQ2. E2: τ²-bench, starting with the **telecom** domain, whose user simulator had the
+  lowest error rate in the τ²-bench paper's own annotation (16% vs 40–47% for retail and
+  airline, from a secondary summary; verify in B1), then airline if time allows. Local
+  user-simulator model.
+* **Splits.** Each environment has fixed train / validation / test task splits. Choices such
+  as the best λ are made on validation; test is used only for final numbers.
+* **Specifications.** For each environment: the safety part (shield) as past-time LTL / LTLf
+  compiled to a DFA; the liveness part ("eventually confirm") only in the compliance score.
+* **Training arms** (same budget, same model, same data):
+  A0 outcome reward only; A1 outcome + compliance reward, shield off (AgentLTL-style; the
+  gold-trace distance term only in E1, where gold traces exist);
+  A2 shield on, λ = 0; A3 shield on, λ sweep; A4 A3 + allowed-call hints; A5 shield annealing
+  (on early, off late). Non-RL (B5): S1 SFT on shield-corrected traces (with/without splicing
+  out blocks), S2 DPO on block pairs, S3 DFA pseudo-semantic loss (stretch goal).
+* **Shield requirement.** Our shield is sound: it blocks *every* violating call, including the
+  same call issued again (AgentLTL's block-and-warn lets a re-issued call through).
+* **Evaluation**, every arm with the shield on and off: task success, compliance (violations
+  per episode), joint success, violations executed during training, blocks per episode,
+  refusal / early-stop rate, steps to a target success rate.
+* **Models.** Qwen3-0.6B for laptop debugging; Qwen3-1.7B for the main E1 runs (fits one L4 with
+  LoRA and co-located vLLM); Qwen3-4B for confirmation and E2 (A100 / H100). Final choice of
+  family (Qwen3 vs newer small models) in B1.
+* **Per-run budget.** Target ≤ 4 GPU-hours on one L4 per E1 run (fixed number of steps and
+  rollouts, set in B3 from the measured step time), so that 15–20 runs fit B4's budget and
+  several spot VMs can run in parallel (check the L4 spot quota in B3).
+* **Statistics.** 3 seeds for the main E1 arms; paired bootstrap CIs over tasks; McNemar's test
+  for per-task success differences.
+
+---
+
+## 3. Frameworks and tools
+
+### 3.1 Training framework: TRL, not PyTorch Lightning
+
+**Proposal: TRL (GRPOTrainer, SFTTrainer, DPOTrainer) + PEFT (LoRA) + vLLM for generation,
+on plain PyTorch. No PyTorch Lightning.**
+
+* GRPO for agents is mostly *rollout machinery*: generation with an inference engine, multi-turn
+  tool loops, environment and tool-token masks, reference-model KL, weight sync to the
+  generator. TRL has all of this (`environment_factory` for multi-turn tool environments,
+  `rollout_func` as an escape hatch, co-located vLLM for one GPU). AgentLTL, our closest
+  baseline, also uses TRL, so arm A1 can follow its setup closely. Its 4B numbers do not carry
+  over to our model sizes, so we rerun the baseline.
+* Lightning gives a generic training loop (devices, precision, checkpoint callbacks). On top of
+  it we would have to write GRPO, rollouts and vLLM sync ourselves. That is weeks of work and a
+  source of bugs, with no research value. Our runs are single-GPU, where Lightning's main
+  strength (distributed training) does not matter.
+* Fallback if TRL's multi-turn support is not enough (to be checked in B1/B2): **verl**
+  (more control over multi-turn rollouts, but heavier: Ray, multi-GPU orientation).
+  Unsloth is an option for memory savings on small GPUs.
+* Our own code: the shield library (specification → monitor, block messages, allowed-next-call
+  sets), environments and their wrappers, evaluation harness, analysis scripts. For the
+  monitor: a direct implementation of past-time LTL monitoring (the standard dynamic-programming
+  algorithm, no external dependency), cross-checked in tests against DFAs from `ltlf2dfa`
+  (MONA) on random traces.
+
+### 3.2 Experiment tracking: Weights & Biases (free plan), with TensorBoard files as a backup
+
+Findings (08.11.2026):
+
+| Option | Free tier | Fit |
+|---|---|---|
+| W&B | Free plan: up to 5 seats, 5 GB/month storage, public and private projects (W&B pricing page, now under coreweave.com). Academic plan has 200 GB. | Scalars and small tables are far below 5 GB. Native in TRL (`report_to="wandb"`). Logs directly from cloud VMs, no copying needed. |
+| ClearML | Hosted Community: up to 3 users, 100 GB artifact storage, 1 GB metric events, 1M API calls/month (clear.ml/pricing). | Enough, but heavier (agents, queues, server concepts we do not need). |
+| Trackio (Hugging Face) | Free, open source, local SQLite, optional dashboard on a HF Space. Native in TRL. | Young (beta; schema changes possible). Good fallback. |
+| TensorBoard | Free, local. | Needs copying logs from cloud; no shared dashboard. |
+
+**Proposal:** W&B as the main tracker, project `ltl-shielded-agents`, private until the paper is
+out (then public, linked from the paper). Do not upload checkpoints to W&B (they go to GCS), so
+storage stays small. Laptop runs log online, or offline (`WANDB_MODE=offline`) and are synced
+later with `wandb sync`. Every run also writes TensorBoard event files into its run folder, which
+is copied to GCS with the checkpoints. `scripts/pull_runs.sh` (B3) copies run folders from GCS
+to `runs/` on the laptop (`gsutil -m rsync`, only new files); a systemd user timer runs it every
+30 minutes while the laptop is awake, so the copy is automatic, and it can be run by hand after
+a job finishes. So no result depends on a third-party service.
+
+### 3.3 Cloud runs: rrun on GCP spot, checkpoints in GCS
+
+Findings about rrun (docs at rrun.041.io, read 08.11.2026):
+
+* It runs a folder's command on the cheapest machine that fits, across connected clouds;
+  Google Cloud is supported (keyless, through workload identity federation; GCP shapes include
+  L4, A100 40/80 GB, H100, T4). It considers spot offers with `--spot`, across a list of default
+  zones (us-central1, us-east1/4, us-west1, europe-west4, europe-west1), restricted with
+  `--zones`.
+* **Spot preemption is handled by rrun itself**: the job goes back to the queue and runs again on
+  another machine, as often as it is preempted, until it finishes or `--deadline` passes. Nothing
+  has to run on the laptop. Our script must save checkpoints to durable storage (GCS) and resume
+  from the latest one (`RRUN_ATTEMPT` tells which attempt it is).
+* Guards: `--max-price`, `--deadline`, `--timeout`, `--json` output for agents, scoped API keys.
+* Limits: "early release"; on GCP the image is fixed (Ubuntu 22.04, NVIDIA driver 580 / CUDA 13),
+  so each attempt installs our environment from scratch (minutes; mitigate with a wheel cache in
+  GCS); a third-party service gets impersonation rights in the GCP project; the price of rrun
+  itself is not stated in the docs I read.
+
+**Proposal: use rrun**, with these precautions:
+a dedicated GCP project with a budget alert (EUR 100 steps) and only the roles rrun's setup asks
+for; `--max-price` and `--deadline` on every job; `o41-rrun offers` to read live spot prices
+before planning a block (I did not check GCP prices myself). This replaces the earlier idea of a
+resume monitor on the laptop. Fallback if rrun does not work for us: a small `gcloud` script that
+creates a spot VM and a cron-style checker on the laptop (Igor wrote similar tooling before).
+
+### 3.4 Other tools
+
+* Typst + CeTZ for reports (`docs/REPORTS.md`, `reports/template.typ`); LaTeX for the paper.
+* Hugging Face Hub (private) for trained LoRA adapters at the end; GCS for checkpoints.
+
+---
+
+## 4. Laptop stage and cloud stage
+
+**Laptop stage (B1–B2):** everything that does not need a big GPU: shield library and tests,
+environments, evaluation harness, zero-shot evaluations of small models, the full GRPO pipeline
+with Qwen3-0.6B + LoRA (generation with HF `generate` if vLLM does not fit in 4 GB), resume logic.
+
+* Interactive GPU runs: at most ~1 hour.
+* Longer runs are **overnight runs**: started in the evening with `systemd-inhibit --what=sleep`
+  so that the laptop does not suspend, with checkpoints every ~15 minutes, and with the same
+  resume code as on the cloud, so a run that was interrupted continues from the last checkpoint.
+  Each overnight run has a written goal and a check in the morning (experiment log).
+
+**Cloud gate** (all must hold before the first paid run):
+
+1. Unit tests pass; the shield is cross-checked against the reference DFA tool.
+2. A Qwen3-0.6B GRPO run on the laptop shows the expected learning signal on E1 (reward rises,
+   loss masks verified on a printed rollout).
+3. Resume works: a run killed in the middle continues from the last checkpoint with the same
+   step counter, optimizer state and RNG state, both from a local folder and from GCS.
+4. Cost per training step is measured on one short cloud smoke run (< EUR 5), and the block's
+   budget is written down from it.
+5. Igor approves the budget of the block.
+
+**Cloud stage (B3–B6):** spot GPUs via rrun; every job has a run name, a commit hash (clean
+working tree required), a config file, `--max-price` and `--deadline`; checkpoints and
+TensorBoard files go to `gs://<bucket>/runs/<run_name>/`; metrics go to W&B.
+
+---
+
+## 5. Roadmap (blocks)
+
+Blocks are units of work of up to a few days, not calendar weeks. Each block ends with a
+deliverable, a status update here, and (from B1 on) a paper revision step. Estimated durations
+assume full-time work; the total is about 22 working days.
+
+### B1. Foundations (≈4–5 days, laptop)
+
+This block is the largest; it has two halves with a check-in with Igor between them.
+
+*B1a. Reading and decisions (≈2 days).*
+
+* Full-text reading of the key papers (list in "Guardrails", 6.2) with notes in
+  `docs/LITERATURE.md`; correct the prior-art report if a reading changes a claim.
+* Check licenses and code of AgentLTL (benchmark reuse) and τ²-bench (MIT expected; verify).
+* Check TRL's multi-turn support (`environment_factory` / `rollout_func`): which tokens are
+  masked, how tool messages are inserted, whether a custom message from a wrapper (the shield)
+  can be returned instead of a tool result. Decide TRL vs verl.
+
+*B1b. Shield, environment, zero-shot numbers (≈2–3 days).*
+
+* Add ML dependencies (torch, transformers, trl, peft, wandb, tensorboard; vLLM on the cloud).
+* Shield library: specification format, past-time LTL monitor, block messages, allowed-next
+  calls; property-based tests against `ltlf2dfa`.
+* E1 environment and its specifications; zero-shot evaluation of Qwen3-0.6B (bf16) and
+  Qwen3-1.7B (4-bit quantization: its bf16 weights alone take ~3.4 GB of the 4 GB) with
+  shield off/on.
+* **Paper:** problem formulation section (shielded MDP, metrics); fix related work after full
+  readings.
+* **Deliverable:** short report (Typst) "Foundations": TRL decision, shield design, E1 zero-shot
+  numbers. Go/no-go: the zero-shot agent solves some E1 tasks (otherwise adjust task difficulty
+  or model size).
+
+### B2. Training pipeline on the laptop (≈2–3 days, laptop, 1–2 overnight runs)
+
+* GRPO + LoRA with the shield as an environment wrapper; arms A0–A5 switchable by config.
+* Verify on printed rollouts: blocked proposal is trained, shield message is masked,
+  rewards and penalties are as configured.
+* Checkpoint/resume (local and GCS), W&B + TensorBoard logging, run folder layout.
+* Overnight run: Qwen3-0.6B, A0 vs A2 on E1, small budget.
+* **Paper:** method section (training conditions, metrics, implementation).
+* **Deliverable:** the cloud gate items 1–3. Go/no-go: reward rises in at least A0.
+
+### B3. Cloud stage setup (≈1 day)
+
+* GCP project, GCS bucket, budget alert; rrun connected; bootstrap script that installs the
+  environment on a fresh VM (with a wheel cache); `scripts/pull_runs.sh`.
+* Smoke run on an L4 spot (Qwen3-1.7B, A2, 20 steps), including a forced restart.
+* Cost per step → budget table for B4–B6 (update section 7).
+* **Deliverable:** cloud gate items 4–5.
+
+### B4. Main experiments on E1 (≈3–4 days, cloud)
+
+* Arms A0–A5 with Qwen3-1.7B: 3 seeds for A0, A1, A2, A3 (λ chosen on the validation split), A4;
+  λ sweep and A5 with 1 seed (A5 gets 3 seeds if it looks promising).
+* Evaluation with shield on/off; executed-violation counts from training logs.
+* Result review by a subagent (6.1) before any conclusion is written.
+* **Paper:** results section for E1 (tables and figures from scripts).
+* **Deliverable:** report "Results on E1". Decision point with Igor: which arms go to E2.
+
+### B5. Non-RL baselines (≈2–3 days, cloud, mostly cheap)
+
+* S1 SFT on shield-corrected traces (spliced / not spliced), S2 DPO on block pairs, both from
+  the rollouts collected in B4; S3 pseudo-semantic loss only if time allows.
+* **Paper:** RQ6 subsection.
+
+### B6. Realistic environment: τ²-bench (≈3–4 days, cloud), stretch goal
+
+Planned as a stretch goal from the start: RL gains of small models on τ-bench are small
+(about +3 points at 4B in arXiv 2604.02869), and the user simulator adds cost and noise. The
+paper must stand on E1 alone; E2 adds external validity if it works.
+
+* Specifications for 1–2 domains from their policy documents (checked against gold traces and
+  against the ContrAgent contracts if published); local user simulator; SFT warm-start if the
+  zero-shot success is too low; 2–3 arms from B4 with Qwen3-4B; joint-success evaluation.
+* **Paper:** results section for E2.
+* Go/no-go at the start: if zero-shot success of the 4B model is near zero even after SFT
+  warm-start, report E2 as a limitation and spend the time on E1 analysis instead.
+
+### B7. Analysis, report, paper (≈3–4 days)
+
+* Final figures from logged data; final report for Igor.
+* **Paper:** final abstract and introduction (with real numbers), limitations, conclusion;
+  verify every bib entry; arXiv formatting.
+* Code release: README with reproduction commands, trained adapters on the HF Hub, W&B project
+  made public.
+
+### Paper revision steps (summary)
+
+The draft in `docs/paper/` has an abstract, introduction and related work, with `\todo{}`
+placeholders instead of results. It is revised at the end of each block: B1 problem formulation
+and related work; B2 method; B4 E1 results; B5 non-RL baselines; B6 E2 results; B7 abstract,
+introduction, discussion, limitations, conclusion, bibliography check. No number enters the
+paper without a run id and commit (see 6.3).
+
+---
+
+## 6. Guardrails for agent work
+
+These rules apply to every Claude Code session in this repository. `AGENTS.md` repeats the
+short version.
+
+### 6.1 Independent reviews with subagents
+
+* **Code review** before committing any non-trivial change (new module, training/eval logic,
+  anything that affects numbers): a subagent with a fresh context reviews the diff for
+  correctness bugs (use the `code-review` skill, or a general-purpose agent with the diff and
+  the relevant plan section). Findings are fixed or answered in the commit message.
+* **Result review** before any result is reported to Igor or written into the paper: a subagent
+  gets the run config, the W&B/run-folder data and the claim, and checks that (a) the runs
+  compared differ only in the intended variable, (b) the metric is computed as defined in this
+  plan, (c) seeds and sample sizes support the claim, (d) there is no leak between training and
+  evaluation tasks, (e) the claim does not go beyond the data.
+* **Report review** for every Typst report and paper section (docs/REPORTS.md, quality check).
+* Keep subagent use proportional (token budget): one reviewer per change set, not several.
+
+### 6.2 Literature: read full texts for key papers
+
+* Any paper that a decision, a baseline, or a claim in the paper depends on must be read in
+  full text (PDF or HTML), not only the abstract. Key papers for this project: AgentLTL,
+  ContrAgent, Alshiekh et al. 2018, Carr et al. 2023, Huang & Ontañón 2022, τ²-bench,
+  AgentSpec, the TRL GRPO documentation and source for multi-turn rollouts, Ahmed et al. 2023
+  (if S3 is attempted).
+* Record each reading in `docs/LITERATURE.md`: what was read (full / abstract / secondary
+  summary), the claims we use, with section or table numbers, and any disagreement with what we
+  wrote earlier.
+* Secondary summaries (blogs, aggregator pages, search snippets) are never the only source of a
+  number we report.
+* Before claiming novelty ("no prior work does X"), run a focused search for recent preprints
+  and note the date of the search.
+
+### 6.3 Results and honesty
+
+* Never invent or estimate a result and present it as measured. Placeholders in the paper are
+  `\todo{...}`.
+* Every reported number links to a run (W&B run or run folder) and a git commit.
+* Report negative and null results with the same care as positive ones; if a hypothesis fails,
+  say so and say what it means.
+* Do not tune on evaluation tasks. Keep a fixed held-out split per environment.
+
+### 6.4 Pushing back
+
+* If Igor proposes something that is unlikely to work, is already done in the literature, or
+  costs much more than it gives, say so directly, with the reason and an alternative, before
+  doing it. Igor wants this. Then follow his decision and record it in the decision log (8).
+* The same applies to this plan: if a block's result changes what is worth doing, propose a
+  change to the plan instead of following it blindly.
+
+### 6.5 Cost and safety of operations
+
+* Ask Igor before: any cloud job expected to cost more than EUR 30 or to run longer than
+  12 hours; any new paid service; deleting data in GCS or W&B; any force push or history
+  rewrite; making repositories or W&B projects public.
+* Every cloud job: `--max-price`, `--deadline`, clean git tree, logged in
+  `docs/EXPERIMENT_LOG.md` with expected and actual cost.
+
+### 6.6 Reports for Igor
+
+* Bottom-up presentation, simple language, Typst + CeTZ, following `docs/REPORTS.md` and the
+  template `reports/template.typ`. One report per block from B1 on (short is fine).
+* Chat answers to Igor are short; details go into reports or docs.
+
+### 6.7 Session hygiene
+
+* Start: read `AGENTS.md`, this plan (Status and the current block), and the last entries of
+  `docs/EXPERIMENT_LOG.md`.
+* End: update Status here, the experiment log, and commit. Leave the working tree clean.
+* Code style: type hints, docstrings on functions, simple language in names and comments;
+  black, ruff, pyrefly and pytest pass before each commit.
+
+---
+
+## 7. Compute budget (first estimate, to be replaced after B3)
+
+These numbers are guesses until B3 measures the cost per step. GCP spot prices were not checked.
+
+| Block | Hardware | Estimate (EUR) |
+|---|---|---|
+| B1–B2 | laptop | 0 |
+| B3 smoke runs | L4 spot | 5–10 |
+| B4 main E1 runs | L4 spot (1.7B) | 100–180 |
+| B5 SFT / DPO | L4 spot | 20–50 |
+| B6 τ²-bench | A100 / H100 spot (4B) | 100–180 |
+| Reserve (reruns, mistakes) | | 50–80 |
+| **Total** | | **≈ 275–500** |
+
+---
+
+## 8. Decision log
+
+| Date | Decision | Reason |
+|---|---|---|
+| 06.11.2026 | Drop the knowledge-editing idea | Core is already ChainEdit (ACL 2025) (`docs/old/IDEA_ASSESSMENT.md`) |
+| 07.11.2026 | Choose shield-in-the-loop RL for tool-using agents | Strongest fit; gap between AgentLTL and ContrAgent (`docs/old/RLVR_IDEAS.md`, prior-art report) |
+| 08.11.2026 | TRL + PEFT + vLLM, no PyTorch Lightning | Section 3.1 |
+| 08.11.2026 | W&B free plan + TensorBoard backup | Section 3.2 |
+| 08.11.2026 | rrun for GCP spot runs, conditional on B3 smoke test | Section 3.3 |
+| 08.11.2026 | Reports in Typst + CeTZ with a shared template | `docs/REPORTS.md` |
+
+## 9. Open questions for Igor
+
+1. Accounts: W&B (personal), Hugging Face, a GCP project for this work, rrun sign-up; do you want
+   the GitHub repository public from the start or at paper time?
+2. The Bitbucket remote is called `symbolic_edits`; rename it to match the project?

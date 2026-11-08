@@ -1,0 +1,75 @@
+# Instructions for coding agents
+
+This repository is a research project: training tool-using LLM agents with reinforcement
+learning while a temporal-logic shield (a runtime monitor that blocks violating tool calls) is
+active, and measuring what the agent learns about the rules. The owner is Igor Buzhinsky.
+
+## Read first
+
+1. `docs/PLAN.md`: goal, research questions, roadmap blocks, guardrails. Check **Status** and
+   the current block before doing anything.
+2. `docs/EXPERIMENT_LOG.md`: last entries.
+3. For background: `reports/shield-in-the-loop-rl-prior-art/shield-in-the-loop-rl-prior-art.pdf`.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `src/ltl_shielded_agents/` | Python package (training entry point `train.py`; shield, environments, evaluation to come) |
+| `tests/` | pytest tests |
+| `docs/PLAN.md` | Plan and guardrails (the main document) |
+| `docs/EXPERIMENT_LOG.md`, `docs/LITERATURE.md` | Run log with costs; reading log |
+| `docs/REPORTS.md`, `reports/template.typ` | How to write reports for Igor (Typst + CeTZ) |
+| `reports/<name>/` | Reports (`.typ`, `build.sh`, built `.pdf`) |
+| `docs/paper/` | Paper draft (LaTeX), `build.sh` |
+| `docs/old/` | Earlier idea documents (do not update) |
+
+## Commands
+
+```sh
+poetry install                      # Python 3.12 environment in .venv
+poetry run black src tests          # format
+poetry run ruff check src tests     # lint (add --fix for safe fixes)
+poetry run pyrefly check            # type check
+poetry run pytest                   # tests
+poetry run lsa-train --help         # training entry point (stub)
+reports/<name>/build.sh             # build a report
+docs/paper/build.sh                 # build the paper
+```
+
+All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
+
+## Code style
+
+* Type hints on functions and on non-obvious variables. Typing is not strict; do not fight the
+  type checker with complex generics.
+* Docstrings on all functions and classes (Google style: Args, Returns, Raises), except trivial
+  test functions.
+* Simple language in names, comments and docs: short sentences, no jargon when a plain word
+  works. Comments explain *why*, not *what*.
+* Small modules with clear names. No premature abstraction or framework building.
+* Configs as dataclasses; every run saves its full config and git commit in its run folder.
+
+## Rules (short version of docs/PLAN.md, section 6)
+
+* **Reviews:** before committing non-trivial code, run one review subagent on the diff. Before
+  reporting any result, run one result-review subagent (config, metric, seeds, leakage, claim).
+* **Literature:** claims and numbers we use must come from the full text (the whole paper, or
+  at least the relevant sections read in full: level *full* or *partial* in
+  `docs/LITERATURE.md`). Never rely on an abstract or a summary for a number.
+* **Honesty:** never present an estimate as a measurement; placeholders are `\todo{}` in the
+  paper. Every reported number links to a run and a commit. Report negative results.
+* **Push back:** if Igor proposes something that is unlikely to work, already done, or too
+  expensive, say so with reasons and an alternative before doing it.
+* **Ask first:** cloud jobs over EUR 30 or 12 hours, new paid services, deleting data in GCS or
+  W&B, force pushes and history rewrites, making anything public.
+* **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in
+  chat, details in reports (`docs/REPORTS.md`).
+* **End of session:** update Status in `docs/PLAN.md` and the experiment log; commit.
+
+## Compute
+
+* Laptop: RTX 3050 Ti 4 GB. Use it for development, tests, Qwen3-0.6B runs. Runs longer than
+  ~1 hour are overnight runs (`systemd-inhibit --what=sleep`, checkpoints every ~15 minutes).
+* Cloud: GCP spot GPUs via rrun; checkpoints to GCS; resume from the latest checkpoint on every
+  start (`RRUN_ATTEMPT` > 1 means a restart). See docs/PLAN.md, sections 3.3 and 4.

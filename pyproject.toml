@@ -1,0 +1,55 @@
+[project]
+name = "ltl-shielded-agents"
+version = "0.1.0"
+description = "Training tool-using LLM agents with a temporal-logic shield in the loop"
+authors = [{ name = "Igor Buzhinsky", email = "igor.buzhinsky@gmail.com" }]
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# ML dependencies (torch, transformers, trl, peft, wandb, ...) are added in plan block B1,
+# when the first real code needs them. See docs/PLAN.md, section "Frameworks and tools".
+dependencies = []
+
+[project.scripts]
+lsa-train = "ltl_shielded_agents.train:main"
+
+[tool.poetry]
+packages = [{ include = "ltl_shielded_agents", from = "src" }]
+
+[tool.poetry.group.dev.dependencies]
+black = "^25.0"
+ruff = "^0.14"
+pyrefly = "^1.4"
+pytest = "^8.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: pycodestyle and pyflakes; I: import order; UP: modern syntax; B: common bugs;
+# D: docstrings (Google style, see below).
+select = ["E", "F", "I", "UP", "B", "D"]
+# D1xx would make docstrings mandatory for every function, including tests and tiny helpers.
+# The rule "normally all functions have docstrings" is a convention (AGENTS.md), not a hard check.
+ignore = ["D100", "D104", "D105", "D107", "D203", "D213"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+python-version = "3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
