@@ -29,6 +29,11 @@ The main goal of the project is research: answer a clear research question about
 and formal safety guarantees, with an honest, reproducible evaluation. Publish the code on
 GitHub and a paper on arXiv (workshop-level at least; main conference if the results are strong).
 
+**Choose solutions on their merits.** Every technical choice (framework, method, model,
+experiment) is made because it is the most reasonable way to solve the problem at hand, not
+because it would look impressive or show off a skill. If a simple solution works, use it. This
+rule is on purpose: Igor wants future sessions to avoid that bias.
+
 ### 1.2 How to present material to Igor
 
 * Formal methods (LTL, automata, model checking, synthesis): Igor knows them well, so keep
@@ -42,7 +47,8 @@ GitHub and a paper on arXiv (workshop-level at least; main conference if the res
 
 * **Time:** about one month of work (until early December 2026), soft.
 * **Money:** cloud compute up to about EUR 500 (soft). API calls to LLMs (if any, e.g. a user
-  simulator) count toward the same budget.
+  simulator) count toward the same budget. The GCP free-trial credits (EUR 269, valid until
+  07.02.2027) are part of these EUR 500, not extra.
 * **Hardware:** a laptop with an NVIDIA RTX 3050 Ti (4 GB), 16 CPU threads, 31 GB RAM. It is
   not on 24/7 and must sleep sometimes, so long GPU runs on it are overnight runs.
   Cloud: spot GPUs on GCP.
@@ -221,7 +227,16 @@ before planning a block (I did not check GCP prices myself). This replaces the e
 resume monitor on the laptop. Fallback if rrun does not work for us: a small `gcloud` script that
 creates a spot VM and a cron-style checker on the laptop (Igor wrote similar tooling before).
 
-### 3.4 Other tools
+### 3.4 Accounts and resources
+
+| Resource | Value | Notes |
+|---|---|---|
+| W&B | entity `igorbuz-`, project `LTL Shields` (forge.coreweave.com/wandb/igorbuz-/LTL%20Shields) | Key in `WANDB_API_KEY` (set in `~/.bashrc`; never commit it). Check in B2 that the entity name and the default API host work. |
+| Hugging Face | personal account | Fine-grained token on the laptop only, as `HF_TOKEN`. Cloud jobs need no token for public models (Qwen). |
+| GCP | project `<project id>`, gcloud authenticated on the laptop | Free trial. Needs an upgrade to a paid account (credits are kept) and quota increases (see 9). |
+| rrun | not set up yet | B3. |
+
+### 3.5 Other tools
 
 * Typst + CeTZ for reports (`docs/REPORTS.md`, `reports/template.typ`); LaTeX for the paper.
 * Hugging Face Hub (private) for trained LoRA adapters at the end; GCS for checkpoints.
@@ -450,14 +465,20 @@ These numbers are guesses until B3 measures the cost per step. GCP spot prices w
 | Date | Decision | Reason |
 |---|---|---|
 | 06.11.2026 | Drop the knowledge-editing idea | Core is already ChainEdit (ACL 2025) (`docs/old/IDEA_ASSESSMENT.md`) |
-| 07.11.2026 | Choose shield-in-the-loop RL for tool-using agents | Strongest fit; gap between AgentLTL and ContrAgent (`docs/old/RLVR_IDEAS.md`, prior-art report) |
+| 07.11.2026 | Choose shield-in-the-loop RL for tool-using agents | Gap between AgentLTL and ContrAgent; fit with Igor's formal-methods background (`docs/old/RLVR_IDEAS.md`, prior-art report) |
 | 08.11.2026 | TRL + PEFT + vLLM, no PyTorch Lightning | Section 3.1 |
 | 08.11.2026 | W&B free plan + TensorBoard backup | Section 3.2 |
 | 08.11.2026 | rrun for GCP spot runs, conditional on B3 smoke test | Section 3.3 |
 | 08.11.2026 | Reports in Typst + CeTZ with a shared template | `docs/REPORTS.md` |
+| 09.11.2026 | Main goal is research only; choose solutions on merit, not to show off | Igor, section 1.1 |
+| 09.11.2026 | GCP free-trial credits count toward the EUR 500 | Igor |
 
 ## 9. Open questions for Igor
 
-1. Accounts: W&B (personal), Hugging Face, a GCP project for this work, rrun sign-up; do you want
-   the GitHub repository public from the start or at paper time?
-2. The Bitbucket remote is called `symbolic_edits`; rename it to match the project?
+1. GCP GPUs (needed by B3; quota requests can take several days): upgrade the billing account
+   from the free trial to paid (remaining credits stay), then request quota increases:
+   `GPUS_ALL_REGIONS` N; `PREEMPTIBLE_NVIDIA_L4_GPUS` N in `europe-west4`; for B6 later `PREEMPTIBLE_NVIDIA_A100_GPUS` N.
+   Add a budget alert (EUR 100 steps).
+2. Do you want the GitHub repository public from the start or at paper time?
+3. The Bitbucket remote is called `symbolic_edits`; rename it to match the project?
+4. rrun sign-up (needed in B3).

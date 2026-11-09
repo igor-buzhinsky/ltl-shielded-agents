@@ -59,6 +59,8 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
   `docs/LITERATURE.md`). Never rely on an abstract or a summary for a number.
 * **Honesty:** never present an estimate as a measurement; placeholders are `\todo{}` in the
   paper. Every reported number links to a run and a commit. Report negative results.
+* **Choose on merit:** pick the most reasonable solution for the problem, not the one that looks
+  impressive or shows off a skill (docs/PLAN.md, 1.1). Simple beats clever.
 * **Push back:** if Igor proposes something that is unlikely to work, already done, or too
   expensive, say so with reasons and an alternative before doing it.
 * **Ask first:** cloud jobs over EUR 30 or 12 hours, new paid services, deleting data in GCS or
