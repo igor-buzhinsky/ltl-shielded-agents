@@ -233,8 +233,8 @@ creates a spot VM and a cron-style checker on the laptop (Igor wrote similar too
 |---|---|---|
 | W&B | entity `igorbuz-`, project `LTL Shields` (forge.coreweave.com/wandb/igorbuz-/LTL%20Shields) | Key in `WANDB_API_KEY` (set in `~/.bashrc`; never commit it). Check in B2 that the entity name and the default API host work. |
 | Hugging Face | personal account | Fine-grained token on the laptop only, as `HF_TOKEN`. Cloud jobs need no token for public models (Qwen). |
-| GCP | project `<project id>`, gcloud authenticated on the laptop | Free trial. Needs an upgrade to a paid account (credits are kept) and quota increases (see 9). |
-| rrun | not set up yet | B3. |
+| GCP | project `<project id>`, gcloud authenticated on the laptop | Paid account since 09.11.2026 (trial credits kept). Budget alert in EUR 100 steps on gross cost (credits not subtracted). GPU quota increase pending. |
+| rrun | account created; key in `O41_RRUN_API_KEY` (`~/.bashrc`) | Free at the moment. CLI not installed yet; install and connect GCP in B3. |
 
 ### 3.5 Other tools
 
@@ -425,6 +425,11 @@ short version.
 * Ask Igor before: any cloud job expected to cost more than EUR 30 or to run longer than
   12 hours; any new paid service; deleting data in GCS or W&B; any force push or history
   rewrite; making repositories or W&B projects public.
+* **The repository will become public with its full commit history.** So nothing may ever be
+  committed that should not be public: no API keys or tokens (they live in environment
+  variables, see 3.4), no personal documents, no large data or checkpoints, no private
+  third-party data. Check `git diff --cached` for such content before every commit. A mistake
+  can only be fixed by a history rewrite, which needs Igor.
 * Every cloud job: `--max-price`, `--deadline`, clean git tree, logged in
   `docs/EXPERIMENT_LOG.md` with expected and actual cost.
 
@@ -472,13 +477,11 @@ These numbers are guesses until B3 measures the cost per step. GCP spot prices w
 | 08.11.2026 | Reports in Typst + CeTZ with a shared template | `docs/REPORTS.md` |
 | 09.11.2026 | Main goal is research only; choose solutions on merit, not to show off | Igor, section 1.1 |
 | 09.11.2026 | GCP free-trial credits count toward the EUR 500 | Igor |
+| 09.11.2026 | Repository private now, public later with full history | Igor; guardrail in 6.5 |
 
 ## 9. Open questions for Igor
 
-1. GCP GPUs (needed by B3; quota requests can take several days): upgrade the billing account
-   from the free trial to paid (remaining credits stay), then request quota increases:
-   `GPUS_ALL_REGIONS` N; `PREEMPTIBLE_NVIDIA_L4_GPUS` N in `europe-west4`; for B6 later `PREEMPTIBLE_NVIDIA_A100_GPUS` N.
-   Add a budget alert (EUR 100 steps).
-2. Do you want the GitHub repository public from the start or at paper time?
-3. The Bitbucket remote is called `symbolic_edits`; rename it to match the project?
-4. rrun sign-up (needed in B3).
+1. GCP GPU quota: request it around 11.11.2026 (`GPUS_ALL_REGIONS` N;
+   `PREEMPTIBLE_NVIDIA_L4_GPUS` N in `europe-west4`; later for B6
+   `PREEMPTIBLE_NVIDIA_A100_GPUS` N). If it is not granted before B3 starts, fall back to another cloud that rrun supports.
+2. The Bitbucket remote is called `symbolic_edits`; rename it to match the project?

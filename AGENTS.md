@@ -63,6 +63,9 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
   impressive or shows off a skill (docs/PLAN.md, 1.1). Simple beats clever.
 * **Push back:** if Igor proposes something that is unlikely to work, already done, or too
   expensive, say so with reasons and an alternative before doing it.
+* **Public history:** the repository will be made public with its full history. Never commit
+  secrets (keys live in env vars: `WANDB_API_KEY`, `O41_RRUN_API_KEY`, `HF_TOKEN`), personal
+  documents, or large data. Check `git diff --cached` before each commit.
 * **Ask first:** cloud jobs over EUR 30 or 12 hours, new paid services, deleting data in GCS or
   W&B, force pushes and history rewrites, making anything public.
 * **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in
