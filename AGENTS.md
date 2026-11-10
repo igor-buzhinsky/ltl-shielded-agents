@@ -69,7 +69,9 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 * **Ask first:** cloud jobs over EUR 30 or 12 hours, new paid services, deleting data in GCS or
   W&B, force pushes and history rewrites, making anything public.
 * **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in
-  chat, details in reports (`docs/REPORTS.md`).
+  chat. All key reporting (findings, numbers, decisions) goes into Typst reports with built PDFs
+  (`docs/REPORTS.md`), never only into the chat: one report per block, plus short ones for
+  important unplanned findings.
 * **End of session:** update Status in `docs/PLAN.md` and the experiment log; commit.
 
 ## Compute

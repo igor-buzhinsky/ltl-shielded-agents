@@ -290,6 +290,9 @@ This block is the largest; it has two halves with a check-in with Igor between t
 * Check TRL's multi-turn support (`environment_factory` / `rollout_func`): which tokens are
   masked, how tool messages are inserted, whether a custom message from a wrapper (the shield)
   can be returned instead of a tool result. Decide TRL vs verl.
+* **Deliverable:** short report (Typst) "Reading and decisions": what the full readings changed
+  (with section/table references), license findings, TRL vs verl decision with evidence from
+  the source code. Igor reviews it at the check-in before B1b.
 
 *B1b. Shield, environment, zero-shot numbers (≈2–3 days).*
 
@@ -301,7 +304,7 @@ This block is the largest; it has two halves with a check-in with Igor between t
   shield off/on.
 * **Paper:** problem formulation section (shielded MDP, metrics); fix related work after full
   readings.
-* **Deliverable:** short report (Typst) "Foundations": TRL decision, shield design, E1 zero-shot
+* **Deliverable:** short report (Typst) "Foundations": shield design, E1 environment, zero-shot
   numbers. Go/no-go: the zero-shot agent solves some E1 tasks (otherwise adjust task difficulty
   or model size).
 
@@ -313,7 +316,9 @@ This block is the largest; it has two halves with a check-in with Igor between t
 * Checkpoint/resume (local and GCS), W&B + TensorBoard logging, run folder layout.
 * Overnight run: Qwen3-0.6B, A0 vs A2 on E1, small budget.
 * **Paper:** method section (training conditions, metrics, implementation).
-* **Deliverable:** the cloud gate items 1–3. Go/no-go: reward rises in at least A0.
+* **Deliverable:** the cloud gate items 1–3; short report (Typst) "Training pipeline": a printed
+  rollout with masks, overnight-run curves (A0 vs A2), step time and memory on the laptop,
+  problems found. Go/no-go: reward rises in at least A0.
 
 ### B3. Cloud stage setup (≈1 day)
 
@@ -321,7 +326,8 @@ This block is the largest; it has two halves with a check-in with Igor between t
   environment on a fresh VM (with a wheel cache); `scripts/pull_runs.sh`.
 * Smoke run on an L4 spot (Qwen3-1.7B, A2, 20 steps), including a forced restart.
 * Cost per step → budget table for B4–B6 (update section 7).
-* **Deliverable:** cloud gate items 4–5.
+* **Deliverable:** cloud gate items 4–5; short report (Typst) "Cloud setup": measured cost per
+  step, restart test result, budget table for B4–B6 (Igor approves the budget from it).
 
 ### B4. Main experiments on E1 (≈3–4 days, cloud)
 
@@ -337,6 +343,7 @@ This block is the largest; it has two halves with a check-in with Igor between t
 * S1 SFT on shield-corrected traces (spliced / not spliced), S2 DPO on block pairs, both from
   the rollouts collected in B4; S3 pseudo-semantic loss only if time allows.
 * **Paper:** RQ6 subsection.
+* **Deliverable:** short report (Typst) "Non-RL baselines": S1–S3 compared with the B4 arms.
 
 ### B6. Realistic environment: τ²-bench (≈3–4 days, cloud), stretch goal
 
@@ -348,6 +355,8 @@ paper must stand on E1 alone; E2 adds external validity if it works.
   against the [ContrAgent](https://arxiv.org/pdf/2609.18128) contracts if published); local user simulator; SFT warm-start if the
   zero-shot success is too low; 2–3 arms from B4 with Qwen3-4B; joint-success evaluation.
 * **Paper:** results section for E2.
+* **Deliverable:** report (Typst) "Results on τ²-bench", or, after a no-go, a short report on
+  why E2 was dropped (zero-shot numbers, what was tried).
 * Go/no-go at the start: if zero-shot success of the 4B model is near zero even after SFT
   warm-start, report E2 as a limitation and spend the time on E1 analysis instead.
 
@@ -438,8 +447,13 @@ short version.
 ### 6.6 Reports for Igor
 
 * Bottom-up presentation, simple language, Typst + CeTZ, following `docs/REPORTS.md` and the
-  template `reports/template.typ`. One report per block from B1 on (short is fine).
-* Chat answers to Igor are short; details go into reports or docs.
+  template `reports/template.typ`. One report per block from B1 on (short is fine); B1 has two
+  (B1a and B1b).
+* All key reporting goes into these documents (`.typ` + built PDF, committed), so that Igor never
+  has to look for findings, numbers or decisions in session histories. This also covers
+  findings outside the block plan (for example a surprising bug or a negative result that
+  changes the plan): write a short report for them too.
+* Chat answers to Igor are short and point to the report; details go into reports or docs.
 
 ### 6.7 Session hygiene
 
