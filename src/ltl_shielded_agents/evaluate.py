@@ -204,6 +204,52 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def run_batch(
+    runner: RolloutRunner,
+    batch: list[dict[str, Any]],
+    mode: str,
+    rules_in_prompt: bool,
+    oom: dict[str, int],
+) -> list[dict[str, Any]]:
+    """Runs a batch of episodes; on GPU out-of-memory, reruns it as two halves.
+
+    Long episodes (thinking mode) sometimes do not fit at the chosen batch size. The episodes of
+    the failed batch are restarted from scratch with fresh environments, so the records are
+    still those of complete, independent episodes (only the random draws differ).
+
+    Args:
+        runner: The rollout runner.
+        batch: Tasks of this batch.
+        mode: Shield mode.
+        rules_in_prompt: Whether the rules are in the prompt.
+        oom: Counter of splits, updated in place.
+
+    Returns:
+        One record per task, in order.
+
+    Raises:
+        torch.OutOfMemoryError: If a single episode does not fit.
+    """
+    envs = [E1Environment(shield_mode=mode) for _ in batch]
+    for env, task in zip(envs, batch, strict=True):
+        env.reset(task=json.dumps(task))
+    prompts = [build_prompt(t, rules_in_prompt) for t in batch]
+    try:
+        rollouts = runner.run(envs, prompts)
+    except torch.OutOfMemoryError:
+        if len(batch) == 1:
+            raise
+        torch.cuda.empty_cache()
+        oom["splits"] += 1
+        half = len(batch) // 2
+        first = run_batch(runner, batch[:half], mode, rules_in_prompt, oom)
+        return first + run_batch(runner, batch[half:], mode, rules_in_prompt, oom)
+    return [
+        episode_record(task, env, rollout)
+        for task, env, rollout in zip(batch, envs, rollouts, strict=True)
+    ]
+
+
 def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
     """Runs the evaluation and writes the run folder.
 
@@ -236,20 +282,15 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
     summary: dict[str, Any] = {"run_name": config.run_name, "git": meta["git"], "modes": {}}
     for mode in config.modes:
         torch.manual_seed(config.seed)
-        records = []
+        records: list[dict[str, Any]] = []
+        oom = {"splits": 0}
         peak = 0
         start = time.perf_counter()
         for b in range(0, len(tasks), config.batch_size):
             batch = tasks[b : b + config.batch_size]
-            envs = [E1Environment(shield_mode=mode) for _ in batch]
-            for env, task in zip(envs, batch, strict=True):
-                env.reset(task=json.dumps(task))
-            prompts = [build_prompt(t, config.rules_in_prompt) for t in batch]
             torch.cuda.reset_peak_memory_stats()
-            rollouts = runner.run(envs, prompts)
+            records.extend(run_batch(runner, batch, mode, config.rules_in_prompt, oom))
             peak = max(peak, torch.cuda.max_memory_allocated())
-            for task, env, rollout in zip(batch, envs, rollouts, strict=True):
-                records.append(episode_record(task, env, rollout))
             done = len(records)
             ok = sum(r["success"] for r in records)
             print(f"[{mode}] {done}/{len(tasks)} episodes, success {ok}/{done}", flush=True)
@@ -260,6 +301,7 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
         mode_summary = summarize(records)
         mode_summary["wall_seconds"] = round(wall, 1)
         mode_summary["peak_gpu_mib"] = round(peak / 2**20)
+        mode_summary["oom_splits"] = oom["splits"]
         summary["modes"][mode] = mode_summary
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary
