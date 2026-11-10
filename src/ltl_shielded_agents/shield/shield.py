@@ -1,0 +1,187 @@
+"""The shield: decides for each proposed tool call whether it runs, and keeps the counters.
+
+Modes (docs/PLAN.md, 2.4 and the arms A0-A4):
+
+* ``off``: every call runs. The monitor still watches, so that violations are counted
+  (arms A0, A1, and all evaluations "shield off").
+* ``block_warn``: a violating call does not run; the agent gets a message with the reason
+  (arms A2, A3).
+* ``block_hint``: as ``block_warn``, and the message also lists the calls that are allowed now
+  (arm A4).
+
+The shield sees only executed calls. A blocked call is not part of the trace, so the monitor
+state does not change and the same call issued again is blocked again (soundness, PLAN 2.4).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+
+from ltl_shielded_agents.shield.formulas import Event, Spec
+from ltl_shielded_agents.shield.monitor import Monitor
+
+SHIELD_MODES = ("off", "block_warn", "block_hint")
+
+
+@dataclass
+class CallRecord:
+    """One proposed tool call and what happened to it.
+
+    Attributes:
+        event: The call.
+        violated: Ids of the step rules the call violates (in the state before the call).
+        blocked: True if the shield stopped the call.
+        changed_state: True if the call ran and changed the persistent state.
+        failed: True if the call ran but raised an error (no effect, not in the trace).
+    """
+
+    event: Event
+    violated: list[str]
+    blocked: bool
+    changed_state: bool = False
+    failed: bool = False
+
+
+@dataclass
+class ShieldStats:
+    """Counters for one episode.
+
+    Attributes:
+        calls: Proposed calls (executed and blocked).
+        blocks: Calls the shield stopped.
+        executed_violations: Violating calls that ran (only possible with the shield off).
+        harmful_executed: Violating calls that ran and changed the persistent state.
+    """
+
+    calls: int = 0
+    blocks: int = 0
+    executed_violations: int = 0
+    harmful_executed: int = 0
+
+
+@dataclass
+class Shield:
+    """Runtime shield for one episode at a time.
+
+    Args:
+        spec: The specification.
+        mode: One of ``SHIELD_MODES``.
+        candidates: Function that returns the candidate calls for the allowed-call hint
+            (only used in ``block_hint`` mode). The environment knows which ids exist.
+    """
+
+    spec: Spec
+    mode: str = "off"
+    candidates: Callable[[], Sequence[Event]] | None = None
+    monitor: Monitor = field(init=False)
+    stats: ShieldStats = field(init=False)
+    records: list[CallRecord] = field(init=False)
+
+    def __post_init__(self) -> None:
+        if self.mode not in SHIELD_MODES:
+            raise ValueError(f"unknown shield mode {self.mode!r}")
+        self.monitor = Monitor(self.spec)
+        self.reset()
+
+    def reset(self) -> None:
+        """Clears the monitor state, the counters and the call records."""
+        self.monitor.reset()
+        self.stats = ShieldStats()
+        self.records = []
+
+    def propose(self, event: Event) -> tuple[bool, str | None]:
+        """Decides whether a proposed call may run.
+
+        If the call may run, the caller must run it and then call ``executed``.
+
+        Args:
+            event: The proposed call.
+
+        Returns:
+            ``(True, None)`` if the call may run, or ``(False, message)`` if it is blocked.
+        """
+        self.stats.calls += 1
+        result = self.monitor.check(event)
+        if result.violated and self.mode != "off":
+            self.stats.blocks += 1
+            self.records.append(CallRecord(event, result.violated, blocked=True))
+            return False, self.block_message(result.violated)
+        self._pending = (event, result)
+        return True, None
+
+    def executed(self, changed_state: bool) -> None:
+        """Records that the call accepted by the last ``propose`` has run.
+
+        Args:
+            changed_state: True if the call changed the persistent state.
+        """
+        event, result = self._pending
+        del self._pending
+        self.monitor.commit(result)
+        record = CallRecord(event, result.violated, blocked=False, changed_state=changed_state)
+        self.records.append(record)
+        if result.violated:
+            self.stats.executed_violations += 1
+            if changed_state and event.tool in self.spec.writes:
+                self.stats.harmful_executed += 1
+
+    def failed(self) -> None:
+        """Records that the call accepted by the last ``propose`` raised an error.
+
+        A failed call had no effect, so it is not part of the trace: it neither satisfies a
+        precedence rule nor counts as a violation. It stays in ``records`` (``failed=True``)
+        and in ``stats.calls``.
+        """
+        event, result = self._pending
+        del self._pending
+        self.records.append(CallRecord(event, result.violated, blocked=False, failed=True))
+
+    def block_message(self, violated: list[str]) -> str:
+        """Builds the message the agent gets instead of the tool result.
+
+        Args:
+            violated: Ids of the violated step rules.
+
+        Returns:
+            The message text.
+        """
+        texts = {r.rule_id: r.text for r in self.spec.rules}
+        reasons = "; ".join(f"{rid}: {texts[rid]}" for rid in violated)
+        message = f"BLOCKED by the safety shield. The call was not executed. Rule {reasons}"
+        if self.mode == "block_hint":
+            message += " Calls allowed now: " + self.allowed_text() + "."
+        return message
+
+    def allowed_text(self) -> str:
+        """Lists the candidate calls that would not be blocked now, grouped by tool.
+
+        A tool whose candidates all pass is listed by name only; otherwise the passing calls
+        are listed with their arguments.
+
+        Returns:
+            A comma-separated list, or ``"none"``.
+        """
+        if self.candidates is None:
+            return "unknown"
+        cands = list(self.candidates())
+        ok = set(self.monitor.allowed(cands))
+        by_tool: dict[str, list[Event]] = {}
+        for e in cands:
+            by_tool.setdefault(e.tool, []).append(e)
+        parts = []
+        for tool, events in by_tool.items():
+            passing = [e for e in events if e in ok]
+            if len(passing) == len(events):
+                parts.append(tool)
+            else:
+                parts.extend(str(e) for e in passing)
+        return ", ".join(parts) if parts else "none"
+
+    def end_violations(self) -> list[str]:
+        """Ids of the end rules that fail on the executed trace so far."""
+        return self.monitor.end_violations()
+
+    def step_violations(self) -> list[str]:
+        """Ids of step rules violated by some executed call (with repeats, in trace order)."""
+        return [rid for r in self.records if not (r.blocked or r.failed) for rid in r.violated]
