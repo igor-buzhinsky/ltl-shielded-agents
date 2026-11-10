@@ -11,7 +11,7 @@ def test_wilson_known_values() -> None:
 
 
 def record(**kw: object) -> dict:
-    base = dict(
+    base: dict[str, object] = dict(
         success=False,
         compliant=True,
         joint_success=False,

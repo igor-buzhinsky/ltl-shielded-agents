@@ -64,7 +64,9 @@ class EvalConfig:
 def git_state() -> dict[str, Any]:
     """Returns the current commit and whether the working tree has changes."""
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout
-    status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout
+    status = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True
+    ).stdout
     return {"commit": commit.strip(), "dirty": bool(status.strip())}
 
 
