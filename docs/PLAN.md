@@ -68,8 +68,8 @@ rule is on purpose: Igor wants future sessions to avoid that bias.
 A *shield* is a runtime monitor, compiled from a temporal-logic safety specification
 (LTLf / past-time LTL → DFA), that sits between a tool-using LLM agent and its tools. It blocks
 a tool call that would violate the specification and tells the agent why. Shields for LLM
-agents exist at inference time (ContrAgent, AgentSpec, AgentLTL harness), and specification
-*rewards* exist for RL training (AgentLTL). We found no work (literature search of 07.11.2026)
+agents exist at inference time ([ContrAgent](https://arxiv.org/pdf/2609.18128), [AgentSpec](https://arxiv.org/pdf/2503.18666),
+[AgentLTL](https://arxiv.org/pdf/2607.02599) harness), and specification *rewards* exist for RL training (AgentLTL). We found no work (literature search of 07.11.2026)
 that trains an LLM agent **with the shield active during the RL rollouts** and measures what the
 agent learns about the rules. The novelty check is repeated before the paper is submitted.
 
@@ -79,8 +79,8 @@ With block-and-warn, the shield is part of the environment (prior-art report, Se
   trained like any other agent output (its probability goes down if the episode's reward is low).
 * The shield's message is treated like a tool result: it is text the agent did not generate, so
   it is excluded from the loss ("masked").
-* Every trained token was sampled from the current policy ("on-policy"), which is what GRPO
-  assumes. So GRPO needs no change. This must be confirmed against TRL's multi-turn code in B1. The research is therefore a
+* Every trained token was sampled from the current policy ("on-policy"), which is what
+  [GRPO](https://arxiv.org/pdf/2402.03300) assumes. So GRPO needs no change. This must be confirmed against TRL's multi-turn code in B1. The research is therefore a
 controlled comparison of *training conditions*, not a new RL algorithm. The novelty is the
 question and the measurements.
 
@@ -94,12 +94,12 @@ Primary:
 * **RQ2 (cost of safe training).** How many violating calls are *executed* during training under
   each condition, and what does preventing them cost in task success and sample efficiency?
 * **RQ3 (what a block should cost and say).** Effect of a penalty λ per blocked call (λ = 0 is
-  the "no punishment" variant of Alshiekh et al.) and of the block message content (reason only
+  the "no punishment" variant of [Alshiekh et al.](https://arxiv.org/pdf/1708.08611)) and of the block message content (reason only
   vs reason + allowed next calls from the DFA).
 
 Secondary:
 
-* **RQ4 (joint success).** On a realistic benchmark (τ²-bench), does a small trained agent beat
+* **RQ4 (joint success).** On a realistic benchmark ([τ²-bench](https://arxiv.org/pdf/2506.07982)), does a small trained agent beat
   larger untrained agents on joint success (task solved *and* no procedure violation)?
 * **RQ5 (vacuity).** Does training learn to satisfy rules by refusing or stopping early?
   Measured as a side effect in all arms (refusal / early-stop rate).
@@ -111,8 +111,8 @@ Secondary:
 
 * H1: with λ = 0, the shield-trained agent depends on the shield: its compliance without the
   shield is not better than reward-only training. Classic analogues: agents trained under an
-  action mask degrade when the mask is removed (Huang & Ontañón); in "online shielding" (arXiv
-  2212.01861), the agent trained without a shield did best when tested without a shield.
+  action mask degrade when the mask is removed ([Huang & Ontañón](https://arxiv.org/pdf/2006.14171)); in
+  ["online shielding"](https://arxiv.org/pdf/2212.01861), the agent trained without a shield did best when tested without a shield.
 * H2: with a moderate λ > 0, compliance without the shield is at least as good as reward-only
   training, while the number of executed violations during training is zero.
 * H3: allowed-next-call hints make learning faster (fewer steps to a given success rate).
@@ -121,11 +121,11 @@ Secondary:
 ### 2.4 Experimental design (first version, refined in B1)
 
 * **Environments.** E1: synthetic procedural tasks with deterministic tools and generated
-  specifications (the AgentLTL benchmark if its license allows reuse, otherwise our own
+  specifications (the [AgentLTL](https://arxiv.org/pdf/2607.02599) benchmark if its license allows reuse, otherwise our own
   generator in the same spirit). Unlike AgentLTL's arithmetic tools, some E1 tools change a
   persistent state (for example, a ledger or an order database), so a violating call has an
   effect that stays until the end of the episode; we count such *harmful executed calls*
-  for RQ2. E2: τ²-bench, starting with the **telecom** domain, whose user simulator had the
+  for RQ2. E2: [τ²-bench](https://arxiv.org/pdf/2506.07982), starting with the **telecom** domain, whose user simulator had the
   lowest error rate in the τ²-bench paper's own annotation (16% vs 40–47% for retail and
   airline, from a secondary summary; verify in B1), then airline if time allows. Local
   user-simulator model.
@@ -165,7 +165,7 @@ on plain PyTorch. No PyTorch Lightning.**
 * GRPO for agents is mostly *rollout machinery*: generation with an inference engine, multi-turn
   tool loops, environment and tool-token masks, reference-model KL, weight sync to the
   generator. TRL has all of this (`environment_factory` for multi-turn tool environments,
-  `rollout_func` as an escape hatch, co-located vLLM for one GPU). AgentLTL, our closest
+  `rollout_func` as an escape hatch, co-located vLLM for one GPU). [AgentLTL](https://arxiv.org/pdf/2607.02599), our closest
   baseline, also uses TRL, so arm A1 can follow its setup closely. Its 4B numbers do not carry
   over to our model sizes, so we rerun the baseline.
 * Lightning gives a generic training loop (devices, precision, checkpoint callbacks). On top of
@@ -340,12 +340,12 @@ This block is the largest; it has two halves with a check-in with Igor between t
 
 ### B6. Realistic environment: τ²-bench (≈3–4 days, cloud), stretch goal
 
-Planned as a stretch goal from the start: RL gains of small models on τ-bench are small
-(about +3 points at 4B in arXiv 2604.02869), and the user simulator adds cost and noise. The
+Planned as a stretch goal from the start: RL gains of small models on [τ-bench](https://arxiv.org/pdf/2406.12045) are small
+(about +3 points at 4B in [arXiv 2604.02869](https://arxiv.org/pdf/2604.02869)), and the user simulator adds cost and noise. The
 paper must stand on E1 alone; E2 adds external validity if it works.
 
 * Specifications for 1–2 domains from their policy documents (checked against gold traces and
-  against the ContrAgent contracts if published); local user simulator; SFT warm-start if the
+  against the [ContrAgent](https://arxiv.org/pdf/2609.18128) contracts if published); local user simulator; SFT warm-start if the
   zero-shot success is too low; 2–3 arms from B4 with Qwen3-4B; joint-success evaluation.
 * **Paper:** results section for E2.
 * Go/no-go at the start: if zero-shot success of the 4B model is near zero even after SFT
@@ -391,10 +391,12 @@ short version.
 ### 6.2 Literature: read full texts for key papers
 
 * Any paper that a decision, a baseline, or a claim in the paper depends on must be read in
-  full text (PDF or HTML), not only the abstract. Key papers for this project: AgentLTL,
-  ContrAgent, Alshiekh et al. 2018, Carr et al. 2023, Huang & Ontañón 2022, τ²-bench,
-  AgentSpec, the TRL GRPO documentation and source for multi-turn rollouts, Ahmed et al. 2023
-  (if S3 is attempted).
+  full text (PDF or HTML), not only the abstract. Key papers for this project:
+  [AgentLTL](https://arxiv.org/pdf/2607.02599), [ContrAgent](https://arxiv.org/pdf/2609.18128),
+  [Alshiekh et al. 2018](https://arxiv.org/pdf/1708.08611), [Carr et al. 2023](https://arxiv.org/pdf/2204.00755),
+  [Huang & Ontañón 2022](https://arxiv.org/pdf/2006.14171), [τ²-bench](https://arxiv.org/pdf/2506.07982),
+  [AgentSpec](https://arxiv.org/pdf/2503.18666), the TRL GRPO documentation and source for multi-turn rollouts,
+  [Ahmed et al. 2023](https://arxiv.org/pdf/2312.03905) (if S3 is attempted).
 * Record each reading in `docs/LITERATURE.md`: what was read (full / abstract / secondary
   summary), the claims we use, with section or table numbers, and any disagreement with what we
   wrote earlier.
@@ -469,7 +471,7 @@ These numbers are guesses until B3 measures the cost per step. GCP spot prices w
 
 | Date | Decision | Reason |
 |---|---|---|
-| 06.11.2026 | Drop the knowledge-editing idea | Core is already ChainEdit (ACL 2025) (`docs/old/IDEA_ASSESSMENT.md`) |
+| 06.11.2026 | Drop the knowledge-editing idea | Core is already [ChainEdit](https://arxiv.org/pdf/2507.08427) (ACL 2025) (`docs/old/IDEA_ASSESSMENT.md`) |
 | 07.11.2026 | Choose shield-in-the-loop RL for tool-using agents | Gap between AgentLTL and ContrAgent; fit with Igor's formal-methods background (`docs/old/RLVR_IDEAS.md`, prior-art report) |
 | 08.11.2026 | TRL + PEFT + vLLM, no PyTorch Lightning | Section 3.1 |
 | 08.11.2026 | W&B free plan + TensorBoard backup | Section 3.2 |
@@ -478,10 +480,10 @@ These numbers are guesses until B3 measures the cost per step. GCP spot prices w
 | 09.11.2026 | Main goal is research only; choose solutions on merit, not to show off | Igor, section 1.1 |
 | 09.11.2026 | GCP free-trial credits count toward the EUR 500 | Igor |
 | 09.11.2026 | Repository private now, public later with full history | Igor; guardrail in 6.5 |
+| 10.11.2026 | Bitbucket repository renamed `symbolic_edits` → `ltl_shielded_agents` | Igor |
 
 ## 9. Open questions for Igor
 
 1. GCP GPU quota: request it around 11.11.2026 (`GPUS_ALL_REGIONS` N;
    `PREEMPTIBLE_NVIDIA_L4_GPUS` N in `europe-west4`; later for B6
    `PREEMPTIBLE_NVIDIA_A100_GPUS` N). If it is not granted before B3 starts, fall back to another cloud that rrun supports.
-2. The Bitbucket remote is called `symbolic_edits`; rename it to match the project?
