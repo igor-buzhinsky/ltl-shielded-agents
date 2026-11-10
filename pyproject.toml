@@ -5,9 +5,9 @@ description = "Training tool-using LLM agents with a temporal-logic shield in th
 authors = [{ name = "Igor Buzhinsky", email = "igor.buzhinsky@gmail.com" }]
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-# ML dependencies (torch, transformers, trl, peft, wandb, ...) are added in plan block B1,
-# when the first real code needs them. See docs/PLAN.md, section "Frameworks and tools".
-dependencies = []
+# trl is pinned exactly: its multi-turn API is experimental (docs/PLAN.md, 3.1). vLLM is not
+# here: it is installed only on cloud VMs (block B3).
+dependencies = ["torch (>=2.15.0,<3.0.0)", "transformers (>=5.13)", "trl (==1.17.1)", "peft (>=0.21.2,<0.22.0)", "bitsandbytes (>=0.50.2,<0.51.0)", "wandb (>=0.31.0,<0.32.0)", "tensorboard (>=2.21.0,<3.0.0)"]
 
 [project.scripts]
 lsa-train = "ltl_shielded_agents.train:main"
@@ -20,6 +20,8 @@ black = "^25.0"
 ruff = "^0.14"
 pyrefly = "^1.4"
 pytest = "^8.0"
+ltlf2dfa = "^2.0.0"
+hypothesis = "^6.170.15"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
