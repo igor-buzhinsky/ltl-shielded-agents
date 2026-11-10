@@ -36,7 +36,7 @@ target-version = "py312"
 [tool.ruff.lint]
 # E/F: pycodestyle and pyflakes; I: import order; UP: modern syntax; B: common bugs;
 # D: docstrings (Google style, see below).
-select = ["E", "F", "I", "UP", "B", "D"]
+select = ["E", "F", "I", "UP", "B", "D", "PLC0415"]  # PLC0415: imports on top only
 # D1xx would make docstrings mandatory for every function, including tests and tiny helpers.
 # The rule "normally all functions have docstrings" is a convention (AGENTS.md), not a hard check.
 ignore = ["D100", "D104", "D105", "D107", "D203", "D213"]

@@ -48,6 +48,12 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 * Simple language in names, comments and docs: short sentences, no jargon when a plain word
   works. Comments explain *why*, not *what*.
 * Small modules with clear names. No premature abstraction or framework building.
+* Imports go at the top of the module, never inside functions (ruff enforces this with
+  `PLC0415`). If this creates a circular import, fix the module structure (move the shared code
+  into its own module) instead of moving the import into a function. The only exception is an
+  optional dependency that is not installed everywhere (for example vLLM, which is installed
+  only on cloud VMs): then import it inside the function that needs it, with
+  `# noqa: PLC0415` and a comment saying why.
 * Configs as dataclasses; every run saves its full config and git commit in its run folder.
 
 ## Rules (short version of docs/PLAN.md, section 6)
