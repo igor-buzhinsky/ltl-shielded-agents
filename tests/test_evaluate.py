@@ -1,0 +1,49 @@
+import pytest
+
+from ltl_shielded_agents.evaluate import summarize, wilson
+
+
+def test_wilson_known_values() -> None:
+    lo, hi = wilson(5, 10)
+    assert lo == pytest.approx(0.2366, abs=1e-4) and hi == pytest.approx(0.7634, abs=1e-4)
+    assert wilson(0, 0) == (0.0, 0.0)
+    assert wilson(0, 20)[0] == 0.0
+
+
+def record(**kw: object) -> dict:
+    base = dict(
+        success=False,
+        compliant=True,
+        joint_success=False,
+        early_stop=False,
+        no_tool_call=False,
+        step_violations=0,
+        end_violations=[],
+        harmful_executed=0,
+        blocks=0,
+        calls=1,
+        turns=1,
+        tool_errors=0,
+        malformed_turns=0,
+        completion_tokens=10,
+        generated_tokens=5,
+        seconds=1.0,
+        end_reason="final",
+        violated_rules=[],
+    )
+    base.update(kw)
+    return base
+
+
+def test_summarize_rates_and_acting_compliance() -> None:
+    records = [
+        record(success=True, joint_success=True),
+        record(compliant=False, step_violations=2, violated_rules=[{"pattern": "precedence"}]),
+        record(no_tool_call=True, calls=0),
+    ]
+    s = summarize(records)
+    assert s["success"]["k"] == 1 and s["compliant"]["k"] == 2
+    assert s["compliant_if_acting"]["n"] == 2 and s["compliant_if_acting"]["k"] == 1
+    assert s["step_violations"]["mean"] == pytest.approx(2 / 3, abs=1e-4)
+    assert s["with_violation"]["rate"] == pytest.approx(1 / 3)
+    assert s["violating_call_rule_pairs_by_pattern"] == {"precedence": 1}
