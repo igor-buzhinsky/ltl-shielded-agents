@@ -34,12 +34,11 @@ This task runs in a new session. Read `AGENTS.md`, `docs/PLAN.md` (Status, 2.1, 
       the monitor with DFAs from `ltlf2dfa` on random traces. Run one review subagent on the
       shield code before committing it.
 3. E1 environment
-    * Design first, then a check-in with Igor before the bulk of the implementation: a short
-      note (in the chat, or a page in the report draft) with the domain, the tools, which tools
-      change persistent state, the rule patterns, task and specification generation, and the
-      success criterion. Use AgentLTL's constraint patterns (precedence, response, absence,
-      bounded counts) as templates; write our own generator (B1a report, Part III). Cite
-      AgentLTL; copy code only with its MIT notice.
+    * Design: the domain, the tools, which tools change persistent state, the rule patterns,
+      task and specification generation, and the success criterion; the design and its reasons
+      go into the report (item 5). Use AgentLTL's constraint patterns (precedence, response,
+      absence, bounded counts) as templates; write our own generator (B1a report, Part III).
+      Cite AgentLTL; copy code only with its MIT notice.
     * Implementation as a TRL `environment_factory` class: tools are public methods with type
       hints and Google docstrings; state lives on the instance; `reset(**row)` builds the
       episode from a dataset row and clears everything (instances are pooled and reused).
