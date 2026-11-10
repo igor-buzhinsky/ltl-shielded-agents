@@ -89,6 +89,9 @@ def main() -> int:
     parser.add_argument("--max-completion-length", type=int, default=1024)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--thinking", action="store_true")
+    parser.add_argument(
+        "--dtype", default="bfloat16", help="Weight dtype (TRL's default is float32)."
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -113,7 +116,7 @@ def main() -> int:
         seed=args.seed,
         # TRL loads a model given by name in float32 unless told otherwise (GRPOTrainer
         # docstring); bf16 weights halve the memory.
-        model_init_kwargs={"dtype": "bfloat16"},
+        model_init_kwargs={"dtype": args.dtype},
     )
     lora = LoraConfig(r=16, lora_alpha=32, target_modules="all-linear", task_type="CAUSAL_LM")
     trainer = RecordingTrainer(
