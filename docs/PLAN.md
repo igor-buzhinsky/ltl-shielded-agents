@@ -8,7 +8,7 @@ updates the **Status** section before it ends. The prior-art review that this pl
 
 | Block | State | Notes |
 |---|---|---|
-| B0. Setup and roadmap | done, waiting for Igor's review | This document, paper draft, repository; reviewed by a subagent, findings applied |
+| B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
 | B1. Foundations | not started | |
 | B2. Training pipeline on the laptop | not started | |
 | B3. Cloud stage setup | not started | Cloud gate (see "Laptop stage and cloud stage") |
