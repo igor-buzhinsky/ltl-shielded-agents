@@ -109,8 +109,8 @@ with RL.
 \paragraph{Contributions.} \todo{revise after experiments; planned:}
 \begin{enumerate}
   \item We show that a shield that blocks a call and returns a message is just part of the
-        environment, so standard GRPO can be used unchanged (Section~\todo{ref}).
-        \todo{confirm against the multi-turn implementation of the training library.}
+        environment, so standard GRPO can be used unchanged (Section~\todo{ref}); the
+        multi-turn GRPO implementation of TRL (v1.17.1) already builds rollouts this way.
   \item A controlled study of training conditions (no shield, compliance reward, shield with
         penalty $\lambda \in \{\ldots\}$, shield with allowed-call hints, shield annealing) on a
         synthetic procedural benchmark and on $\tau^2$-bench~\citep{barres2025tau2}, with two
@@ -174,8 +174,8 @@ future work. We study the effect of the shield on training.
 \paragraph{Logic in training without RL rewards.}
 A specification can also reach the weights through supervised data or losses. The semantic
 loss~\citep{xu2018semantic} maximizes the probability that an output satisfies a logical
-constraint; its pseudo-likelihood version makes this tractable for autoregressive
-models~\citep{ahmed2023pseudo}, and LoCo-LMs apply it to factual consistency of
+constraint; its pseudo-likelihood version approximates this probability around one model
+sample, which makes it tractable for autoregressive models~\citep{ahmed2023pseudo}, and LoCo-LMs apply it to factual consistency of
 LLMs~\citep{calanzone2025loco}. Yang et al.~\citep{yang2023formal} fine-tune language models on
 automaton-based controllers ranked by a formal checker. Step-level preference optimization on expert agent trajectories, with the corrected step as
 the preferred one~\citep{chen2026agenticdpo}, uses no shield, but its step-level format fits

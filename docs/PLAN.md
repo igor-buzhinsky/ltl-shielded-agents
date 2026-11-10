@@ -9,7 +9,7 @@ updates the **Status** section before it ends. The prior-art review that this pl
 | Block | State | Notes |
 |---|---|---|
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
-| B1. Foundations | in progress | B1a: readings and novelty check done (`docs/LITERATURE.md`); code/licenses, TRL check and report to do. Igor approved continuing after the SiLR finding (10.11.2026) |
+| B1. Foundations | in progress | B1a done, waiting for Igor's review: report `reports/reading-and-decisions/` (readings, novelty, licenses, TRL 1.17.1 + Qwen3 decision). B1b next, after the review |
 | B2. Training pipeline on the laptop | not started | |
 | B3. Cloud stage setup | not started | Cloud gate (see "Laptop stage and cloud stage") |
 | B4. Main experiments, synthetic environment | not started | |
@@ -73,8 +73,9 @@ agents exist at inference time ([ContrAgent](https://arxiv.org/pdf/2609.18128), 
 training work is [SiLR](https://arxiv.org/pdf/2609.04629) (found 10.11.2026): an LLM agent for power-grid recovery is
 trained with GRPO while a runtime gate rejects actions in the rollouts and is then tested with
 the gate removed; two of three reward signals left the agent worse than the untrained model
-without the gate. SiLR compares reward signals only: it has no arm trained without the gate, no
-penalty per rejection, no study of the rejection message, and no temporal-logic specification.
+without the gate. SiLR compares reward signals only (with one fixed penalty per rejected step): it has no arm
+trained without the gate, no penalty sweep, no study of the rejection message, and no
+temporal-logic specification.
 We found no work (searches of 07.11 and 10.11.2026) that compares training an LLM agent **with and
 without a shield active during the RL rollouts**, and the block penalty and message, by what the
 agent learns about the rules. The novelty check is repeated before the paper is submitted.
@@ -86,7 +87,8 @@ With block-and-warn, the shield is part of the environment (prior-art report, Se
 * The shield's message is treated like a tool result: it is text the agent did not generate, so
   it is excluded from the loss ("masked").
 * Every trained token was sampled from the current policy ("on-policy"), which is what
-  [GRPO](https://arxiv.org/pdf/2402.03300) assumes. So GRPO needs no change. This must be confirmed against TRL's multi-turn code in B1. The research is therefore a
+  [GRPO](https://arxiv.org/pdf/2402.03300) assumes. So GRPO needs no change. Confirmed in TRL v1.17.1's multi-turn code (B1a report, Part IV): a shield inside the
+  environment's tool methods gives exactly this layout. The research is therefore a
 controlled comparison of *training conditions*, not a new RL algorithm. The novelty is the
 question and the measurements.
 
@@ -151,9 +153,10 @@ Secondary:
 * **Evaluation**, every arm with the shield on and off: task success, compliance (violations
   per episode), joint success, violations executed during training, blocks per episode,
   refusal / early-stop rate, steps to a target success rate.
-* **Models.** Qwen3-0.6B for laptop debugging; Qwen3-1.7B for the main E1 runs (fits one L4 with
-  LoRA and co-located vLLM); Qwen3-4B for confirmation and E2 (A100 / H100). Final choice of
-  family (Qwen3 vs newer small models) in B1.
+* **Models.** Qwen3-0.6B for laptop debugging; Qwen3-1.7B for the main E1 runs (expected to fit
+  one L4 with LoRA and co-located vLLM; checked in B3); Qwen3-4B for confirmation and E2
+  (A100 / H100). Family decided in B1a: Qwen3, thinking off by default (checked in B1b);
+  Qwen3.5-2B is the first alternative if Qwen3-1.7B solves too few E1 tasks zero-shot.
 * **Per-run budget.** Target ≤ 4 GPU-hours on one L4 per E1 run (fixed number of steps and
   rollouts, set in B3 from the measured step time), so that 15–20 runs fit B4's budget and
   several spot VMs can run in parallel (check the L4 spot quota in B3).
@@ -179,9 +182,12 @@ on plain PyTorch. No PyTorch Lightning.**
   it we would have to write GRPO, rollouts and vLLM sync ourselves. That is weeks of work and a
   source of bugs, with no research value. Our runs are single-GPU, where Lightning's main
   strength (distributed training) does not matter.
-* Fallback if TRL's multi-turn support is not enough (to be checked in B1/B2): **verl**
-  (more control over multi-turn rollouts, but heavier: Ray, multi-GPU orientation).
-  Unsloth is an option for memory savings on small GPUs.
+* Checked in B1a against the TRL v1.17.1 source (report `reports/reading-and-decisions/`,
+  Part IV): masks, shield message, trained blocked call, block counter in the reward, LoRA
+  with co-located vLLM, and HF `generate` are all supported in code, so verl is not needed.
+  Pin: exactly `trl==1.17.1` (the multi-turn API is marked experimental), transformers ≥ 5.13.
+  TRL's loop has no user turns; E2 needs the user simulator as a tool or a `rollout_func`
+  (decided in B6). Unsloth remains an option for memory savings on small GPUs.
 * Our own code: the shield library (specification → monitor, block messages, allowed-next-call
   sets), environments and their wrappers, evaluation harness, analysis scripts. For the
   monitor: a direct implementation of past-time LTL monitoring (the standard dynamic-programming
@@ -303,12 +309,16 @@ This block is the largest; it has two halves with a check-in with Igor between t
 
 *B1b. Shield, environment, zero-shot numbers (≈2–3 days).*
 
-* Add ML dependencies (torch, transformers, trl, peft, wandb, tensorboard; vLLM on the cloud).
+* Add ML dependencies (torch, transformers ≥ 5.13, `trl==1.17.1`, peft, wandb, tensorboard; vLLM
+  only on the cloud).
 * Shield library: specification format, past-time LTL monitor, block messages, allowed-next
-  calls; property-based tests against `ltlf2dfa`.
-* E1 environment and its specifications; zero-shot evaluation of Qwen3-0.6B (bf16) and
-  Qwen3-1.7B (4-bit quantization: its bf16 weights alone take ~3.4 GB of the 4 GB) with
-  shield off/on.
+  calls; property-based tests against `ltlf2dfa`. The shield wraps the environment's tool
+  methods (keeping their signatures and docstrings, which TRL turns into tool schemas);
+  `reset` clears the monitor state and counters.
+* E1 environment (our own generator in the spirit of AgentLTL's, with persistent-state tools,
+  as a TRL `environment_factory` class) and its specifications; zero-shot evaluation of
+  Qwen3-0.6B (bf16, thinking on and off) and Qwen3-1.7B (4-bit quantization: its bf16 weights
+  alone take ~3.4 GB of the 4 GB) with shield off/on.
 * **Paper:** problem formulation section (shielded MDP, metrics); fix related work after full
   readings.
 * **Deliverable:** short report (Typst) "Foundations": shield design, E1 environment, zero-shot
@@ -348,7 +358,8 @@ This block is the largest; it has two halves with a check-in with Igor between t
 ### B5. Non-RL baselines (≈2–3 days, cloud, mostly cheap)
 
 * S1 SFT on shield-corrected traces (spliced / not spliced), S2 DPO on block pairs, both from
-  the rollouts collected in B4; S3 pseudo-semantic loss only if time allows.
+  the rollouts collected in B4; S3 pseudo-semantic loss only if time allows, and only in the
+  restricted form over tool-name positions (B1a report, Section I.2).
 * **Paper:** RQ6 subsection.
 * **Deliverable:** short report (Typst) "Non-RL baselines": S1–S3 compared with the B4 arms.
 
@@ -359,7 +370,8 @@ Planned as a stretch goal from the start: RL gains of small models on [τ-bench]
 paper must stand on E1 alone; E2 adds external validity if it works.
 
 * Specifications for 1–2 domains from their policy documents (checked against gold traces and
-  against the [ContrAgent](https://arxiv.org/pdf/2609.18128) contracts if published); local user simulator; SFT warm-start if the
+  against the [ContrAgent](https://arxiv.org/pdf/2609.18128) contracts, published under Apache-2.0: 30 telecom entries); user simulator
+  as a tool or via `rollout_func`, with its own model endpoint (cost estimate before B6); SFT warm-start if the
   zero-shot success is too low; 2–3 arms from B4 with Qwen3-4B; joint-success evaluation.
 * **Paper:** results section for E2.
 * **Deliverable:** report (Typst) "Results on τ²-bench", or, after a no-go, a short report on
@@ -503,6 +515,9 @@ These numbers are guesses until B3 measures the cost per step. GCP spot prices w
 | 09.11.2026 | Repository private now, public later with full history | Igor; guardrail in 6.5 |
 | 10.11.2026 | Bitbucket repository renamed `symbolic_edits` → `ltl_shielded_agents` | Igor |
 | 10.11.2026 | Continue after finding SiLR (arXiv 2609.04629); novelty stated as the controlled comparison of training conditions (shield on/off, penalty, message) on temporal-logic rules; SiLR and MENTOR cited | Novelty check (B1a); Igor |
+| 10.11.2026 | TRL, pinned to `trl==1.17.1`; no verl | TRL source check, B1a report Part IV |
+| 10.11.2026 | Qwen3 family, thinking off by default (to be checked in B1b); Qwen3.5-2B as fallback | B1a report Part V |
+| 10.11.2026 | E1: own generator with persistent-state tools, AgentLTL constraint patterns as templates; S3 only in restricted form | B1a report Parts I, III |
 
 ## 9. Open questions for Igor
 

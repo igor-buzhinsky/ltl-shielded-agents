@@ -333,7 +333,7 @@ where $rho_(i,t) = pi_theta (o_(i,t) | x, o_(i,<t)) \/ pi_"old" (o_(i,t) | x, o_
 
 *Training the guard instead of the agent.* TS-Guard (ACL Findings 2026) trains a step-level guardrail model with multi-task GRPO (in verl). It judges tool calls before execution, and a blocked call is replaced with guardrail feedback. The *agent* is not trained.
 
-*A gate during GRPO rollouts: SiLR* (arXiv 2609.04629, September 2026; read partially on 10.11.2026). An LLM ReAct agent repairs a simulated power grid (Gym-ANM, CityLearn); a runtime *admission gate* simulates each proposed action and rejects it unless it makes structured progress. The authors train Qwen3-8B with LoRA and GRPO on 9 scenarios (5 seeds). Three reward variants share the same gate during the rollouts, and evaluation is also done with the gate removed, "so recovery measures what the policy internalized". Without the gate, the untrained base recovers in 0.778 of the episodes; the authors' structured reward reaches 0.844, while a verdict-only reward (0.733) and a violation-count reward (0.667) fall *below* the untrained base, which the authors read as gate-dependent behavior (their Table 6). There is no arm trained without the gate, no penalty per rejection, no temporal-logic specification, and a single control domain. This is the first LLM evidence I found for the dependence effect of @sec:later.
+*A gate during GRPO rollouts: SiLR* (arXiv 2609.04629, September 2026; read partially on 10.11.2026). An LLM ReAct agent repairs a simulated power grid (Gym-ANM, CityLearn); a runtime *admission gate* simulates each proposed action and rejects it unless it makes structured progress. The authors train Qwen3-8B with LoRA and GRPO on 9 scenarios (5 seeds). Three reward variants share the same gate during the rollouts, and evaluation is also done with the gate removed, "so recovery measures what the policy internalized". Without the gate, the untrained base recovers in 0.778 of the episodes; the authors' structured reward reaches 0.844, while a verdict-only reward (0.733) and a violation-count reward (0.667) fall *below* the untrained base, which the authors read as gate-dependent behavior (their Table 6). All arms share one fixed penalty for a rejected step (their Eq. 4). There is no arm trained without the gate, no sweep of that penalty, no temporal-logic specification, and a single control domain. This is the first LLM evidence I found for the dependence effect of @sec:later.
 
 *A caution about small models.* A controlled 2026 study (arXiv 2607.12640) found that GRPO did not credibly add skill to a competent small web agent, and that higher learning rates removed skill. So small-model agent RL can fail for reasons unrelated to the shield.
 
@@ -636,7 +636,7 @@ where $V$ is the set of violated constraints. The structural layers L3--L5 carry
 
 == Revisions of 10.11.2026 <sec:revisions>
 
-The B1a readings (`docs/LITERATURE.md`; the B1a report `reports/reading-and-decisions/` is in preparation) changed these claims of the 07.11.2026 version:
+The B1a readings (`docs/LITERATURE.md`; the B1a report `reports/reading-and-decisions/`) changed these claims of the 07.11.2026 version:
 
 - *Carr et al.:* the shield-removal numbers (27 / 5 vs 1867 / 502) came from a secondary summary; they are now verified in Table 1 of the paper, with their setting (@sec:fusion).
 - *$tau^2$-bench:* the user-simulator error rates came from a secondary summary; they are now verified in Table 2, with the critical-error rates and a caption inconsistency (Part VI).
