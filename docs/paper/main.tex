@@ -50,10 +50,12 @@ LLM agents act through tools: they look up records, issue refunds, change bookin
 In many deployments the \emph{procedure} is part of correctness. An airline agent that changes a
 reservation without the user's explicit confirmation violates company policy even if the new
 reservation is the one the user wanted. Benchmarks that check only the final state miss such
-violations, and they are common: when Xiao and Nuzzo scored recorded $\tau^2$-bench traces with
-temporal contracts, Claude~3.7 solved 25--60\% of the tasks in all four of four trials
-(pass$^4$), depending on the domain, but had 0\% joint success (pass$^4$ and no contract
-violation)~\citep{xiao2026contragent}.
+violations, and they are common: when Xiao et al.\ scored recorded $\tau^2$-bench traces with
+temporal contracts, GPT-4.1-mini solved 39\% of the retail tasks in all four of four trials
+(pass$^4$) but only 13\% without any contract violation (joint$^4$), and Claude~3.7, which
+solved 25--60\% of the tasks depending on the domain, had 0\% joint success, mostly because it
+wrote text to the user and called a tool in the same turn, which the domain policies
+forbid~\citep{xiao2026contragent}.
 
 The safety part of a procedure (``never do $X$ before $Y$'', ``never refund more than the order
 total'') can be written in temporal logic over finite traces~\citep{degiacomo2013ltlf} and
@@ -76,13 +78,15 @@ environment with real side effects (a database, a payment system, a robot) it do
 
 Classic safe RL has an answer for this: \emph{shielded learning}~\citep{alshiekh2018safe}, where
 the shield is active during training so that the specification holds throughout. The same line
-of work raises a question that, as far as we found (literature search of 07.11.2026), has not
-been studied for LLM agents: what does an agent learn when its unsafe actions are always
-prevented? Alshiekh et al.\ keep the shield active after training
+of work raises a question that, as far as we found (literature searches of 07.11 and
+10.11.2026), has not been studied systematically for LLM agents: what does an agent learn when
+its unsafe actions are always prevented? Alshiekh et al.\ keep the shield active after training
 because the learned policy may still propose unsafe actions; agents trained under an action mask
 execute many invalid actions when the mask is removed~\citep{huang2022closer}; and shields that are
 removed gradually leave fewer violations behind than shields removed at
-once~\citep{carr2023safe} \todo{verify in the full text}.
+once~\citep{carr2023safe}. For an LLM agent, SiLR~\citep{zhou2026silr} trained with GRPO while
+a runtime gate rejected actions in the rollouts, and found that with two of three reward signals
+the agent did worse than the untrained model once the gate was removed.
 LLM agents differ from these classic agents in one important way: they read the shield's
 explanation in natural language and act on it in the same episode.
 
@@ -131,7 +135,8 @@ shields~\citep{yang2023pls}, to partial observability~\citep{carr2023safe}, and 
 without a model, where the shield is learned by automata learning during
 training~\citep{waga2022dynamic}. Closest to our RQ1, Carr et al.~\citep{carr2023safe} remove the
 shield after training and find that gradual removal leaves far fewer violations than abrupt
-removal \todo{verify in the full text; currently from a secondary summary}, and Huang and Onta\~n\'on~\citep{huang2022closer} show that agents trained with invalid-action
+removal (averaged over six partially observable grid domains, 27 vs.\ 1867 violations during
+the rest of training and 5 vs.\ 502 after it), and Huang and Onta\~n\'on~\citep{huang2022closer} show that agents trained with invalid-action
 masking degrade when the mask is removed. These studies use small policies over symbolic actions;
 our agents are LLMs that read the shield's explanation.
 
@@ -158,10 +163,11 @@ provides a rule language with triggers, predicates and enforcement actions; the 
 Chip~\citep{yang2023safetychip} monitors an LLM robot planner with LTL; ProbGuard~\citep{wang2025probguard}
 predicts the probability of reaching an unsafe state from a learned Markov chain; ShieldAgent and
 GuardAgent~\citep{chen2025shieldagent,xiang2024guardagent} use LLM-based reasoning over extracted
-rules. ContrAgent~\citep{xiao2026contragent} compiles assume-guarantee contracts in arithmetic LTLf
+rules; MENTOR~\citep{anand2026mentor} autoformalizes a procedural manual into a history-dependent
+shield that also guides the agent towards its open obligations. ContrAgent~\citep{xiao2026contragent} compiles assume-guarantee contracts in arithmetic LTLf
 into automata that block calls online; on SOPBench it reaches high safety at almost unchanged
-task success, and on AgentDojo~\citep{debenedetti2024agentdojo} it lowers the attack success
-rate from 47.7\% to 11.1\%. All of these protect an agent whose
+task success, and on replayed AgentDojo~\citep{debenedetti2024agentdojo} runs it lowers the
+attack success rate from 47.7\% to 11.1\%. All of these protect an agent whose
 weights are fixed; ContrAgent names compiling contracts into reward machines for post-training as
 future work. We study the effect of the shield on training.
 
@@ -179,7 +185,10 @@ blocked-versus-allowed call pairs. We use SFT and DPO on shield-generated data a
 GRPO~\citep{shao2024deepseekmath} estimates advantages by comparing a group of rollouts for the
 same prompt and needs no value network. In multi-turn agent rollouts, tokens produced by the
 environment (tool results, retrieved text) are masked from the loss~\citep{jin2025searchr1}; we rely on
-the same masking for the shield's messages. Benchmarks with policy documents and simulated users,
+the same masking for the shield's messages. SiLR~\citep{zhou2026silr} is the closest training
+setup we found: GRPO with a gate in the rollouts of a power-grid recovery agent, evaluated with
+and without the gate, to compare reward signals. We instead compare training with and without
+a temporal-logic shield, the penalty for a block, and the content of the block message. Benchmarks with policy documents and simulated users,
 $\tau$-bench~\citep{yao2024taubench} and $\tau^2$-bench~\citep{barres2025tau2}, check the final
 database state. ContrAgent~\citep{xiao2026contragent} added procedural checks to recorded
 $\tau^2$-bench traces with temporal contracts; we use such checks during training, and we

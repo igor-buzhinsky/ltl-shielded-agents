@@ -9,7 +9,7 @@ updates the **Status** section before it ends. The prior-art review that this pl
 | Block | State | Notes |
 |---|---|---|
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
-| B1. Foundations | not started | |
+| B1. Foundations | in progress | B1a: readings and novelty check done (`docs/LITERATURE.md`); code/licenses, TRL check and report to do. Igor approved continuing after the SiLR finding (10.11.2026) |
 | B2. Training pipeline on the laptop | not started | |
 | B3. Cloud stage setup | not started | Cloud gate (see "Laptop stage and cloud stage") |
 | B4. Main experiments, synthetic environment | not started | |
@@ -69,8 +69,14 @@ A *shield* is a runtime monitor, compiled from a temporal-logic safety specifica
 (LTLf / past-time LTL → DFA), that sits between a tool-using LLM agent and its tools. It blocks
 a tool call that would violate the specification and tells the agent why. Shields for LLM
 agents exist at inference time ([ContrAgent](https://arxiv.org/pdf/2609.18128), [AgentSpec](https://arxiv.org/pdf/2503.18666),
-[AgentLTL](https://arxiv.org/pdf/2607.02599) harness), and specification *rewards* exist for RL training (AgentLTL). We found no work (literature search of 07.11.2026)
-that trains an LLM agent **with the shield active during the RL rollouts** and measures what the
+[AgentLTL](https://arxiv.org/pdf/2607.02599) harness), and specification *rewards* exist for RL training (AgentLTL). The closest
+training work is [SiLR](https://arxiv.org/pdf/2609.04629) (found 10.11.2026): an LLM agent for power-grid recovery is
+trained with GRPO while a runtime gate rejects actions in the rollouts and is then tested with
+the gate removed; two of three reward signals left the agent worse than the untrained model
+without the gate. SiLR compares reward signals only: it has no arm trained without the gate, no
+penalty per rejection, no study of the rejection message, and no temporal-logic specification.
+We found no work (searches of 07.11 and 10.11.2026) that compares training an LLM agent **with and
+without a shield active during the RL rollouts**, and the block penalty and message, by what the
 agent learns about the rules. The novelty check is repeated before the paper is submitted.
 
 With block-and-warn, the shield is part of the environment (prior-art report, Section III.1):
@@ -112,7 +118,8 @@ Secondary:
 * H1: with λ = 0, the shield-trained agent depends on the shield: its compliance without the
   shield is not better than reward-only training. Classic analogues: agents trained under an
   action mask degrade when the mask is removed ([Huang & Ontañón](https://arxiv.org/pdf/2006.14171)); in
-  ["online shielding"](https://arxiv.org/pdf/2212.01861), the agent trained without a shield did best when tested without a shield.
+  ["online shielding"](https://arxiv.org/pdf/2212.01861), the agent trained without a shield did best when tested without a shield. For an LLM
+  agent with a gate in the GRPO rollouts, [SiLR](https://arxiv.org/pdf/2609.04629) saw gate-dependent behavior with two of three rewards.
 * H2: with a moderate λ > 0, compliance without the shield is at least as good as reward-only
   training, while the number of executed violations during training is zero.
 * H3: allowed-next-call hints make learning faster (fewer steps to a given success rate).
@@ -126,8 +133,8 @@ Secondary:
   persistent state (for example, a ledger or an order database), so a violating call has an
   effect that stays until the end of the episode; we count such *harmful executed calls*
   for RQ2. E2: [τ²-bench](https://arxiv.org/pdf/2506.07982), starting with the **telecom** domain, whose user simulator had the
-  lowest error rate in the τ²-bench paper's own annotation (16% vs 40–47% for retail and
-  airline, from a secondary summary; verify in B1), then airline if time allows. Local
+  lowest error rate in the τ²-bench paper's own annotation (16% total and 6% critical, vs 40–47% total
+  and 12–13% critical for retail and airline; Table 2, verified 10.11.2026), then airline if time allows. Local
   user-simulator model.
 * **Splits.** Each environment has fixed train / validation / test task splits. Choices such
   as the best λ are made on validation; test is used only for final numbers.
@@ -495,6 +502,7 @@ These numbers are guesses until B3 measures the cost per step. GCP spot prices w
 | 09.11.2026 | GCP free-trial credits count toward the EUR 500 | Igor |
 | 09.11.2026 | Repository private now, public later with full history | Igor; guardrail in 6.5 |
 | 10.11.2026 | Bitbucket repository renamed `symbolic_edits` → `ltl_shielded_agents` | Igor |
+| 10.11.2026 | Continue after finding SiLR (arXiv 2609.04629); novelty stated as the controlled comparison of training conditions (shield on/off, penalty, message) on temporal-logic rules; SiLR and MENTOR cited | Novelty check (B1a); Igor |
 
 ## 9. Open questions for Igor
 

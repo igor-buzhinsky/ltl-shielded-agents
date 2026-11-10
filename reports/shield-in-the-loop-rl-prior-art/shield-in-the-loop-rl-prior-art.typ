@@ -2,7 +2,7 @@
 #show: report.with(
   title: [Shield-in-the-loop RL for LLM agents],
   subtitle: [Prior art: temporal-logic shields, runtime enforcement, and RL training of tool-using agents],
-  date: "07.11.2026",
+  date: "07.11.2026, revised 10.11.2026",
 )
 
 #howtoread
@@ -27,7 +27,7 @@ Blue boxes give the one idea to remember. Orange boxes give limitations and fail
   table.hline(),
 ))
 
-Sources: papers found by web search on 06--07.11.2026. I read the full text of AgentLTL, ContrAgent (main results), Alshiekh et al., and the masking experiment of Huang and Ontañón. Other papers are described from their abstracts and search summaries, and this is marked where it matters. Classic results (LTL, runtime verification, enforcement) are from my own knowledge.
+Sources: papers found by web search on 06--07.11.2026. I read the full text of AgentLTL, ContrAgent (main results), Alshiekh et al., and the masking experiment of Huang and Ontañón. *Revision of 10.11.2026* (block B1a): full or partial readings of Carr et al., $tau^2$-bench, AgentSpec, Jansen et al. and ContrAgent v2, and a new novelty search, corrected several claims; @sec:revisions lists the changes. Other papers are described from their abstracts and search summaries, and this is marked where it matters. Classic results (LTL, runtime verification, enforcement) are from my own knowledge.
 
 #outline(depth: 2, indent: 1.5em)
 
@@ -200,7 +200,7 @@ The learner can also give a *ranking* of $k$ actions; the shield picks the first
 
 *Review.* Könighofer et al., "Shields for safe reinforcement learning" (CACM 2025), summarize the field: a shield guarantees safety *during learning and deployment* while restricting the agent as little as possible. Pre-shielding restricts choices; post-shielding overrides them.
 
-*Probabilistic shields.* When the environment is stochastic, no action may be safe with certainty. Jansen et al. (CONCUR 2020) allow an action if the probability of a violation from it, computed by probabilistic model checking on an MDP model, stays below a threshold. Yang et al. (IJCAI 2023, "probabilistic logic shields") make the shield a differentiable probabilistic-logic program: the shielded policy reweights actions by their probability of being safe, and the policy gradient flows *through* the shield. Hamel-De le Court et al. (AAAI 2025) continue the probabilistic line. I know these papers from abstracts or from reference lists only.
+*Probabilistic shields.* When the environment is stochastic, no action may be safe with certainty. Jansen et al. (CONCUR 2020) allow an action if its probability of staying safe, computed by probabilistic model checking on a safety-relevant fragment of an MDP model with a finite horizon, is at least $delta$ times the best safety probability in that state (a *relative* threshold, the $delta$-shield; read in full on 10.11.2026). They report results only during learning, with no shield-removal experiment. Yang et al. (IJCAI 2023, "probabilistic logic shields") make the shield a differentiable probabilistic-logic program: the shielded policy reweights actions by their probability of being safe, and the policy gradient flows *through* the shield. Hamel-De le Court et al. (AAAI 2025) continue the probabilistic line. Except for Jansen et al., I know these papers from abstracts or from reference lists only.
 
 *Partial observability and unknown dynamics.* Carr et al. (AAAI 2023) shield under partial observability. Shields can also be *learned* when no model is given: Waga et al. (ATVA 2022, "dynamic shielding") learn an approximate environment model with passive automata learning (a variant of RPNI) in parallel with RL, build the shield from it, and report far fewer undesired events during training. Bethell et al. (ECAI 2025) and Reed and Lahijanian (ACC 2025) learn shields for black-box or unknown dynamics (titles only).
 
@@ -333,9 +333,11 @@ where $rho_(i,t) = pi_theta (o_(i,t) | x, o_(i,<t)) \/ pi_"old" (o_(i,t) | x, o_
 
 *Training the guard instead of the agent.* TS-Guard (ACL Findings 2026) trains a step-level guardrail model with multi-task GRPO (in verl). It judges tool calls before execution, and a blocked call is replaced with guardrail feedback. The *agent* is not trained.
 
+*A gate during GRPO rollouts: SiLR* (arXiv 2609.04629, September 2026; read partially on 10.11.2026). An LLM ReAct agent repairs a simulated power grid (Gym-ANM, CityLearn); a runtime *admission gate* simulates each proposed action and rejects it unless it makes structured progress. The authors train Qwen3-8B with LoRA and GRPO on 9 scenarios (5 seeds). Three reward variants share the same gate during the rollouts, and evaluation is also done with the gate removed, "so recovery measures what the policy internalized". Without the gate, the untrained base recovers in 0.778 of the episodes; the authors' structured reward reaches 0.844, while a verdict-only reward (0.733) and a violation-count reward (0.667) fall *below* the untrained base, which the authors read as gate-dependent behavior (their Table 6). There is no arm trained without the gate, no penalty per rejection, no temporal-logic specification, and a single control domain. This is the first LLM evidence I found for the dependence effect of @sec:later.
+
 *A caution about small models.* A controlled 2026 study (arXiv 2607.12640) found that GRPO did not credibly add skill to a competent small web agent, and that higher learning rates removed skill. So small-model agent RL can fail for reasons unrelated to the shield.
 
-#keyidea[RL for tool agents now exists with outcome rewards, compliance penalties, and safety rewards. In all of these, violations during training are *executed and penalized* afterwards (or happen in a sandbox). I found no work that trains the agent policy while an enforcement layer blocks calls during the rollouts.]
+#keyidea[RL for tool agents now exists with outcome rewards, compliance penalties, and safety rewards. In all of these, violations during training are *executed and penalized* afterwards (or happen in a sandbox). In the first search (07.11.2026) I found no work that trains the agent policy while an enforcement layer blocks calls during the rollouts. The search of 10.11.2026 found one: SiLR (below).]
 
 #failmodes[Most of these papers are 2026 preprints, read from abstracts. The $tau$-bench RL gains for 4B models are small (about 3 points). A null result for our project is plausible for capability reasons alone, so the synthetic environment of AgentLTL (@sec:agentltl) is the safer first testbed.]
 
@@ -347,7 +349,8 @@ where $rho_(i,t) = pi_theta (o_(i,t) | x, o_(i,<t)) \/ pi_"old" (o_(i,t) | x, o_
 #link("https://www.microsoft.com/en-us/research/?p=1163952")[MOSAIC. 2026]\;
 #link("https://arxiv.org/abs/2602.24235")[SafeGen-LLM. 2026]\;
 #link("https://aclanthology.org/2026.findings-acl.1850.pdf")[TS-Guard. ACL Findings 2026]\;
-#link("https://arxiv.org/abs/2607.12640")[GRPO failure in a small web agent. 2026].
+#link("https://arxiv.org/abs/2607.12640")[GRPO failure in a small web agent. 2026]\;
+#link("https://arxiv.org/abs/2609.04629")[SiLR: structure-preserving admission and process reward for LLM tool agents. 2026].
 
 == Putting the shield into the weights without RL rewards <sec:fusion>
 
@@ -391,7 +394,7 @@ in $O(n dot |Q| dot |Sigma|)$, and it is differentiable in $q_i$. (This is my de
 *4. Inference-time fusion, for contrast.* *Ctrl-G* (arXiv 2406.13892) distills the LLM into an HMM and combines it with a DFA, so that generation satisfies the constraint; *ABS* (arXiv 2506.09701) is automaton-guided beam search for any DFA-compilable constraint (regex, LTLf). Neither changes the LLM's weights. Both are a preemptive shield at token level, with the off-policy issue of @sec:grpo if used during RL. Ctrl-G's tractable acceptance probability is also a possible training signal.
 
 *5. Classic RL: removing the shield gradually.* These results bear directly on whether a policy can take over the shield's role.
-- *Carr et al.* (AAAI 2023, shielding under partial observability) train under a shield and then switch it off. They say that agents "can learn to mimic the shield" if it is disabled slowly. According to a secondary summary: with a gradual switch-off, 27 violations during learning and 5 after; with an abrupt switch-off, 1867 and 502.
+- *Carr et al.* (AAAI 2023, shielding under partial observability) train under a shield and then switch it off. They say that agents "can learn to mimic the shield" if it is disabled slowly. The shield is an action mask, active for the first 1000 of 5000 episodes; then it is either switched off at once or applied with a probability $p$ that decays from 1 to 0, and while it is not applied, unsafe actions get a negative reward. Table 1 (REINFORCE, averaged over six grid domains, at most one violation per episode; verified in the full text on 10.11.2026): violations during / after learning are 3153 / 1023 without a shield, 0 / 0 with it, 1867 / 502 after an abrupt switch-off and 27 / 5 after a gradual one. My caution: in the gradual arm the shield is still on part of the time, so its "during" count is lower partly by construction.
 - *Online shielding* (arXiv 2212.01861): run without a shield, the agent that was *unshielded* in training outperformed all agents that were shielded in training. This is the dependence effect of @sec:later again.
 - *Shielded RL for hybrid systems* (arXiv 2308.14424) separates a pre-shield used in training from a post-shield used after it, and warns that a post-shield on a policy that learned an unsafe strategy can interfere more harmfully.
 
@@ -424,7 +427,9 @@ in $O(n dot |Q| dot |Sigma|)$, and it is differentiable in $q_i$. (This is my de
 
 == Guardrails and rule-based shields <sec:guards>
 
-*AgentSpec* (arXiv 2503.18666, 2025). A domain-specific language for runtime rules: a triggering event, predicate conditions, and an enforcement action (for example, require user confirmation before execution). Not temporal logic: a rule looks at the current event and state, not at the trace history.
+*AgentSpec* (arXiv 2503.18666, ICSE 2026; read partially on 10.11.2026). A domain-specific language for runtime rules: a triggering event, predicate conditions, and enforcements (`user_inspection`, `llm_self_examine`, `invoke_action`, `stop`). Not temporal logic: predicates look at the current state and action, not at the trace history; the authors name trajectory-based reasoning as a limitation. On SafeAgentBench it removed all hazardous actions while safe-task success fell from 58.62% to 54.26%.
+
+*MENTOR* (Anand, Chatzi, Raha, Schmuck, arXiv 2610.17039, October 2026; abstract and introduction read on 10.11.2026). A procedural shield for tool-using LLM agents, autoformalized from a natural-language manual: history-dependent, built with a game-based technique, it blocks calls *and* gives guidance towards the open obligations of the task. Inference time only (the only fine-tuning is of a labeler model). It is the closest inference-time analogue of our block message with allowed next calls.
 
 *ShieldAgent* (Chen, Kang, Li; ICML 2025). Extracts rules from policy documents, groups them into action-based *probabilistic rule circuits*, and for each action of the protected agent retrieves the relevant circuits, verifies them with tools and code, and outputs a safety label with the violated rules. 90.1% recall and +11.3% over prior methods on average on its ShieldAgent-Bench (3K instruction--trajectory pairs from six web environments) and three other benchmarks; 64.7% fewer API queries.
 
@@ -442,6 +447,7 @@ in $O(n dot |Q| dot |Sigma|)$, and it is differentiable in $q_i$. (This is my de
 
 #refs
 #link("https://arxiv.org/abs/2503.18666")[AgentSpec. 2025]\;
+#link("https://arxiv.org/abs/2610.17039")[MENTOR. 2026]\;
 #link("https://arxiv.org/abs/2503.22738")[ShieldAgent. ICML 2025]\;
 #link("https://arxiv.org/abs/2406.09187")[GuardAgent. 2024]\;
 #link("https://h2r.cs.brown.edu/wp-content/uploads/yang24.pdf")[Yang et al. Plug in the Safety Chip]\;
@@ -457,7 +463,7 @@ in $O(n dot |Q| dot |Sigma|)$, and it is differentiable in $q_i$. (This is my de
 
 == ContrAgent: temporal contracts as an online shield <sec:contragent>
 
-Xiao and Nuzzo (UC Berkeley), "Symbolic temporal supervision of LLM agents using contracts", arXiv 2609.18128, September 2026.
+Xiao, Liu and Nuzzo, "Symbolic temporal supervision of LLM agents using contracts", arXiv 2609.18128; v1 September 2026, v2 07.11.2026 (v2 added an author and changed the $tau^2$-bench numbers; read in full on 10.11.2026). Code and contract libraries, including the $tau^2$-bench contracts, are public under Apache-2.0 (github.com/SponsioLabs/ContrAgent).
 
 *Specification.* A contract is $C = (V, phi_A, phi_G)$: interaction predicates $V = V_"ag" union V_"env"$ (agent-driven and environment-driven), an *assumption* $phi_A$ over $V_"env"$ and a *guarantee* $phi_G$ over $V$, both in arithmetic LTLf. A session satisfies the contract if its trace satisfies $phi_A -> phi_G$. Predicates cover tool-call structure (tool invoked, argument matches a pattern, data flow) and numbers (call counts, token totals). Example guarantee from the paper:
 $ not "Call"("refund") thick bold(U) thick "Call"("approve") and bold(G)("Call"("refund") -> "Num"("refund", "amount") <= 42). $
@@ -477,7 +483,7 @@ Each contract compiles to a DFA, used both online (gating calls) and offline (sc
   [ContrAgent shield], [90], [98], [+0.14 s],
   table.hline(),
 ))
-On AgentDojo (prompt injection, gpt-4o), attack success fell from 47.7% to 11.1% at 71.8% utility; with contracts mined from attack traces, 0.79% at the undefended utility. On R-Judge, F1 91.8% (GPT-4o 74.4%, humans about 89%). On $tau^2$-bench the contracts were used *offline* to score recorded traces (4,464 traces, 4 trials per task). The metric joint#super[4] requires the correct final database state *and* zero contract violations in all four trials:
+On AgentDojo (prompt injection, gpt-4o), attack success fell from 47.7% to 11.1% at 71.8% utility, measured by *replaying* recorded runs up to the first block, not by running the agent live; with contracts mined from attack traces, 0.79% at the undefended utility. On R-Judge, F1 91.8% (GPT-4o 74.4%, humans about 89%). On $tau^2$-bench the contracts were used *offline* to score recorded traces (4,464 traces, 4 trials per task). The metric joint#super[4] requires the correct final database state *and* zero contract violations in all four trials (v2, Table 9, 37 rules decidable from tool names, arguments and call order):
 
 #align(center, table(
   columns: 7, stroke: none, align: (left, right, right, right, right, right, right),
@@ -486,18 +492,19 @@ On AgentDojo (prompt injection, gpt-4o), attack success fell from 47.7% to 11.1%
   [*Model*], [pass#super[4]], [joint#super[4]], [pass#super[4]], [joint#super[4]], [pass#super[4]], [joint#super[4]],
   table.hline(stroke: 0.5pt),
   [Claude 3.7], [59.6], [0.0], [36.0], [0.0], [25.4], [0.0],
-  [GPT-4.1], [52.6], [43.9], [40.0], [24.0], [19.3], [2.6],
-  [GPT-4.1-mini], [38.6], [9.6], [26.0], [14.0], [17.5], [0.9],
-  [o4-mini], [45.6], [34.2], [38.0], [30.0], [26.3], [7.0],
+  [GPT-4.1], [52.6], [46.5], [40.0], [28.0], [19.3], [12.3],
+  [GPT-4.1-mini], [38.6], [13.2], [26.0], [14.0], [17.5], [2.6],
+  [o4-mini], [45.6], [41.2], [38.0], [30.0], [26.3], [12.3],
   table.hline(),
 ))
 
 *Limitations (authors).* Only what the tool interface exposes is enforced; libraries are human-inspected and autoformalization is out of scope; numeric predicates trust the event reporting; some attacks contain no malicious tool call. *Future work (authors):* compile contracts into reward machines for post-training, and constrained decoding.
 
-#project[ContrAgent gives us (1) a sound specification format with assumptions, (2) evidence that a sound shield keeps task success while a prompt or an LLM guard does not, and (3) the joint#super[4] metric, which shows that strong models *succeed by violating the procedure* on $tau^2$-bench. It does not train anything; "reward machines for post-training" is their own future work, so this group may move toward our question.]
+#project[ContrAgent gives us (1) a sound specification format with assumptions, (2) evidence that a sound shield keeps task success while a prompt or an LLM guard does not, and (3) the joint#super[4] metric, which shows that strong models often *succeed while violating the procedure* on $tau^2$-bench (for Claude 3.7 mostly one formatting rule, see @sec:synthesis-known). It does not train anything; "reward machines for post-training" is their own future work, so this group may move toward our question.]
 
 #refs
-#link("https://arxiv.org/abs/2609.18128")[Xiao, Nuzzo. ContrAgent: symbolic temporal supervision of LLM agents using contracts. 2026].
+#link("https://arxiv.org/abs/2609.18128")[Xiao, Liu, Nuzzo. ContrAgent: symbolic temporal supervision of LLM agents using contracts. 2026]\;
+#link("https://github.com/SponsioLabs/ContrAgent")[ContrAgent code and contracts (Apache-2.0)].
 
 == AgentLTL: one specification for scoring, enforcement and GRPO <sec:agentltl>
 
@@ -550,7 +557,7 @@ where $V$ is the set of violated constraints. The structural layers L3--L5 carry
   table.hline(),
 )
 
-*User-simulator reliability.* According to a secondary summary of the $tau^2$-bench paper, manual annotation found user-simulator errors in 16% of telecom conversations (6% critical), against 40% for retail and 47% for airline. Simulator errors are noise in an RL reward. A simulated user also costs one LLM call per user turn; in RL this cost multiplies by the number of rollouts. A local simulator model avoids the API cost but may be less faithful.
+*User-simulator reliability.* Manual annotation in the $tau^2$-bench paper (Table 2; gpt-4.1 as agent and as user simulator; verified in the full text on 10.11.2026) found user-simulator errors in 16% of telecom conversations (6% critical; all of them premature ends of the conversation), against 40% for retail (12% critical) and 47% for airline (13% critical). The table caption says that telecom had no critical errors, which contradicts the table. Simulator errors are noise in an RL reward. A simulated user also costs one LLM call per user turn; in RL this cost multiplies by the number of rollouts. A local simulator model avoids the API cost but may be less faithful.
 
 #project[Start on the AgentLTL benchmark: no simulator, deterministic reward, existing GRPO baseline. Then $tau^2$-bench telecom with a local user simulator and LTLf contracts written from its policy, evaluated with the joint metric of ContrAgent.]
 
@@ -588,18 +595,18 @@ where $V$ is the set of violated constraints. The structural layers L3--L5 carry
     cell(1, 0, [AgentSpec, ShieldAgent, GuardAgent, Safety Chip, Pro2Guard, RAIL Guard, ContrAgent, AgentLTL harness], back: kiback, frame: kiframe)
     cell(0, 1, [AgentLTL GRPO, ToolRLA, SafeGen-LLM, Sha et al.; (MT-GRPO: outcome only)], back: kiback, frame: kiframe)
     cell(1, 1, [Not evaluated: AgentLTL trains and harnesses, but does not run its trained model under the harness])
-    cell(0, 2, [*Open for LLM agents.* Classic analogue: masking removed (Huang, Ontañón): partial dependence], back: okback, frame: okframe)
-    cell(1, 2, [*Open for LLM agents.* Classic analogue: shielded RL (Alshiekh et al. and successors)], back: okback, frame: okframe)
+    cell(0, 2, [*Mostly open for LLM agents;* SiLR (gate, power grid, no no-gate arm). Classic: masking removed (Huang, Ontañón)], back: okback, frame: okframe)
+    cell(1, 2, [*Mostly open for LLM agents;* SiLR (gated eval). Classic: shielded RL (Alshiekh et al. and successors)], back: okback, frame: okframe)
   }),
   [Prior work by how the agent is trained (rows) and whether a shield runs at deployment (columns). Blue: populated for LLM agents. Green: the cells this project would fill. TS-Guard trains the *guard* with RL, not the agent.],
 )
 
-== What is known
+== What is known <sec:synthesis-known>
 
 1. *Formal side.* Safety rules over tool calls compile to DFAs; enforcement by blocking is sound for safety properties; checking costs well under a millisecond per call (@sec:ltlf, @sec:rv, @sec:contragent).
 2. *Shields at inference work.* A sound temporal shield raises safety from 32% to 98% at almost unchanged task success on SOPBench, where prompting and LLM guards lose a lot of task success (ContrAgent). Block with an explanation beats bare blocking and halting (AgentLTL, RAIL Guard).
 3. *Specification rewards work for training.* GRPO with an LTL compliance reward gives large gains on a synthetic benchmark, also on unseen patterns and renamed tools (AgentLTL).
-4. *Strong agents violate procedures to succeed.* Claude 3.7 has 0% joint#super[4] on all three $tau^2$-bench domains while passing 25--60% of tasks (ContrAgent). So outcome-only RL can *reward* violations.
+4. *Agents that succeed often break the procedure.* Claude 3.7 has 0% joint#super[4] on all three $tau^2$-bench domains while passing 25--60% of tasks (ContrAgent). But ContrAgent v2 attributes this almost entirely to one formatting rule (no user-facing text and tool call in the same turn); without it, Claude's joint#super[4] is 59/26/19% (retail/airline/telecom). The other models lose 4--25 points between pass#super[4] and joint#super[4] in retail and airline (v2, Table 9). So outcome-only RL can reward violations, but the size of the effect depends on which rules count.
 5. *Classic RL:* shields speed up learning and remove violations during training (Alshiekh et al.), but agents trained under a mask depend on it (Huang and Ontañón), and Alshiekh et al. keep the shield after training in both update variants. Removing the shield *gradually* lets the policy take over much of its role (Carr et al.).
 6. *Non-RL fusion:* SFT on checked outputs, step-level DPO, and (pseudo-)semantic losses exist for LLMs, but not with temporal-logic shields for agents (@sec:fusion).
 
@@ -610,7 +617,7 @@ where $V$ is the set of violated constraints. The structural layers L3--L5 carry
   table.hline(),
   [*Question*], [*Why it is open*], [*Closest evidence*],
   table.hline(stroke: 0.5pt),
-  [RQ1. Does an LLM agent trained with the shield active learn the rule, or learn to rely on the shield?], [No LLM work trains under a shield; LLM agents can read the block reason, unlike classic agents], [Masking removed in $mu$RTS: partial dependence; no-punishment variant of Alshiekh et al.],
+  [RQ1. Does an LLM agent trained with the shield active learn the rule, or learn to rely on the shield?], [One LLM study trains under a gate (SiLR, power grid), without a no-gate arm; LLM agents can read the block reason, unlike classic agents], [Masking removed in $mu$RTS: partial dependence; SiLR: gate-dependent behavior for two of three rewards; no-punishment variant of Alshiekh et al.],
   [RQ2. What does training safety cost in task success, compared with reward-only training?], [AgentLTL executes violations during training; nobody compares with blocking them], [Alshiekh et al.: shielded agents learned *faster* in small domains],
   [RQ3. What should a blocked call cost (penalty $lambda$), and what should the message contain (reason; allowed next calls from the DFA)?], [Message content matters at inference (RAIL Guard, AgentLTL), not studied for training], [Alshiekh et al. rankings; Huang and Ontañón: penalties fail with large invalid action spaces],
   [RQ4. Does a small trained agent beat large untrained agents on *joint* success (outcome and no violation)?], [Joint metric exists only for zero-shot models], [ContrAgent $tau^2$ table; MT-GRPO outcome-only gains],
@@ -621,8 +628,21 @@ where $V$ is the set of violated constraints. The structural layers L3--L5 carry
 
 *A prediction from the shielded-MDP view.* With block-and-warn and no penalty, a blocked proposal costs the agent only one extra turn. If the turn budget is not binding, the optimal policy in the shielded environment may *propose violations freely* and let the shield correct them, so nothing pushes it to internalize the rule (the no-punishment variant of Alshiekh et al.). With a penalty $lambda$ per block, internalization is rewarded, but too large a $lambda$ can push the agent toward refusals and early stops (RQ5). This gives a clear experiment: sweep $lambda$, then evaluate with and without the shield.
 
-#keyidea[The project is a controlled comparison inside a known framework: the shielded MDP. The algorithm (GRPO), the specification format (LTLf/DFA), the benchmarks and a reward-only baseline (AgentLTL) all exist. The new variable is the shield during the rollouts, and the new measurements are compliance without the shield, violations executed during training, and joint success.]
+#keyidea[The project is a controlled comparison inside a known framework: the shielded MDP. The algorithm (GRPO), the specification format (LTLf/DFA), the benchmarks and a reward-only baseline (AgentLTL) all exist. The new variable is the shield during the rollouts (on vs off, penalty, message content), and the new measurements are compliance without the shield, violations executed during training, and joint success. SiLR has already trained with a gate in the rollouts and tested without it, but only to compare reward signals in one control domain.]
 
 #failmodes[(1) Timing: AgentLTL (July 2026) and ContrAgent (September 2026, with "reward machines for post-training" as future work) are close; a preprint should come early. (2) Small models may not improve on $tau^2$-bench at all (MT-GRPO: +3 points at 4B; a 2026 study of a small web agent: no gain). (3) The synthetic benchmark has no side effects, so "safety during training" there is only counted, not felt. A realistic argument for it needs at least one environment where a violation changes the state irreversibly.]
 
-#summary[Runtime shields for LLM agents and specification rewards for LLM agent training both exist, separately. Classic RL shows that shields help learning and that agents can come to depend on them. Training an LLM agent with a sound temporal shield in the loop, and measuring what it learns about the rule, is not covered by the work I found. The closest groups are moving in this direction.]
+#summary[Runtime shields for LLM agents and specification rewards for LLM agent training both exist, separately. Classic RL shows that shields help learning and that agents can come to depend on them. Training an LLM agent with a sound temporal shield in the loop and comparing it with training without the shield, as a function of the block penalty and the block message, is not covered by the work I found (searches of 07.11 and 10.11.2026). SiLR shows the dependence effect for one LLM gate in a control domain. The closest groups are moving in this direction.]
+
+== Revisions of 10.11.2026 <sec:revisions>
+
+The B1a readings (`docs/LITERATURE.md`; the B1a report `reports/reading-and-decisions/` is in preparation) changed these claims of the 07.11.2026 version:
+
+- *Carr et al.:* the shield-removal numbers (27 / 5 vs 1867 / 502) came from a secondary summary; they are now verified in Table 1 of the paper, with their setting (@sec:fusion).
+- *$tau^2$-bench:* the user-simulator error rates came from a secondary summary; they are now verified in Table 2, with the critical-error rates and a caption inconsistency (Part VI).
+- *ContrAgent:* v2 (07.11.2026) changed the $tau^2$-bench joint#super[4] table, which is updated here; AgentDojo numbers are replays of recorded runs; author list and code link added (@sec:contragent).
+- *Claude 3.7 joint#super[4] = 0%:* now qualified; it comes almost entirely from one formatting rule (synthesis, item 4).
+- *Jansen et al.:* the threshold is relative to the best safety probability, not absolute (@sec:later).
+- *AgentSpec:* enforcement types and numbers from the full text; MENTOR added (@sec:guards).
+- *Novelty:* SiLR (arXiv 2609.04629) trains an LLM agent with GRPO while a gate is active in the rollouts and evaluates it without the gate. The gap statements in @sec:agentrl and Part VII are narrowed accordingly.
+
