@@ -9,7 +9,7 @@ updates the **Status** section before it ends. The prior-art review that this pl
 | Block | State | Notes |
 |---|---|---|
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
-| B1. Foundations | in progress | B1a done, waiting for Igor's review: report `reports/reading-and-decisions/` (readings, novelty, licenses, TRL 1.17.1 + Qwen3 decision). B1b next, after the review |
+| B1. Foundations | in progress | B1a done, report `reports/reading-and-decisions/` approved by Igor (10.11.2026). B1b next |
 | B2. Training pipeline on the laptop | not started | |
 | B3. Cloud stage setup | not started | Cloud gate (see "Laptop stage and cloud stage") |
 | B4. Main experiments, synthetic environment | not started | |
@@ -517,6 +517,7 @@ These numbers are guesses until B3 measures the cost per step. GCP spot prices w
 | 10.11.2026 | Continue after finding SiLR (arXiv 2609.04629); novelty stated as the controlled comparison of training conditions (shield on/off, penalty, message) on temporal-logic rules; SiLR and MENTOR cited | Novelty check (B1a); Igor |
 | 10.11.2026 | TRL, pinned to `trl==1.17.1`; no verl | TRL source check, B1a report Part IV |
 | 10.11.2026 | Qwen3 family, thinking off by default (to be checked in B1b); Qwen3.5-2B as fallback | B1a report Part V |
+| 10.11.2026 | B1a report approved; B1b may start | Igor |
 | 10.11.2026 | E1: own generator with persistent-state tools, AgentLTL constraint patterns as templates; S3 only in restricted form | B1a report Parts I, III |
 
 ## 9. Open questions for Igor
