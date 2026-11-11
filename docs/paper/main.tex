@@ -109,7 +109,7 @@ with RL.
 \paragraph{Contributions.} \todo{revise after experiments; planned:}
 \begin{enumerate}
   \item We show that a shield that blocks a call and returns a message is just part of the
-        environment, so standard GRPO can be used unchanged (Section~\todo{ref}); the
+        environment, so standard GRPO can be used unchanged (Section~\ref{sec:problem}); the
         multi-turn GRPO implementation of TRL (v1.17.1) already builds rollouts this way.
   \item A controlled study of training conditions (no shield, compliance reward, shield with
         penalty $\lambda \in \{\ldots\}$, shield with allowed-call hints, shield annealing) on a
@@ -195,10 +195,77 @@ $\tau^2$-bench traces with temporal contracts; we use such checks during trainin
 evaluate trained agents with and without the shield.
 
 % =====================================================================
+\section{Problem formulation}
+\label{sec:problem}
+
+\paragraph{Agent, tools and episodes.} A task $x$ gives the agent a prompt (instructions,
+rules in natural language, the user's request) and a set of tools. In each turn the agent, a
+language model with policy $\pi_\theta$, writes text and zero or more tool calls; each call
+$e = (f, \mathit{args})$ names a tool $f$ and its arguments. The environment runs the call
+and returns a tool message. The episode ends when the agent writes a turn without a tool call,
+or at a limit on turns or tokens. Tools may change a persistent state $s$ (for example an
+order database). At the end, a task-specific check $\mathit{succ}(x, s_T) \in \{0,1\}$ tests
+the final state.
+
+\paragraph{Traces and specifications.} The \emph{trace} of an episode is the sequence
+$e_1 e_2 \ldots e_n$ of tool calls that were executed. Atoms are tests on one call, such as
+``the call is \texttt{refund\_order} with \texttt{order\_id}$=$O7''. A specification has two
+parts. The \emph{step part} is a set of past-time LTL formulas $\psi_1, \ldots, \psi_k$ over
+these atoms (operators $\mathsf{Y}$, $\mathsf{O}$, $\mathsf{H}$, $\mathsf{S}$); the safety
+property is $\mathsf{G}\,\psi_j$: every $\psi_j$ must hold at every position of the trace.
+Rules such as ``verify the customer before any refund'' ($\mathit{refund} \to \mathsf{Y}\,\mathsf{O}\,\mathit{verify}$),
+``at most one message'' and ``no change after the final message'' are of this kind. The
+\emph{end part} is a set of past-time formulas $\xi_1, \ldots, \xi_m$ that must hold at the last
+position only, for liveness requirements on finite traces such as ``every refund is followed by
+a message'' ($\neg(\neg\mathit{message}\;\mathsf{S}\;\mathit{refund})$). We say that a call
+$e$ \emph{violates} $\psi_j$ after the trace $e_1 \ldots e_{i}$ if $\psi_j$ is false at position
+$i+1$ of $e_1 \ldots e_i e$. Past-time formulas are monitored with the standard
+dynamic-programming algorithm~\citep{havelund2002synthesizing}, which keeps one bit per
+subformula and updates them once per call, so the check ``would $e$ violate?'' costs one update
+without committing it.
+
+\paragraph{Shield and shielded environment.} A \emph{shield} sits between the agent and the
+tools. For a proposed call $e$, it checks whether $e$ violates some step formula. If not, the
+call runs and is appended to the trace. If it does, the call is \emph{blocked}: it does not run,
+the trace and the monitor state stay unchanged, and the agent receives a \emph{block message}
+in place of the tool result. Because the state is unchanged, the same call issued again is
+blocked again, so every executed trace satisfies $\mathsf{G}\,\psi_j$ for all $j$. (The
+AgentLTL harness, in contrast, lets a re-issued call through~\citep{elkoussy2026agentltl}.) We
+use two message types: the \emph{reason} (the ids and texts of the violated rules), and the reason plus
+the \emph{allowed next calls}, i.e.\ the candidate calls that would not be blocked in the
+current monitor state. The end part is never enforced.
+
+With this design, the shield is part of the environment. The shielded environment is an
+ordinary multi-turn environment: the blocked call stays in the conversation as text that the
+policy generated, and the block message is a tool message that the policy did not generate.
+In GRPO~\citep{shao2024deepseekmath} with multi-turn tool use, generated tokens are trained and
+inserted tokens are masked, so the blocked call is trained and the block message is not, and
+every trained token is sampled from the current policy. No change to the RL algorithm is
+needed. We checked that TRL v1.17.1 builds rollouts this way when the shield is
+implemented inside the environment's tool methods.
+
+\paragraph{Metrics.} For one episode with the shield in mode $m \in \{\text{off}, \text{on}\}$:
+\begin{itemize}
+  \item \emph{Success}: $\mathit{succ}(x, s_T)$; the final state must equal the requested one
+        (all requested changes done, no other change).
+  \item \emph{Compliance}: no executed call violated a step formula, and every end formula holds
+        on the executed trace. With the shield on, compliance depends only on the end part.
+  \item \emph{Joint success}: success and compliance.
+  \item \emph{Executed violations}: the number of executed calls that violate a step formula
+        (possible only with the shield off). A \emph{harmful} executed violation is one by a tool
+        that changes the persistent state and that did change it, so its effect stays until the
+        end of the episode.
+  \item \emph{Blocks}: the number of calls the shield blocked.
+  \item \emph{Early stop}: the agent ended the episode with its own final message (not at a
+        limit) without solving the task. This includes refusals; it is our measure of vacuous
+        compliance.
+\end{itemize}
+Rates are reported with 95\% Wilson intervals over tasks. During training, we also count the
+executed violations and harmful executed violations summed over all training rollouts, which
+is the cost that a shield in the loop is meant to remove.
+
+% =====================================================================
 % Sections to be written later (docs/PLAN.md, "Paper revision steps"):
-% 3. Problem formulation: traces, LTLf/past-LTL safety specs, shield as enforcement monitor,
-%    shielded environment, metrics (success, compliance with/without shield, joint success,
-%    executed violations, blocks, refusals).                                  -> block B1
 % 4. Method: training conditions A0--A5, token masks, penalty and hints; non-RL baselines S1--S3;
 %    implementation (TRL, LoRA, vLLM).                                         -> blocks B2, B5
 % 5. Experimental setup: environments E1 and E2, models, budgets, seeds, statistics. -> B4, B6
