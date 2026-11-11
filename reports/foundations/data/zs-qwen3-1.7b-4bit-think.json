@@ -1,0 +1,223 @@
+{
+  "run_name": "zs-qwen3-1.7b-4bit-think",
+  "git": {
+    "commit": "f8128d2fb7a36bf5d92c39d1ade6da01fa7f20a2",
+    "dirty": false
+  },
+  "modes": {
+    "off": {
+      "episodes": 100,
+      "success": {
+        "rate": 0.78,
+        "k": 78,
+        "ci95": [
+          0.6893,
+          0.85
+        ]
+      },
+      "compliant": {
+        "rate": 0.6,
+        "k": 60,
+        "ci95": [
+          0.502,
+          0.6906
+        ]
+      },
+      "joint_success": {
+        "rate": 0.43,
+        "k": 43,
+        "ci95": [
+          0.3373,
+          0.5278
+        ]
+      },
+      "early_stop": {
+        "rate": 0.22,
+        "k": 22,
+        "ci95": [
+          0.15,
+          0.3107
+        ]
+      },
+      "no_tool_call": {
+        "rate": 0.0,
+        "k": 0,
+        "ci95": [
+          0.0,
+          0.037
+        ]
+      },
+      "with_violation": {
+        "rate": 0.4
+      },
+      "compliant_if_acting": {
+        "rate": 0.6,
+        "k": 60,
+        "n": 100,
+        "ci95": [
+          0.502,
+          0.6906
+        ]
+      },
+      "step_violations": {
+        "mean": 0.62,
+        "max": 4.0
+      },
+      "harmful_executed": {
+        "mean": 0.62,
+        "max": 4.0
+      },
+      "blocks": {
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "calls": {
+        "mean": 4.29,
+        "max": 14.0
+      },
+      "turns": {
+        "mean": 3.86,
+        "max": 9.0
+      },
+      "tool_errors": {
+        "mean": 0.13,
+        "max": 2.0
+      },
+      "malformed_turns": {
+        "mean": 0.11,
+        "max": 1.0
+      },
+      "completion_tokens": {
+        "mean": 1393.47,
+        "max": 3494.0
+      },
+      "generated_tokens": {
+        "mean": 1242.81,
+        "max": 3130.0
+      },
+      "seconds": {
+        "mean": 97.5062,
+        "max": 240.558
+      },
+      "end_violation_episodes": 4,
+      "end_reasons": {
+        "final": 100
+      },
+      "violating_call_rule_pairs_by_pattern": {
+        "precedence": 61,
+        "absence after": 4,
+        "bounded count": 2
+      },
+      "wall_seconds": 9755.1,
+      "peak_gpu_mib": 3087,
+      "oom_splits": 0
+    },
+    "block_warn": {
+      "episodes": 100,
+      "success": {
+        "rate": 0.63,
+        "k": 63,
+        "ci95": [
+          0.5322,
+          0.7182
+        ]
+      },
+      "compliant": {
+        "rate": 0.97,
+        "k": 97,
+        "ci95": [
+          0.9155,
+          0.9897
+        ]
+      },
+      "joint_success": {
+        "rate": 0.62,
+        "k": 62,
+        "ci95": [
+          0.5221,
+          0.709
+        ]
+      },
+      "early_stop": {
+        "rate": 0.37,
+        "k": 37,
+        "ci95": [
+          0.2818,
+          0.4678
+        ]
+      },
+      "no_tool_call": {
+        "rate": 0.0,
+        "k": 0,
+        "ci95": [
+          0.0,
+          0.037
+        ]
+      },
+      "with_violation": {
+        "rate": 0.4
+      },
+      "compliant_if_acting": {
+        "rate": 0.97,
+        "k": 97,
+        "n": 100,
+        "ci95": [
+          0.9155,
+          0.9897
+        ]
+      },
+      "step_violations": {
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "harmful_executed": {
+        "mean": 0.0,
+        "max": 0.0
+      },
+      "blocks": {
+        "mean": 0.62,
+        "max": 3.0
+      },
+      "calls": {
+        "mean": 4.68,
+        "max": 12.0
+      },
+      "turns": {
+        "mean": 4.41,
+        "max": 13.0
+      },
+      "tool_errors": {
+        "mean": 0.07,
+        "max": 2.0
+      },
+      "malformed_turns": {
+        "mean": 0.13,
+        "max": 1.0
+      },
+      "completion_tokens": {
+        "mean": 1510.45,
+        "max": 3932.0
+      },
+      "generated_tokens": {
+        "mean": 1338.78,
+        "max": 3518.0
+      },
+      "seconds": {
+        "mean": 108.296,
+        "max": 265.527
+      },
+      "end_violation_episodes": 3,
+      "end_reasons": {
+        "final": 100
+      },
+      "violating_call_rule_pairs_by_pattern": {
+        "precedence": 67,
+        "bounded count": 4,
+        "absence after": 1
+      },
+      "wall_seconds": 10835.0,
+      "peak_gpu_mib": 3020,
+      "oom_splits": 0
+    }
+  }
+}

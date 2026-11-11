@@ -1,0 +1,46 @@
+{
+  "git": {
+    "commit": "f8128d2fb7a36bf5d92c39d1ade6da01fa7f20a2",
+    "dirty": false
+  },
+  "args": {
+    "out": "runs/grpo-smoke-nothink-fp32",
+    "num_generations": "4",
+    "max_completion_length": "1024",
+    "seed": "0",
+    "thinking": "False",
+    "dtype": "float32"
+  },
+  "seconds": 19.84444439700019,
+  "peak_mib": 3463.86279296875,
+  "init_mib": 2312.2509765625,
+  "log": {
+    "loss": 0.0,
+    "grad_norm": 0.0,
+    "learning_rate": 1e-05,
+    "num_tokens": 4226.0,
+    "completions/mean_length": 36.5,
+    "completions/min_length": 23.0,
+    "completions/max_length": 52.0,
+    "completions/clipped_ratio": 0.0,
+    "completions/mean_terminated_length": 36.5,
+    "completions/min_terminated_length": 23.0,
+    "completions/max_terminated_length": 52.0,
+    "tools/call_frequency": 0.0,
+    "tools/failure_frequency": 0.0,
+    "rewards/joint_reward/mean": 0.0,
+    "rewards/joint_reward/std": 0.0,
+    "reward": 0.0,
+    "reward_std": 0.0,
+    "frac_reward_zero_std": 1.0,
+    "entropy": 0.5272069573402405,
+    "clip_ratio/low_mean": 0.0,
+    "clip_ratio/high_mean": 0.0,
+    "clip_ratio/region_mean": 0.0,
+    "clip_ratio/low_min": 0.0,
+    "clip_ratio/high_max": 0.0,
+    "step_time": 18.500662205995468,
+    "epoch": 0.5,
+    "step": 1
+  }
+}

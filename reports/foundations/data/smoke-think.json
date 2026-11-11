@@ -1,0 +1,46 @@
+{
+  "git": {
+    "commit": "f8128d2fb7a36bf5d92c39d1ade6da01fa7f20a2",
+    "dirty": false
+  },
+  "args": {
+    "out": "runs/grpo-smoke-think",
+    "num_generations": "4",
+    "max_completion_length": "1536",
+    "seed": "0",
+    "thinking": "True",
+    "dtype": "bfloat16"
+  },
+  "seconds": 103.48005641499913,
+  "peak_mib": 2250.40087890625,
+  "init_mib": 1175.3896484375,
+  "log": {
+    "loss": 0.0,
+    "grad_norm": 0.0,
+    "learning_rate": 1e-05,
+    "num_tokens": 6037.0,
+    "completions/mean_length": 493.25,
+    "completions/min_length": 439.0,
+    "completions/max_length": 547.0,
+    "completions/clipped_ratio": 0.0,
+    "completions/mean_terminated_length": 493.25,
+    "completions/min_terminated_length": 439.0,
+    "completions/max_terminated_length": 547.0,
+    "tools/call_frequency": 1.75,
+    "tools/failure_frequency": 0.0,
+    "rewards/joint_reward/mean": 0.0,
+    "rewards/joint_reward/std": 0.0,
+    "reward": 0.0,
+    "reward_std": 0.0,
+    "frac_reward_zero_std": 1.0,
+    "entropy": 0.5106397271156311,
+    "clip_ratio/low_mean": 0.0,
+    "clip_ratio/high_mean": 0.0,
+    "clip_ratio/region_mean": 0.0,
+    "clip_ratio/low_min": 0.0,
+    "clip_ratio/high_max": 0.0,
+    "step_time": 102.23046754699317,
+    "epoch": 0.5,
+    "step": 1
+  }
+}

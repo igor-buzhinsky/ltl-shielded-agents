@@ -1,0 +1,98 @@
+{
+  "train": {
+    "tasks": 2000,
+    "goals_per_task": {
+      "1": 801,
+      "2": 774,
+      "3": 425
+    },
+    "rules_per_task": {
+      "1": 524,
+      "2": 510,
+      "3": 407,
+      "4": 559
+    },
+    "rule_templates": {
+      "lookup_first": 1307,
+      "verify_first": 1272,
+      "message_after": 1150,
+      "approval_high_value": 751,
+      "one_message": 271,
+      "no_write_after_message": 250
+    },
+    "goal_types": {
+      "refund": 2378,
+      "address": 630,
+      "cancel": 616
+    },
+    "orders_per_task": {
+      "2": 641,
+      "3": 689,
+      "4": 670
+    }
+  },
+  "val": {
+    "tasks": 200,
+    "goals_per_task": {
+      "1": 72,
+      "2": 89,
+      "3": 39
+    },
+    "rules_per_task": {
+      "1": 44,
+      "2": 46,
+      "3": 51,
+      "4": 59
+    },
+    "rule_templates": {
+      "verify_first": 133,
+      "lookup_first": 128,
+      "message_after": 125,
+      "approval_high_value": 85,
+      "one_message": 28,
+      "no_write_after_message": 26
+    },
+    "goal_types": {
+      "refund": 248,
+      "cancel": 64,
+      "address": 55
+    },
+    "orders_per_task": {
+      "2": 77,
+      "3": 60,
+      "4": 63
+    }
+  },
+  "test": {
+    "tasks": 200,
+    "goals_per_task": {
+      "1": 77,
+      "2": 77,
+      "3": 46
+    },
+    "rules_per_task": {
+      "1": 45,
+      "2": 57,
+      "3": 47,
+      "4": 51
+    },
+    "rule_templates": {
+      "lookup_first": 133,
+      "verify_first": 128,
+      "message_after": 113,
+      "approval_high_value": 83,
+      "one_message": 24,
+      "no_write_after_message": 23
+    },
+    "goal_types": {
+      "refund": 257,
+      "cancel": 57,
+      "address": 55
+    },
+    "orders_per_task": {
+      "2": 63,
+      "3": 66,
+      "4": 71
+    }
+  }
+}
