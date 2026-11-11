@@ -2,11 +2,11 @@
 
 For each shield mode, the script runs the model on the same tasks of one split and writes:
 
-* ``<run>/config.json``: the full configuration, git commit and dirty flag, library versions;
-* ``<run>/episodes_<mode>.jsonl``: one record per episode (scores, loop statistics, messages);
-* ``<run>/summary.json``: per-mode means with 95% Wilson intervals for rates.
+* `<run>/config.json`: the full configuration, git commit and dirty flag, library versions;
+* `<run>/episodes_<mode>.jsonl`: one record per episode (scores, loop statistics, messages);
+* `<run>/summary.json`: per-mode means with 95% Wilson intervals for rates.
 
-Run ``poetry run lsa-eval --help`` for the options.
+Run `poetry run lsa-eval --help` for the options.
 """
 
 from __future__ import annotations
@@ -36,17 +36,16 @@ from ltl_shielded_agents.rollout import RolloutConfig, RolloutRunner
 class EvalConfig:
     """Settings of one evaluation run.
 
-    Attributes:
-        run_name: Name of the run folder under ``runs/``.
-        model: Hugging Face model id.
-        quant4: Load the model in 4-bit (bitsandbytes NF4, bf16 compute).
-        split: Task split.
-        n_tasks: Number of tasks (the first ones of the split).
-        modes: Shield modes to run, each on the same tasks.
-        rules_in_prompt: List the task's rules in the system prompt.
-        batch_size: Episodes generated together.
-        seed: Random seed (set again before each mode).
-        rollout: Generation settings.
+    :ivar run_name: Name of the run folder under `runs/`.
+    :ivar model: Hugging Face model id.
+    :ivar quant4: Load the model in 4-bit (bitsandbytes NF4, bf16 compute).
+    :ivar split: Task split.
+    :ivar n_tasks: Number of tasks (the first ones of the split).
+    :ivar modes: Shield modes to run, each on the same tasks.
+    :ivar rules_in_prompt: List the task's rules in the system prompt.
+    :ivar batch_size: Episodes generated together.
+    :ivar seed: Random seed (set again before each mode).
+    :ivar rollout: Generation settings.
     """
 
     run_name: str = "eval-debug"
@@ -73,13 +72,10 @@ def git_state() -> dict[str, Any]:
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     """95% Wilson score interval for a binomial proportion.
 
-    Args:
-        k: Successes.
-        n: Trials.
-        z: Normal quantile.
-
-    Returns:
-        Lower and upper bound (0, 0 if n is 0).
+    :param k: Successes.
+    :param n: Trials.
+    :param z: Normal quantile.
+    :returns: Lower and upper bound (0, 0 if n is 0).
     """
     if n == 0:
         return (0.0, 0.0)
@@ -217,18 +213,13 @@ def run_batch(
     the failed batch are restarted from scratch with fresh environments, so the records are
     still those of complete, independent episodes (only the random draws differ).
 
-    Args:
-        runner: The rollout runner.
-        batch: Tasks of this batch.
-        mode: Shield mode.
-        rules_in_prompt: Whether the rules are in the prompt.
-        oom: Counter of splits, updated in place.
-
-    Returns:
-        One record per task, in order.
-
-    Raises:
-        torch.OutOfMemoryError: If a single episode does not fit.
+    :param runner: The rollout runner.
+    :param batch: Tasks of this batch.
+    :param mode: Shield mode.
+    :param rules_in_prompt: Whether the rules are in the prompt.
+    :param oom: Counter of splits, updated in place.
+    :returns: One record per task, in order.
+    :raises torch.OutOfMemoryError: If a single episode does not fit.
     """
     envs = [E1Environment(shield_mode=mode) for _ in batch]
     for env, task in zip(envs, batch, strict=True):
@@ -253,12 +244,9 @@ def run_batch(
 def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
     """Runs the evaluation and writes the run folder.
 
-    Args:
-        config: The configuration.
-        out_root: Parent folder of run folders.
-
-    Returns:
-        The summary.
+    :param config: The configuration.
+    :param out_root: Parent folder of run folders.
+    :returns: The summary.
     """
     out_dir = out_root / config.run_name
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -310,11 +298,8 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
 def parse_args(argv: list[str] | None = None) -> EvalConfig:
     """Builds an evaluation configuration from command-line arguments.
 
-    Args:
-        argv: Arguments without the program name.
-
-    Returns:
-        The configuration.
+    :param argv: Arguments without the program name.
+    :returns: The configuration.
     """
     d = EvalConfig()
     r = RolloutConfig()
@@ -362,11 +347,8 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
 def main(argv: list[str] | None = None) -> int:
     """Command-line entry point.
 
-    Args:
-        argv: Arguments without the program name.
-
-    Returns:
-        Exit code.
+    :param argv: Arguments without the program name.
+    :returns: Exit code.
     """
     config = parse_args(argv)
     summary = run(config)

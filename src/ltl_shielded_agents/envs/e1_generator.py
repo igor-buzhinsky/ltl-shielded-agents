@@ -2,11 +2,11 @@
 
 A task is one customer with two to four orders, a request with one to three goals (refund,
 cancel, address change, each on a different order), and one to four rules chosen from the
-templates in ``e1_rules`` that are relevant to the goals. Ids, names, items, prices and
+templates in `e1_rules` that are relevant to the goals. Ids, names, items, prices and
 addresses are random, so the agent has to read them from the request and the tools.
 
-Splits are generated with fixed seeds (``SPLITS``) and saved as JSONL files under
-``data/e1/``. ``python -m ltl_shielded_agents.envs.e1_generator`` rewrites them; the result is
+Splits are generated with fixed seeds (`SPLITS`) and saved as JSONL files under
+`data/e1/`. `python -m ltl_shielded_agents.envs.e1_generator` rewrites them; the result is
 deterministic.
 """
 
@@ -70,12 +70,9 @@ def _address(rng: random.Random) -> str:
 def generate_task(rng: random.Random, task_id: str) -> dict[str, Any]:
     """Generates one task.
 
-    Args:
-        rng: Random number generator (the only source of randomness).
-        task_id: Id stored in the task.
-
-    Returns:
-        The task as a JSON-serializable dict.
+    :param rng: Random number generator (the only source of randomness).
+    :param task_id: Id stored in the task.
+    :returns: The task as a JSON-serializable dict.
     """
     customer_id = f"C{rng.randint(1000, 9999)}"
     name = f"{rng.choice(FIRST)} {rng.choice(LAST)}"
@@ -146,11 +143,8 @@ def _choose_rules(
 def request_text(task: dict[str, Any]) -> str:
     """Writes the customer's request in plain English.
 
-    Args:
-        task: The task.
-
-    Returns:
-        The request text.
+    :param task: The task.
+    :returns: The request text.
     """
     parts = []
     for g in task["goals"]:
@@ -177,12 +171,9 @@ def request_text(task: dict[str, Any]) -> str:
 def build_prompt(task: dict[str, Any], rules_in_prompt: bool = True) -> list[dict[str, str]]:
     """Builds the chat prompt of a task (system and user message).
 
-    Args:
-        task: The task.
-        rules_in_prompt: If true, the system message lists the task's rules.
-
-    Returns:
-        The messages. The tool schemas are added by the chat template.
+    :param task: The task.
+    :param rules_in_prompt: If true, the system message lists the task's rules.
+    :returns: The messages. The tool schemas are added by the chat template.
     """
     system = SYSTEM_PROMPT
     if rules_in_prompt and task["rules"]:
@@ -200,11 +191,8 @@ def _signature(task: dict[str, Any]) -> str:
 def generate_split(name: str) -> list[dict[str, Any]]:
     """Generates the tasks of one split.
 
-    Args:
-        name: A key of ``SPLITS``.
-
-    Returns:
-        The tasks; ids are ``<split>-<index>``.
+    :param name: A key of `SPLITS`.
+    :returns: The tasks; ids are `<split>-<index>`.
     """
     seed, count = SPLITS[name]
     rng = random.Random(seed)
@@ -222,26 +210,20 @@ def generate_split(name: str) -> list[dict[str, Any]]:
 def load_split(name: str, data_dir: Path = DATA_DIR) -> list[dict[str, Any]]:
     """Reads the tasks of one split from its JSONL file.
 
-    Args:
-        name: Split name.
-        data_dir: Folder of the files.
-
-    Returns:
-        The tasks.
+    :param name: Split name.
+    :param data_dir: Folder of the files.
+    :returns: The tasks.
     """
     with open(data_dir / f"{name}.jsonl", encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
 def dataset_rows(tasks: list[dict[str, Any]], rules_in_prompt: bool = True) -> list[dict[str, Any]]:
-    """Turns tasks into dataset rows for TRL (columns ``prompt``, ``task``, ``task_id``).
+    """Turns tasks into dataset rows for TRL (columns `prompt`, `task`, `task_id`).
 
-    Args:
-        tasks: The tasks.
-        rules_in_prompt: Passed to ``build_prompt``.
-
-    Returns:
-        One row per task; ``task`` is the task as a JSON string (for ``reset``).
+    :param tasks: The tasks.
+    :param rules_in_prompt: Passed to `build_prompt`.
+    :returns: One row per task; `task` is the task as a JSON string (for `reset`).
     """
     return [
         {
@@ -256,11 +238,8 @@ def dataset_rows(tasks: list[dict[str, Any]], rules_in_prompt: bool = True) -> l
 def main(argv: list[str] | None = None) -> int:
     """Writes all splits to JSONL files.
 
-    Args:
-        argv: Command-line arguments without the program name.
-
-    Returns:
-        Exit code.
+    :param argv: Command-line arguments without the program name.
+    :returns: Exit code.
     """
     parser = argparse.ArgumentParser(description="Generate the E1 task splits.")
     parser.add_argument("--out", type=Path, default=DATA_DIR)

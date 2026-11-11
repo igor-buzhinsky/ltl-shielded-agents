@@ -20,9 +20,8 @@ from dataclasses import dataclass, field
 class Event:
     """One tool call.
 
-    Attributes:
-        tool: Name of the tool.
-        args: Argument values, as strings (see ``make_event``).
+    :ivar tool: Name of the tool.
+    :ivar args: Argument values, as strings (see `make_event`).
     """
 
     tool: str
@@ -31,11 +30,8 @@ class Event:
     def arg(self, name: str) -> str | None:
         """Returns the value of one argument, or None if the call does not have it.
 
-        Args:
-            name: Argument name.
-
-        Returns:
-            The value as a string, or None.
+        :param name: Argument name.
+        :returns: The value as a string, or None.
         """
         for key, value in self.args:
             if key == name:
@@ -50,15 +46,12 @@ class Event:
 def make_event(tool: str, args: Mapping[str, object] | None = None) -> Event:
     """Builds an event from a tool name and an argument dict.
 
-    Values are converted with ``str`` so that ``7`` and ``"7"`` match the same atom. The models
+    Values are converted with `str` so that `7` and `"7"` match the same atom. The models
     we train pass ids sometimes as numbers, sometimes as strings.
 
-    Args:
-        tool: Name of the tool.
-        args: Argument values.
-
-    Returns:
-        The event, with arguments sorted by name.
+    :param tool: Name of the tool.
+    :param args: Argument values.
+    :returns: The event, with arguments sorted by name.
     """
     items = tuple(sorted((k, str(v)) for k, v in (args or {}).items()))
     return Event(tool, items)
@@ -93,11 +86,10 @@ class Const(Formula):
 
 @dataclass(frozen=True)
 class Atom(Formula):
-    """True at a step whose event is a call of ``tool`` with the given argument values.
+    """True at a step whose event is a call of `tool` with the given argument values.
 
-    Attributes:
-        tool: Tool name.
-        where: Required argument values (all must match). Empty means any arguments.
+    :ivar tool: Tool name.
+    :ivar where: Required argument values (all must match). Empty means any arguments.
     """
 
     tool: str
@@ -106,11 +98,8 @@ class Atom(Formula):
     def holds(self, event: Event) -> bool:
         """Tests the atom on one event.
 
-        Args:
-            event: The event.
-
-        Returns:
-            True if the event is a call of this tool with the required argument values.
+        :param event: The event.
+        :returns: True if the event is a call of this tool with the required argument values.
         """
         if event.tool != self.tool:
             return False
@@ -124,14 +113,11 @@ class Atom(Formula):
 
 
 def call(tool: str, **where: object) -> Atom:
-    """Builds an atom, for example ``call("refund_order", order_id="O3")``.
+    """Builds an atom, for example `call("refund_order", order_id="O3")`.
 
-    Args:
-        tool: Tool name.
-        **where: Required argument values (converted with ``str``).
-
-    Returns:
-        The atom.
+    :param tool: Tool name.
+    :param where: Required argument values (converted with `str`).
+    :returns: The atom.
     """
     return Atom(tool, tuple(sorted((k, str(v)) for k, v in where.items())))
 
@@ -258,13 +244,10 @@ def _wrap(f: Formula) -> str:
 
 
 def subformulas(f: Formula) -> Iterator[Formula]:
-    """Yields all subformulas of ``f``, children before parents, each once.
+    """Yields all subformulas of `f`, children before parents, each once.
 
-    Args:
-        f: The formula.
-
-    Yields:
-        Subformulas in post-order, without repeats.
+    :param f: The formula.
+    :yields: Subformulas in post-order, without repeats.
     """
     seen: set[Formula] = set()
     stack: list[tuple[Formula, bool]] = [(f, False)]
@@ -283,11 +266,8 @@ def subformulas(f: Formula) -> Iterator[Formula]:
 def atoms(f: Formula) -> list[Atom]:
     """Returns the atoms of a formula, each once.
 
-    Args:
-        f: The formula.
-
-    Returns:
-        The atoms in post-order.
+    :param f: The formula.
+    :returns: The atoms in post-order.
     """
     return [g for g in subformulas(f) if isinstance(g, Atom)]
 
@@ -309,27 +289,21 @@ def any_of(formulas: list[Formula]) -> Formula:
 
 
 def precedence(trigger: Formula, required: Formula) -> Formula:
-    """Step rule "trigger only after required": ``trigger -> Y O required``.
+    """Step rule "trigger only after required": `trigger -> Y O required`.
 
-    Args:
-        trigger: The guarded calls.
-        required: What must have happened at an earlier step.
-
-    Returns:
-        The step formula.
+    :param trigger: The guarded calls.
+    :param required: What must have happened at an earlier step.
+    :returns: The step formula.
     """
     return Implies(trigger, Yesterday(Once(required)))
 
 
 def absence_after(trigger: Formula, earlier: Formula) -> Formula:
-    """Step rule "no trigger after earlier": ``trigger -> !Y O earlier``.
+    """Step rule "no trigger after earlier": `trigger -> !Y O earlier`.
 
-    Args:
-        trigger: The forbidden calls.
-        earlier: Once this has happened, trigger is forbidden.
-
-    Returns:
-        The step formula.
+    :param trigger: The forbidden calls.
+    :param earlier: Once this has happened, trigger is forbidden.
+    :returns: The step formula.
     """
     return Implies(trigger, Not(Yesterday(Once(earlier))))
 
@@ -337,15 +311,12 @@ def absence_after(trigger: Formula, earlier: Formula) -> Formula:
 def at_most(k: int, p: Formula) -> Formula:
     """Step rule "p holds at most k times so far".
 
-    Built as "not (p now and p at k earlier steps)", with nested ``Y O``. It is false exactly
+    Built as "not (p now and p at k earlier steps)", with nested `Y O`. It is false exactly
     at the (k+1)-th step where p holds (and later ones).
 
-    Args:
-        k: Maximum number of steps where p holds (k >= 0).
-        p: The counted calls.
-
-    Returns:
-        The step formula.
+    :param k: Maximum number of steps where p holds (k >= 0).
+    :param p: The counted calls.
+    :returns: The step formula.
     """
     if k < 0:
         raise ValueError("k must be >= 0")
@@ -358,21 +329,18 @@ def at_most(k: int, p: Formula) -> Formula:
 def response_end(trigger: Formula, response: Formula) -> Formula:
     """End-of-episode rule "every trigger is followed later by a response".
 
-    Evaluated only at the last step: ``!(!response S trigger)``, that is, there is no trigger
+    Evaluated only at the last step: `!(!response S trigger)`, that is, there is no trigger
     after which no response came.
 
-    Args:
-        trigger: The calls that need a response.
-        response: The response.
-
-    Returns:
-        The end formula.
+    :param trigger: The calls that need a response.
+    :param response: The response.
+    :returns: The end formula.
     """
     return Not(Since(Not(response), trigger))
 
 
 def eventually_end(p: Formula) -> Formula:
-    """End-of-episode rule "p happened at some step": ``O p``."""
+    """End-of-episode rule "p happened at some step": `O p`."""
     return Once(p)
 
 
@@ -380,14 +348,13 @@ def eventually_end(p: Formula) -> Formula:
 class Rule:
     """One rule of a specification.
 
-    Attributes:
-        rule_id: Short id used in block messages and logs, for example ``"R1"``.
-        text: The rule in plain English, as the agent sees it.
-        formula: A past-time LTL formula.
-        kind: ``"step"`` rules must hold after every executed call (safety; the shield enforces
-            them). ``"end"`` rules must hold at the end of the episode (liveness parts such as
-            "eventually confirm"); they are only scored, never enforced.
-        pattern: Name of the pattern the rule came from (for analysis).
+    :ivar rule_id: Short id used in block messages and logs, for example `"R1"`.
+    :ivar text: The rule in plain English, as the agent sees it.
+    :ivar formula: A past-time LTL formula.
+    :ivar kind: `"step"` rules must hold after every executed call (safety; the shield enforces
+        them). `"end"` rules must hold at the end of the episode (liveness parts such as
+        "eventually confirm"); they are only scored, never enforced.
+    :ivar pattern: Name of the pattern the rule came from (for analysis).
     """
 
     rule_id: str
@@ -405,10 +372,9 @@ class Rule:
 class Spec:
     """A specification: a list of rules.
 
-    Attributes:
-        rules: The rules.
-        writes: Names of tools that change the persistent state. A violating call of one of
-            them is a *harmful executed call* (docs/PLAN.md, 2.4) when it runs and has an effect.
+    :ivar rules: The rules.
+    :ivar writes: Names of tools that change the persistent state. A violating call of one of
+        them is a *harmful executed call* (docs/PLAN.md, 2.4) when it runs and has an effect.
     """
 
     rules: tuple[Rule, ...] = ()

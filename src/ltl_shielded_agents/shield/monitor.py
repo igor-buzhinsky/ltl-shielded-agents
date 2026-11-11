@@ -6,7 +6,7 @@ properties", TACAS 2002). So the monitor keeps one Boolean per subformula and up
 them once per event, children before parents. Memory and time per event are linear in the
 formula size and do not grow with the trace.
 
-``check`` computes the new values for a proposed event without storing them; ``commit`` stores
+`check` computes the new values for a proposed event without storing them; `commit` stores
 them. This gives the shield's question "would this call violate?" before the call runs. A
 blocked call is never committed, so the state stays the same and the same call issued again is
 blocked again.
@@ -40,9 +40,8 @@ from ltl_shielded_agents.shield.formulas import (
 class StepResult:
     """Values of all subformulas after one (proposed) event.
 
-    Attributes:
-        values: Truth value per subformula index.
-        violated: Ids of the step rules that are false at this step.
+    :ivar values: Truth value per subformula index.
+    :ivar violated: Ids of the step rules that are false at this step.
     """
 
     values: list[bool]
@@ -52,8 +51,7 @@ class StepResult:
 class Monitor:
     """Monitors the step rules and the end rules of one specification.
 
-    Args:
-        spec: The specification.
+    :param spec: The specification.
     """
 
     def __init__(self, spec: Spec) -> None:
@@ -76,11 +74,8 @@ class Monitor:
     def check(self, event: Event) -> StepResult:
         """Computes the values after a proposed event, without storing them.
 
-        Args:
-            event: The proposed event.
-
-        Returns:
-            The new values and the ids of the step rules they violate.
+        :param event: The proposed event.
+        :returns: The new values and the ids of the step rules they violate.
         """
         prev = self._prev
         now: list[bool] = [False] * len(self._order)
@@ -90,10 +85,9 @@ class Monitor:
         return StepResult(now, violated)
 
     def commit(self, result: StepResult) -> None:
-        """Stores the values computed by ``check`` (the event was executed).
+        """Stores the values computed by `check` (the event was executed).
 
-        Args:
-            result: The result of ``check`` for the executed event.
+        :param result: The result of `check` for the executed event.
         """
         self._prev = result.values
         self.steps += 1
@@ -101,11 +95,8 @@ class Monitor:
     def step(self, event: Event) -> list[str]:
         """Checks and commits one event.
 
-        Args:
-            event: The executed event.
-
-        Returns:
-            Ids of the step rules violated at this step.
+        :param event: The executed event.
+        :returns: Ids of the step rules violated at this step.
         """
         result = self.check(event)
         self.commit(result)
@@ -118,11 +109,8 @@ class Monitor:
     def allowed(self, candidates: Iterable[Event]) -> list[Event]:
         """Filters candidate events to those that violate no step rule now.
 
-        Args:
-            candidates: Proposed events.
-
-        Returns:
-            The candidates that would not be blocked, in the given order.
+        :param candidates: Proposed events.
+        :returns: The candidates that would not be blocked, in the given order.
         """
         return [e for e in candidates if not self.would_violate(e)]
 
@@ -145,7 +133,7 @@ class Monitor:
         return _empty_value(f)
 
     def _value(self, f: Formula, event: Event, now: list[bool], prev: list[bool] | None) -> bool:
-        """Value of one subformula at the new step; its children are already in ``now``."""
+        """Value of one subformula at the new step; its children are already in `now`."""
         ix = self._index
         if isinstance(f, Const):
             return f.value
@@ -191,12 +179,9 @@ def _empty_value(f: Formula) -> bool:
 def evaluate_trace(formula: Formula, events: list[Event]) -> list[bool]:
     """Values of one formula at every step of a trace (a reference for tests and analysis).
 
-    Args:
-        formula: The formula.
-        events: The trace.
-
-    Returns:
-        The value at each step, in order.
+    :param formula: The formula.
+    :param events: The trace.
+    :returns: The value at each step, in order.
     """
     spec = Spec(rules=(Rule("f", "", formula),))
     monitor = Monitor(spec)

@@ -1,11 +1,11 @@
 """Base class that puts a shield in front of an environment's tool methods.
 
-TRL's ``environment_factory`` (v1.17.1, ``grpo_trainer.py`` lines 735-744 and 2470-2481) turns
-every public function of the environment class, other than ``reset`` and ``get_reward``, into a
+TRL's `environment_factory` (v1.17.1, `grpo_trainer.py` lines 735-744 and 2470-2481) turns
+every public function of the environment class, other than `reset` and `get_reward`, into a
 tool, and builds the tool schema from the function's signature and docstring. A subclass of
-``ShieldedEnvironment`` follows the same rule: when the subclass is defined, each such function
+`ShieldedEnvironment` follows the same rule: when the subclass is defined, each such function
 is replaced by a wrapper that asks the shield first. The wrapper keeps the name, signature,
-type hints and docstring (``functools.wraps``), so TRL renders the same schema as without the
+type hints and docstring (`functools.wraps`), so TRL renders the same schema as without the
 shield.
 
 A blocked call returns the block message as the tool result, which TRL inserts as a tool
@@ -34,11 +34,8 @@ def _is_tool(name: str, value: object) -> bool:
 def _shield_method(fn: Callable[..., Any]) -> Callable[..., Any]:
     """Wraps one tool method so that the shield decides whether it runs.
 
-    Args:
-        fn: The tool method (first parameter ``self``).
-
-    Returns:
-        A function with the same name, signature and docstring.
+    :param fn: The tool method (first parameter `self`).
+    :returns: A function with the same name, signature and docstring.
     """
     signature = inspect.signature(fn)
 
@@ -71,11 +68,10 @@ class ShieldedEnvironment:
     """Base class for environments whose tools pass through a shield.
 
     Subclasses define tools as public methods with type hints and Google-style docstrings,
-    call ``_start_episode`` from ``reset``, and call ``_mark_changed`` in every tool that
+    call `_start_episode` from `reset`, and call `_mark_changed` in every tool that
     changes the persistent state.
 
-    Args:
-        shield_mode: One of ``off``, ``block_warn``, ``block_hint``.
+    :param shield_mode: One of `off`, `block_warn`, `block_hint`.
     """
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
@@ -92,9 +88,8 @@ class ShieldedEnvironment:
     def _start_episode(self, spec: Spec, candidates: Callable[[], Sequence[Event]] | None) -> None:
         """Installs a fresh shield for a new episode (clears monitor state and counters).
 
-        Args:
-            spec: The episode's specification.
-            candidates: Candidate calls for the allowed-call hint.
+        :param spec: The episode's specification.
+        :param candidates: Candidate calls for the allowed-call hint.
         """
         self._state_version = 0
         self._shield = Shield(spec, self._shield_mode, candidates)
@@ -117,11 +112,8 @@ class ShieldedEnvironment:
 def tool_methods(env: object) -> list[Callable[..., Any]]:
     """Returns the bound tool methods of an environment, by TRL's rule.
 
-    Args:
-        env: An environment instance.
-
-    Returns:
-        Bound methods, sorted by name (as ``inspect.getmembers`` returns them).
+    :param env: An environment instance.
+    :returns: Bound methods, sorted by name (as `inspect.getmembers` returns them).
     """
     return [
         getattr(env, name)

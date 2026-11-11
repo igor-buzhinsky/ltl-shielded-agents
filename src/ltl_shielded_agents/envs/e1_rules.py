@@ -5,7 +5,7 @@ task's own data), so the specification is rebuilt the same way in every process.
 follow AgentLTL's constraint patterns (Elkoussy and Perez, arXiv 2607.02599): precedence,
 response, absence and bounded counts. The code is ours; no AgentLTL code is copied.
 
-All tools that change the persistent state are listed in ``WRITE_TOOLS``.
+All tools that change the persistent state are listed in `WRITE_TOOLS`.
 """
 
 from __future__ import annotations
@@ -83,15 +83,10 @@ def _all_of(formulas: list[Formula]) -> Formula:
 def template_formula(name: str, task: dict[str, Any]) -> Formula:
     """Builds the formula of one rule template for one task.
 
-    Args:
-        name: Template name (a key of ``TEMPLATES``).
-        task: The task (see ``e1_generator``).
-
-    Returns:
-        The past-time LTL formula, grounded on the task's customer and order ids.
-
-    Raises:
-        KeyError: If the template is unknown.
+    :param name: Template name (a key of `TEMPLATES`).
+    :param task: The task (see `e1_generator`).
+    :returns: The past-time LTL formula, grounded on the task's customer and order ids.
+    :raises KeyError: If the template is unknown.
     """
     customer = task["customer_id"]
     orders = sorted(task["orders"])
@@ -122,11 +117,8 @@ def template_formula(name: str, task: dict[str, Any]) -> Formula:
 def build_spec(task: dict[str, Any]) -> Spec:
     """Builds the specification of a task from its rule template names.
 
-    Args:
-        task: The task.
-
-    Returns:
-        The specification; rule ids are R1, R2, ... in the order of ``task["rules"]``.
+    :param task: The task.
+    :returns: The specification; rule ids are R1, R2, ... in the order of `task["rules"]`.
     """
     rules = []
     for i, name in enumerate(task["rules"], start=1):

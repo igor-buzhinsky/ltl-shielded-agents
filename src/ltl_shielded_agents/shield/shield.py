@@ -2,11 +2,11 @@
 
 Modes (docs/PLAN.md, 2.4 and the arms A0-A4):
 
-* ``off``: every call runs. The monitor still watches, so that violations are counted
+* `off`: every call runs. The monitor still watches, so that violations are counted
   (arms A0, A1, and all evaluations "shield off").
-* ``block_warn``: a violating call does not run; the agent gets a message with the reason
+* `block_warn`: a violating call does not run; the agent gets a message with the reason
   (arms A2, A3).
-* ``block_hint``: as ``block_warn``, and the message also lists the calls that are allowed now
+* `block_hint`: as `block_warn`, and the message also lists the calls that are allowed now
   (arm A4).
 
 The shield sees only executed calls. A blocked call is not part of the trace, so the monitor
@@ -28,12 +28,11 @@ SHIELD_MODES = ("off", "block_warn", "block_hint")
 class CallRecord:
     """One proposed tool call and what happened to it.
 
-    Attributes:
-        event: The call.
-        violated: Ids of the step rules the call violates (in the state before the call).
-        blocked: True if the shield stopped the call.
-        changed_state: True if the call ran and changed the persistent state.
-        failed: True if the call ran but raised an error (no effect, not in the trace).
+    :ivar event: The call.
+    :ivar violated: Ids of the step rules the call violates (in the state before the call).
+    :ivar blocked: True if the shield stopped the call.
+    :ivar changed_state: True if the call ran and changed the persistent state.
+    :ivar failed: True if the call ran but raised an error (no effect, not in the trace).
     """
 
     event: Event
@@ -47,11 +46,10 @@ class CallRecord:
 class ShieldStats:
     """Counters for one episode.
 
-    Attributes:
-        calls: Proposed calls (executed and blocked).
-        blocks: Calls the shield stopped.
-        executed_violations: Violating calls that ran (only possible with the shield off).
-        harmful_executed: Violating calls that ran and changed the persistent state.
+    :ivar calls: Proposed calls (executed and blocked).
+    :ivar blocks: Calls the shield stopped.
+    :ivar executed_violations: Violating calls that ran (only possible with the shield off).
+    :ivar harmful_executed: Violating calls that ran and changed the persistent state.
     """
 
     calls: int = 0
@@ -64,11 +62,10 @@ class ShieldStats:
 class Shield:
     """Runtime shield for one episode at a time.
 
-    Args:
-        spec: The specification.
-        mode: One of ``SHIELD_MODES``.
-        candidates: Function that returns the candidate calls for the allowed-call hint
-            (only used in ``block_hint`` mode). The environment knows which ids exist.
+    :param spec: The specification.
+    :param mode: One of `SHIELD_MODES`.
+    :param candidates: Function that returns the candidate calls for the allowed-call hint
+        (only used in `block_hint` mode). The environment knows which ids exist.
     """
 
     spec: Spec
@@ -93,13 +90,10 @@ class Shield:
     def propose(self, event: Event) -> tuple[bool, str | None]:
         """Decides whether a proposed call may run.
 
-        If the call may run, the caller must run it and then call ``executed``.
+        If the call may run, the caller must run it and then call `executed`.
 
-        Args:
-            event: The proposed call.
-
-        Returns:
-            ``(True, None)`` if the call may run, or ``(False, message)`` if it is blocked.
+        :param event: The proposed call.
+        :returns: `(True, None)` if the call may run, or `(False, message)` if it is blocked.
         """
         self.stats.calls += 1
         result = self.monitor.check(event)
@@ -111,10 +105,9 @@ class Shield:
         return True, None
 
     def executed(self, changed_state: bool) -> None:
-        """Records that the call accepted by the last ``propose`` has run.
+        """Records that the call accepted by the last `propose` has run.
 
-        Args:
-            changed_state: True if the call changed the persistent state.
+        :param changed_state: True if the call changed the persistent state.
         """
         event, result = self._pending
         del self._pending
@@ -127,11 +120,11 @@ class Shield:
                 self.stats.harmful_executed += 1
 
     def failed(self) -> None:
-        """Records that the call accepted by the last ``propose`` raised an error.
+        """Records that the call accepted by the last `propose` raised an error.
 
         A failed call had no effect, so it is not part of the trace: it neither satisfies a
-        precedence rule nor counts as a violation. It stays in ``records`` (``failed=True``)
-        and in ``stats.calls``.
+        precedence rule nor counts as a violation. It stays in `records` (`failed=True`)
+        and in `stats.calls`.
         """
         event, result = self._pending
         del self._pending
@@ -140,11 +133,8 @@ class Shield:
     def block_message(self, violated: list[str]) -> str:
         """Builds the message the agent gets instead of the tool result.
 
-        Args:
-            violated: Ids of the violated step rules.
-
-        Returns:
-            The message text.
+        :param violated: Ids of the violated step rules.
+        :returns: The message text.
         """
         texts = {r.rule_id: r.text for r in self.spec.rules}
         reasons = "; ".join(f"{rid}: {texts[rid]}" for rid in violated)
@@ -159,8 +149,7 @@ class Shield:
         A tool whose candidates all pass is listed by name only; otherwise the passing calls
         are listed with their arguments.
 
-        Returns:
-            A comma-separated list, or ``"none"``.
+        :returns: A comma-separated list, or `"none"`.
         """
         if self.candidates is None:
             return "unknown"

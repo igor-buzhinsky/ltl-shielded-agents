@@ -43,8 +43,12 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 
 * Type hints on functions and on non-obvious variables. Typing is not strict; do not fight the
   type checker with complex generics.
-* Docstrings on all functions and classes (Google style: Args, Returns, Raises), except trivial
-  test functions.
+* Docstrings on all functions and classes, except trivial test functions. Use reStructuredText
+  fields: `:param name:`, `:returns:`, `:raises ErrorType:` (types come from the type hints,
+  so no `:type:` fields). Write identifiers in single backticks (`` `reset` ``), not double.
+  Exception: methods that TRL turns into tools (the public methods of `ShieldedEnvironment`
+  subclasses, such as the E1 tools) keep Google style (`Args:`), because TRL builds the tool
+  schema from it with `transformers.utils.get_json_schema`, which reads only Google style.
 * Simple language in names, comments and docs: short sentences, no jargon when a plain word
   works. Comments explain *why*, not *what*.
 * Small modules with clear names. No premature abstraction or framework building.

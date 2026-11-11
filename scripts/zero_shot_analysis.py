@@ -8,11 +8,11 @@
    after", the blocked tool can never run legally again).
 2. Thinking off versus on, paired by task: exact McNemar test on success and joint success for
    each model and each mode that both runs have (the runs use the same validation tasks).
-3. Shield off versus on (``block_warn``), paired by task, the same test within each run; and
-   ``block_warn`` versus ``block_hint`` where a run has both.
+3. Shield off versus on (`block_warn`), paired by task, the same test within each run; and
+   `block_warn` versus `block_hint` where a run has both.
 4. Format failures: episodes whose last turn has no answer text (the model ended its turn
-   inside an unclosed ``<think>``, so everything went into the reasoning), and among them those
-   whose reasoning contains a ``<tool_call>`` that the parser therefore did not see.
+   inside an unclosed `<think>`, so everything went into the reasoning), and among them those
+   whose reasoning contains a `<tool_call>` that the parser therefore did not see.
 
 Usage::
 
@@ -31,23 +31,20 @@ MODELS = ("zs-qwen3-0.6b", "zs-qwen3-1.7b-4bit")
 
 
 def load(path: Path) -> list[dict[str, Any]]:
-    """Episode records of one ``episodes_<mode>.jsonl`` file."""
+    """Episode records of one `episodes_<mode>.jsonl` file."""
     return [json.loads(line) for line in path.read_text().splitlines() if line]
 
 
 def tool_name(call: str) -> str:
-    """Tool name of a printed call such as ``refund_order(order_id='O1')``."""
+    """Tool name of a printed call such as `refund_order(order_id='O1')`."""
     return call.split("(", 1)[0]
 
 
 def recovery(episodes: list[dict[str, Any]]) -> dict[str, int]:
     """Counts of blocked, recovered and successful episodes.
 
-    Args:
-        episodes: Episode records of one shield-on mode.
-
-    Returns:
-        Episodes, episodes with a block, recovered episodes, successes among blocked ones.
+    :param episodes: Episode records of one shield-on mode.
+    :returns: Episodes, episodes with a block, recovered episodes, successes among blocked ones.
     """
     blocked = [e for e in episodes if e["blocks"]]
     recovered = 0
@@ -94,16 +91,11 @@ def format_failures(episodes: list[dict[str, Any]]) -> dict[str, int]:
 def mcnemar(a: list[dict[str, Any]], b: list[dict[str, Any]], key: str) -> dict[str, Any]:
     """Exact two-sided McNemar test of a binary metric on paired episodes.
 
-    Args:
-        a: Episodes of the first condition.
-        b: Episodes of the second condition, same task ids.
-        key: Binary metric, for example ``success``.
-
-    Returns:
-        Discordant counts (only a, only b) and the p-value.
-
-    Raises:
-        ValueError: If the two runs do not have the same tasks.
+    :param a: Episodes of the first condition.
+    :param b: Episodes of the second condition, same task ids.
+    :param key: Binary metric, for example `success`.
+    :returns: Discordant counts (only a, only b) and the p-value.
+    :raises ValueError: If the two runs do not have the same tasks.
     """
     by_a = {e["task_id"]: bool(e[key]) for e in a}
     by_b = {e["task_id"]: bool(e[key]) for e in b}

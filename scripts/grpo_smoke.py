@@ -2,13 +2,13 @@
 
 Checks three things B2 needs, on the laptop GPU:
 
-1. that a LoRA training step with TRL's ``GRPOTrainer`` and ``environment_factory`` fits in
+1. that a LoRA training step with TRL's `GRPOTrainer` and `environment_factory` fits in
    4 GB (peak memory is printed);
 2. how long the step takes;
 3. on a printed rollout, which tokens are trained: the blocked call must have mask 1 and the
    block message mask 0.
 
-To make a block likely, the shield runs in ``block_warn`` mode and the prompt has no rules, so
+To make a block likely, the shield runs in `block_warn` mode and the prompt has no rules, so
 the model does not know them. Usage::
 
     PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True poetry run python scripts/grpo_smoke.py \

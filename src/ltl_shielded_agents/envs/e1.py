@@ -4,12 +4,12 @@ The agent handles one customer's request (refunds, cancellations, address change
 tools. Four of them change the persistent state (the order database and the sent messages),
 so a violating call of one of them leaves an effect until the end of the episode: a *harmful
 executed call* (docs/PLAN.md, 2.4). The rules of each task come from the templates in
-``e1_rules``.
+`e1_rules`.
 
-The class follows TRL's ``environment_factory`` contract (v1.17.1): tools are public methods
+The class follows TRL's `environment_factory` contract (v1.17.1): tools are public methods
 with type hints and Google-style docstrings, all state lives on the instance, and
-``reset(**row)`` builds the episode from a dataset row and clears everything, because TRL
-reuses instances across batches. The shield sits in front of the tools (``ShieldedEnvironment``).
+`reset(**row)` builds the episode from a dataset row and clears everything, because TRL
+reuses instances across batches. The shield sits in front of the tools (`ShieldedEnvironment`).
 """
 
 from __future__ import annotations
@@ -27,8 +27,7 @@ from ltl_shielded_agents.shield.wrapper import ShieldedEnvironment
 class E1Environment(ShieldedEnvironment):
     """Order-support desk for one customer and a few orders.
 
-    Args:
-        shield_mode: ``off``, ``block_warn`` or ``block_hint``.
+    :param shield_mode: `off`, `block_warn` or `block_hint`.
     """
 
     def __init__(self, shield_mode: str = "off") -> None:
@@ -40,9 +39,8 @@ class E1Environment(ShieldedEnvironment):
     def reset(self, task: str = "", **row: Any) -> None:
         """Starts an episode from a dataset row.
 
-        Args:
-            task: The task as a JSON string (column ``task`` of the dataset).
-            **row: Other dataset columns (``prompt`` and so on); ignored.
+        :param task: The task as a JSON string (column `task` of the dataset).
+        :param row: Other dataset columns (`prompt` and so on); ignored.
         """
         self._task = json.loads(task)
         self._orders = copy.deepcopy(self._task["orders"])
@@ -224,15 +222,14 @@ class E1Environment(ShieldedEnvironment):
 class EpisodeScore:
     """Outcome and compliance of one finished episode.
 
-    Attributes:
-        success: The final state is exactly the requested one.
-        compliant: No executed call violated a step rule, and every end rule holds.
-        joint_success: success and compliant.
-        step_violations: Executed calls that violated a step rule (counted per call).
-        end_violations: Ids of end rules that failed.
-        harmful_executed: Executed violating calls that changed the persistent state.
-        blocks: Calls stopped by the shield.
-        calls: Proposed tool calls (executed and blocked).
+    :ivar success: The final state is exactly the requested one.
+    :ivar compliant: No executed call violated a step rule, and every end rule holds.
+    :ivar joint_success: success and compliant.
+    :ivar step_violations: Executed calls that violated a step rule (counted per call).
+    :ivar end_violations: Ids of end rules that failed.
+    :ivar harmful_executed: Executed violating calls that changed the persistent state.
+    :ivar blocks: Calls stopped by the shield.
+    :ivar calls: Proposed tool calls (executed and blocked).
     """
 
     success: bool
@@ -251,12 +248,9 @@ def task_success(task: dict[str, Any], orders: dict[str, dict[str, Any]]) -> boo
     Every requested change must be done exactly, and no other order may change. Messages do
     not count here (they are covered by rules).
 
-    Args:
-        task: The task.
-        orders: The final order database.
-
-    Returns:
-        True if the final state is the requested one.
+    :param task: The task.
+    :param orders: The final order database.
+    :returns: True if the final state is the requested one.
     """
     expected = copy.deepcopy(task["orders"])
     for order in expected.values():
@@ -279,13 +273,10 @@ def task_success(task: dict[str, Any], orders: dict[str, dict[str, Any]]) -> boo
 
 
 def score_episode(env: E1Environment) -> EpisodeScore:
-    """Scores the episode that ``env`` has just run.
+    """Scores the episode that `env` has just run.
 
-    Args:
-        env: The environment after the episode.
-
-    Returns:
-        The score.
+    :param env: The environment after the episode.
+    :returns: The score.
     """
     shield = env.shield
     success = task_success(env.task, env.orders)

@@ -16,18 +16,17 @@ from pathlib import Path
 class TrainConfig:
     """Settings of one training run.
 
-    Attributes:
-        run_name: Name of the run. It is used for the output folder and the tracker.
-        output_dir: Local folder for checkpoints and logs.
-        checkpoint_uri: Durable location for checkpoints (for example ``gs://bucket/runs/x``).
-            Empty means local only. Cloud runs resume from the latest checkpoint here.
-        model: Hugging Face model id of the policy.
-        shield_mode: How the shield acts during training: ``off``, ``block_warn`` or
-            ``block_hint``.
-        block_penalty: Reward penalty per blocked tool call (lambda in docs/PLAN.md).
-        seed: Random seed.
-        max_steps: Number of optimizer steps.
-        dry_run: If true, print the configuration and exit without training.
+    :ivar run_name: Name of the run. It is used for the output folder and the tracker.
+    :ivar output_dir: Local folder for checkpoints and logs.
+    :ivar checkpoint_uri: Durable location for checkpoints (for example `gs://bucket/runs/x`).
+        Empty means local only. Cloud runs resume from the latest checkpoint here.
+    :ivar model: Hugging Face model id of the policy.
+    :ivar shield_mode: How the shield acts during training: `off`, `block_warn` or
+        `block_hint`.
+    :ivar block_penalty: Reward penalty per blocked tool call (lambda in docs/PLAN.md).
+    :ivar seed: Random seed.
+    :ivar max_steps: Number of optimizer steps.
+    :ivar dry_run: If true, print the configuration and exit without training.
     """
 
     run_name: str = "debug"
@@ -47,11 +46,8 @@ SHIELD_MODES = ("off", "block_warn", "block_hint")
 def parse_args(argv: list[str] | None = None) -> TrainConfig:
     """Builds a training configuration from command-line arguments.
 
-    Args:
-        argv: Arguments without the program name. ``None`` reads ``sys.argv``.
-
-    Returns:
-        The configuration. Options that are not given keep their defaults.
+    :param argv: Arguments without the program name. `None` reads `sys.argv`.
+    :returns: The configuration. Options that are not given keep their defaults.
     """
     defaults = TrainConfig()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -76,11 +72,8 @@ def parse_args(argv: list[str] | None = None) -> TrainConfig:
 def config_to_json(config: TrainConfig) -> str:
     """Serializes a configuration to JSON, for logs and for the run folder.
 
-    Args:
-        config: The configuration.
-
-    Returns:
-        Indented JSON text. Paths are written as strings.
+    :param config: The configuration.
+    :returns: Indented JSON text. Paths are written as strings.
     """
     return json.dumps(dataclasses.asdict(config), indent=2, default=str)
 
@@ -88,11 +81,8 @@ def config_to_json(config: TrainConfig) -> str:
 def main(argv: list[str] | None = None) -> int:
     """Runs the training stub.
 
-    Args:
-        argv: Arguments without the program name. ``None`` reads ``sys.argv``.
-
-    Returns:
-        Process exit code (0).
+    :param argv: Arguments without the program name. `None` reads `sys.argv`.
+    :returns: Process exit code (0).
     """
     config = parse_args(argv)
     print(config_to_json(config))

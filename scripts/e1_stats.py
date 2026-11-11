@@ -1,6 +1,6 @@
 """Counts goals, rules and order statuses per E1 split and writes them as JSON for the report.
 
-Usage: ``poetry run python scripts/e1_stats.py reports/foundations/data/e1_stats.json``
+Usage: `poetry run python scripts/e1_stats.py reports/foundations/data/e1_stats.json`
 """
 
 import json

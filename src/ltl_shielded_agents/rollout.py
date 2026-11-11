@@ -1,17 +1,17 @@
-"""Multi-turn rollouts with HF ``generate``, built the same way as TRL v1.17.1 builds them.
+"""Multi-turn rollouts with HF `generate`, built the same way as TRL v1.17.1 builds them.
 
-TRL's tool loop (``GRPOTrainer._tool_call_loop``, ``grpo_trainer.py`` lines 2021-2284) is a
+TRL's tool loop (`GRPOTrainer._tool_call_loop`, `grpo_trainer.py` lines 2021-2284) is a
 trainer method, so it cannot run without a trainer. This module repeats its steps with TRL's
 own public helpers, so that evaluation sees the same tokens as training:
 
-* the prompt is rendered with TRL's training chat template (``get_training_chat_template``)
-  and the environment's tool methods as ``tools``;
+* the prompt is rendered with TRL's training chat template (`get_training_chat_template`)
+  and the environment's tool methods as `tools`;
 * each assistant turn is generated from the token ids so far and parsed with TRL's
-  ``parse_response`` (after ``add_response_schema``);
-* each tool result becomes a ``tool`` message whose tokens are appended without
-  re-tokenizing earlier turns (the same dummy-conversation trick as ``_get_tool_suffix_ids``);
-* the loop ends at the first turn without a tool call, after ``max_turns`` tool rounds, or
-  when the next step would pass ``max_completion_length`` (model tokens and tool tokens).
+  `parse_response` (after `add_response_schema`);
+* each tool result becomes a `tool` message whose tokens are appended without
+  re-tokenizing earlier turns (the same dummy-conversation trick as `_get_tool_suffix_ids`);
+* the loop ends at the first turn without a tool call, after `max_turns` tool rounds, or
+  when the next step would pass `max_completion_length` (model tokens and tool tokens).
 
 The tool mask (1 for generated tokens, 0 for inserted ones) is kept as in TRL, so a printed
 rollout shows which tokens a GRPO step would train.
@@ -38,15 +38,14 @@ from ltl_shielded_agents.shield.wrapper import tool_methods
 class RolloutConfig:
     """Generation settings of a rollout.
 
-    Attributes:
-        enable_thinking: Qwen3 thinking mode.
-        max_completion_length: Budget for all tokens after the prompt (generated and inserted),
-            as TRL's ``max_completion_length``.
-        max_new_tokens_per_turn: Cap for one assistant turn.
-        max_turns: Maximum number of tool rounds (TRL's ``max_tool_calling_iterations``).
-        temperature: Sampling temperature (0 means greedy).
-        top_p: Nucleus sampling parameter.
-        top_k: Top-k sampling parameter (0 means off).
+    :ivar enable_thinking: Qwen3 thinking mode.
+    :ivar max_completion_length: Budget for all tokens after the prompt (generated and inserted),
+        as TRL's `max_completion_length`.
+    :ivar max_new_tokens_per_turn: Cap for one assistant turn.
+    :ivar max_turns: Maximum number of tool rounds (TRL's `max_tool_calling_iterations`).
+    :ivar temperature: Sampling temperature (0 means greedy).
+    :ivar top_p: Nucleus sampling parameter.
+    :ivar top_k: Top-k sampling parameter (0 means off).
     """
 
     enable_thinking: bool = False
@@ -62,17 +61,16 @@ class RolloutConfig:
 class Rollout:
     """One episode's tokens, messages and loop statistics.
 
-    Attributes:
-        prompt_ids: Token ids of the prompt.
-        completion_ids: Token ids after the prompt (generated and inserted).
-        tool_mask: 1 for generated tokens, 0 for inserted ones (same length as completion_ids).
-        messages: The conversation after the prompt (assistant and tool messages).
-        end_reason: ``final`` (a turn without a tool call), ``max_turns`` or ``length``.
-        turns: Number of assistant turns.
-        tool_calls: Number of tool calls the agent made.
-        tool_errors: Calls that raised an exception (unknown tool, bad arguments, tool error).
-        malformed_turns: Turns that contain ``<tool_call>`` but parsed to no tool call.
-        seconds: Wall-clock time of the episode's share of generation (batch time / batch size).
+    :ivar prompt_ids: Token ids of the prompt.
+    :ivar completion_ids: Token ids after the prompt (generated and inserted).
+    :ivar tool_mask: 1 for generated tokens, 0 for inserted ones (same length as completion_ids).
+    :ivar messages: The conversation after the prompt (assistant and tool messages).
+    :ivar end_reason: `final` (a turn without a tool call), `max_turns` or `length`.
+    :ivar turns: Number of assistant turns.
+    :ivar tool_calls: Number of tool calls the agent made.
+    :ivar tool_errors: Calls that raised an exception (unknown tool, bad arguments, tool error).
+    :ivar malformed_turns: Turns that contain `<tool_call>` but parsed to no tool call.
+    :ivar seconds: Wall-clock time of the episode's share of generation (batch time / batch size).
     """
 
     prompt_ids: list[int]
@@ -90,10 +88,9 @@ class Rollout:
 class RolloutRunner:
     """Runs batches of episodes with one model and tokenizer.
 
-    Args:
-        model: A causal LM (HF), already on its device.
-        tokenizer: Its tokenizer.
-        config: Generation settings.
+    :param model: A causal LM (HF), already on its device.
+    :param tokenizer: Its tokenizer.
+    :param config: Generation settings.
     """
 
     def __init__(self, model: Any, tokenizer: Any, config: RolloutConfig) -> None:
@@ -112,7 +109,7 @@ class RolloutRunner:
     def prompt_ids(
         self, prompt: list[dict[str, Any]], tools: list[Callable[..., Any]]
     ) -> list[int]:
-        """Renders a prompt with tools into token ids, as TRL's ``_tokenize_prompts`` does."""
+        """Renders a prompt with tools into token ids, as TRL's `_tokenize_prompts` does."""
         out = self.tokenizer.apply_chat_template(
             conversation=[prompt],
             tools=tools or None,
@@ -154,12 +151,9 @@ class RolloutRunner:
     def generate(self, sequences: list[list[int]], max_new: list[int]) -> list[list[int]]:
         """Generates one turn for each sequence (left padding), cut after the first EOS.
 
-        Args:
-            sequences: Token ids so far, one list per episode.
-            max_new: Token limit per episode for this turn.
-
-        Returns:
-            The new token ids per episode, including the EOS token if one was produced.
+        :param sequences: Token ids so far, one list per episode.
+        :param max_new: Token limit per episode for this turn.
+        :returns: The new token ids per episode, including the EOS token if one was produced.
         """
         cfg = self.config
         width = max(len(s) for s in sequences)
@@ -199,12 +193,9 @@ class RolloutRunner:
 
         The environments must already be reset for their tasks.
 
-        Args:
-            envs: One environment per episode.
-            prompts: One chat prompt per episode.
-
-        Returns:
-            One rollout per episode, in order.
+        :param envs: One environment per episode.
+        :param prompts: One chat prompt per episode.
+        :returns: One rollout per episode, in order.
         """
         cfg = self.config
         tools = [tool_methods(e) for e in envs]
