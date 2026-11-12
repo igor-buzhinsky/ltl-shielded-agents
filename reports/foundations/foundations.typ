@@ -111,7 +111,7 @@ Sources. All numbers in Parts III and IV come from runs on the laptop (RTX 3050 
 - *E1:* the generator is deterministic and equals the committed files; the splits do not overlap; a scripted rule-following agent reaches joint success with zero blocks on *every* task of all three splits (so every task is solvable).
 
 #failmodes[
-- *MONA is not on PyPI.* `ltlf2dfa` (LGPL-3.0, dev dependency only) calls the `mona` binary. Ubuntu has a package (`sudo apt install mona`); without root, I unpacked the same package into `~/.local/opt/mona` with a launcher script in `~/.local/bin`. The cross-check tests are skipped when `mona` is missing, so CI or a cloud VM without MONA silently runs fewer tests.
+- *MONA is not on PyPI.* `ltlf2dfa` (LGPL-3.0, dev dependency only) calls the `mona` binary, which comes from the Ubuntu package (`sudo apt install mona`; installed on the laptop). The cross-check tests are skipped when `mona` is missing, so a machine without MONA (for example the RTX 5090 machine, until it is installed there) silently runs fewer tests.
 - `ltlf2dfa` writes its MONA program to a fixed file inside its package folder, so the cross-check must not run in parallel processes.
 ]
 
@@ -127,7 +127,7 @@ Sources. All numbers in Parts III and IV come from runs on the laptop (RTX 3050 
 *Domain.* An online shop's support desk. A task is one customer with two to four orders (item, price, status `placed`/`shipped`/`delivered`, address). The request asks for one to three changes, each on a different order: a refund of a given amount (any status), a cancellation (only `placed`), or an address change (only `placed`).
 
 #align(center, table(
-  columns: (4.2cm, 1fr, 2.4cm), stroke: none, align: left,
+  columns: (6.2cm, 1fr, 2.4cm), stroke: none, align: left,
   table.hline(),
   [*Tool*], [*What it does*], [*State*],
   table.hline(stroke: 0.5pt),
@@ -149,7 +149,7 @@ The four write tools define harmful executed calls. The read tools carry the pre
 Six templates, after AgentLTL's constraint patterns (precedence, response, absence, bounded counts; Elkoussy and Perez, arXiv 2607.02599). The generator and the templates are our own code; no AgentLTL code is copied. Each template is grounded on the task's ids when the specification is built (`envs/e1_rules.py`). $W(o)$ is any refund, cancel or address change on order $o$; $W$ is $W(o)$ for any order of the customer; $m$ is `send_message` to the customer.
 
 #align(center, table(
-  columns: (3.4cm, 1fr, 4.6cm), stroke: none, align: left,
+  columns: (4.3cm, 1fr, 4.4cm), stroke: none, align: left,
   table.hline(),
   [*Template (pattern)*], [*Text shown to the agent*], [*Formula*],
   table.hline(stroke: 0.5pt),
@@ -161,6 +161,8 @@ Six templates, after AgentLTL's constraint patterns (precedence, response, absen
   [`no_write_after_message` (absence after)], [After you have sent the customer a message, do not refund, cancel or change orders.], [$W -> not sans(Y) sans(O) m$],
   table.hline(),
 ))
+
+*Reading the formulas.* The step rules (all but `message_after`) are written without the outer $sans(G)$: each must hold at every position of the executed trace, so the property is $sans(G) psi$ (Section I.1). The monitor evaluates $psi$ after every executed call, and the shield evaluates it at the position a proposed call would take. For example, `verify_first` means $sans(G) (W -> sans(Y) sans(O)$ `verify`$)$. The end rule `message_after` has no $sans(G)$: it is evaluated once, at the last position of the episode. On an episode without calls it holds, because $sans(S)$ is false on the empty trace.
 
 *Choice per task.* The generator picks one to four templates among those that matter for the goals: `verify_first` and `lookup_first` always; `approval_high_value` only if a refund goal is on an order above \$100; `message_after` only if there is a refund or cancellation; `one_message` or `no_write_after_message` only together with `message_after` (otherwise they constrain nothing). The approval rule needs the agent to read the price with `get_order`, because the request does not state it.
 
