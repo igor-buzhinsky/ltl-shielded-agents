@@ -53,7 +53,8 @@ rule is on purpose: Igor wants future sessions to avoid that bias.
 * **Hardware:** a laptop with an NVIDIA RTX 3050 Ti (4 GB), 16 CPU threads, 31 GB RAM. It is
   not on 24/7 and must sleep sometimes, so long GPU runs on it are overnight runs.
   **Main GPU (from 12.11.2026):** a private machine with an NVIDIA RTX 5090 (32 GB, Blackwell),
-  reached over ssh, free of charge (section 3.3). Backup: spot GPUs on GCP.
+  reached over ssh, free of charge, shared with its owner: our window is 01:00–07:00 Helsinki
+  time daily, so at most 6 GPU-hours per day (section 3.3). Backup: spot GPUs on GCP.
 * **Agent use:** Claude Code (Opus 5.5) does most of the implementation and writing, on a Pro
   plan with ~80% of monthly tokens for this project (Max is possible if really needed). This
   makes token-heavy habits (huge logs in context, repeated full-file reads, many subagents)
@@ -160,8 +161,9 @@ Secondary:
   now on the RTX 5090 if B3 shows it fits, see 3.3). Family decided in B1a: Qwen3, thinking off by default (checked in B1b);
   Qwen3.5-2B is the first alternative if Qwen3-1.7B solves too few E1 tasks zero-shot.
 * **Per-run budget.** A fixed number of steps and rollouts per E1 run, set in B3 from the
-  measured step time on the RTX 5090, so that B4's 15–20 runs fit in about 3–4 days of
-  sequential runs on one GPU. (The earlier target, ≤ 4 GPU-hours on one L4 with several spot VMs
+  measured step time on the RTX 5090. The window gives 6 GPU-hours per night, so B4's 15–20 runs
+  fit in about 5–7 nights only if a run takes about 1.5–2 hours; B3 sets the step budget from
+  this (runs longer than one window continue the next night from their checkpoint). (The earlier target, ≤ 4 GPU-hours on one L4 with several spot VMs
   in parallel, stays the basis of the GCP backup estimate in section 7.)
 * **Statistics.** 3 seeds for the main E1 arms; paired bootstrap CIs over tasks; McNemar's test
   for per-task success differences.
@@ -221,13 +223,22 @@ a job finishes. So no result depends on a third-party service.
 ### 3.3 Remote GPU: RTX 5090 over ssh (main); GCP spot via rrun (backup)
 
 **Main (from 12.11.2026): a private machine with an RTX 5090**, lent to Igor free of charge,
-reached over ssh. Spec-sheet facts (not measured by us): 32 GB GDDR7, about 1.8 TB/s memory
+reached over ssh. Facts from the owner (12.11.2026):
+
+* Shared with the owner. **Our window: 01:00–07:00 Helsinki time, every day** (the owner gives
+  the deadline as 08:00 UTC+3, the same moment until Finland's summer time starts in March
+  2027). Runs must finish, or checkpoint and stop, by 07:00. No reboots.
+
+Spec-sheet facts (not measured by us): 32 GB GDDR7, about 1.8 TB/s memory
 bandwidth (an L4 has 24 GB and about 0.3 TB/s; an A100 has 40 or 80 GB and 1.6–2.0 TB/s),
 Blackwell architecture (compute capability 12.0), so it needs CUDA ≥ 12.8 builds of PyTorch and
 vLLM (our torch 2.15 + cu132 qualifies; vLLM is checked in B3). Consequences:
 
-* **One GPU, no preemption, no per-hour cost.** Runs are sequential instead of up to 4 spot
-  VMs in parallel, so wall-clock time, not money, limits B4–B6. Generation (most of a GRPO step)
+* **One GPU, 6 hours a night, no per-hour cost.** Runs are sequential instead of up to 4 spot
+  VMs in parallel, and only in the window, so calendar time, not money, limits B4–B6: about
+  6 GPU-hours per night, at most about 130 GPU-hours until early December (about 22 nights from
+  13.11.2026), and fewer for B4–B6, which start after B2–B3. Every night's queue must
+  be planned in advance; daytime is for the laptop work (analysis, code, 0.6B checks). Generation (most of a GRPO step)
   is limited by memory bandwidth, so the 5090 should be several times faster than an L4 per
   run; B3 measures this.
 * **Runs on the A100 plan (Qwen3-4B, B6 and confirmation runs).** Likely yes, with LoRA, to be
@@ -235,7 +246,7 @@ vLLM (our torch 2.15 + cu132 qualifies; vLLM is checked in B3). Consequences:
   token (36 layers × 8 KV heads × 128 × 2 × 2 bytes, from the model config arithmetic). LoRA
   training state with gradient checkpointing is small next to that. The risk is long τ²-bench
   contexts: for example 8 rollouts × 16k tokens need about 19 GB of KV cache, which together
-  with the weights and the training pass does not fit 32 GB at once. Remedies, in order: fewer
+  with the weights and the training pass does not fit the 28–29 GB we can use. Remedies, in order: fewer
   rollouts generated at a time, vLLM sleep mode in co-located mode (frees vLLM memory during
   the training pass; TRL supports it), 8-bit or 4-bit weights for generation. These cost speed,
   not feasibility. Full fine-tuning of 4B would not fit, but the plan uses LoRA only. If B3 shows
@@ -243,8 +254,10 @@ vLLM (our torch 2.15 + cu132 qualifies; vLLM is checked in B3). Consequences:
 * **Storage and copying.** Checkpoints and run folders live on the machine's disk;
   `scripts/pull_runs.sh` copies them to `runs/` on the laptop with `rsync` over ssh (instead of
   `gsutil` from GCS). GCS is used only for GCP backup runs.
-* **Resume.** No preemption, but the machine is someone else's: runs still checkpoint every
-  ~15 minutes and resume from the last checkpoint (same code as for spot VMs).
+* **Resume.** No preemption, but every run that does not finish in one window is stopped
+  before 07:00 and continues the next night, so resume from the last checkpoint is part of
+  normal operation, not only of failures (same code as for spot VMs; checkpoints every
+  ~15 minutes and at the hard stop).
 * **Code on the machine.** The repository is private: a read-only deploy key on the machine, or
   `rsync` of a clean commit from the laptop. Runs record the commit as everywhere else. Keys
   (`WANDB_API_KEY`, `HF_TOKEN`) go into the environment on the machine, never into the repo.
@@ -283,7 +296,6 @@ creates a spot VM and a cron-style checker on the laptop (Igor wrote similar too
 | W&B | entity `igorbuz-`, project `LTL Shields` (forge.coreweave.com/wandb/igorbuz-/LTL%20Shields) | Key in `WANDB_API_KEY` (set in `~/.bashrc`; never commit it). Check in B2 that the entity name and the default API host work. |
 | Hugging Face | personal account | Fine-grained token on the laptop only, as `HF_TOKEN`. Cloud jobs need no token for public models (Qwen). |
 | GCP | project `<project id>`, gcloud authenticated on the laptop | Paid account since 09.11.2026 (trial credits kept). Budget alert in EUR 100 steps on gross cost (credits not subtracted). GPU quota: `GPUS_ALL_REGIONS` N; increase pending. Backup only since 12.11.2026 (section 3.3). |
-| RTX 5090 machine | ssh access through Igor (details in B3: host, OS, driver, disk) | Free; main GPU from 12.11.2026. Not Igor's own machine: agreed usage limits apply (section 9). |
 | rrun | account created; key in `O41_RRUN_API_KEY` (`~/.bashrc`) | Free at the moment. CLI not installed yet; install and connect GCP in B3. |
 
 ### 3.5 Other tools
@@ -319,8 +331,9 @@ on GCP):
    per step on one short smoke run (< EUR 5) and the block's budget.
 5. Igor approves the block's GPU-time plan (and, for GCP, its budget).
 
-**Remote stage (B3–B6):** runs on the RTX 5090 machine over ssh, one at a time (a simple queue
-script, no scheduler); every run has a run name, a commit hash (clean working tree required) and
+**Remote stage (B3–B6):** runs on the RTX 5090 machine, one at a time, only in the
+nightly window 01:00–07:00 Helsinki time (a nightly queue started by a scheduled task, with a
+hard stop before 07:00); every run has a run name, a commit hash (clean working tree required) and
 a config file; checkpoints and TensorBoard files go to `runs/<run_name>/` on the machine and are
 copied to the laptop; metrics go to W&B. GCP backup runs: spot GPUs via rrun with `--max-price`
 and `--deadline`, run folders in `gs://<bucket>/runs/<run_name>/`.
@@ -382,12 +395,9 @@ This block is the largest; it has two halves with a check-in with Igor between t
 
 ### B3. Remote GPU setup: RTX 5090 (≈1 day)
 
-* Access and environment on the machine: ssh, repository (deploy key or rsync), Poetry
-  environment with CUDA builds for Blackwell (torch, vLLM; `python3-dev` for Triton, `mona`
-  for the tests), W&B login; `scripts/pull_runs.sh` (rsync over ssh); a small run-queue script.
-* Smoke runs: Qwen3-1.7B, A2, 20 steps with co-located vLLM, including a killed-and-resumed
-  run; Qwen3-4B, a few steps at the longest context B6 needs (answers whether the A100 runs fit
-  32 GB, section 3.3).
+* Smoke runs (first night): Qwen3-1.7B, A2, 20 steps with co-located vLLM, including a run
+  stopped by the hard stop and resumed; Qwen3-4B, a few steps at the longest context B6 needs
+  (answers whether the A100 runs fit the 28–29 GB we can use, section 3.3).
 * Time per step → GPU-time plan for B4–B6 (update section 7).
 * GCP stays set up as a backup only if needed: no GCP work in B3 unless the machine fails.
 * **Deliverable:** remote gate items 4–5; short report (Typst) "Remote GPU setup": measured time
@@ -510,10 +520,6 @@ short version.
   can only be fixed by a history rewrite, which needs Igor.
 * Every cloud job: `--max-price`, `--deadline`, clean git tree, logged in
   `docs/EXPERIMENT_LOG.md` with expected and actual cost.
-* RTX 5090 machine (not Igor's own): every run logged in `docs/EXPERIMENT_LOG.md` with expected
-  and actual GPU time; stay within the usage Igor agreed with the owner (section 9); ask Igor
-  before system-wide changes (sudo, drivers, system packages) and before a run or queue longer
-  than 24 hours; never leave keys or private data in shared locations on it.
 
 ### 6.6 Reports for Igor
 
@@ -583,6 +589,3 @@ checked.
 1. GCP GPU quota (backup only now): increase pending
    (`GPUS_ALL_REGIONS` N, regional spot quotas where spot L4 / A100 are available). Not
    blocking while the RTX 5090 is available.
-2. RTX 5090 machine, needed before B3: host and ssh user; OS, NVIDIA driver and CUDA version;
-   free disk space; whether we have the GPU alone or share it (and at which hours); how long
-   runs may take and whether the machine may be rebooted; whether sudo is available.

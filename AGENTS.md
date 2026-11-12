@@ -76,7 +76,7 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 * **Public history:** the repository will be made public with its full history. Never commit
   secrets (keys live in env vars: `WANDB_API_KEY`, `O41_RRUN_API_KEY`, `HF_TOKEN`), personal
   documents, or large data. Check `git diff --cached` before each commit.
-* **Ask first:** cloud jobs over EUR 30 or 12 hours, RTX 5090 runs or queues over 24 hours, new paid services, deleting data in GCS or
+* **Ask first:** cloud jobs over EUR 30 or 12 hours, any RTX 5090 use outside the 01:00–07:00 window, new paid services, deleting data in GCS or
   W&B, force pushes and history rewrites, making anything public.
 * **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in
   chat. All key reporting (findings, numbers, decisions) goes into Typst reports with built PDFs
@@ -88,8 +88,5 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 
 * Laptop: RTX 3050 Ti 4 GB. Use it for development, tests, Qwen3-0.6B runs. Runs longer than
   ~1 hour are overnight runs (`systemd-inhibit --what=sleep`, checkpoints every ~15 minutes).
-* Main GPU (from 12.11.2026): a private RTX 5090 (32 GB) machine over ssh, free of charge; runs
-  one at a time, checkpoints on its disk, copied to the laptop with rsync. It is not Igor's
-  machine: ask before sudo or system changes and before runs or queues over 24 hours.
 * Backup: GCP spot GPUs via rrun; checkpoints to GCS; resume from the latest checkpoint on every
   start (`RRUN_ATTEMPT` > 1 means a restart). See docs/PLAN.md, sections 3.3 and 4.
