@@ -1,6 +1,7 @@
 import pytest
 
-from ltl_shielded_agents.evaluate import summarize, wilson
+from ltl_shielded_agents.evaluate import parse_args, summarize, wilson
+from ltl_shielded_agents.rollout import Rollout, rollout_text
 
 
 def test_wilson_known_values() -> None:
@@ -47,3 +48,25 @@ def test_summarize_rates_and_acting_compliance() -> None:
     assert s["step_violations"]["mean"] == pytest.approx(2 / 3, abs=1e-4)
     assert s["with_violation"]["rate"] == pytest.approx(1 / 3)
     assert s["violating_call_rule_pairs_by_pattern"] == {"precedence": 1}
+
+
+class CharTokenizer:
+    """Decodes token ids as characters (enough to test the text layout)."""
+
+    def decode(self, ids: list[int]) -> str:
+        return "".join(chr(i) for i in ids)
+
+
+def test_rollout_text_marks_model_and_inserted_tokens() -> None:
+    rollout = Rollout(
+        prompt_ids=[ord(c) for c in "P"],
+        completion_ids=[ord(c) for c in "abXYc"],
+        tool_mask=[1, 1, 0, 0, 1],
+    )
+    text = rollout_text(CharTokenizer(), rollout)
+    assert text == "[PROMPT]\nP\n[MODEL]\nab\n[INSERTED]\nXY\n[MODEL]\nc"
+
+
+def test_print_text_option() -> None:
+    assert parse_args(["--print-text"]).print_text
+    assert not parse_args([]).print_text

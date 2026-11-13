@@ -29,7 +29,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from ltl_shielded_agents.envs.e1 import E1Environment, score_episode
 from ltl_shielded_agents.envs.e1_generator import build_prompt, load_split
-from ltl_shielded_agents.rollout import RolloutConfig, RolloutRunner
+from ltl_shielded_agents.rollout import RolloutConfig, RolloutRunner, rollout_text
 
 
 @dataclass
@@ -45,6 +45,8 @@ class EvalConfig:
     :ivar rules_in_prompt: List the task's rules in the system prompt.
     :ivar batch_size: Episodes generated together.
     :ivar seed: Random seed (set again before each mode).
+    :ivar print_text: Print every episode's full token text (prompt, model output, inserted
+        tool results) to stdout.
     :ivar rollout: Generation settings.
     """
 
@@ -57,6 +59,7 @@ class EvalConfig:
     rules_in_prompt: bool = True
     batch_size: int = 16
     seed: int = 0
+    print_text: bool = False
     rollout: RolloutConfig = field(default_factory=RolloutConfig)
 
 
@@ -206,6 +209,7 @@ def run_batch(
     mode: str,
     rules_in_prompt: bool,
     oom: dict[str, int],
+    print_text: bool = False,
 ) -> list[dict[str, Any]]:
     """Runs a batch of episodes; on GPU out-of-memory, reruns it as two halves.
 
@@ -218,6 +222,7 @@ def run_batch(
     :param mode: Shield mode.
     :param rules_in_prompt: Whether the rules are in the prompt.
     :param oom: Counter of splits, updated in place.
+    :param print_text: Print each episode's full text (see `rollout_text`).
     :returns: One record per task, in order.
     :raises torch.OutOfMemoryError: If a single episode does not fit.
     """
@@ -233,8 +238,12 @@ def run_batch(
         torch.cuda.empty_cache()
         oom["splits"] += 1
         half = len(batch) // 2
-        first = run_batch(runner, batch[:half], mode, rules_in_prompt, oom)
-        return first + run_batch(runner, batch[half:], mode, rules_in_prompt, oom)
+        first = run_batch(runner, batch[:half], mode, rules_in_prompt, oom, print_text)
+        return first + run_batch(runner, batch[half:], mode, rules_in_prompt, oom, print_text)
+    if print_text:
+        for task, rollout in zip(batch, rollouts, strict=True):
+            print(f"\n===== {task['task_id']} | shield {mode} | end: {rollout.end_reason} =====")
+            print(rollout_text(runner.tokenizer, rollout), flush=True)
     return [
         episode_record(task, env, rollout)
         for task, env, rollout in zip(batch, envs, rollouts, strict=True)
@@ -277,7 +286,9 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
         for b in range(0, len(tasks), config.batch_size):
             batch = tasks[b : b + config.batch_size]
             torch.cuda.reset_peak_memory_stats()
-            records.extend(run_batch(runner, batch, mode, config.rules_in_prompt, oom))
+            records.extend(
+                run_batch(runner, batch, mode, config.rules_in_prompt, oom, config.print_text)
+            )
             peak = max(peak, torch.cuda.max_memory_allocated())
             done = len(records)
             ok = sum(r["success"] for r in records)
@@ -313,6 +324,11 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
     p.add_argument("--no-rules-in-prompt", dest="rules_in_prompt", action="store_false")
     p.add_argument("--batch-size", type=int, default=d.batch_size)
     p.add_argument("--seed", type=int, default=d.seed)
+    p.add_argument(
+        "--print-text",
+        action="store_true",
+        help="Print each episode's full text: prompt, model output and inserted tool results.",
+    )
     p.add_argument("--thinking", action="store_true")
     p.add_argument("--max-completion-length", type=int, default=r.max_completion_length)
     p.add_argument("--max-new-tokens-per-turn", type=int, default=r.max_new_tokens_per_turn)
@@ -340,6 +356,7 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
         rules_in_prompt=a.rules_in_prompt,
         batch_size=a.batch_size,
         seed=a.seed,
+        print_text=a.print_text,
         rollout=rollout,
     )
 

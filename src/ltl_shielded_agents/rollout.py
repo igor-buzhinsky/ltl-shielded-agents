@@ -85,6 +85,33 @@ class Rollout:
     seconds: float = 0.0
 
 
+def rollout_text(tokenizer: Any, rollout: Rollout) -> str:
+    """Full text of an episode as the model saw and wrote it, with special tokens.
+
+    Each assistant turn is generated from the prompt and all completion tokens before it, so
+    this one text contains every model input and output of the episode. The completion is split
+    into runs of equal `tool_mask`: `[MODEL]` for generated tokens, `[INSERTED]` for tokens the
+    loop added (tool results and the chat-template text around them).
+
+    :param tokenizer: The tokenizer used for the rollout.
+    :param rollout: A finished rollout.
+    :returns: The prompt and the marked completion as one string.
+    """
+    parts = ["[PROMPT]\n" + tokenizer.decode(rollout.prompt_ids)]
+    run: list[int] = []
+    state = None
+    for token, mask in zip(rollout.completion_ids, rollout.tool_mask, strict=True):
+        label = "MODEL" if mask else "INSERTED"
+        if label != state and run:
+            parts.append(f"[{state}]\n" + tokenizer.decode(run))
+            run = []
+        state = label
+        run.append(token)
+    if run:
+        parts.append(f"[{state}]\n" + tokenizer.decode(run))
+    return "\n".join(parts)
+
+
 class RolloutRunner:
     """Runs batches of episodes with one model and tokenizer.
 
