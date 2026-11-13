@@ -1,13 +1,6 @@
 """The shield: decides for each proposed tool call whether it runs, and keeps the counters.
 
-Modes (docs/PLAN.md, 2.4 and the arms A0-A4):
-
-* `off`: every call runs. The monitor still watches, so that violations are counted
-  (arms A0, A1, and all evaluations "shield off").
-* `block_warn`: a violating call does not run; the agent gets a message with the reason
-  (arms A2, A3).
-* `block_hint`: as `block_warn`, and the message also lists the calls that are allowed now
-  (arm A4).
+The shield has three modes, listed and explained in `SHIELD_MODES`.
 
 The shield sees only executed calls. A blocked call is not part of the trace, so the monitor
 state does not change and the same call issued again is blocked again (soundness, PLAN 2.4).
@@ -22,6 +15,15 @@ from ltl_shielded_agents.shield.formulas import Event, Spec
 from ltl_shielded_agents.shield.monitor import Monitor
 
 SHIELD_MODES = ("off", "block_warn", "block_hint")
+"""Names of the shield modes (docs/PLAN.md, 2.4 and the arms A0-A4).
+
+* `off`: every call runs. The monitor still watches, so that violations are counted
+  (arms A0, A1, and all evaluations "shield off").
+* `block_warn`: a violating call does not run; instead of the tool result, the agent gets a
+  message that the call was blocked and which rules it would violate (arms A2, A3).
+* `block_hint`: as `block_warn`, and the message also lists the calls that are allowed now
+  (arm A4).
+"""
 
 
 @dataclass
