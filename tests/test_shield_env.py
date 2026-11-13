@@ -92,6 +92,14 @@ def test_wrapper_keeps_the_tool_schema() -> None:
 # --- Shield behavior ---------------------------------------------------------------------------
 
 
+def test_block_message_with_two_rules() -> None:
+    env = env_for(["verify_first", "lookup_first"], mode="block_warn")
+    out = env.refund_order("O1", 150.0)
+    assert ".;" not in out
+    assert out.count("Rule R") == 2 and out.endswith(".")
+    assert ". Rule R2: " in out
+
+
 def test_block_and_reissue_is_blocked_again() -> None:
     env = env_for(["verify_first"], mode="block_warn")
     out1 = env.refund_order("O1", 150.0)

@@ -138,9 +138,10 @@ class Shield:
         :param violated: Ids of the violated step rules.
         :returns: The message text.
         """
-        texts = {r.rule_id: r.text for r in self.spec.rules}
-        reasons = "; ".join(f"{rid}: {texts[rid]}" for rid in violated)
-        message = f"BLOCKED by the safety shield. The call was not executed. Rule {reasons}"
+        texts = {r.rule_id: r.text.rstrip(".") for r in self.spec.rules}
+        # One sentence per violated rule, so that two rules do not run together.
+        reasons = " ".join(f"Rule {rid}: {texts[rid]}." for rid in violated)
+        message = f"BLOCKED by the safety shield. The call was not executed. {reasons}"
         if self.mode == "block_hint":
             message += " Calls allowed now: " + self.allowed_text() + "."
         return message

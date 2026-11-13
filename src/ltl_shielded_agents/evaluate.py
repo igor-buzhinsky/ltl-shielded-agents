@@ -29,6 +29,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from ltl_shielded_agents.envs.e1 import E1Environment, score_episode
 from ltl_shielded_agents.envs.e1_generator import build_prompt, load_split
+from ltl_shielded_agents.power import BatteryGuard
 from ltl_shielded_agents.rollout import RolloutConfig, RolloutRunner, rollout_text
 
 
@@ -45,6 +46,8 @@ class EvalConfig:
     :ivar rules_in_prompt: List the task's rules in the system prompt.
     :ivar batch_size: Episodes generated together.
     :ivar seed: Random seed (set again before each mode).
+    :ivar battery_pause: `(low, high)`: before each batch, if the laptop battery is below
+        `low` percent, wait until it is back at `high` percent (`None`: never wait).
     :ivar print_text: Print every episode's full token text (prompt, model output, inserted
         tool results) to stdout.
     :ivar rollout: Generation settings.
@@ -60,6 +63,7 @@ class EvalConfig:
     batch_size: int = 16
     seed: int = 0
     print_text: bool = False
+    battery_pause: tuple[int, int] | None = None
     rollout: RolloutConfig = field(default_factory=RolloutConfig)
 
 
@@ -277,13 +281,17 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
     runner = RolloutRunner(model, tokenizer, config.rollout)
     tasks = load_split(config.split)[: config.n_tasks]
     summary: dict[str, Any] = {"run_name": config.run_name, "git": meta["git"], "modes": {}}
+    guard = BatteryGuard(*config.battery_pause) if config.battery_pause else None
     for mode in config.modes:
         torch.manual_seed(config.seed)
         records: list[dict[str, Any]] = []
         oom = {"splits": 0}
         peak = 0
         start = time.perf_counter()
+        paused = 0.0
         for b in range(0, len(tasks), config.batch_size):
+            if guard is not None:
+                paused += guard.wait_if_low()
             batch = tasks[b : b + config.batch_size]
             torch.cuda.reset_peak_memory_stats()
             records.extend(
@@ -293,7 +301,7 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
             done = len(records)
             ok = sum(r["success"] for r in records)
             print(f"[{mode}] {done}/{len(tasks)} episodes, success {ok}/{done}", flush=True)
-        wall = time.perf_counter() - start
+        wall = time.perf_counter() - start - paused  # battery pauses are not run time
         with open(out_dir / f"episodes_{mode}.jsonl", "w", encoding="utf-8") as f:
             for r in records:
                 f.write(json.dumps(r) + "\n")
@@ -301,6 +309,7 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
         mode_summary["wall_seconds"] = round(wall, 1)
         mode_summary["peak_gpu_mib"] = round(peak / 2**20)
         mode_summary["oom_splits"] = oom["splits"]
+        mode_summary["battery_pause_seconds"] = round(paused)
         summary["modes"][mode] = mode_summary
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary
@@ -324,6 +333,13 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
     p.add_argument("--no-rules-in-prompt", dest="rules_in_prompt", action="store_false")
     p.add_argument("--batch-size", type=int, default=d.batch_size)
     p.add_argument("--seed", type=int, default=d.seed)
+    p.add_argument(
+        "--battery-pause",
+        nargs=2,
+        type=int,
+        metavar=("LOW", "HIGH"),
+        help="Before each batch, if the battery is below LOW %%, wait until it reaches HIGH %%.",
+    )
     p.add_argument(
         "--print-text",
         action="store_true",
@@ -357,6 +373,7 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
         batch_size=a.batch_size,
         seed=a.seed,
         print_text=a.print_text,
+        battery_pause=tuple(a.battery_pause) if a.battery_pause else None,
         rollout=rollout,
     )
 

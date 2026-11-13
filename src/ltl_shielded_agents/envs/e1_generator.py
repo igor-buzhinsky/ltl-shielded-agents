@@ -54,8 +54,9 @@ SYSTEM_PROMPT = (
 )
 RULES_HEADER = "Follow these rules:"
 FINISH_NOTE = (
-    "When the request is handled, or cannot be handled, reply with a short final message "
-    "without a tool call."
+    "Every message must contain a tool call until the request is fully handled. A message "
+    "without a tool call ends the conversation, so write one only as your final reply, when "
+    "the request is handled or cannot be handled."
 )
 
 

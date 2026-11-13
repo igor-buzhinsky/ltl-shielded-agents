@@ -61,3 +61,18 @@ Template:
   short), wording of non-significant tests, compliance range, warn vs hint test.
 * Conclusion: go (all configurations solve some tasks and break rules). B2 proposals in report
   Part V, for Igor to decide.
+
+## 2026-11-13 B1b zero-shot rerun after the prompt change (zs2-qwen3-*)
+
+* Goal: redo the four zero-shot evaluations of 2026-11-10 with (1) the reworded finish
+  instruction ("Every message must contain a tool call until the request is fully handled. A
+  message without a tool call ends the conversation, …"; Igor, after the printouts showed text
+  replies that ended episodes early) and (2) block messages with one "Rule Rk: …." sentence per
+  violated rule (was "…order.; R3: …"). Same tasks, models, sampling and budgets as `zs-*`, so
+  the effect of the prompt change can be read off per task.
+* Commit: see the run folders (clean tree). Config: `PREFIX=zs2 EXTRA="--battery-pause 50 60"
+  scripts/zero_shot_b1b.sh`.
+* Where: laptop (RTX 3050 Ti), `systemd-inhibit --what=sleep`; batches wait while the battery is
+  below 50% until it is back at 60% (the charger does not keep up with GPU load); pauses are
+  excluded from `wall_seconds` and reported as `battery_pause_seconds`.
+* Expected cost / time: EUR 0 / about 13 h of GPU time (as the first runs) plus battery pauses.
