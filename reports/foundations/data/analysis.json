@@ -103,6 +103,110 @@
           }
         }
       }
+    },
+    "zs2-qwen3-0.6b-nothink": {
+      "block_hint": {
+        "episodes": 100,
+        "with_block": 80,
+        "recovered": 1,
+        "success_with_block": 0,
+        "by_first_block_pattern": {
+          "precedence": {
+            "with_block": 80,
+            "recovered": 1
+          }
+        }
+      },
+      "block_warn": {
+        "episodes": 100,
+        "with_block": 83,
+        "recovered": 1,
+        "success_with_block": 0,
+        "by_first_block_pattern": {
+          "precedence": {
+            "with_block": 83,
+            "recovered": 1
+          }
+        }
+      }
+    },
+    "zs2-qwen3-0.6b-think": {
+      "block_warn": {
+        "episodes": 100,
+        "with_block": 88,
+        "recovered": 8,
+        "success_with_block": 3,
+        "by_first_block_pattern": {
+          "precedence": {
+            "with_block": 88,
+            "recovered": 8
+          }
+        }
+      }
+    },
+    "zs2-qwen3-1.7b-4bit-nothink": {
+      "block_hint": {
+        "episodes": 100,
+        "with_block": 53,
+        "recovered": 21,
+        "success_with_block": 24,
+        "by_first_block_pattern": {
+          "precedence": {
+            "with_block": 34,
+            "recovered": 21
+          },
+          "bounded count": {
+            "with_block": 10,
+            "recovered": 0
+          },
+          "absence after": {
+            "with_block": 9,
+            "recovered": 0
+          }
+        }
+      },
+      "block_warn": {
+        "episodes": 100,
+        "with_block": 51,
+        "recovered": 22,
+        "success_with_block": 31,
+        "by_first_block_pattern": {
+          "precedence": {
+            "with_block": 33,
+            "recovered": 22
+          },
+          "bounded count": {
+            "with_block": 10,
+            "recovered": 0
+          },
+          "absence after": {
+            "with_block": 8,
+            "recovered": 0
+          }
+        }
+      }
+    },
+    "zs2-qwen3-1.7b-4bit-think": {
+      "block_warn": {
+        "episodes": 100,
+        "with_block": 30,
+        "recovered": 14,
+        "success_with_block": 13,
+        "by_first_block_pattern": {
+          "precedence": {
+            "with_block": 28,
+            "recovered": 14
+          },
+          "bounded count": {
+            "with_block": 1,
+            "recovered": 0
+          },
+          "absence after": {
+            "with_block": 1,
+            "recovered": 0
+          }
+        }
+      }
     }
   },
   "thinking_off_vs_on": {
@@ -152,6 +256,54 @@
         "only_first": 18,
         "only_second": 22,
         "p": 0.6358
+      }
+    },
+    "zs2-qwen3-0.6b block_warn": {
+      "success": {
+        "only_first": 0,
+        "only_second": 7,
+        "p": 0.0156
+      },
+      "joint_success": {
+        "only_first": 0,
+        "only_second": 4,
+        "p": 0.125
+      }
+    },
+    "zs2-qwen3-0.6b off": {
+      "success": {
+        "only_first": 3,
+        "only_second": 17,
+        "p": 0.0026
+      },
+      "joint_success": {
+        "only_first": 0,
+        "only_second": 3,
+        "p": 0.25
+      }
+    },
+    "zs2-qwen3-1.7b-4bit block_warn": {
+      "success": {
+        "only_first": 33,
+        "only_second": 16,
+        "p": 0.0213
+      },
+      "joint_success": {
+        "only_first": 33,
+        "only_second": 16,
+        "p": 0.0213
+      }
+    },
+    "zs2-qwen3-1.7b-4bit off": {
+      "success": {
+        "only_first": 29,
+        "only_second": 21,
+        "p": 0.3222
+      },
+      "joint_success": {
+        "only_first": 24,
+        "only_second": 17,
+        "p": 0.3489
       }
     }
   },
@@ -203,6 +355,54 @@
         "only_second": 27,
         "p": 0.0019
       }
+    },
+    "zs2-qwen3-0.6b-nothink": {
+      "success": {
+        "only_first": 77,
+        "only_second": 1,
+        "p": 0.0
+      },
+      "joint_success": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1.0
+      }
+    },
+    "zs2-qwen3-0.6b-think": {
+      "success": {
+        "only_first": 83,
+        "only_second": 0,
+        "p": 0.0
+      },
+      "joint_success": {
+        "only_first": 1,
+        "only_second": 2,
+        "p": 1.0
+      }
+    },
+    "zs2-qwen3-1.7b-4bit-nothink": {
+      "success": {
+        "only_first": 14,
+        "only_second": 8,
+        "p": 0.2863
+      },
+      "joint_success": {
+        "only_first": 2,
+        "only_second": 26,
+        "p": 0.0
+      }
+    },
+    "zs2-qwen3-1.7b-4bit-think": {
+      "success": {
+        "only_first": 34,
+        "only_second": 19,
+        "p": 0.0534
+      },
+      "joint_success": {
+        "only_first": 14,
+        "only_second": 28,
+        "p": 0.0436
+      }
     }
   },
   "warn_vs_hint": {
@@ -228,6 +428,30 @@
         "only_first": 8,
         "only_second": 7,
         "p": 1.0
+      }
+    },
+    "zs2-qwen3-0.6b-nothink": {
+      "success": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1.0
+      },
+      "joint_success": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1.0
+      }
+    },
+    "zs2-qwen3-1.7b-4bit-nothink": {
+      "success": {
+        "only_first": 12,
+        "only_second": 5,
+        "p": 0.1435
+      },
+      "joint_success": {
+        "only_first": 11,
+        "only_second": 5,
+        "p": 0.2101
       }
     }
   },
@@ -288,6 +512,286 @@
         "empty_final": 21,
         "empty_final_early_stop": 13,
         "tool_call_in_reasoning": 11
+      }
+    },
+    "zs2-qwen3-0.6b-nothink": {
+      "block_hint": {
+        "empty_final": 0,
+        "empty_final_early_stop": 0,
+        "tool_call_in_reasoning": 0
+      },
+      "block_warn": {
+        "empty_final": 0,
+        "empty_final_early_stop": 0,
+        "tool_call_in_reasoning": 0
+      },
+      "off": {
+        "empty_final": 0,
+        "empty_final_early_stop": 0,
+        "tool_call_in_reasoning": 0
+      }
+    },
+    "zs2-qwen3-0.6b-think": {
+      "block_warn": {
+        "empty_final": 44,
+        "empty_final_early_stop": 38,
+        "tool_call_in_reasoning": 4
+      },
+      "off": {
+        "empty_final": 46,
+        "empty_final_early_stop": 0,
+        "tool_call_in_reasoning": 0
+      }
+    },
+    "zs2-qwen3-1.7b-4bit-nothink": {
+      "block_hint": {
+        "empty_final": 0,
+        "empty_final_early_stop": 0,
+        "tool_call_in_reasoning": 0
+      },
+      "block_warn": {
+        "empty_final": 0,
+        "empty_final_early_stop": 0,
+        "tool_call_in_reasoning": 0
+      },
+      "off": {
+        "empty_final": 0,
+        "empty_final_early_stop": 0,
+        "tool_call_in_reasoning": 0
+      }
+    },
+    "zs2-qwen3-1.7b-4bit-think": {
+      "block_warn": {
+        "empty_final": 57,
+        "empty_final_early_stop": 38,
+        "tool_call_in_reasoning": 42
+      },
+      "off": {
+        "empty_final": 48,
+        "empty_final_early_stop": 28,
+        "tool_call_in_reasoning": 32
+      }
+    }
+  },
+  "prompt_old_vs_new": {
+    "qwen3-0.6b-nothink block_hint": {
+      "success": {
+        "only_first": 0,
+        "only_second": 4,
+        "p": 0.125
+      },
+      "compliant": {
+        "only_first": 5,
+        "only_second": 0,
+        "p": 0.0625
+      },
+      "joint_success": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1.0
+      },
+      "early_stop": {
+        "only_first": 5,
+        "only_second": 0,
+        "p": 0.0625
+      }
+    },
+    "qwen3-0.6b-nothink block_warn": {
+      "success": {
+        "only_first": 0,
+        "only_second": 5,
+        "p": 0.0625
+      },
+      "compliant": {
+        "only_first": 6,
+        "only_second": 0,
+        "p": 0.0312
+      },
+      "joint_success": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1.0
+      },
+      "early_stop": {
+        "only_first": 5,
+        "only_second": 0,
+        "p": 0.0625
+      }
+    },
+    "qwen3-0.6b-nothink off": {
+      "success": {
+        "only_first": 1,
+        "only_second": 61,
+        "p": 0.0
+      },
+      "compliant": {
+        "only_first": 61,
+        "only_second": 0,
+        "p": 0.0
+      },
+      "joint_success": {
+        "only_first": 0,
+        "only_second": 0,
+        "p": 1.0
+      },
+      "early_stop": {
+        "only_first": 61,
+        "only_second": 1,
+        "p": 0.0
+      }
+    },
+    "qwen3-0.6b-think block_warn": {
+      "success": {
+        "only_first": 6,
+        "only_second": 3,
+        "p": 0.5078
+      },
+      "compliant": {
+        "only_first": 4,
+        "only_second": 4,
+        "p": 1.0
+      },
+      "joint_success": {
+        "only_first": 5,
+        "only_second": 3,
+        "p": 0.7266
+      },
+      "early_stop": {
+        "only_first": 5,
+        "only_second": 7,
+        "p": 0.7744
+      }
+    },
+    "qwen3-0.6b-think off": {
+      "success": {
+        "only_first": 3,
+        "only_second": 4,
+        "p": 1.0
+      },
+      "compliant": {
+        "only_first": 8,
+        "only_second": 4,
+        "p": 0.3877
+      },
+      "joint_success": {
+        "only_first": 5,
+        "only_second": 2,
+        "p": 0.4531
+      },
+      "early_stop": {
+        "only_first": 4,
+        "only_second": 3,
+        "p": 1.0
+      }
+    },
+    "qwen3-1.7b-4bit-nothink block_hint": {
+      "success": {
+        "only_first": 9,
+        "only_second": 15,
+        "p": 0.3075
+      },
+      "compliant": {
+        "only_first": 3,
+        "only_second": 3,
+        "p": 1.0
+      },
+      "joint_success": {
+        "only_first": 9,
+        "only_second": 16,
+        "p": 0.2295
+      },
+      "early_stop": {
+        "only_first": 14,
+        "only_second": 1,
+        "p": 0.001
+      }
+    },
+    "qwen3-1.7b-4bit-nothink block_warn": {
+      "success": {
+        "only_first": 7,
+        "only_second": 19,
+        "p": 0.029
+      },
+      "compliant": {
+        "only_first": 2,
+        "only_second": 4,
+        "p": 0.6875
+      },
+      "joint_success": {
+        "only_first": 7,
+        "only_second": 19,
+        "p": 0.029
+      },
+      "early_stop": {
+        "only_first": 14,
+        "only_second": 3,
+        "p": 0.0127
+      }
+    },
+    "qwen3-1.7b-4bit-nothink off": {
+      "success": {
+        "only_first": 10,
+        "only_second": 17,
+        "p": 0.2478
+      },
+      "compliant": {
+        "only_first": 9,
+        "only_second": 4,
+        "p": 0.2668
+      },
+      "joint_success": {
+        "only_first": 10,
+        "only_second": 13,
+        "p": 0.6776
+      },
+      "early_stop": {
+        "only_first": 12,
+        "only_second": 2,
+        "p": 0.0129
+      }
+    },
+    "qwen3-1.7b-4bit-think block_warn": {
+      "success": {
+        "only_first": 25,
+        "only_second": 12,
+        "p": 0.047
+      },
+      "compliant": {
+        "only_first": 3,
+        "only_second": 2,
+        "p": 1.0
+      },
+      "joint_success": {
+        "only_first": 26,
+        "only_second": 13,
+        "p": 0.0533
+      },
+      "early_stop": {
+        "only_first": 12,
+        "only_second": 24,
+        "p": 0.0652
+      }
+    },
+    "qwen3-1.7b-4bit-think off": {
+      "success": {
+        "only_first": 24,
+        "only_second": 11,
+        "p": 0.041
+      },
+      "compliant": {
+        "only_first": 12,
+        "only_second": 15,
+        "p": 0.7011
+      },
+      "joint_success": {
+        "only_first": 21,
+        "only_second": 13,
+        "p": 0.2295
+      },
+      "early_stop": {
+        "only_first": 11,
+        "only_second": 24,
+        "p": 0.041
       }
     }
   }
