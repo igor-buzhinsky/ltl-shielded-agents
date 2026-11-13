@@ -10,6 +10,8 @@
    each model and each mode that both runs have (the runs use the same validation tasks).
 3. Shield off versus on (`block_warn`), paired by task, the same test within each run; and
    `block_warn` versus `block_hint` where a run has both.
+5. Prompt change (13.11.2026): each `zs2-*` run against the `zs-*` run with the same model
+   and mode, paired by task (old prompt vs new prompt).
 4. Format failures: episodes whose last turn has no answer text (the model ended its turn
    inside an unclosed `<think>`, so everything went into the reasoning), and among them those
    whose reasoning contains a `<tool_call>` that the parser therefore did not see.
@@ -27,7 +29,8 @@ from pathlib import Path
 from typing import Any
 
 RUNS = Path("runs")
-MODELS = ("zs-qwen3-0.6b", "zs-qwen3-1.7b-4bit")
+PREFIXES = ("zs", "zs2")  # zs: first prompt (10.11.2026); zs2: reworded end condition
+MODELS = ("qwen3-0.6b", "qwen3-1.7b-4bit")
 
 
 def load(path: Path) -> list[dict[str, Any]]:
@@ -116,8 +119,10 @@ def main() -> int:
         "shield_off_vs_on": {},
         "warn_vs_hint": {},
         "format_failures": {},
+        "prompt_old_vs_new": {},
     }
-    for folder in sorted(RUNS.glob("zs-qwen3-*")):
+    folders = [f for p in PREFIXES for f in sorted(RUNS.glob(f"{p}-qwen3-*"))]
+    for folder in folders:
         out["recovery"][folder.name] = {
             f.stem.removeprefix("episodes_"): recovery(load(f))
             for f in sorted(folder.glob("episodes_block_*.jsonl"))
@@ -137,13 +142,24 @@ def main() -> int:
             f.stem.removeprefix("episodes_"): format_failures(load(f))
             for f in sorted(folder.glob("episodes_*.jsonl"))
         }
-    for model in MODELS:
-        nothink, think = RUNS / f"{model}-nothink", RUNS / f"{model}-think"
-        for f in sorted(think.glob("episodes_*.jsonl")):
+    for prefix in PREFIXES:
+        for model in MODELS:
+            nothink = RUNS / f"{prefix}-{model}-nothink"
+            think = RUNS / f"{prefix}-{model}-think"
+            for f in sorted(think.glob("episodes_*.jsonl")):
+                mode = f.stem.removeprefix("episodes_")
+                a, b = load(nothink / f.name), load(f)
+                out["thinking_off_vs_on"][f"{prefix}-{model} {mode}"] = {
+                    key: mcnemar(a, b, key) for key in ("success", "joint_success")
+                }
+    for new in sorted(RUNS.glob("zs2-qwen3-*")):
+        old = RUNS / new.name.replace("zs2-", "zs-", 1)
+        for f in sorted(new.glob("episodes_*.jsonl")):
             mode = f.stem.removeprefix("episodes_")
-            a, b = load(nothink / f.name), load(f)
-            out["thinking_off_vs_on"][f"{model} {mode}"] = {
-                key: mcnemar(a, b, key) for key in ("success", "joint_success")
+            a, b = load(old / f.name), load(f)
+            out["prompt_old_vs_new"][f"{new.name.removeprefix('zs2-')} {mode}"] = {
+                key: mcnemar(a, b, key)
+                for key in ("success", "compliant", "joint_success", "early_stop")
             }
     print(json.dumps(out, indent=2))
     return 0

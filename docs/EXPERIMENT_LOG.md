@@ -76,3 +76,22 @@ Template:
   below 50% until it is back at 60% (the charger does not keep up with GPU load); pauses are
   excluded from `wall_seconds` and reported as `battery_pause_seconds`.
 * Expected cost / time: EUR 0 / about 13 h of GPU time (as the first runs) plus battery pauses.
+* Commit: 79799df (clean). Actual: EUR 0 / about 7.0 h GPU time (0.6B no-think 0.2 h, 1.7B
+  no-think 2.5 h, 0.6B think 2.6 h, 1.7B think 2.6 h); no battery pauses were needed.
+* Result (100 val tasks, one sample each; success / compliance / joint, shield off -> block_warn;
+  old prompt `zs` in brackets):
+  0.6B no-think 82/12/0 -> 6/93/0 (22/73/0 -> 1/99/0); 1.7B 4-bit no-think 73/54/42 -> 67/97/66
+  (66/59/39 -> 55/95/54); 0.6B think 96/5/3 -> 13/88/4 (95/9/6 -> 16/88/6); 1.7B 4-bit think
+  65/63/35 -> 50/96/49 (78/60/43 -> 63/97/62). Paired tests and format failures:
+  `scripts/zero_shot_analysis.py` (`prompt_old_vs_new`, `format_failures`).
+* Findings: 0.6B no-think now acts (no tool call 67 -> 6 episodes, shield off) but breaks rules
+  and never recovers from a block (1 of 83). 1.7B no-think: fewer early stops (shield on 15 ->
+  4) and higher joint success with the shield on (54 -> 66, 7 vs 19 tasks, p = 0.03), but 83-84
+  of 100 episodes now end at the 12-round limit. 1.7B think got worse (success shield off 78 ->
+  65, p = 0.04): episodes whose last turn hides a well-formed tool call inside an unclosed
+  `<think>` rose from 11 to 32 (off) and 13 to 42 (block_warn); TRL's Qwen3 response parser
+  treats everything after an unclosed `<think>` as reasoning, so the call is never run and the
+  episode ends. 0.6B think: no significant change.
+* Reviewed by subagent: no (results not yet in a report).
+* Conclusion: the prompt change helps thinking-off models and hurts 1.7B thinking-on through a
+  format failure of the parser; report update and B2 decisions pending Igor.
