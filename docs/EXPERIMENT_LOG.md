@@ -92,6 +92,9 @@ Template:
   `<think>` rose from 11 to 32 (off) and 13 to 42 (block_warn); TRL's Qwen3 response parser
   treats everything after an unclosed `<think>` as reasoning, so the call is never run and the
   episode ends. 0.6B think: no significant change.
-* Reviewed by subagent: no (results not yet in a report).
+* Reviewed by subagent: yes (result review before the report update, 14.11.2026).
 * Conclusion: the prompt change helps thinking-off models and hurts 1.7B thinking-on through a
-  format failure of the parser; report update and B2 decisions pending Igor.
+  format failure of the parser. Igor (14.11.): report Part III now uses the zs2 runs (with an
+  old-vs-new section, III.4); TRL's parser is kept. Part V now proposes 0.6B thinking off for B2.
+  Side finding: the thinking runs took 1.4-2.4x less wall time per episode than in `zs` at the
+  same token counts; cause unknown.

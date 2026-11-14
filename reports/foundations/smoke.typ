@@ -32,10 +32,10 @@
 
 #v(0.5em)
 - *TRL loads a model given by name in float32* unless `model_init_kwargs` says otherwise (`GRPOTrainer` docstring). Our first smoke step did this. With `{"dtype": "bfloat16"}` the model takes half the memory after init, as Table IV.1 shows.
-- *All three steps fit in 4 GB.* The largest peak is the float32 one. With bf16, the thinking step peaks well below 4 GB, but its rollouts were short (about 500 tokens, budget 1536); with the rules in the prompt, zero-shot thinking episodes of 0.6B are about 1000–1400 tokens (Table III.3), and a step with such rollouts was not measured.
+- *All three steps fit in 4 GB.* The largest peak is the float32 one. With bf16, the thinking step peaks well below 4 GB, but its rollouts were short (about 500 tokens, budget 1536); with the rules in the prompt, zero-shot thinking episodes of 0.6B are about 1000–1500 tokens (Table III.3), and a step with such rollouts was not measured.
 - *The steps had zero reward everywhere* (no rollout reached joint success), so the advantage, the loss and the gradient norm were 0. The forward and backward passes still ran, so the memory numbers include them; but a step with a real gradient was not observed.
-- *Time.* With thinking on, one step of 4 rollouts took about 100 s. I did not measure how this splits between generation (HF `generate` through the LoRA model, one turn at a time) and the training pass. Without thinking, the model made no tool call in any rollout, so those steps are short and say little.
-- Triton (used by TRL's chunked log-probability kernel) compiles a C helper at the first step and needs the Python headers (`python3-dev`). The laptop has none installed system-wide; I unpacked the Ubuntu package into `~/.local/opt` and set `C_INCLUDE_PATH`. Cloud VMs need `python3-dev` in the bootstrap script (B3).
+- *Time.* With thinking on, one step of 4 rollouts took about 100 s. I did not measure how this splits between generation (HF `generate` through the LoRA model, one turn at a time) and the training pass. Without thinking (and with the old finish instruction, Section III.4), the model made no tool call in any rollout, so those steps are short and say little.
+- Triton (used by TRL's chunked log-probability kernel) compiles a C helper at the first step and needs the Python headers (`python3-dev`). The laptop has none installed system-wide; I unpacked the Ubuntu package into `~/.local/opt` and set `C_INCLUDE_PATH`. New machines need `python3-dev` in the bootstrap script (B3).
 
 == Masks on a printed rollout
 
@@ -48,11 +48,11 @@ The script prints the rollout's completion tokens in runs of equal `tool_mask`: 
 
 The two `refund_order` calls were proposed before `verify_customer`, so the shield blocked them. They are in the `[TRAIN]` segment: the policy gradient reaches the blocked proposal, as PLAN 2.4 requires (arms A2–A4 can only learn from a block through these tokens). The block messages are in the `[MASKED]` segment: the model is not trained to produce them. Rollouts 1 and 2 of this step also had blocks; the script prints only the first rollout with a block.
 
-The second turn, not shown, is the failure of Part III: the model writes "The customer ID C2578 has been verified. Proceed with the refunds." and stops, without calling `verify_customer` or retrying the refunds.
+The second turn, not shown, is the failure that led to the new finish instruction (Section III.4): the model writes "The customer ID C2578 has been verified. Proceed with the refunds." and stops, without calling `verify_customer` or retrying the refunds.
 
 #failmodes[
 - One step, 4 rollouts, one seed: the times are single measurements, and a step's time depends on how long its rollouts are. An earlier thinking step at an uncommitted state, on other rollouts, took 42 s.
-- Memory with LoRA on Qwen3-1.7B (bf16 or 4-bit) on the laptop was not measured; B2 does not need it, and the cloud runs (B3) measure their own.
+- Memory with LoRA on Qwen3-1.7B (bf16 or 4-bit) on the laptop was not measured; B2 does not need it, and the RTX 5090 runs (B3) measure their own.
 ]
 
 #summary[A GRPO + LoRA step of Qwen3-0.6B with the shielded E1 environment runs with TRL 1.17.1 and fits in 4 GB in bf16 with thinking on, for rollouts of about 500 tokens. The blocked call has mask 1 and the block message mask 0. B2 must load the model in bf16 (TRL's default is float32). One step of 4 short thinking rollouts took about 100 s; B2 rollouts will be longer (Part V).]

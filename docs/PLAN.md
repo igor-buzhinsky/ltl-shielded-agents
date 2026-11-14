@@ -9,7 +9,7 @@ updates the **Status** section before it ends. The prior-art review that this pl
 | Block | State | Notes |
 |---|---|---|
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
-| B1. Foundations | B1b done, waiting for Igor's review | B1a done, report `reports/reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/foundations/`; B2 proposals in its Part V wait for Igor |
+| B1. Foundations | B1b done, waiting for Igor's review | B1a done, report `reports/reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/foundations/`; Part III switched to the zs2 rerun with the new finish instruction (14.11.2026; TRL's parser kept, Igor); B2 proposals in its Part V (now: 0.6B thinking off, groups of 8) wait for Igor |
 | B2. Training pipeline on the laptop | not started | |
 | B3. Remote GPU setup (RTX 5090) | not started | Remote gate (see "Laptop stage and remote stage"); GCP only as backup (12.11.2026) |
 | B4. Main experiments, synthetic environment | not started | |

@@ -6,12 +6,16 @@
 #let num(x, d: 2) = str(calc.round(x, digits: d))
 #let rate(d) = [#pct(d.rate) #text(size: 7pt)[(#pct(d.ci95.at(0))–#pct(d.ci95.at(1)))]]
 
-#let RUNS = (
-  ("zs-qwen3-0.6b-nothink", [0.6B, no think]),
-  ("zs-qwen3-0.6b-think", [0.6B, think]),
-  ("zs-qwen3-1.7b-4bit-nothink", [1.7B 4-bit, no think]),
-  ("zs-qwen3-1.7b-4bit-think", [1.7B 4-bit, think]),
+// The runs with the current prompt (prefix zs2). The first runs (prefix zs, old prompt) are
+// compared with them in Section III.4.
+#let MODELS = (
+  ("qwen3-0.6b-nothink", [0.6B, no think]),
+  ("qwen3-0.6b-think", [0.6B, think]),
+  ("qwen3-1.7b-4bit-nothink", [1.7B 4-bit, no think]),
+  ("qwen3-1.7b-4bit-think", [1.7B 4-bit, think]),
 )
+#let RUNS = MODELS.map(((m, label)) => ("zs2-" + m, label))
+#let OLD_RUNS = MODELS.map(((m, label)) => ("zs-" + m, label))
 #let MODE = ("off": [off], "block_warn": [on, reason], "block_hint": [on, hint])
 
 #let outcome-table() = table(
@@ -69,8 +73,8 @@
   table.hline(),
 )
 
-#let commits() = {
-  for (name, label) in RUNS {
+#let commits(runs: RUNS) = {
+  for (name, label) in runs {
     let s = S(name)
     [- #label: run #raw("runs/" + name + "/"), commit #raw(s.git.commit.slice(0, 7))#if s.git.dirty [ (dirty)].]
   }
