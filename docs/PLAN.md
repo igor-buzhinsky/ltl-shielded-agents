@@ -9,8 +9,8 @@ updates the **Status** section before it ends. The prior-art review that this pl
 | Block | State | Notes |
 |---|---|---|
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
-| B1. Foundations | B1b done, waiting for Igor's review | B1a done, report `reports/reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/foundations/`; Part III switched to the zs2 rerun with the new finish instruction (14.11.2026; TRL's parser kept, Igor); B2 proposals in its Part V (now: 0.6B thinking off, groups of 8) wait for Igor |
-| B2. Training pipeline on the laptop | not started | |
+| B1. Foundations | done, approved by Igor (15.11.2026) | B1a done, report `reports/reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/foundations/`; Part III switched to the zs2 rerun with the new finish instruction (14.11.2026; TRL's parser kept, Igor); Part V proposals 1–8 approved (15.11.2026, decision log) |
+| B2. Training pipeline on the laptop | next | Setup decided in the B1b report, Part V (decision log 15.11.2026) |
 | B3. Remote GPU setup (RTX 5090) | not started | Remote gate (see "Laptop stage and remote stage"); GCP only as backup (12.11.2026) |
 | B4. Main experiments, synthetic environment | not started | |
 | B5. Non-RL baselines | not started | |
@@ -158,7 +158,7 @@ Secondary:
   refusal / early-stop rate, steps to a target success rate.
 * **Models.** Qwen3-0.6B for laptop debugging; Qwen3-1.7B for the main E1 runs (RTX 5090; LoRA
   and co-located vLLM; checked in B3); Qwen3-4B for confirmation and E2 (planned on A100 / H100;
-  now on the RTX 5090 if B3 shows it fits, see 3.3). Family decided in B1a: Qwen3, thinking off by default (checked in B1b);
+  now on the RTX 5090 if B3 shows it fits, see 3.3). Family decided in B1a: Qwen3, thinking off by default (confirmed in B1b, also for the laptop runs);
   Qwen3.5-2B is the first alternative if Qwen3-1.7B solves too few E1 tasks zero-shot.
 * **Per-run budget.** A fixed number of steps and rollouts per E1 run, set in B3 from the
   measured step time on the RTX 5090. The window gives 6 GPU-hours per night, so B4's 15–20 runs
@@ -394,11 +394,15 @@ This block is the largest; it has two halves with a check-in with Igor between t
   RTX 5090 are copied back with rsync, texts included.
 * Checkpoint/resume (local folder; GCS only for the GCP backup), W&B + TensorBoard logging,
   run folder layout.
-* Overnight run: Qwen3-0.6B, A0 vs A2 on E1, small budget.
+* Overnight run: Qwen3-0.6B (bf16, thinking off, GRPO groups of 8), A0 vs A2 on E1, rules in
+  the prompt, 12 tool rounds and the B1b token budgets, small budget. Measure the step time
+  first. Load the policy with `model_init_kwargs={"dtype": "bfloat16"}` (TRL's default is
+  float32). Log the share of episodes that end at the round limit.
 * **Paper:** method section (training conditions, metrics, implementation).
 * **Deliverable:** the remote gate items 1–3; short report (Typst) "Training pipeline": a printed
   rollout with masks, overnight-run curves (A0 vs A2), step time and memory on the laptop,
-  problems found. Go/no-go: reward rises in at least A0.
+  problems found. Go/no-go: reward rises in at least A0 (starts at 82% zero-shot); A2's curve is
+  the main result of the night.
 
 ### B3. Remote GPU setup: RTX 5090 (≈1 day)
 
@@ -590,6 +594,8 @@ checked.
 | 10.11.2026 | B1a report approved; B1b may start | Igor |
 | 10.11.2026 | E1: own generator with persistent-state tools, AgentLTL constraint patterns as templates; S3 only in restricted form | B1a report Parts I, III |
 | 12.11.2026 | Main GPU: free RTX 5090 over ssh; GCP spot (rrun) becomes the backup, its cost estimates kept; scope of experiments unchanged; Qwen3-4B runs on the 5090 if B3 shows they fit 32 GB | Igor; section 3.3 |
+| 15.11.2026 | B1b report approved; Part V proposals 1–8: (1) B2 laptop runs Qwen3-0.6B with thinking off, GRPO groups of 8; (2) B2 overnight A0 vs A2, go/no-go "reward rises in at least A0", A2 the main curve; (3) main E1 runs (Qwen3-1.7B) thinking off; (4) rules in the prompt for the main runs, no-rules variant as a later ablation; (5) 12 tool rounds and the B1b token budgets, log episodes at the round limit; (6) TRL's parser kept, format failures logged only if a run uses thinking; (7) policy loaded in bf16; (8) `python3-dev` and `mona` in the B3 bootstrap | Igor; `reports/foundations/` Part V |
+| 15.11.2026 | E1 finish instruction "Every message must contain a tool call until the request is fully handled. …"; rollout texts saved locally in every evaluation and training run | Igor; B1b report III.4; B2 |
 
 ## 9. Open questions for Igor
 
