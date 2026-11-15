@@ -18,5 +18,5 @@ X=${EXTRA:-}
 
 for ARM in A0 A2; do
     poetry run lsa-train --run-name b2-0.6b-$ARM-s0 --arm $ARM --seed 0 --max-steps $S \
-        --tasks-per-step 1 --micro-batch 4 --battery-pause 50 60 $X
+        --tasks-per-step 1 --micro-batch 4 --battery-pause 50 60 $X --report-to tensorboard,wandb
 done
