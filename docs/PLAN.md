@@ -385,6 +385,13 @@ This block is the largest; it has two halves with a check-in with Igor between t
 * GRPO + LoRA with the shield as an environment wrapper; arms A0–A5 switchable by config.
 * Verify on printed rollouts: blocked proposal is trained, shield message is masked,
   rewards and penalties are as configured.
+* Rollout texts for reading by eye (Igor, 15.11.2026): every evaluation and every training run
+  saves the full token text of its rollouts (`rollout_text`: prompt, `[MODEL]` and `[INSERTED]`
+  segments, with the episode's task, shield mode, end reason and, in training, step and reward)
+  to text files in the run folder, never committed (`runs/` is git-ignored). `lsa-eval` already
+  writes `texts_<mode>.txt`; training writes them per logging step for all rollouts (about 5 KB
+  per episode without thinking, so a few MB to tens of MB per night). Run folders from the
+  RTX 5090 are copied back with rsync, texts included.
 * Checkpoint/resume (local folder; GCS only for the GCP backup), W&B + TensorBoard logging,
   run folder layout.
 * Overnight run: Qwen3-0.6B, A0 vs A2 on E1, small budget.

@@ -4,6 +4,8 @@ For each shield mode, the script runs the model on the same tasks of one split a
 
 * `<run>/config.json`: the full configuration, git commit and dirty flag, library versions;
 * `<run>/episodes_<mode>.jsonl`: one record per episode (scores, loop statistics, messages);
+* `<run>/texts_<mode>.txt`: every episode's full token text (see `rollout_text`), for reading
+  rollouts by eye; written batch by batch, so an interrupted run keeps the finished batches;
 * `<run>/summary.json`: per-mode means with 95% Wilson intervals for rates.
 
 Run `poetry run lsa-eval --help` for the options.
@@ -20,7 +22,7 @@ import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 import torch
 import transformers
@@ -48,8 +50,8 @@ class EvalConfig:
     :ivar seed: Random seed (set again before each mode).
     :ivar battery_pause: `(low, high)`: before each batch, if the laptop battery is below
         `low` percent, wait until it is back at `high` percent (`None`: never wait).
-    :ivar print_text: Print every episode's full token text (prompt, model output, inserted
-        tool results) to stdout.
+    :ivar print_text: Also print every episode's full token text (prompt, model output,
+        inserted tool results) to stdout; it is always written to `texts_<mode>.txt`.
     :ivar rollout: Generation settings.
     """
 
@@ -214,6 +216,7 @@ def run_batch(
     rules_in_prompt: bool,
     oom: dict[str, int],
     print_text: bool = False,
+    text_out: TextIO | None = None,
 ) -> list[dict[str, Any]]:
     """Runs a batch of episodes; on GPU out-of-memory, reruns it as two halves.
 
@@ -227,6 +230,7 @@ def run_batch(
     :param rules_in_prompt: Whether the rules are in the prompt.
     :param oom: Counter of splits, updated in place.
     :param print_text: Print each episode's full text (see `rollout_text`).
+    :param text_out: File to which each episode's full text is written (`None`: not written).
     :returns: One record per task, in order.
     :raises torch.OutOfMemoryError: If a single episode does not fit.
     """
@@ -242,12 +246,18 @@ def run_batch(
         torch.cuda.empty_cache()
         oom["splits"] += 1
         half = len(batch) // 2
-        first = run_batch(runner, batch[:half], mode, rules_in_prompt, oom, print_text)
-        return first + run_batch(runner, batch[half:], mode, rules_in_prompt, oom, print_text)
-    if print_text:
-        for task, rollout in zip(batch, rollouts, strict=True):
-            print(f"\n===== {task['task_id']} | shield {mode} | end: {rollout.end_reason} =====")
-            print(rollout_text(runner.tokenizer, rollout), flush=True)
+        args = (mode, rules_in_prompt, oom, print_text, text_out)
+        first = run_batch(runner, batch[:half], *args)
+        return first + run_batch(runner, batch[half:], *args)
+    for task, rollout in zip(batch, rollouts, strict=True):
+        header = f"===== {task['task_id']} | shield {mode} | end: {rollout.end_reason} ====="
+        text = f"\n{header}\n{rollout_text(runner.tokenizer, rollout)}\n"
+        if print_text:
+            print(text, end="", flush=True)
+        if text_out is not None:
+            text_out.write(text)
+    if text_out is not None:
+        text_out.flush()
     return [
         episode_record(task, env, rollout)
         for task, env, rollout in zip(batch, envs, rollouts, strict=True)
@@ -289,18 +299,28 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
         peak = 0
         start = time.perf_counter()
         paused = 0.0
-        for b in range(0, len(tasks), config.batch_size):
-            if guard is not None:
-                paused += guard.wait_if_low()
-            batch = tasks[b : b + config.batch_size]
-            torch.cuda.reset_peak_memory_stats()
-            records.extend(
-                run_batch(runner, batch, mode, config.rules_in_prompt, oom, config.print_text)
-            )
-            peak = max(peak, torch.cuda.max_memory_allocated())
-            done = len(records)
-            ok = sum(r["success"] for r in records)
-            print(f"[{mode}] {done}/{len(tasks)} episodes, success {ok}/{done}", flush=True)
+        text_path = out_dir / f"texts_{mode}.txt"
+        with open(text_path, "w", encoding="utf-8") as text_out:
+            for b in range(0, len(tasks), config.batch_size):
+                if guard is not None:
+                    paused += guard.wait_if_low()
+                batch = tasks[b : b + config.batch_size]
+                torch.cuda.reset_peak_memory_stats()
+                records.extend(
+                    run_batch(
+                        runner,
+                        batch,
+                        mode,
+                        config.rules_in_prompt,
+                        oom,
+                        config.print_text,
+                        text_out,
+                    )
+                )
+                peak = max(peak, torch.cuda.max_memory_allocated())
+                done = len(records)
+                ok = sum(r["success"] for r in records)
+                print(f"[{mode}] {done}/{len(tasks)} episodes, success {ok}/{done}", flush=True)
         wall = time.perf_counter() - start - paused  # battery pauses are not run time
         with open(out_dir / f"episodes_{mode}.jsonl", "w", encoding="utf-8") as f:
             for r in records:
@@ -343,7 +363,8 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
     p.add_argument(
         "--print-text",
         action="store_true",
-        help="Print each episode's full text: prompt, model output and inserted tool results.",
+        help="Also print each episode's full text (prompt, model output, inserted tool results) "
+        "to stdout; it is always saved to <run>/texts_<mode>.txt.",
     )
     p.add_argument("--thinking", action="store_true")
     p.add_argument("--max-completion-length", type=int, default=r.max_completion_length)

@@ -1,6 +1,10 @@
+import io
+from typing import Any
+
 import pytest
 
-from ltl_shielded_agents.evaluate import parse_args, summarize, wilson
+from ltl_shielded_agents.envs.e1_generator import load_split
+from ltl_shielded_agents.evaluate import parse_args, run_batch, summarize, wilson
 from ltl_shielded_agents.rollout import Rollout, rollout_text
 
 
@@ -70,3 +74,28 @@ def test_rollout_text_marks_model_and_inserted_tokens() -> None:
 def test_print_text_option() -> None:
     assert parse_args(["--print-text"]).print_text
     assert not parse_args([]).print_text
+
+
+class FakeRunner:
+    """Returns a fixed one-turn rollout per episode, without a model."""
+
+    tokenizer = CharTokenizer()
+
+    def run(self, envs: list[Any], prompts: list[Any]) -> list[Rollout]:
+        return [
+            Rollout(
+                prompt_ids=[ord("P")], completion_ids=[ord("a")], tool_mask=[1], end_reason="final"
+            )
+            for _ in envs
+        ]
+
+
+def test_run_batch_writes_episode_texts() -> None:
+    tasks = load_split("val")[:2]
+    out = io.StringIO()
+    records = run_batch(FakeRunner(), tasks, "off", True, {"splits": 0}, text_out=out)  # type: ignore[arg-type]
+    assert len(records) == 2
+    text = out.getvalue()
+    for t in tasks:
+        assert f"===== {t['task_id']} | shield off | end: final =====" in text
+    assert text.count("[PROMPT]\nP\n[MODEL]\na") == 2
