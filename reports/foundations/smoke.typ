@@ -35,7 +35,7 @@
 - *All three steps fit in 4 GB.* The largest peak is the float32 one. With bf16, the thinking step peaks well below 4 GB, but its rollouts were short (about 500 tokens, budget 1536); with the rules in the prompt, zero-shot thinking episodes of 0.6B are about 1000–1500 tokens (Table III.3), and a step with such rollouts was not measured.
 - *The steps had zero reward everywhere* (no rollout reached joint success), so the advantage, the loss and the gradient norm were 0. The forward and backward passes still ran, so the memory numbers include them; but a step with a real gradient was not observed.
 - *Time.* With thinking on, one step of 4 rollouts took about 100 s. I did not measure how this splits between generation (HF `generate` through the LoRA model, one turn at a time) and the training pass. Without thinking (and with the old finish instruction, Section III.4), the model made no tool call in any rollout, so those steps are short and say little.
-- Triton (used by TRL's chunked log-probability kernel) compiles a C helper at the first step and needs the Python headers (`python3-dev`). The laptop has none installed system-wide; I unpacked the Ubuntu package into `~/.local/opt` and set `C_INCLUDE_PATH`. New machines need `python3-dev` in the bootstrap script (B3).
+- Triton (used by TRL's chunked log-probability kernel) compiles a C helper at the first step and needs the Python headers (`python3-dev`). For the smoke step I unpacked the Ubuntu package into `~/.local/opt` and set `C_INCLUDE_PATH`; Igor has since installed `python3-dev` system-wide on the laptop (15.11.), and the local copy is removed. New machines need `python3-dev` in the bootstrap script (B3).
 
 == Masks on a printed rollout
 
