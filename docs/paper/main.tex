@@ -264,10 +264,57 @@ Rates are reported with 95\% Wilson intervals over tasks. During training, we al
 executed violations and harmful executed violations summed over all training rollouts, which
 is the cost that a shield in the loop is meant to remove.
 
+\section{Method}
+\label{sec:method}
+
+\paragraph{Training conditions.} All arms train the same model with the same algorithm (GRPO),
+data, step budget and seeds; they differ only in what the shield does during the training
+rollouts and in the reward. For an episode with success $\mathit{succ} \in \{0,1\}$, compliance
+$c \in \{0,1\}$ and $b$ blocked calls, the reward is
+\begin{equation}
+  r = \mathit{succ} + w\,c - \lambda\,b ,
+  \label{eq:reward}
+\end{equation}
+and the arms set $w$, $\lambda$ and the shield mode as follows.
+\begin{itemize}
+  \item \textbf{A0} (outcome only): shield off, $w = \lambda = 0$.
+  \item \textbf{A1} (compliance reward): shield off, $w > 0$, $\lambda = 0$; the rules enter
+        only through the reward, as in AgentLTL~\citep{elkoussy2026agentltl}. Our synthetic
+        tasks have no gold traces, so AgentLTL's trace-distance term is not used.
+  \item \textbf{A2} (shield, no penalty): shield on with the reason message, $w = \lambda = 0$;
+        this is the ``no punishment'' variant of \citet{alshiekh2018safe}.
+  \item \textbf{A3} (shield with penalty): as A2 with $\lambda > 0$, swept.
+  \item \textbf{A4} (shield with hints): as A3, with the reason plus allowed next calls as the
+        block message.
+  \item \textbf{A5} (annealing): as A3 for the first $K$ optimizer steps, then shield off.
+\end{itemize}
+With the shield off, a violating call runs and its effect stays; with the shield on, every
+executed trace satisfies the step part, so A2--A4 (and A5 before step $K$) execute no
+violation during training by construction. \todo{values of $w$, $\lambda$ and $K$ chosen on
+the validation split (B4).}
+
+\paragraph{Token masks.} Rollouts are multi-turn: the model's turns and the inserted tool
+messages are concatenated into one completion, and the loss is applied only to generated
+tokens. A blocked call is part of the model's turn and gets the policy gradient with the
+episode's advantage; the block message is a tool message and is masked. GRPO's advantage is
+the episode reward minus the mean reward of the $G$ rollouts of the same task, divided by their
+standard deviation, so a block affects learning only through the rewards of the episodes in
+which it occurs: with $\lambda = 0$, through what the agent does after the block.
+
+\paragraph{Implementation.} We use TRL v1.17.1 (\texttt{GRPOTrainer} with
+\texttt{environment\_factory}) and LoRA (rank 16, $\alpha = 32$, all linear layers) on Qwen3
+models in bf16 with thinking off. The shield wraps each tool method of the environment class
+and keeps its signature and docstring, from which TRL builds the tool schema, so the prompt is
+the same with and without the shield. A blocked call returns the block message as the tool
+result. Each episode is limited to 12 tool rounds and 2048 completion tokens (generated and
+inserted); groups have $G = 8$ rollouts. Sampling uses temperature 0.7, top-$p$ 0.8 and
+top-$k$ 20, the values recommended for Qwen3 without thinking, which are also those of our
+zero-shot evaluations. The learning rate is constant. \todo{learning rate, steps, tasks per
+step and generation backend (vLLM) of the main runs (B3--B4).}
+
 % =====================================================================
 % Sections to be written later (docs/PLAN.md, "Paper revision steps"):
-% 4. Method: training conditions A0--A5, token masks, penalty and hints; non-RL baselines S1--S3;
-%    implementation (TRL, LoRA, vLLM).                                         -> blocks B2, B5
+% 4. Method: non-RL baselines S1--S3 still to add.                             -> block B5
 % 5. Experimental setup: environments E1 and E2, models, budgets, seeds, statistics. -> B4, B6
 % 6. Results: RQ1--RQ3 on E1; RQ4 on E2; RQ6 baselines; vacuity.             -> B4, B5, B6
 % 7. Discussion and limitations; 8. Conclusion.                               -> B7

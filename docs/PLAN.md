@@ -10,7 +10,7 @@ updates the **Status** section before it ends. The prior-art review that this pl
 |---|---|---|
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
 | B1. Foundations | done, approved by Igor (15.11.2026) | B1a done, report `reports/reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/foundations/`; Part III switched to the zs2 rerun with the new finish instruction (14.11.2026; TRL's parser kept, Igor); Part V proposals 1–8 approved (15.11.2026, decision log) |
-| B2. Training pipeline on the laptop | next | Setup decided in the B1b report, Part V (decision log 15.11.2026) |
+| B2. Training pipeline on the laptop | in progress | Pipeline done (15.11.2026): `lsa-train` with arms A0–A5 (`arms.py`), rollout texts and episode records per run, time-based checkpoints, resume (kill test passed), `lsa-eval --adapter`; paper Method section. Smoke runs: 1 task (8 rollouts) per step fits 4 GB, 2 do not; ~18 s/step on short rollouts. **Next:** overnight run `scripts/b2_overnight.sh` (A0, A2, 400 steps each) when the laptop is free for long runs, then the B2 report |
 | B3. Remote GPU setup (RTX 5090) | not started | Remote gate (see "Laptop stage and remote stage"); GCP only as backup (12.11.2026) |
 | B4. Main experiments, synthetic environment | not started | |
 | B5. Non-RL baselines | not started | |

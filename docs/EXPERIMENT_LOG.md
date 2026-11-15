@@ -98,3 +98,50 @@ Template:
   old-vs-new section, III.4); TRL's parser is kept. Part V now proposes 0.6B thinking off for B2.
   Side finding: the thinking runs took 1.4-2.4x less wall time per episode than in `zs` at the
   same token counts; cause unknown.
+
+## 2026-11-15 B2 pipeline smoke runs (b2-smoke-*)
+
+* Goal: check the new training pipeline (`lsa-train`, `arms.py`) on the laptop GPU before the
+  overnight run: memory and step time, masks and rewards on training rollouts, resume after a
+  kill (remote gate items 2 (masks part) and 3).
+* Commit: d388e5d plus the uncommitted B2 pipeline (dirty tree; the runs record this in
+  `config.json`); the pipeline is committed right after these runs (a last 2-step check,
+  `b2-smoke-final`, ran after the review fixes). Qwen3-0.6B bf16, thinking
+  off, LoRA r 16, groups of 8, rules in the prompt unless noted, 12 tool rounds, 2048 tokens,
+  T 0.7 / top-p 0.8 / top-k 20, lr 2e-5 constant, seed 0.
+* Where: laptop (RTX 3050 Ti 4 GB), on the charger. Cost: EUR 0, about 15 min GPU time.
+* Result:
+  * 2 tasks (16 rollouts) per step does not fit: OOM in the prefill of the first turn, because
+    TRL generates all rollouts of a step in one `generate` call (B1b evaluations also ran at
+    batch 8, peak 2.9-3.0 GB). 1 task per step (8 rollouts, micro-batch 4) fits.
+  * `b2-smoke-a0-ref` (A0, 10 steps): 13.5-26.7 s per step, mean 18.2 s; peak 2.89 GB; model
+    tokens per rollout 51-123 (step means); 64 of 80 episodes successful (80%; B1b zero-shot on
+    val: 82%); no episode at the round limit.
+  * Masks (`b2-smoke-a2-norules`, A2 without rules in the prompt, 3 steps): the two blocked
+    calls of a rollout are in a `[MODEL]` segment (trained), the block messages in
+    `[INSERTED]` (masked), in `texts_train.txt`.
+  * Rewards (`b2-smoke-a3-norules`, A3, lambda 0.1): every record has reward = success -
+    0.1 * blocks; step 2 mean -0.2 (all 8 rollouts: 2 blocks, no success), the same as TRL's
+    logged `reward`.
+  * Resume (`b2-smoke-a0-kill`): killed with SIGKILL after `checkpoint-3`, during step 4;
+    restarted with the same command: "Resuming from checkpoint-3", ended at global step 6.
+    `scripts/compare_runs.py` against `b2-smoke-a0-ref`: episode records (tasks, rewards,
+    scores, end reasons) equal at steps 0-5; texts of steps 0, 1, 4 token-identical, steps 2, 3,
+    5 differ in a few generated tokens of a final reply. Two fresh runs differ the same way
+    (step 2), so this is GPU nondeterminism, not the resume. Limitation: steps 3-5 had reward 1
+    for all rollouts (zero advantage), so no update after the resume used the restored
+    optimizer state.
+  * Base-model behaviour seen in the texts: some rollouts write XML-like pseudo calls
+    (`<send_message customer_id=... />`) instead of `<tool_call>`; they end the episode.
+* Reviewed by subagent: yes (code review of the pipeline diff). No bug in rewards, masks, end
+  reasons or resume. Applied: a fresh start over old episode files is refused (would double
+  RQ2 counts), timers start at train begin, W&B entity and project from PLAN 3.4, docstrings.
+  Noted: TRL runs tools before its token-budget check, so an episode ending with `length` can
+  contain executed calls whose results were dropped (they count in the scores); the first
+  logged step after a start includes some setup time (the mean of 18.2 s above includes it;
+  without the first step it is 18.1 s). Open design point for Igor: after `anneal_step`, A5
+  has no rule signal (no blocks, compliance weight 0), so its late phase equals A0.
+* Conclusion: pipeline works on the laptop at 1 task per step. Overnight run prepared
+  (`scripts/b2_overnight.sh`, A0 then A2, 400 steps each, about 2-3.5 h per arm at 18-30 s per
+  step; an estimate, rollouts get longer if the agent learns to make more calls). Not started:
+  the laptop is not available for long runs now (Igor, 15.11.2026).

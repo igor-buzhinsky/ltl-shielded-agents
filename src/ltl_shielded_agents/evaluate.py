@@ -27,6 +27,7 @@ from typing import Any, TextIO
 import torch
 import transformers
 import trl
+from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from ltl_shielded_agents.envs.e1 import E1Environment, score_episode
@@ -41,6 +42,8 @@ class EvalConfig:
 
     :ivar run_name: Name of the run folder under `runs/`.
     :ivar model: Hugging Face model id.
+    :ivar adapter: Folder of a trained LoRA adapter (a `checkpoint-<step>` folder of
+        `lsa-train`) to load on top of the model; empty means the base model.
     :ivar quant4: Load the model in 4-bit (bitsandbytes NF4, bf16 compute).
     :ivar split: Task split.
     :ivar n_tasks: Number of tasks (the first ones of the split).
@@ -57,6 +60,7 @@ class EvalConfig:
 
     run_name: str = "eval-debug"
     model: str = "Qwen/Qwen3-0.6B"
+    adapter: str = ""
     quant4: bool = False
     split: str = "val"
     n_tasks: int = 100
@@ -96,7 +100,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def load_model(config: EvalConfig) -> tuple[Any, Any]:
-    """Loads the model (bf16 or 4-bit) and tokenizer on the GPU."""
+    """Loads the model (bf16 or 4-bit, with an optional LoRA adapter) and tokenizer on the GPU."""
     tokenizer = AutoTokenizer.from_pretrained(config.model)
     kwargs: dict[str, Any] = {"dtype": torch.bfloat16, "device_map": "cuda"}
     if config.quant4:
@@ -106,6 +110,8 @@ def load_model(config: EvalConfig) -> tuple[Any, Any]:
             bnb_4bit_compute_dtype=torch.bfloat16,
         )
     model = AutoModelForCausalLM.from_pretrained(config.model, **kwargs)
+    if config.adapter:
+        model = PeftModel.from_pretrained(model, config.adapter)
     model.eval()
     return model, tokenizer
 
@@ -346,6 +352,7 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
     p = argparse.ArgumentParser(description="Evaluate a model on E1 with the shield off and on.")
     p.add_argument("--run-name", default=d.run_name)
     p.add_argument("--model", default=d.model)
+    p.add_argument("--adapter", default=d.adapter, help="LoRA checkpoint folder of lsa-train.")
     p.add_argument("--quant4", action="store_true")
     p.add_argument("--split", default=d.split, choices=["train", "val", "test"])
     p.add_argument("--n-tasks", type=int, default=d.n_tasks)
@@ -386,6 +393,7 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
     return EvalConfig(
         run_name=a.run_name,
         model=a.model,
+        adapter=a.adapter,
         quant4=a.quant4,
         split=a.split,
         n_tasks=a.n_tasks,

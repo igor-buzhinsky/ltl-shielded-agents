@@ -99,6 +99,17 @@ class ShieldedEnvironment:
         self._state_version += 1
 
     @property
+    def shield_mode(self) -> str:
+        """Shield mode of the next episodes (a property, so TRL does not see it as a tool)."""
+        return self._shield_mode
+
+    @shield_mode.setter
+    def shield_mode(self, mode: str) -> None:
+        # Takes effect at the next `_start_episode`, so an episode never changes mode midway
+        # (arm A5 switches the shield off between training steps).
+        self._shield_mode = mode
+
+    @property
     def shield(self) -> Shield:
         """The shield of the current episode (records, counters, monitor)."""
         return self._shield

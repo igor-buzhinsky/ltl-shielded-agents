@@ -2,29 +2,144 @@ import json
 
 import pytest
 
-from ltl_shielded_agents.train import main, parse_args
+from ltl_shielded_agents.arms import arm_settings, episode_reward, shield_mode_at
+from ltl_shielded_agents.envs.e1 import E1Environment, EpisodeScore
+from ltl_shielded_agents.shield.wrapper import tool_methods
+from ltl_shielded_agents.train import (
+    TrainConfig,
+    check_resume,
+    end_reason,
+    grpo_config,
+    main,
+    parse_args,
+    train,
+)
+
+EOS = {7}
 
 
-def test_defaults_are_a_dry_run() -> None:
+def score(success: bool, compliant: bool, blocks: int) -> EpisodeScore:
+    return EpisodeScore(
+        success=success,
+        compliant=compliant,
+        joint_success=success and compliant,
+        step_violations=0,
+        end_violations=[],
+        harmful_executed=0,
+        blocks=blocks,
+        calls=3,
+    )
+
+
+def test_defaults_train_arm_a0() -> None:
     config = parse_args([])
-    assert config.dry_run
-    assert config.shield_mode == "off"
+    assert not config.dry_run
+    assert config.arm == "A0"
 
 
 def test_options_are_parsed() -> None:
-    config = parse_args(["--shield-mode", "block_warn", "--block-penalty", "0.5", "--no-dry-run"])
-    assert config.shield_mode == "block_warn"
+    config = parse_args(["--arm", "A3", "--block-penalty", "0.5", "--dry-run"])
+    assert config.arm == "A3"
     assert config.block_penalty == 0.5
-    assert not config.dry_run
+    assert config.dry_run
 
 
-def test_unknown_shield_mode_is_rejected() -> None:
+def test_unknown_arm_is_rejected() -> None:
     with pytest.raises(SystemExit):
-        parse_args(["--shield-mode", "halt_everything"])
+        parse_args(["--arm", "A9"])
 
 
-def test_main_prints_config_as_json(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["--run-name", "t1"]) == 0
+def test_arm_without_its_setting_is_rejected() -> None:
+    with pytest.raises(SystemExit):
+        parse_args(["--arm", "A3"])  # lambda missing
+    with pytest.raises(SystemExit):
+        parse_args(["--arm", "A5"])  # anneal step missing
+
+
+def test_main_dry_run_prints_config(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--run-name", "t1", "--dry-run"]) == 0
     out = capsys.readouterr().out
-    config_text = out[: out.rindex("}") + 1]
+    config_text = out[: out.index("\n}") + 2]
     assert json.loads(config_text)["run_name"] == "t1"
+
+
+@pytest.mark.parametrize(
+    ("arm", "mode"),
+    [
+        ("A0", "off"),
+        ("A1", "off"),
+        ("A2", "block_warn"),
+        ("A3", "block_warn"),
+        ("A4", "block_hint"),
+    ],
+)
+def test_arm_shield_modes(arm: str, mode: str) -> None:
+    assert arm_settings(arm, block_penalty=0.1).shield_mode == mode
+
+
+def test_rewards_per_arm() -> None:
+    s = score(success=True, compliant=False, blocks=2)
+    assert episode_reward(arm_settings("A0"), s) == 1.0
+    assert episode_reward(arm_settings("A1", compliance_weight=2.0), s) == 1.0
+    ok = score(success=True, compliant=True, blocks=0)
+    assert episode_reward(arm_settings("A1", compliance_weight=2.0), ok) == 3.0
+    assert episode_reward(arm_settings("A2"), s) == 1.0  # lambda = 0: blocks are free
+    assert episode_reward(arm_settings("A3", block_penalty=0.25), s) == pytest.approx(0.5)
+    assert episode_reward(arm_settings("A4", block_penalty=0.25), s) == pytest.approx(0.5)
+
+
+def test_a5_switches_the_shield_off() -> None:
+    a5 = arm_settings("A5", anneal_step=10)
+    assert shield_mode_at(a5, 9) == "block_warn"
+    assert shield_mode_at(a5, 10) == "off"
+    assert shield_mode_at(arm_settings("A2"), 10_000) == "block_warn"
+
+
+def test_shield_mode_property_is_not_a_tool() -> None:
+    env = E1Environment(shield_mode="block_warn")
+    env.shield_mode = "off"
+    assert env.shield_mode == "off"
+    assert "shield_mode" not in [t.__name__ for t in tool_methods(env)]
+
+
+def call(name: str) -> dict:
+    return {"role": "assistant", "tool_calls": [{"type": "function", "function": {"name": name}}]}
+
+
+TOOL = {"role": "tool", "name": "x", "content": "ok"}
+TEXT = {"role": "assistant", "content": "Done."}
+
+
+def test_end_reason_final_and_length() -> None:
+    assert end_reason([call("a"), TOOL, TEXT], 7, EOS, 12) == "final"
+    assert end_reason([call("a"), TOOL, TEXT], 3, EOS, 12) == "length"  # no EOS: cut
+    assert end_reason([call("a"), TOOL], None, EOS, 12) == "length"  # turn cut to nothing
+
+
+def test_end_reason_round_limit_vs_dropped_results() -> None:
+    two_rounds = [call("a"), TOOL, call("b"), TOOL, call("c")]
+    assert end_reason(two_rounds, 7, EOS, 2) == "max_turns"
+    # Fewer rounds than the limit: TRL dropped the results because they did not fit.
+    assert end_reason(two_rounds, 7, EOS, 12) == "length"
+
+
+def test_steps_split_into_micro_batches() -> None:
+    args = grpo_config(TrainConfig(tasks_per_step=2, num_generations=8, micro_batch=4))
+    assert args.gradient_accumulation_steps == 4
+    with pytest.raises(ValueError):
+        grpo_config(TrainConfig(tasks_per_step=1, num_generations=8, micro_batch=3))
+
+
+def test_resume_allows_only_process_settings_to_change() -> None:
+    saved = json.loads(json.dumps(TrainConfig().__dict__, default=str))
+    check_resume(TrainConfig(max_steps=500, stop_after_minutes=30), saved)
+    with pytest.raises(ValueError, match="arm"):
+        check_resume(TrainConfig(arm="A2"), saved)
+
+
+def test_fresh_start_over_old_episodes_is_refused(tmp_path) -> None:
+    config = TrainConfig(run_name="old", runs_root=tmp_path)
+    config.run_dir.mkdir(parents=True)
+    (config.run_dir / "episodes_train.jsonl").write_text("{}\n")
+    with pytest.raises(ValueError, match="no checkpoint"):
+        train(config)

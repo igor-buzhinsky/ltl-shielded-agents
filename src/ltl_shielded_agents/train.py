@@ -1,46 +1,542 @@
-"""Training entry point (stub).
+"""GRPO + LoRA training on E1 with the shield in the loop (docs/PLAN.md, block B2).
 
-The real script will train an agent with GRPO and a shield in the loop (docs/PLAN.md, block B2).
-For now it only parses the configuration, prints it, and exits. The command-line interface
-already has the options that every run needs, so that launch scripts can be written against it.
+The trainer is TRL's `GRPOTrainer` with `environment_factory` set to the shielded E1
+environment. The shield sits inside the environment's tool methods, so a blocked call stays in
+the agent's turn (trained, mask 1) and the block message is a tool result (not trained,
+mask 0). The arm (`arms.py`) sets the shield mode and the reward.
+
+Run folder `runs/<run_name>/`:
+
+* `config.json`: full configuration, arm settings, git commit and dirty flag, versions;
+  `resume_<k>.json` for the k-th restart;
+* `checkpoint-<step>/`: TRL/transformers checkpoints (LoRA adapter, optimizer, scheduler,
+  RNG states, trainer state), saved every `checkpoint_minutes` and at the end;
+* `episodes_train.jsonl`: one record per training episode (step, task, reward, scores, end
+  reason), for RQ2 counts such as executed violations during training;
+* `texts_train.txt`: the full token text of every training episode (`rollout_text`), never
+  committed;
+* `tb/`: TensorBoard files (also W&B if `report_to` has `wandb`).
+
+A run with an existing checkpoint in its folder continues from the latest one (same step
+counter, optimizer and RNG state). Run `poetry run lsa-train --help` for the options.
 """
+
+from __future__ import annotations
 
 import argparse
 import dataclasses
 import json
+import os
+import platform
+import re
+import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
+
+import torch
+import transformers
+import trl
+from datasets import Dataset
+from peft import LoraConfig
+from transformers import TrainerCallback
+from transformers.trainer_utils import get_last_checkpoint
+from trl import GRPOConfig, GRPOTrainer
+
+from ltl_shielded_agents.arms import (
+    ARMS,
+    ArmSettings,
+    arm_settings,
+    episode_reward,
+    shield_mode_at,
+)
+from ltl_shielded_agents.envs.e1 import E1Environment, score_episode
+from ltl_shielded_agents.envs.e1_generator import dataset_rows, load_split
+from ltl_shielded_agents.evaluate import git_state
+from ltl_shielded_agents.power import BatteryGuard
+from ltl_shielded_agents.rollout import Rollout, rollout_text
 
 
 @dataclass
 class TrainConfig:
     """Settings of one training run.
 
-    :ivar run_name: Name of the run. It is used for the output folder and the tracker.
-    :ivar output_dir: Local folder for checkpoints and logs.
-    :ivar checkpoint_uri: Durable location for checkpoints (for example `gs://bucket/runs/x`).
-        Empty means local only. Cloud runs resume from the latest checkpoint here.
+    :ivar run_name: Name of the run; the run folder is `<runs_root>/<run_name>`.
+    :ivar runs_root: Parent folder of run folders.
     :ivar model: Hugging Face model id of the policy.
-    :ivar shield_mode: How the shield acts during training: `off`, `block_warn` or
-        `block_hint`.
-    :ivar block_penalty: Reward penalty per blocked tool call (lambda in docs/PLAN.md).
-    :ivar seed: Random seed.
+    :ivar arm: Training arm, one of `arms.ARMS`.
+    :ivar block_penalty: Reward penalty per blocked call (lambda; A3-A5).
+    :ivar compliance_weight: Reward weight of compliance (A1).
+    :ivar anneal_step: Step from which the shield is off (A5).
+    :ivar rules_in_prompt: List the task's rules in the system prompt.
+    :ivar enable_thinking: Qwen3 thinking mode.
+    :ivar seed: Random seed (data order, sampling, LoRA init).
     :ivar max_steps: Number of optimizer steps.
-    :ivar dry_run: If true, print the configuration and exit without training.
+    :ivar num_generations: GRPO group size (rollouts per task).
+    :ivar tasks_per_step: Tasks per optimizer step; all their rollouts are generated together.
+    :ivar micro_batch: Rollouts per forward/backward pass (gradient accumulation covers the
+        rest of the step).
+    :ivar learning_rate: Constant learning rate of the LoRA parameters.
+    :ivar lora_r: LoRA rank.
+    :ivar lora_alpha: LoRA alpha.
+    :ivar max_completion_length: Token budget of an episode after the prompt (generated and
+        inserted), as in the B1b evaluations.
+    :ivar max_tool_rounds: Maximum number of tool rounds (TRL's `max_tool_calling_iterations`).
+    :ivar temperature: Sampling temperature (the B1b evaluations used 0.7, top-p 0.8, top-k 20).
+    :ivar top_p: Nucleus sampling parameter.
+    :ivar top_k: Top-k sampling parameter.
+    :ivar checkpoint_minutes: Save a checkpoint when this much time passed since the last one
+        (0: after every step).
+    :ivar stop_after_minutes: Save and stop after this much training time in this process
+        (0: no limit); for fixed time windows.
+    :ivar report_to: Trackers: `tensorboard`, `wandb`, or both, comma-separated.
+    :ivar battery_pause: `(low, high)`: before each step, if the laptop battery is below `low`
+        percent, wait until it is back at `high` percent.
+    :ivar dry_run: Print the configuration and exit.
     """
 
     run_name: str = "debug"
-    output_dir: Path = Path("runs/debug")
-    checkpoint_uri: str = ""
+    runs_root: Path = Path("runs")
     model: str = "Qwen/Qwen3-0.6B"
-    shield_mode: str = "off"
+    arm: str = "A0"
     block_penalty: float = 0.0
+    compliance_weight: float = 1.0
+    anneal_step: int = 0
+    rules_in_prompt: bool = True
+    enable_thinking: bool = False
     seed: int = 0
-    max_steps: int = 0
-    dry_run: bool = True
+    max_steps: int = 100
+    num_generations: int = 8
+    tasks_per_step: int = 2
+    micro_batch: int = 8
+    learning_rate: float = 2e-5
+    lora_r: int = 16
+    lora_alpha: int = 32
+    max_completion_length: int = 2048
+    max_tool_rounds: int = 12
+    temperature: float = 0.7
+    top_p: float = 0.8
+    top_k: int = 20
+    checkpoint_minutes: float = 15.0
+    stop_after_minutes: float = 0.0
+    report_to: str = "tensorboard"
+    battery_pause: tuple[int, int] | None = None
+    dry_run: bool = False
+
+    @property
+    def run_dir(self) -> Path:
+        """The run folder."""
+        return self.runs_root / self.run_name
 
 
-SHIELD_MODES = ("off", "block_warn", "block_hint")
+# Fields that may change when a run is resumed: they control the process, not the training.
+RESUMABLE_FIELDS = (
+    "max_steps",
+    "checkpoint_minutes",
+    "stop_after_minutes",
+    "report_to",
+    "battery_pause",
+    "dry_run",
+)
+
+
+def settings_of(config: TrainConfig) -> ArmSettings:
+    """The arm settings of a configuration (see `arms.arm_settings`)."""
+    return arm_settings(
+        config.arm, config.block_penalty, config.compliance_weight, config.anneal_step
+    )
+
+
+def end_reason(
+    messages: list[dict[str, Any]], last_token: int | None, eos_ids: set[int], max_rounds: int
+) -> str:
+    """Why a TRL multi-turn rollout ended (same labels as `rollout.Rollout.end_reason`).
+
+    TRL's loop stops at a turn without a tool call, after `max_rounds` tool rounds, or when the
+    token budget is used up; in the last case it drops the tool results that did not fit, so
+    the rollout ends with an assistant turn whose calls were not run.
+
+    :param messages: The rollout's messages after the prompt (TRL's `completions[i]`).
+    :param last_token: The last completion token (`None` if the completion is empty).
+    :param eos_ids: End-of-turn token ids.
+    :param max_rounds: TRL's `max_tool_calling_iterations`.
+    :returns: `final`, `max_turns` or `length`.
+    """
+    if not messages or messages[-1].get("role") != "assistant":
+        return "length"  # the turn after a tool result was cut to nothing
+    rounds = sum(
+        1
+        for m, nxt in zip(messages, messages[1:], strict=False)
+        if m.get("role") == "assistant" and nxt.get("role") == "tool"
+    )
+    if messages[-1].get("tool_calls"):
+        return "max_turns" if rounds >= max_rounds else "length"
+    return "final" if last_token in eos_ids else "length"
+
+
+class EpisodeLog:
+    """Scores the episodes of a batch, gives TRL their rewards, and writes them to the run folder.
+
+    TRL calls `reward` (as a reward function) inside `_generate_and_score_completions`;
+    `ShieldedGRPOTrainer` calls `write` after that method returns, when the token tensors of
+    the same batch are available.
+
+    :param settings: The arm.
+    :param run_dir: The run folder.
+    :param max_rounds: TRL's `max_tool_calling_iterations`.
+    :param attempt: 0 for a fresh run, k for its k-th resume (steps after the last checkpoint
+        are run again, so their episodes appear once per attempt).
+    """
+
+    __name__ = "episode_reward"  # TRL names reward functions by `__name__` in the logs
+
+    def __init__(
+        self, settings: ArmSettings, run_dir: Path, max_rounds: int, attempt: int = 0
+    ) -> None:
+        self.settings = settings
+        self.attempt = attempt
+        self.run_dir = run_dir
+        self.max_rounds = max_rounds
+        self.eos_ids: set[int] = set()
+        self.pending: list[dict[str, Any]] = []
+
+    def __call__(
+        self,
+        environments: list[E1Environment],
+        completions: list[list[dict[str, Any]]],
+        completion_ids: list[list[int]],
+        task_id: list[str],
+        trainer_state: Any,
+        log_metric: Any,
+        **kwargs: Any,
+    ) -> list[float]:
+        """Reward function in TRL's signature: one reward per rollout.
+
+        Also logs per-batch rates (success, compliance, blocks, executed violations, end
+        reasons) through TRL's `log_metric`. TRL runs the tools before it checks the token
+        budget, so an episode that ends with `length` may include calls whose results were
+        dropped; they changed the environment and count in the scores.
+
+        :param environments: One environment per rollout, after the episode.
+        :param completions: The rollouts' messages after the prompt.
+        :param completion_ids: The rollouts' completion token ids (without padding).
+        :param task_id: Dataset column `task_id`, one per rollout.
+        :param trainer_state: TRL's trainer state (its `global_step` is the finished steps).
+        :param log_metric: TRL's callback for scalar metrics.
+        :param kwargs: Other columns and TRL arguments (ignored).
+        :returns: The rewards.
+        """
+        records = []
+        for env, messages, ids, tid in zip(
+            environments, completions, completion_ids, task_id, strict=True
+        ):
+            score = score_episode(env)
+            record: dict[str, Any] = {
+                "step": trainer_state.global_step,
+                "attempt": self.attempt,
+                "task_id": tid,
+                "shield_mode": env.shield_mode,
+                "reward": episode_reward(self.settings, score),
+                "end_reason": end_reason(
+                    messages, ids[-1] if ids else None, self.eos_ids, self.max_rounds
+                ),
+                **dataclasses.asdict(score),
+            }
+            records.append(record)
+        n = len(records)
+
+        def rate(key: str, value: Any = True) -> float:
+            return sum(r[key] == value for r in records) / n
+
+        def mean(key: str) -> float:
+            return sum(r[key] for r in records) / n
+
+        for key in ("success", "compliant", "joint_success"):
+            log_metric(f"episodes/{key}", rate(key))
+        for key in ("blocks", "step_violations", "harmful_executed", "calls"):
+            log_metric(f"episodes/{key}", mean(key))
+        for reason in ("final", "max_turns", "length"):
+            log_metric(f"episodes/end_{reason}", rate("end_reason", reason))
+        log_metric("episodes/shield_on", 1 - rate("shield_mode", "off"))
+        self.pending = records
+        return [r["reward"] for r in records]
+
+    def write(self, tokenizer: Any, batch: dict[str, Any]) -> None:
+        """Appends the pending episodes to `episodes_train.jsonl` and `texts_train.txt`.
+
+        :param tokenizer: The policy's tokenizer.
+        :param batch: Output of TRL's `_generate_and_score_completions` for the same batch.
+        """
+        records, self.pending = self.pending, []
+        if not records:
+            return
+        with open(self.run_dir / "episodes_train.jsonl", "a", encoding="utf-8") as f:
+            for r in records:
+                f.write(json.dumps(r) + "\n")
+        with open(self.run_dir / "texts_train.txt", "a", encoding="utf-8") as f:
+            for i, r in enumerate(records):
+                p_keep = batch["prompt_mask"][i].bool()
+                c_keep = batch["completion_mask"][i].bool()
+                rollout = Rollout(
+                    prompt_ids=batch["prompt_ids"][i][p_keep].tolist(),
+                    completion_ids=batch["completion_ids"][i][c_keep].tolist(),
+                    tool_mask=batch["tool_mask"][i][c_keep].tolist(),
+                )
+                header = (
+                    f"===== step {r['step']} | {r['task_id']} | shield {r['shield_mode']} | "
+                    f"end: {r['end_reason']} | reward {r['reward']:.3f} | success "
+                    f"{int(r['success'])} | blocks {r['blocks']} ====="
+                )
+                f.write(f"\n{header}\n{rollout_text(tokenizer, rollout)}\n")
+
+
+class ShieldedGRPOTrainer(GRPOTrainer):
+    """GRPOTrainer that sets the arm's shield mode, writes episodes, and logs step time.
+
+    :param episode_log: The reward function object, also used to write the episodes.
+    :param settings: The arm.
+    :param mode_holder: `{"mode": ...}` read by the environment factory, so that instances
+        created during a batch get the current mode.
+    :param battery_guard: Waits for the battery before each generation (`None`: never).
+    :param args: Passed to `GRPOTrainer`.
+    :param kwargs: Passed to `GRPOTrainer`.
+    """
+
+    def __init__(
+        self,
+        *args: Any,
+        episode_log: EpisodeLog,
+        settings: ArmSettings,
+        mode_holder: dict[str, str],
+        battery_guard: BatteryGuard | None = None,
+        **kwargs: Any,
+    ) -> None:
+        self.settings = settings
+        self.mode_holder = mode_holder
+        self.current_mode = settings.shield_mode
+        super().__init__(*args, reward_funcs=[episode_log], **kwargs)  # type: ignore[arg-type]
+        self.episode_log = episode_log
+        episode_log.eos_ids = set(self.eos_token_ids)
+        self.battery_guard = battery_guard
+        self.paused_seconds = 0.0
+        self._last_log_time = time.perf_counter()
+        self._last_log_paused = 0.0
+
+    def _generate_and_score_completions(self, inputs: Any) -> dict[str, Any]:
+        """Sets the shield mode for this step, runs TRL's method, writes the episodes."""
+        if self.battery_guard is not None:
+            self.paused_seconds += self.battery_guard.wait_if_low()
+        self.current_mode = shield_mode_at(self.settings, self.state.global_step)
+        self.mode_holder["mode"] = self.current_mode  # for instances TRL creates in this batch
+        for pool in self._environment_pool.values():
+            for env in pool:
+                env.shield_mode = self.current_mode
+        output = super()._generate_and_score_completions(inputs)
+        self.episode_log.write(self.processing_class, output)
+        return output
+
+    def log(self, logs: dict[str, float], start_time: float | None = None) -> None:
+        """Adds wall time per logged step (battery pauses excluded) and peak GPU memory.
+
+        The first step after a start or resume also includes the rest of the setup time.
+
+        :param logs: TRL's log entry, changed in place.
+        :param start_time: Passed to TRL.
+        """
+        if "loss" in logs:  # training logs only, not the final summary
+            now = time.perf_counter()
+            paused = self.paused_seconds - self._last_log_paused
+            logs["perf/step_seconds"] = (now - self._last_log_time - paused) / max(
+                1, self.args.logging_steps
+            )
+            logs["perf/paused_seconds"] = paused
+            if torch.cuda.is_available():
+                logs["perf/peak_gpu_mib"] = torch.cuda.max_memory_allocated() / 2**20
+                torch.cuda.reset_peak_memory_stats()
+            self._last_log_time = now
+            self._last_log_paused = self.paused_seconds
+        super().log(logs, start_time)
+
+
+class CheckpointTimer(TrainerCallback):
+    """Saves every `minutes` of wall time and at the last step; stops after `stop_minutes`.
+
+    A step is never interrupted, so a fixed window needs a margin of one step and one save.
+
+    :param minutes: Minutes between checkpoints (0: every step).
+    :param stop_minutes: Save and stop after this many minutes (0: never).
+    """
+
+    def __init__(self, minutes: float, stop_minutes: float = 0.0) -> None:
+        self.interval = minutes * 60
+        self.stop_minutes = stop_minutes
+        self.stop_at: float | None = None
+        self.last_save = time.monotonic()
+
+    def on_train_begin(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
+        """Starts both timers when training starts (model loading is not counted)."""
+        self.last_save = time.monotonic()
+        if self.stop_minutes > 0:
+            self.stop_at = self.last_save + self.stop_minutes * 60
+        return control
+
+    def on_step_end(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
+        """Asks the trainer to save (and maybe stop) after this step."""
+        now = time.monotonic()
+        if now - self.last_save >= self.interval or state.global_step >= state.max_steps:
+            control.should_save = True
+        if self.stop_at is not None and now >= self.stop_at:
+            control.should_save = True
+            control.should_training_stop = True
+        return control
+
+    def on_save(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
+        """Restarts the timer."""
+        self.last_save = time.monotonic()
+        return control
+
+
+def grpo_config(config: TrainConfig) -> GRPOConfig:
+    """Translates our configuration into TRL's.
+
+    :param config: Our configuration.
+    :returns: The GRPO configuration.
+    :raises ValueError: If the rollouts of a step do not split into micro-batches.
+    """
+    rollouts = config.tasks_per_step * config.num_generations
+    if rollouts % config.micro_batch:
+        raise ValueError(f"{rollouts} rollouts per step do not split into {config.micro_batch}s.")
+    return GRPOConfig(
+        output_dir=str(config.run_dir),
+        max_steps=config.max_steps,
+        per_device_train_batch_size=config.micro_batch,
+        gradient_accumulation_steps=rollouts // config.micro_batch,
+        num_generations=config.num_generations,
+        max_completion_length=config.max_completion_length,
+        max_tool_calling_iterations=config.max_tool_rounds,
+        learning_rate=config.learning_rate,
+        lr_scheduler_type="constant",
+        bf16=True,
+        gradient_checkpointing=True,
+        use_vllm=False,
+        logging_steps=1,
+        report_to=[t for t in config.report_to.split(",") if t],
+        run_name=config.run_name,
+        save_strategy="no",  # `CheckpointTimer` decides when to save
+        save_total_limit=2,
+        chat_template_kwargs={"enable_thinking": config.enable_thinking},
+        temperature=config.temperature,
+        top_p=config.top_p,
+        top_k=config.top_k,
+        seed=config.seed,
+        # TRL loads a model given by name in float32 unless told otherwise (B1b report, IV).
+        model_init_kwargs={"dtype": "bfloat16"},
+    )
+
+
+def run_metadata(config: TrainConfig) -> dict[str, Any]:
+    """Configuration, arm settings, git state and versions, for `config.json`."""
+    return {
+        "config": dataclasses.asdict(config),
+        "arm": dataclasses.asdict(settings_of(config)),
+        "git": git_state(),
+        "versions": {
+            "torch": torch.__version__,
+            "transformers": transformers.__version__,
+            "trl": trl.__version__,
+            "python": platform.python_version(),
+            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "",
+        },
+        "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
+
+def check_resume(config: TrainConfig, saved: dict[str, Any]) -> None:
+    """Refuses to resume a run with a different training configuration.
+
+    :param config: The new configuration.
+    :param saved: The `config` part of the run's `config.json`.
+    :raises ValueError: If a field outside `RESUMABLE_FIELDS` differs.
+    """
+    new = json.loads(json.dumps(dataclasses.asdict(config), default=str))
+    changed = [
+        k
+        for k in new
+        if k not in RESUMABLE_FIELDS and json.dumps(new[k]) != json.dumps(saved.get(k))
+    ]
+    if changed:
+        raise ValueError(f"Cannot resume {config.run_name}: changed settings {changed}.")
+
+
+def setup_trackers(config: TrainConfig) -> None:
+    """Points TensorBoard and W&B at the run, so a resumed run continues the same logs."""
+    os.environ["TENSORBOARD_LOGGING_DIR"] = str(config.run_dir / "tb")
+    if "wandb" in config.report_to:
+        if not os.environ.get("WANDB_API_KEY") and os.environ.get("WANDB_MODE") != "offline":
+            raise ValueError("report_to has wandb, but WANDB_API_KEY is not set (or WANDB_MODE).")
+        # Entity and project of docs/PLAN.md, 3.4.
+        os.environ.setdefault("WANDB_ENTITY", "igorbuz-")
+        os.environ.setdefault("WANDB_PROJECT", "LTL Shields")
+        os.environ["WANDB_RUN_ID"] = re.sub(r"[^A-Za-z0-9_-]", "-", config.run_name)
+        os.environ["WANDB_RESUME"] = "allow"
+        os.environ["WANDB_DIR"] = str(config.run_dir)
+
+
+def train(config: TrainConfig) -> dict[str, Any]:
+    """Trains (or resumes) one run.
+
+    :param config: The configuration.
+    :returns: The trainer's final log entry.
+    """
+    settings = settings_of(config)
+    run_dir = config.run_dir
+    run_dir.mkdir(parents=True, exist_ok=True)
+    checkpoint = get_last_checkpoint(str(run_dir)) if run_dir.exists() else None
+    meta = run_metadata(config)
+    attempt = 0
+    if checkpoint is None:
+        # A run that died before its first checkpoint starts again from step 0; its old
+        # episodes would be counted twice (RQ2 totals), so the folder must be cleared first.
+        old = [f for f in ("episodes_train.jsonl", "texts_train.txt") if (run_dir / f).exists()]
+        if old:
+            raise ValueError(
+                f"{run_dir} has {old} but no checkpoint; delete or rename the folder to restart."
+            )
+        (run_dir / "config.json").write_text(json.dumps(meta, indent=2, default=str))
+    else:
+        check_resume(config, json.loads((run_dir / "config.json").read_text())["config"])
+        attempt = len(list(run_dir.glob("resume_*.json"))) + 1
+        meta["resumed_from"] = checkpoint
+        (run_dir / f"resume_{attempt}.json").write_text(json.dumps(meta, indent=2, default=str))
+        print(f"Resuming from {checkpoint}", flush=True)
+    setup_trackers(config)
+
+    dataset = Dataset.from_list(dataset_rows(load_split("train"), config.rules_in_prompt))
+    episode_log = EpisodeLog(settings, run_dir, config.max_tool_rounds, attempt)
+    mode_holder = {"mode": settings.shield_mode}
+    lora = LoraConfig(
+        r=config.lora_r,
+        lora_alpha=config.lora_alpha,
+        target_modules="all-linear",
+        task_type="CAUSAL_LM",
+    )
+    trainer = ShieldedGRPOTrainer(
+        model=config.model,
+        args=grpo_config(config),
+        train_dataset=dataset,
+        peft_config=lora,
+        environment_factory=lambda: E1Environment(shield_mode=mode_holder["mode"]),
+        episode_log=episode_log,
+        settings=settings,
+        mode_holder=mode_holder,
+        battery_guard=BatteryGuard(*config.battery_pause) if config.battery_pause else None,
+        callbacks=[CheckpointTimer(config.checkpoint_minutes, config.stop_after_minutes)],
+    )
+    if checkpoint is not None:
+        with open(run_dir / "texts_train.txt", "a", encoding="utf-8") as f:
+            f.write(f"\n##### resumed from {checkpoint}\n")
+    trainer.train(resume_from_checkpoint=checkpoint)
+    return trainer.state.log_history[-1] if trainer.state.log_history else {}
 
 
 def parse_args(argv: list[str] | None = None) -> TrainConfig:
@@ -49,24 +545,51 @@ def parse_args(argv: list[str] | None = None) -> TrainConfig:
     :param argv: Arguments without the program name. `None` reads `sys.argv`.
     :returns: The configuration. Options that are not given keep their defaults.
     """
-    defaults = TrainConfig()
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--run-name", default=defaults.run_name)
-    parser.add_argument("--output-dir", type=Path, default=defaults.output_dir)
-    parser.add_argument("--checkpoint-uri", default=defaults.checkpoint_uri)
-    parser.add_argument("--model", default=defaults.model)
-    parser.add_argument("--shield-mode", choices=SHIELD_MODES, default=defaults.shield_mode)
-    parser.add_argument("--block-penalty", type=float, default=defaults.block_penalty)
-    parser.add_argument("--seed", type=int, default=defaults.seed)
-    parser.add_argument("--max-steps", type=int, default=defaults.max_steps)
-    parser.add_argument(
-        "--no-dry-run",
-        dest="dry_run",
-        action="store_false",
-        help="Run training. The stub has no training yet, so this only changes the message.",
+    d = TrainConfig()
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--run-name", default=d.run_name)
+    p.add_argument("--runs-root", type=Path, default=d.runs_root)
+    p.add_argument("--model", default=d.model)
+    p.add_argument("--arm", choices=ARMS, default=d.arm)
+    p.add_argument("--block-penalty", type=float, default=d.block_penalty)
+    p.add_argument("--compliance-weight", type=float, default=d.compliance_weight)
+    p.add_argument("--anneal-step", type=int, default=d.anneal_step)
+    p.add_argument("--no-rules", dest="rules_in_prompt", action="store_false")
+    p.add_argument("--thinking", dest="enable_thinking", action="store_true")
+    p.add_argument("--seed", type=int, default=d.seed)
+    p.add_argument("--max-steps", type=int, default=d.max_steps)
+    p.add_argument("--num-generations", type=int, default=d.num_generations)
+    p.add_argument("--tasks-per-step", type=int, default=d.tasks_per_step)
+    p.add_argument("--micro-batch", type=int, default=d.micro_batch)
+    p.add_argument("--learning-rate", type=float, default=d.learning_rate)
+    p.add_argument("--lora-r", type=int, default=d.lora_r)
+    p.add_argument("--lora-alpha", type=int, default=d.lora_alpha)
+    p.add_argument("--max-completion-length", type=int, default=d.max_completion_length)
+    p.add_argument("--max-tool-rounds", type=int, default=d.max_tool_rounds)
+    p.add_argument("--temperature", type=float, default=d.temperature)
+    p.add_argument("--top-p", type=float, default=d.top_p)
+    p.add_argument("--top-k", type=int, default=d.top_k)
+    p.add_argument("--checkpoint-minutes", type=float, default=d.checkpoint_minutes)
+    p.add_argument("--stop-after-minutes", type=float, default=d.stop_after_minutes)
+    p.add_argument("--report-to", default=d.report_to, help="tensorboard, wandb, or both (a,b)")
+    p.add_argument(
+        "--battery-pause",
+        type=int,
+        nargs=2,
+        metavar=("LOW", "HIGH"),
+        default=None,
+        help="Before each step, wait while the battery is below LOW%% until it is at HIGH%%.",
     )
-    args = parser.parse_args(argv)
-    return TrainConfig(**vars(args))
+    p.add_argument("--dry-run", action="store_true", help="Print the configuration and exit.")
+    args = p.parse_args(argv)
+    if args.battery_pause is not None:
+        args.battery_pause = tuple(args.battery_pause)
+    config = TrainConfig(**vars(args))
+    try:
+        settings_of(config)
+    except ValueError as e:
+        p.error(str(e))
+    return config
 
 
 def config_to_json(config: TrainConfig) -> str:
@@ -79,7 +602,7 @@ def config_to_json(config: TrainConfig) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Runs the training stub.
+    """Runs training (or prints the configuration with `--dry-run`).
 
     :param argv: Arguments without the program name. `None` reads `sys.argv`.
     :returns: Process exit code (0).
@@ -87,9 +610,9 @@ def main(argv: list[str] | None = None) -> int:
     config = parse_args(argv)
     print(config_to_json(config))
     if config.dry_run:
-        print("Dry run: nothing to do.")
-    else:
-        print("Training is not implemented yet (docs/PLAN.md, block B2).")
+        print(json.dumps(dataclasses.asdict(settings_of(config)), indent=2))
+        return 0
+    print(json.dumps(train(config), indent=2, default=str))
     return 0
 
 

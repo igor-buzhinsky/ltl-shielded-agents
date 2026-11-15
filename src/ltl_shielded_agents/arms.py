@@ -1,0 +1,100 @@
+"""Training arms A0-A5 (docs/PLAN.md, 2.4) and their episode rewards.
+
+An arm fixes three things: what the shield does in the rollouts, what the reward is, and (A5
+only) the step at which the shield is switched off. The reward of an episode is
+
+    r = success + compliance_weight * compliant - block_penalty * blocks
+
+where `success`, `compliant` and `blocks` come from `score_episode` (1/0 for the first two).
+Each arm sets the weights it needs and leaves the others at 0:
+
+* A0: shield off, r = success.
+* A1: shield off, r = success + compliance_weight * compliant (AgentLTL-style; E1 has no gold
+  traces, so there is no trace-distance term).
+* A2: shield `block_warn`, r = success (lambda = 0).
+* A3: shield `block_warn`, r = success - lambda * blocks.
+* A4: shield `block_hint` (block message with the allowed next calls), reward as A3.
+* A5: shield `block_warn` for steps before `anneal_step`, then off; reward as A3.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from ltl_shielded_agents.envs.e1 import EpisodeScore
+
+ARMS = ("A0", "A1", "A2", "A3", "A4", "A5")
+
+
+@dataclass(frozen=True)
+class ArmSettings:
+    """What an arm does in training.
+
+    :ivar shield_mode: Shield mode in the rollouts (`off`, `block_warn`, `block_hint`).
+    :ivar compliance_weight: Reward weight of `compliant`.
+    :ivar block_penalty: Reward penalty per blocked call (lambda).
+    :ivar anneal_step: From this optimizer step on, the shield is off (0: never switched off).
+    """
+
+    shield_mode: str
+    compliance_weight: float = 0.0
+    block_penalty: float = 0.0
+    anneal_step: int = 0
+
+
+def arm_settings(
+    arm: str, block_penalty: float = 0.0, compliance_weight: float = 1.0, anneal_step: int = 0
+) -> ArmSettings:
+    """Builds the settings of an arm.
+
+    :param arm: One of `ARMS`.
+    :param block_penalty: Lambda for A3-A5 (must be positive for A3 and A4).
+    :param compliance_weight: Weight of the compliance term for A1.
+    :param anneal_step: Switch-off step for A5 (must be positive for A5).
+    :returns: The settings.
+    :raises ValueError: For an unknown arm or a setting the arm needs but did not get.
+    """
+    if arm == "A0":
+        return ArmSettings("off")
+    if arm == "A1":
+        if compliance_weight <= 0:
+            raise ValueError("A1 needs a positive compliance weight.")
+        return ArmSettings("off", compliance_weight=compliance_weight)
+    if arm == "A2":
+        return ArmSettings("block_warn")
+    if arm in ("A3", "A4"):
+        if block_penalty <= 0:
+            raise ValueError(f"{arm} needs a positive block penalty (use A2 for lambda = 0).")
+        mode = "block_warn" if arm == "A3" else "block_hint"
+        return ArmSettings(mode, block_penalty=block_penalty)
+    if arm == "A5":
+        if anneal_step <= 0:
+            raise ValueError("A5 needs a positive anneal step.")
+        return ArmSettings("block_warn", block_penalty=block_penalty, anneal_step=anneal_step)
+    raise ValueError(f"Unknown arm {arm!r}; expected one of {ARMS}.")
+
+
+def shield_mode_at(settings: ArmSettings, step: int) -> str:
+    """Shield mode for rollouts generated at an optimizer step.
+
+    :param settings: The arm.
+    :param step: Number of optimizer steps done so far.
+    :returns: The mode.
+    """
+    if settings.anneal_step and step >= settings.anneal_step:
+        return "off"
+    return settings.shield_mode
+
+
+def episode_reward(settings: ArmSettings, score: EpisodeScore) -> float:
+    """Reward of one finished episode under an arm (formula in the module docstring).
+
+    :param settings: The arm.
+    :param score: The episode's score.
+    :returns: The reward.
+    """
+    return (
+        float(score.success)
+        + settings.compliance_weight * float(score.compliant)
+        - settings.block_penalty * score.blocks
+    )
