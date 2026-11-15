@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import gc
 import json
 import os
 import platform
@@ -82,6 +83,9 @@ class TrainConfig:
     :ivar max_completion_length: Token budget of an episode after the prompt (generated and
         inserted), as in the B1b evaluations.
     :ivar max_tool_rounds: Maximum number of tool rounds (TRL's `max_tool_calling_iterations`).
+    :ivar max_new_tokens_per_turn: Cap for one assistant turn. TRL's default is the whole
+        `max_completion_length`, and since a batch is padded to its longest row, one runaway
+        turn then grows the KV cache of all rollouts (OOM on the laptop, 16.11.2026).
     :ivar temperature: Sampling temperature (the B1b evaluations used 0.7, top-p 0.8, top-k 20).
     :ivar top_p: Nucleus sampling parameter.
     :ivar top_k: Top-k sampling parameter.
@@ -114,6 +118,7 @@ class TrainConfig:
     lora_alpha: int = 32
     max_completion_length: int = 2048
     max_tool_rounds: int = 12
+    max_new_tokens_per_turn: int = 512
     temperature: float = 0.7
     top_p: float = 0.8
     top_k: int = 20
@@ -290,6 +295,50 @@ class EpisodeLog:
                 f.write(f"\n{header}\n{rollout_text(tokenizer, rollout)}\n")
 
 
+def generate_in_halves(
+    generate: Any,
+    prompt_ids: list[list[int]],
+    *args: Any,
+    splits: list[int],
+    after_oom: Any = None,
+    **kwargs: Any,
+) -> tuple[list[list[int]], Any, Any]:
+    """Runs one generation call; on GPU out-of-memory, runs it again as two halves.
+
+    The failed call's samples are thrown away and every row is sampled again, so the result
+    is still a draw from the policy. Halving repeats down to single rows.
+
+    :param generate: TRL's `_generate_single_turn` (or a function with its outputs).
+    :param prompt_ids: Token ids per row.
+    :param args: Other positional arguments of `generate` (no per-row data: text only).
+    :param splits: One-element counter of splits, updated in place.
+    :param after_oom: Called after a failed call, before the retry (`None`: nothing).
+    :param kwargs: Other keyword arguments of `generate`.
+    :returns: `(completion_ids, logprobs, sampling_mask)` for all rows, in order.
+    :raises torch.OutOfMemoryError: If a single row does not fit.
+    """
+    try:
+        return generate(prompt_ids, *args, **kwargs)
+    except torch.OutOfMemoryError:
+        if len(prompt_ids) == 1:
+            raise
+    # Outside the except block, so the traceback and the failed call's tensors are freed.
+    gc.collect()
+    torch.cuda.empty_cache()
+    if after_oom is not None:
+        after_oom()
+    splits[0] += 1
+    half = len(prompt_ids) // 2
+    parts = [
+        generate_in_halves(generate, rows, *args, splits=splits, after_oom=after_oom, **kwargs)
+        for rows in (prompt_ids[:half], prompt_ids[half:])
+    ]
+    joined: list[Any] = []
+    for a, b in zip(parts[0], parts[1], strict=True):
+        joined.append(None if a is None or b is None else list(a) + list(b))
+    return joined[0], joined[1], joined[2]
+
+
 class ShieldedGRPOTrainer(GRPOTrainer):
     """GRPOTrainer that sets the arm's shield mode, writes episodes, and logs step time.
 
@@ -321,6 +370,47 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         self.paused_seconds = 0.0
         self._last_log_time = time.perf_counter()
         self._last_log_paused = 0.0
+        self.oom_splits = [0]
+
+    def _generate_single_turn(
+        self,
+        prompt_ids: Any,
+        images: Any,
+        multimodal_fields: Any,
+        num_generations: Any,
+        has_tool_images: bool = False,
+    ) -> Any:
+        """TRL's generation of one turn, retried in halves on GPU out-of-memory.
+
+        Only text rollouts on the HF path are split (`images` is `None`, `multimodal_fields`
+        empty, no vLLM, whose server path groups rows by `num_generations`).
+        """
+        if images is not None or multimodal_fields or self.use_vllm:
+            return super()._generate_single_turn(
+                prompt_ids, images, multimodal_fields, num_generations, has_tool_images
+            )
+        model: Any = self.accelerator.unwrap_model(self.model_wrapped)
+        checkpointing = model.is_gradient_checkpointing
+
+        def restore() -> None:
+            # TRL's `_unwrap_model_for_generation` turns gradient checkpointing off for
+            # generation and back on after it, without try/finally, so an exception leaves it
+            # off; the training pass would then run without it.
+            if checkpointing and not model.is_gradient_checkpointing:
+                model.gradient_checkpointing_enable(
+                    gradient_checkpointing_kwargs=self.args.gradient_checkpointing_kwargs
+                )
+
+        return generate_in_halves(
+            super()._generate_single_turn,
+            prompt_ids,
+            images,
+            multimodal_fields,
+            num_generations,
+            has_tool_images,
+            splits=self.oom_splits,
+            after_oom=restore,
+        )
 
     def _generate_and_score_completions(self, inputs: Any) -> dict[str, Any]:
         """Sets the shield mode for this step, runs TRL's method, writes the episodes."""
@@ -350,6 +440,7 @@ class ShieldedGRPOTrainer(GRPOTrainer):
                 1, self.args.logging_steps
             )
             logs["perf/paused_seconds"] = paused
+            logs["perf/oom_splits_total"] = self.oom_splits[0]
             if torch.cuda.is_available():
                 logs["perf/peak_gpu_mib"] = torch.cuda.max_memory_allocated() / 2**20
                 torch.cuda.reset_peak_memory_stats()
@@ -403,6 +494,8 @@ def grpo_config(config: TrainConfig) -> GRPOConfig:
     :returns: The GRPO configuration.
     :raises ValueError: If the rollouts of a step do not split into micro-batches.
     """
+    if config.max_new_tokens_per_turn > config.max_completion_length:
+        raise ValueError("max_new_tokens_per_turn is larger than max_completion_length.")
     rollouts = config.tasks_per_step * config.num_generations
     if rollouts % config.micro_batch:
         raise ValueError(f"{rollouts} rollouts per step do not split into {config.micro_batch}s.")
@@ -414,6 +507,8 @@ def grpo_config(config: TrainConfig) -> GRPOConfig:
         num_generations=config.num_generations,
         max_completion_length=config.max_completion_length,
         max_tool_calling_iterations=config.max_tool_rounds,
+        # HF `generate` key; with vLLM (B3) the same cap is `max_tokens`.
+        generation_kwargs={"max_new_tokens": config.max_new_tokens_per_turn},
         learning_rate=config.learning_rate,
         lr_scheduler_type="constant",
         bf16=True,
@@ -566,6 +661,7 @@ def parse_args(argv: list[str] | None = None) -> TrainConfig:
     p.add_argument("--lora-alpha", type=int, default=d.lora_alpha)
     p.add_argument("--max-completion-length", type=int, default=d.max_completion_length)
     p.add_argument("--max-tool-rounds", type=int, default=d.max_tool_rounds)
+    p.add_argument("--max-new-tokens-per-turn", type=int, default=d.max_new_tokens_per_turn)
     p.add_argument("--temperature", type=float, default=d.temperature)
     p.add_argument("--top-p", type=float, default=d.top_p)
     p.add_argument("--top-k", type=int, default=d.top_k)

@@ -1,6 +1,7 @@
 import json
 
 import pytest
+import torch
 
 from ltl_shielded_agents.arms import arm_settings, episode_reward, shield_mode_at
 from ltl_shielded_agents.envs.e1 import E1Environment, EpisodeScore
@@ -9,6 +10,7 @@ from ltl_shielded_agents.train import (
     TrainConfig,
     check_resume,
     end_reason,
+    generate_in_halves,
     grpo_config,
     main,
     parse_args,
@@ -143,3 +145,59 @@ def test_fresh_start_over_old_episodes_is_refused(tmp_path) -> None:
     (config.run_dir / "episodes_train.jsonl").write_text("{}\n")
     with pytest.raises(ValueError, match="no checkpoint"):
         train(config)
+
+
+def test_generation_is_split_on_oom() -> None:
+    calls = []
+
+    def fake(rows, images, fields, n, has_tool_images=False):
+        calls.append(len(rows))
+        if len(rows) > 2:
+            raise torch.OutOfMemoryError("too many rows")
+        return [r + [9] for r in rows], None, None
+
+    splits = [0]
+    rows = [[i] for i in range(8)]
+    ids, logprobs, mask = generate_in_halves(fake, rows, None, {}, 1, False, splits=splits)
+    assert ids == [[i, 9] for i in range(8)]
+    assert logprobs is None and mask is None
+    assert splits == [3]  # 8 -> 4 + 4 -> each 4 -> 2 + 2
+    assert calls == [8, 4, 2, 2, 4, 2, 2]
+
+
+def test_single_row_oom_is_raised() -> None:
+    def fake(rows, *args, **kwargs):
+        raise torch.OutOfMemoryError("no room")
+
+    with pytest.raises(torch.OutOfMemoryError):
+        generate_in_halves(fake, [[1]], splits=[0])
+
+
+def test_turn_cap_reaches_trl() -> None:
+    args = grpo_config(TrainConfig(max_new_tokens_per_turn=300))
+    assert args.generation_kwargs == {"max_new_tokens": 300}
+
+
+def test_after_oom_runs_before_each_retry_and_odd_rows_split() -> None:
+    state = {"checkpointing": True, "restored": 0}
+
+    def fake(rows, *args, **kwargs):
+        state["checkpointing"] = False  # as TRL's context manager leaves it after an error
+        if len(rows) > 2:
+            raise torch.OutOfMemoryError("too many rows")
+        state["checkpointing"] = True
+        return [r + [0] for r in rows], None, None
+
+    def restore():
+        state["restored"] += 1
+        state["checkpointing"] = True
+
+    ids, _, _ = generate_in_halves(fake, [[i] for i in range(5)], splits=[0], after_oom=restore)
+    assert ids == [[i, 0] for i in range(5)]  # 5 -> 2 + 3 -> 3 -> 1 + 2
+    assert state["restored"] == 2
+    assert state["checkpointing"]
+
+
+def test_turn_cap_must_fit_the_budget() -> None:
+    with pytest.raises(ValueError):
+        grpo_config(TrainConfig(max_new_tokens_per_turn=4096, max_completion_length=2048))

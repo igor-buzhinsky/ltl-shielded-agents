@@ -145,3 +145,48 @@ Template:
   (`scripts/b2_overnight.sh`, A0 then A2, 400 steps each, about 2-3.5 h per arm at 18-30 s per
   step; an estimate, rollouts get longer if the agent learns to make more calls). Not started:
   the laptop is not available for long runs now (Igor, 15.11.2026).
+
+## 2026-11-15/16 B2 overnight run, first attempt (b2-0.6b-A0-s0): GPU OOM
+
+* Goal: B2 overnight run, A0 then A2 (`scripts/b2_overnight.sh`, 400 steps each), see
+  "B2 pipeline smoke runs".
+* Commit: 2310aa6 (clean), then d28129d (Igor: `--report-to tensorboard,wandb`). W&B and
+  TensorBoard logged.
+* Where: laptop, started 15.11. 23:09 by Igor.
+* What happened: A0 ran steps 0-178 and crashed with CUDA OOM in step 179 (no episodes of that
+  step are recorded, since records are written after generation). The first resume (00:11)
+  crashed again in step 179 (same restored RNG state, so presumably the same samples); the
+  second (00:13) passed it and crashed in step 228. The OOM is in the KV-cache update of HF
+  `generate` inside TRL's `_generate_single_turn`. A2 never started.
+* Cause (computed, not measured on the crashed batches): TRL sets `max_new_tokens` to the
+  whole `max_completion_length` (2048) for every turn and pads the batch to its longest row.
+  KV cache of Qwen3-0.6B: 112 KiB per token; prompts are 1043-1151 tokens; for 8 rows this is
+  1.2 GiB at 300 completion tokens and 2.7 GiB at 2048, next to about 1.2 GiB of weights on a
+  3.7 GiB GPU. So a single long (runaway) turn is enough. All 1824 recorded episodes ended
+  `final` and were short (step means of model tokens up to ~190); zero-shot turns were at most
+  ~245 tokens.
+* A0 result up to the crash (8 rollouts per step, success rate per 25 steps): 0.84, 0.96, 0.90,
+  0.97, then 1.00 from step 100 on. No rollout failed after step 84, so from step 85 all
+  advantages are 0 and the weights no longer change. The go/no-go "reward rises in A0" holds
+  (from 84% to 100%; one seed, training rollouts, not an evaluation).
+* Fix (this commit): (1) `max_new_tokens_per_turn` = 512 per turn (TRL `generation_kwargs`), as
+  in `lsa-eval`'s default; no observed turn came near it; a capped turn ends the episode with
+  end reason `length`. (2) `generate_in_halves`: a generation call that runs out of memory is
+  run again as two halves (down to single rows), counted in `perf/oom_splits_total`.
+  Checks: unit tests; replay of step 179 from `checkpoint-179` (`b2-oomtest-179`, steps
+  179-182 with the old 2048 cap) did not hit an OOM (generation is not exactly reproducible);
+  a forced test (8 rows that must generate 1800 tokens each, scratch script) ran out of memory
+  at 8 rows, split once, and both halves of 4 finished (peak 3.3 GB, 413 s).
+* Reviewed by subagent: yes. Found that TRL's `_unwrap_model_for_generation` turns gradient
+  checkpointing off for generation and back on with no try/finally, so after a caught OOM the
+  training pass would run without checkpointing (and run out of memory). Fixed: the override
+  turns it back on before the retry. Also: splitting only on the HF path (not vLLM); turn
+  cap must be <= `max_completion_length`; with vLLM (B3) the cap key is `max_tokens`.
+  End-to-end check in the real trainer (`b2-forced-oom`, scratch script that forces every
+  turn to 1800 tokens, micro-batch 1): 2 generation splits, gradient checkpointing on after
+  each, training pass done (loss -0.030, peak 3.49 GB, 1970 model tokens per rollout).
+* Cost: EUR 0, about 1.4 h laptop GPU time for the run, about 20 min for the checks.
+* Next: A2 with the fix (`ARMS=A2`); A0 is not rerun for now (it stopped learning at step 85;
+  its run folder has no `max_new_tokens_per_turn` and cannot be resumed with the new code).
+  Difference between the arms: A0 trained without the per-turn cap; this matters only for
+  turns over 512 tokens, none of which is in A0's records.
