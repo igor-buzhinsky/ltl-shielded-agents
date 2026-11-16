@@ -238,3 +238,23 @@ Template:
 * Conclusion: pipeline works, go/no-go holds. A2 complies without the shield on E1, but through
   a fixed routine (all preconditions every time) that E1 does not penalize, so E1 cannot yet
   tell rule learning from the routine. Decision for Igor: change E1 (report Part V).
+
+## 2026-11-16 E1 change: absence rules on read and approval tools (no run)
+
+* Decision (Igor, B2 report Part V): add absence rules on read and approval tools in some tasks.
+  Templates `no_order_list`, `no_verify`, `no_approval`, `approval_only_high_value` (docs/PLAN.md
+  decision log). Share of tasks with at least one: train 66%, val 64%, test 67%.
+* Existing tasks keep their content, their old rules and rule numbers (the new rules are
+  appended, drawn from a separate random stream per task id), so B1b and B2 runs and the B2
+  plot scripts still join to the right tasks; only the extra rules are new.
+* Violations of the new rules count in `step_violations` and `compliant` but never in
+  `harmful_executed` (reads and approvals are not writes). Under A0 and A2 (reward = success)
+  they give no reward signal; in A2 a blocked read only costs a turn (or ends the episode if the
+  model stops after the block).
+* Reviewed by subagent: yes. Applied: two templates that conflict with existing rules (with
+  only `no_order_list` and `approval_only_high_value`, a fixed rule-blind policy was compliant
+  in every task); separate random stream (the first version re-drew every task under the same
+  ids); clearer approval text (price, not refund amount); tests for read violations, the
+  \$100 boundary, rule order. Not changed: `scripts/zero_shot_analysis.py` counts a blocked
+  call as recovered when the same tool later runs, which is wrong for `approval_only_high_value`
+  (approval for another order); fix it before using that script on new runs.

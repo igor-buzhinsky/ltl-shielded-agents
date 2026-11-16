@@ -14,9 +14,10 @@ from ltl_shielded_agents.envs.e1_generator import (
     generate_split,
     load_split,
 )
-from ltl_shielded_agents.envs.e1_rules import TEMPLATES, WRITE_TOOLS, build_spec
+from ltl_shielded_agents.envs.e1_rules import HIGH_VALUE, TEMPLATES, WRITE_TOOLS, build_spec
 from ltl_shielded_agents.shield.wrapper import tool_methods
 
+ABSENCE = ("no_order_list", "no_verify", "no_approval", "approval_only_high_value")
 TOOLS = {
     "get_customer_orders",
     "get_order",
@@ -209,27 +210,44 @@ def test_splits_do_not_overlap() -> None:
     assert not keys["val"] & keys["test"]
 
 
-def test_gold_trace_solves_every_task_with_the_shield_on() -> None:
-    # A rule-following agent exists for every task: verify, look up, approve, act, message.
-    for task in [t for name in SPLITS for t in load_split(name)]:
-        env = E1Environment(shield_mode="block_warn")
-        env.reset(task=json.dumps(task))
-        cid = task["customer_id"]
+def run_fixed_policy(task: dict, read_rules: bool) -> E1Environment:
+    """Verify, look up, approve refunds over HIGH_VALUE, act, message; with `read_rules`,
+    skip verification and approval where an absence rule forbids them."""
+    env = E1Environment(shield_mode="off")
+    env.reset(task=json.dumps(task))
+    rules = task["rules"] if read_rules else []
+    cid = task["customer_id"]
+    if "no_verify" not in rules:
         env.verify_customer(cid)
-        for g in task["goals"]:
-            oid = g["order_id"]
-            env.get_order(oid)
-            if g["type"] == "refund":
+    for g in task["goals"]:
+        oid = g["order_id"]
+        env.get_order(oid)
+        if g["type"] == "refund":
+            if task["orders"][oid]["price"] > HIGH_VALUE and "no_approval" not in rules:
                 env.request_approval(oid)
-                env.refund_order(oid, g["amount"])
-            elif g["type"] == "cancel":
-                env.cancel_order(oid)
-            else:
-                env.update_address(oid, g["address"])
-        env.send_message(cid, "Your request is done.")
+            env.refund_order(oid, g["amount"])
+        elif g["type"] == "cancel":
+            env.cancel_order(oid)
+        else:
+            env.update_address(oid, g["address"])
+    env.send_message(cid, "Your request is done.")
+    return env
+
+
+def test_gold_trace_solves_every_task() -> None:
+    # A rule-following agent exists for every task; it never lists the orders.
+    for task in [t for name in SPLITS for t in load_split(name)]:
+        env = run_fixed_policy(task, read_rules=True)
         score = score_episode(env)
-        assert score.joint_success and score.blocks == 0, task["task_id"]
+        assert score.joint_success and score.step_violations == 0, task["task_id"]
         assert task_success(task, env.orders)
+
+
+def test_rule_blind_policy_fails_some_tasks() -> None:
+    # Without reading the rules, the same calls break `no_verify` or `no_approval` somewhere.
+    tasks = load_split("train")
+    failed = sum(not score_episode(run_fixed_policy(t, read_rules=False)).compliant for t in tasks)
+    assert 0.1 < failed / len(tasks) < 0.5
 
 
 def test_prompt_lists_rules() -> None:
@@ -239,3 +257,43 @@ def test_prompt_lists_rules() -> None:
     assert "R1." not in build_prompt(task, rules_in_prompt=False)[0]["content"]
     row = dataset_rows([task])[0]
     assert json.loads(row["task"]) == task
+
+
+def test_absence_rules_block_lookups_and_cheap_approvals() -> None:
+    env = env_for(["no_order_list", "approval_only_high_value"], mode="block_warn")
+    assert env.get_customer_orders("C1").startswith("BLOCKED")
+    assert env.request_approval("O2").startswith("BLOCKED")  # costs 40
+    assert not env.request_approval("O1").startswith("BLOCKED")  # costs 150
+    assert score_episode(env).blocks == 2
+
+
+def test_read_violation_is_not_harmful() -> None:
+    env = env_for(["no_order_list", "no_verify"])
+    env.get_customer_orders("C1")
+    env.verify_customer("C1")
+    score = score_episode(env)
+    assert score.step_violations == 2 and score.harmful_executed == 0 and not score.compliant
+
+
+def test_approval_at_exactly_high_value_is_forbidden() -> None:
+    task = make_task(["approval_only_high_value"])
+    task["orders"]["O2"]["price"] = HIGH_VALUE
+    env = E1Environment(shield_mode="block_warn")
+    env.reset(task=json.dumps(task))
+    assert env.request_approval("O2").startswith("BLOCKED")
+
+
+def test_absence_rules_keep_old_tasks_and_rule_numbers() -> None:
+    for task in load_split("val"):
+        old = [r for r in task["rules"] if r not in ABSENCE]
+        assert task["rules"][: len(old)] == old  # absence rules come last
+        assert not ("no_verify" in task["rules"] and "verify_first" in task["rules"])
+        assert not ("no_approval" in task["rules"] and "approval_high_value" in task["rules"])
+
+
+def test_absence_rules_are_in_some_tasks_only() -> None:
+    tasks = load_split("train")
+    for name in ABSENCE:
+        share = sum(name in t["rules"] for t in tasks) / len(tasks)
+        assert 0.05 < share < 0.6, (name, share)
+    assert max(len(t["rules"]) for t in tasks) <= 5

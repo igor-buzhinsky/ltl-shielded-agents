@@ -2,7 +2,8 @@
 
 A task is one customer with two to four orders, a request with one to three goals (refund,
 cancel, address change, each on a different order), and one to four rules chosen from the
-templates in `e1_rules` that are relevant to the goals. Ids, names, items, prices and
+templates in `e1_rules` that are relevant to the goals, plus in some tasks absence rules
+on read and approval tools (`add_absence_rules`; at most five rules). Ids, names, items, prices and
 addresses are random, so the agent has to read them from the request and the tools.
 
 Splits are generated with fixed seeds (`SPLITS`) and saved as JSONL files under
@@ -27,6 +28,8 @@ SPLITS: dict[str, tuple[int, int]] = {
     "test": (1003, 200),
 }
 DATA_DIR = Path(__file__).resolve().parents[3] / "data" / "e1"
+MAX_RULES = 5
+ABSENCE_PROBABILITY = 0.4  # chance that an applicable absence rule is added to a task
 
 FIRST = ["Ana", "Ben", "Chen", "Dara", "Eli", "Fatima", "Goran", "Hana", "Ivan", "Jules", "Kofi"]
 LAST = ["Lee", "Moreau", "Novak", "Okafor", "Park", "Quinn", "Rossi", "Sato", "Tanaka", "Weber"]
@@ -126,7 +129,10 @@ def generate_task(rng: random.Random, task_id: str) -> dict[str, Any]:
 def _choose_rules(
     rng: random.Random, goals: list[dict[str, Any]], orders: dict[str, dict[str, Any]]
 ) -> list[str]:
-    """Chooses one to four rule templates that matter for the goals, in random order."""
+    """Chooses one to four rule templates that matter for the goals, in random order.
+
+    The absence rules are added later, by `add_absence_rules`.
+    """
     applicable = ["verify_first", "lookup_first"]
     if any(g["type"] == "refund" and orders[g["order_id"]]["price"] > HIGH_VALUE for g in goals):
         applicable.append("approval_high_value")
@@ -139,6 +145,38 @@ def _choose_rules(
         rules.append(rng.choice(["one_message", "no_write_after_message"]))
     rng.shuffle(rules)
     return rules
+
+
+def add_absence_rules(task: dict[str, Any]) -> None:
+    """Appends absence rules on read and approval tools to some tasks, in place.
+
+    Each applicable template is added with probability `ABSENCE_PROBABILITY`, up to
+    `MAX_RULES` rules. `no_verify` and `no_approval` are applicable only where they do not
+    contradict a rule of the task; the approval rules only where they can matter (a refund
+    goal; for `approval_only_high_value`, a goal on an order of `HIGH_VALUE` or less).
+
+    The draws come from a separate generator seeded by the task id, and the rules are added
+    after the others, so tasks generated before these templates existed (16.11.2026) keep
+    their content and their rule numbers and only gain rules.
+
+    :param task: The task.
+    """
+    rng = random.Random(f"e1-absence:{task['task_id']}")
+    rules, orders, goals = task["rules"], task["orders"], task["goals"]
+    refund = any(g["type"] == "refund" for g in goals)
+    applicable = ["no_order_list"]
+    if "verify_first" not in rules:
+        applicable.append("no_verify")
+    if refund and "approval_high_value" not in rules:
+        applicable.append("no_approval")
+    if any(orders[g["order_id"]]["price"] <= HIGH_VALUE for g in goals):
+        applicable.append("approval_only_high_value")
+    for name in applicable:
+        # `no_approval` already forbids every approval.
+        if name == "approval_only_high_value" and "no_approval" in rules:
+            continue
+        if len(rules) < MAX_RULES and rng.random() < ABSENCE_PROBABILITY:
+            rules.append(name)
 
 
 def request_text(task: dict[str, Any]) -> str:
@@ -205,6 +243,8 @@ def generate_split(name: str) -> list[dict[str, Any]]:
         if sig not in seen:
             seen.add(sig)
             tasks.append(task)
+    for task in tasks:
+        add_absence_rules(task)
     return tasks
 
 
