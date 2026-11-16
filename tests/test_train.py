@@ -1,3 +1,4 @@
+import dataclasses
 import json
 import os
 
@@ -58,7 +59,11 @@ def test_arm_without_its_setting_is_rejected() -> None:
     with pytest.raises(SystemExit):
         parse_args(["--arm", "A3"])  # lambda missing
     with pytest.raises(SystemExit):
-        parse_args(["--arm", "A5"])  # anneal step missing
+        parse_args(["--arm", "A5", "--block-penalty", "0.5"])  # anneal step missing
+    with pytest.raises(SystemExit):
+        parse_args(["--arm", "A5", "--anneal-step", "10"])  # lambda missing
+    with pytest.raises(SystemExit):
+        parse_args(["--arm", "A6"])  # lambda missing
 
 
 def test_main_dry_run_prints_config(capsys: pytest.CaptureFixture[str]) -> None:
@@ -82,6 +87,22 @@ def test_arm_shield_modes(arm: str, mode: str) -> None:
     assert arm_settings(arm, block_penalty=0.1).shield_mode == mode
 
 
+def score_v(success: bool, blocks: int, violations: int) -> EpisodeScore:
+    s = score(success, compliant=violations == 0 and blocks == 0, blocks=blocks)
+    return dataclasses.replace(s, step_violations=violations)
+
+
+def test_a5_costs_lambda_per_rule_breaking_call_in_both_phases() -> None:
+    a5 = arm_settings("A5", block_penalty=0.25, anneal_step=10)
+    blocked = score_v(True, blocks=2, violations=0)  # shield on: the calls were blocked
+    executed = score_v(True, blocks=0, violations=2)  # shield off: the same calls ran
+    assert episode_reward(a5, blocked) == episode_reward(a5, executed) == pytest.approx(0.5)
+    a6 = arm_settings("A6", block_penalty=0.25)
+    assert a6.shield_mode == "off" and shield_mode_at(a6, 0) == "off"
+    assert episode_reward(a6, executed) == pytest.approx(0.5)
+    assert episode_reward(arm_settings("A0"), executed) == 1.0  # A0 ignores violations
+
+
 def test_rewards_per_arm() -> None:
     s = score(success=True, compliant=False, blocks=2)
     assert episode_reward(arm_settings("A0"), s) == 1.0
@@ -94,7 +115,7 @@ def test_rewards_per_arm() -> None:
 
 
 def test_a5_switches_the_shield_off() -> None:
-    a5 = arm_settings("A5", anneal_step=10)
+    a5 = arm_settings("A5", block_penalty=0.1, anneal_step=10)
     assert shield_mode_at(a5, 9) == "block_warn"
     assert shield_mode_at(a5, 10) == "off"
     assert shield_mode_at(arm_settings("A2"), 10_000) == "block_warn"

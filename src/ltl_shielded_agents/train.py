@@ -67,7 +67,8 @@ class TrainConfig:
     :ivar runs_root: Parent folder of run folders.
     :ivar model: Hugging Face model id of the policy.
     :ivar arm: Training arm, one of `arms.ARMS`.
-    :ivar block_penalty: Reward penalty per blocked call (lambda; A3-A5).
+    :ivar block_penalty: Reward penalty lambda per blocked call (A3-A5) and per executed
+        violation (A5 after `anneal_step`, A6).
     :ivar compliance_weight: Reward weight of compliance (A1).
     :ivar anneal_step: Step from which the shield is off (A5).
     :ivar rules_in_prompt: List the task's rules in the system prompt.

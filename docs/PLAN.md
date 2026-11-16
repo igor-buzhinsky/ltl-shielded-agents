@@ -10,7 +10,7 @@ updates the **Status** section before it ends. The prior-art review that this pl
 |---|---|---|
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
 | B1. Foundations | done, approved by Igor (15.11.2026) | B1a done, report `reports/reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/foundations/`; Part III switched to the zs2 rerun with the new finish instruction (14.11.2026; TRL's parser kept, Igor); Part V proposals 1–8 approved (15.11.2026, decision log) |
-| B2. Training pipeline on the laptop | report written, waiting for Igor (16.11.2026) | Pipeline (15.11.): `lsa-train` with arms A0–A5, rollout texts and episode records, time-based checkpoints, resume (kill test passed), `lsa-eval --adapter`; paper Method section. First night crashed (generation OOM; fixed: 512-token turn cap, OOM split). Night 16.11. (`0014b7d`, 400 steps each): A0 93% → 100% success, compliance ≤ 3% (go/no-go holds); A2 24% → 100% success, blocks → 0, by one ritual (all precondition calls in every episode, free in E1). Final adapters evaluated on 100 val tasks. Report `reports/training-pipeline/`. **Next:** Igor reviews the report and the open decisions (Part V); then B3 |
+| B2. Training pipeline on the laptop | done; report reviewed by Igor, Part V decided (17.11.2026) | Pipeline (15.11.): `lsa-train` with arms A0–A5, rollout texts and episode records, time-based checkpoints, resume (kill test passed), `lsa-eval --adapter`; paper Method section. First night crashed (generation OOM; fixed: 512-token turn cap, OOM split). Night 16.11. (`0014b7d`, 400 steps each): A0 93% → 100% success, compliance ≤ 3% (go/no-go holds); A2 24% → 100% success, blocks → 0, by one ritual (all precondition calls in every episode, free in E1). Final adapters evaluated on 100 val tasks. Report `reports/training-pipeline/`. Decisions (17.11.): E1 absence rules on read and approval tools (old A2 adapter: 92% → 43% compliance without the shield on the new tasks); A5 penalizes executed violations after the switch-off, control arm A6; lr, A1 weight, turn cap kept. **Next:** B3 |
 | B3. Remote GPU setup (RTX 5090) | not started | Remote gate (see "Laptop stage and remote stage"); GCP only as backup (12.11.2026) |
 | B4. Main experiments, synthetic environment | not started | |
 | B5. Non-RL baselines | not started | |
@@ -149,7 +149,9 @@ Secondary:
   A0 outcome reward only; A1 outcome + compliance reward, shield off (AgentLTL-style; the
   gold-trace distance term only in E1, where gold traces exist);
   A2 shield on, λ = 0; A3 shield on, λ sweep; A4 A3 + allowed-call hints; A5 shield annealing
-  (on early, off late). Non-RL (B5): S1 SFT on shield-corrected traces (with/without splicing
+  (on early, off late; each rule-breaking call costs λ in both phases: blocked before the
+  switch-off, executed after it); A6 control for A5 (shield off, λ per executed violation from
+  the start). Non-RL (B5): S1 SFT on shield-corrected traces (with/without splicing
   out blocks), S2 DPO on block pairs, S3 DFA pseudo-semantic loss (stretch goal).
 * **Shield requirement.** Our shield is sound: it blocks *every* violating call, including the
   same call issued again (AgentLTL's block-and-warn lets a re-issued call through).
@@ -417,8 +419,8 @@ This block is the largest; it has two halves with a check-in with Igor between t
 
 ### B4. Main experiments on E1 (≈3–4 days, RTX 5090)
 
-* Arms A0–A5 with Qwen3-1.7B: 3 seeds for A0, A1, A2, A3 (λ chosen on the validation split), A4;
-  λ sweep and A5 with 1 seed (A5 gets 3 seeds if it looks promising).
+* Arms A0–A6 with Qwen3-1.7B: 3 seeds for A0, A1, A2, A3 (λ chosen on the validation split), A4;
+  λ sweep, A5 and A6 with 1 seed (A5 and A6 get 3 seeds if A5 looks promising).
 * Evaluation with shield on/off; executed-violation counts from training logs.
 * Result review by a subagent (6.1) before any conclusion is written.
 * **Paper:** results section for E1 (tables and figures from scripts).
@@ -597,7 +599,8 @@ checked.
 | 15.11.2026 | B1b report approved; Part V proposals 1–8: (1) B2 laptop runs Qwen3-0.6B with thinking off, GRPO groups of 8; (2) B2 overnight A0 vs A2, go/no-go "reward rises in at least A0", A2 the main curve; (3) main E1 runs (Qwen3-1.7B) thinking off; (4) rules in the prompt for the main runs, no-rules variant as a later ablation; (5) 12 tool rounds and the B1b token budgets, log episodes at the round limit; (6) TRL's parser kept, format failures logged only if a run uses thinking; (7) policy loaded in bf16; (8) `python3-dev` and `mona` in the B3 bootstrap | Igor; `reports/foundations/` Part V |
 | 15.11.2026 | E1 finish instruction "Every message must contain a tool call until the request is fully handled. …"; rollout texts saved locally in every evaluation and training run | Igor; B1b report III.4; B2 |
 | 16.11.2026 | E1: absence rules on read tools and the approval tool in some tasks: `no_order_list`, `no_verify` (only without `verify_first`), `no_approval` (refund tasks without `approval_high_value`), `approval_only_high_value` (approval only for orders over \$100); each with probability 0.4 when applicable, at most 5 rules. `no_verify` and `no_approval` forbid calls that other tasks require, so no rule-blind fixed call sequence is compliant everywhere (a fixed policy fails 21% of train tasks). Rules are drawn from a separate random stream per task id and appended, so existing tasks and rule numbers are unchanged | Igor (absence rules on read and approval tools); the two conflicting templates added after a review subagent showed that with only the first and last template a fixed policy is still compliant in every task |
-| 17.11.2026 | B2 report Part V, decisions 2–4 accepted: learning rate 2e-5 kept for B3/B4 (revisit only if 1.7B learns too slowly); A0 may use fewer steps than the other arms when its groups stop giving signal; A1 weight w = 1; per-turn cap 512 tokens in training and evaluation. Open: whether A5's late phase penalizes executed violations | Igor; `reports/training-pipeline/` |
+| 17.11.2026 | B2 report Part V, decisions 2–4 accepted: learning rate 2e-5 kept for B3/B4 (revisit only if 1.7B learns too slowly); A0 may use fewer steps than the other arms when its groups stop giving signal; A1 weight w = 1; per-turn cap 512 tokens in training and evaluation | Igor; `reports/training-pipeline/` |
+| 17.11.2026 | A5's late phase penalizes executed step violations with the same λ (reward success − λ·(blocks + executed violations) in both phases; as Carr et al.'s smooth switch-off); new control arm A6 (shield off, same penalty from step 0) to separate the shielded phase from the penalty | Igor (option 2 of the pros/cons in chat) |
 
 ## 9. Open questions for Igor
 

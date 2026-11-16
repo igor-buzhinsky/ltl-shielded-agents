@@ -270,12 +270,13 @@ is the cost that a shield in the loop is meant to remove.
 \paragraph{Training conditions.} All arms train the same model with the same algorithm (GRPO),
 data, step budget and seeds; they differ only in what the shield does during the training
 rollouts and in the reward. For an episode with success $\mathit{succ} \in \{0,1\}$, compliance
-$c \in \{0,1\}$ and $b$ blocked calls, the reward is
+$c \in \{0,1\}$, $b$ blocked calls and $v$ executed calls that break a step rule, the reward is
 \begin{equation}
-  r = \mathit{succ} + w\,c - \lambda\,b ,
+  r = \mathit{succ} + w\,c - \lambda\,b - \mu\,v ,
   \label{eq:reward}
 \end{equation}
-and the arms set $w$, $\lambda$ and the shield mode as follows.
+and the arms set $w$, $\lambda$, $\mu$ and the shield mode as follows ($\mu = 0$ unless
+stated).
 \begin{itemize}
   \item \textbf{A0} (outcome only): shield off, $w = \lambda = 0$.
   \item \textbf{A1} (compliance reward): shield off, $w > 0$, $\lambda = 0$; the rules enter
@@ -286,7 +287,15 @@ and the arms set $w$, $\lambda$ and the shield mode as follows.
   \item \textbf{A3} (shield with penalty): as A2 with $\lambda > 0$, swept.
   \item \textbf{A4} (shield with hints): as A3, with the reason plus allowed next calls as the
         block message.
-  \item \textbf{A5} (annealing): as A3 for the first $K$ optimizer steps, then shield off.
+  \item \textbf{A5} (annealing): as A3 for the first $K$ optimizer steps, then shield off;
+        $\mu = \lambda$ throughout. With the shield on no violating call runs ($v = 0$), and
+        with it off nothing is blocked ($b = 0$), so every rule-breaking call costs $\lambda$
+        in both phases and only the enforcement changes at step $K$. Penalizing unsafe actions
+        while the shield is not applied follows the smooth switch-off
+        of~\citet{carr2023safe}.
+  \item \textbf{A6} (control for A5): shield off from the start, $w = \lambda = 0$,
+        $\mu > 0$ (the value of A5's $\lambda$). It separates what A5 keeps from its shielded
+        phase from what the violation penalty alone teaches.
 \end{itemize}
 With the shield off, a violating call runs and its effect stays; with the shield on, every
 executed trace satisfies the step part, so A2--A4 (and A5 before step $K$) execute no
