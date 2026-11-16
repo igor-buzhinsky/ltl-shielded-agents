@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import gc
 import json
 import math
 import platform
@@ -244,11 +245,16 @@ def run_batch(
     for env, task in zip(envs, batch, strict=True):
         env.reset(task=json.dumps(task))
     prompts = [build_prompt(t, rules_in_prompt) for t in batch]
+    rollouts = None
     try:
         rollouts = runner.run(envs, prompts)
     except torch.OutOfMemoryError:
         if len(batch) == 1:
             raise
+    if rollouts is None:
+        # Retried outside the except block: inside it, the traceback keeps the failed call's
+        # GPU tensors alive, and every smaller retry runs out of memory too.
+        gc.collect()
         torch.cuda.empty_cache()
         oom["splits"] += 1
         half = len(batch) // 2
