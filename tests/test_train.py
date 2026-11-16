@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 import torch
@@ -14,7 +15,9 @@ from ltl_shielded_agents.train import (
     grpo_config,
     main,
     parse_args,
+    setup_trackers,
     train,
+    wandb_run_id,
 )
 
 EOS = {7}
@@ -201,3 +204,21 @@ def test_after_oom_runs_before_each_retry_and_odd_rows_split() -> None:
 def test_turn_cap_must_fit_the_budget() -> None:
     with pytest.raises(ValueError):
         grpo_config(TrainConfig(max_new_tokens_per_turn=4096, max_completion_length=2048))
+
+
+def test_wandb_id_is_new_per_start(monkeypatch, tmp_path) -> None:
+    run_id = wandb_run_id("b2-0.6b-A0-s0")
+    assert run_id.startswith("b2-0-6b-A0-s0-") and run_id != wandb_run_id("b2-0.6b-A0-s0")
+    monkeypatch.setenv("WANDB_MODE", "offline")
+    for key in (
+        "WANDB_RUN_ID",
+        "WANDB_NAME",
+        "WANDB_RESUME",
+        "WANDB_DIR",
+        "TENSORBOARD_LOGGING_DIR",
+    ):
+        monkeypatch.setenv(key, "")  # so that monkeypatch restores what setup_trackers sets
+    config = TrainConfig(run_name="b2-0.6b-A0-s0", runs_root=tmp_path, report_to="wandb")
+    setup_trackers(config, run_id)
+    assert os.environ["WANDB_RUN_ID"] == run_id
+    assert os.environ["WANDB_NAME"] == "b2-0.6b-A0-s0"

@@ -30,6 +30,7 @@ import json
 import os
 import platform
 import re
+import secrets
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -563,8 +564,24 @@ def check_resume(config: TrainConfig, saved: dict[str, Any]) -> None:
         raise ValueError(f"Cannot resume {config.run_name}: changed settings {changed}.")
 
 
-def setup_trackers(config: TrainConfig) -> None:
-    """Points TensorBoard and W&B at the run, so a resumed run continues the same logs."""
+def wandb_run_id(run_name: str) -> str:
+    """A new W&B run id: the run name plus a random suffix.
+
+    W&B refuses an id whose run was deleted, so a run folder that was cleared and started again
+    under the same name needs a new id. A resumed run reuses the id saved in its folder.
+
+    :param run_name: The run name.
+    :returns: The id, with only the characters W&B allows.
+    """
+    return re.sub(r"[^A-Za-z0-9_-]", "-", run_name) + "-" + secrets.token_hex(3)
+
+
+def setup_trackers(config: TrainConfig, wandb_id: str) -> None:
+    """Points TensorBoard and W&B at the run, so a resumed run continues the same logs.
+
+    :param config: The configuration.
+    :param wandb_id: The W&B run id saved in the run folder at the fresh start.
+    """
     os.environ["TENSORBOARD_LOGGING_DIR"] = str(config.run_dir / "tb")
     if "wandb" in config.report_to:
         if not os.environ.get("WANDB_API_KEY") and os.environ.get("WANDB_MODE") != "offline":
@@ -572,7 +589,8 @@ def setup_trackers(config: TrainConfig) -> None:
         # Entity and project of docs/PLAN.md, 3.4.
         os.environ.setdefault("WANDB_ENTITY", "igorbuz-")
         os.environ.setdefault("WANDB_PROJECT", "LTL Shields")
-        os.environ["WANDB_RUN_ID"] = re.sub(r"[^A-Za-z0-9_-]", "-", config.run_name)
+        os.environ["WANDB_RUN_ID"] = wandb_id
+        os.environ["WANDB_NAME"] = config.run_name
         os.environ["WANDB_RESUME"] = "allow"
         os.environ["WANDB_DIR"] = str(config.run_dir)
 
@@ -597,14 +615,17 @@ def train(config: TrainConfig) -> dict[str, Any]:
             raise ValueError(
                 f"{run_dir} has {old} but no checkpoint; delete or rename the folder to restart."
             )
+        meta["wandb_run_id"] = wandb_id = wandb_run_id(config.run_name)
         (run_dir / "config.json").write_text(json.dumps(meta, indent=2, default=str))
     else:
-        check_resume(config, json.loads((run_dir / "config.json").read_text())["config"])
+        saved = json.loads((run_dir / "config.json").read_text())
+        check_resume(config, saved["config"])
+        wandb_id = saved["wandb_run_id"]
         attempt = len(list(run_dir.glob("resume_*.json"))) + 1
         meta["resumed_from"] = checkpoint
         (run_dir / f"resume_{attempt}.json").write_text(json.dumps(meta, indent=2, default=str))
         print(f"Resuming from {checkpoint}", flush=True)
-    setup_trackers(config)
+    setup_trackers(config, wandb_id)
 
     dataset = Dataset.from_list(dataset_rows(load_split("train"), config.rules_in_prompt))
     episode_log = EpisodeLog(settings, run_dir, config.max_tool_rounds, attempt)
