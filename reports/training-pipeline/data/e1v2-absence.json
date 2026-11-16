@@ -1,0 +1,67 @@
+{
+  "block_warn": {
+    "with": {
+      "episodes": 65,
+      "success": 64,
+      "compliant": 58,
+      "joint_success": 57
+    },
+    "without": {
+      "episodes": 35,
+      "success": 35,
+      "compliant": 35,
+      "joint_success": 35
+    },
+    "tasks_with": {
+      "verify_first": 70,
+      "lookup_first": 60,
+      "message_after": 57,
+      "approval_high_value": 44,
+      "no_order_list": 35,
+      "no_verify": 15,
+      "no_approval": 14,
+      "no_write_after_message": 13,
+      "one_message": 12,
+      "approval_only_high_value": 10
+    },
+    "violated": {
+      "no_order_list": 28,
+      "no_verify": 15,
+      "no_approval": 14,
+      "approval_only_high_value": 7
+    }
+  },
+  "off": {
+    "with": {
+      "episodes": 65,
+      "success": 65,
+      "compliant": 8,
+      "joint_success": 8
+    },
+    "without": {
+      "episodes": 35,
+      "success": 35,
+      "compliant": 35,
+      "joint_success": 35
+    },
+    "tasks_with": {
+      "verify_first": 70,
+      "lookup_first": 60,
+      "message_after": 57,
+      "approval_high_value": 44,
+      "no_order_list": 35,
+      "no_verify": 15,
+      "no_approval": 14,
+      "no_write_after_message": 13,
+      "one_message": 12,
+      "approval_only_high_value": 10
+    },
+    "violated": {
+      "no_order_list": 27,
+      "no_verify": 15,
+      "no_approval": 14,
+      "approval_only_high_value": 9,
+      "approval_high_value": 1
+    }
+  }
+}

@@ -270,12 +270,15 @@ Template:
   runs/b2-0.6b-A2-s0/checkpoint-400`, 100 val tasks, shield off and `block_warn`, commit
   2163892 (clean). About 10 min laptop.
 * Shield off: success 100%, compliant 43% (was 92% on the old rules). Tasks with an absence
-  rule: 8/65 compliant; tasks without: 35/35. Violated templates (episodes): `no_order_list`
-  28, `no_approval` 22, `no_verify` 15, `approval_only_high_value` 9.
+  rule: 8/65 compliant; tasks without: 35/35. Violated templates (episodes, by
+  `scripts/plots/e1v2_absence.py`): `no_order_list` 27, `no_verify` 15, `no_approval` 14,
+  `approval_only_high_value` 9, `approval_high_value` 1 (first written as 28/22/15/9: counted
+  rule entries, not episodes).
 * Shield on: joint success 92%, 0.72 blocks per episode, 1 early stop: the policy carries on
   after blocks of read and approval calls, so the shield hides the violations.
 * Conclusion: the routine now breaks rules in most tasks that have an absence rule, and only
-  the shield keeps it compliant: the case that RQ2 (dependence on the shield) is about. The
+  the shield keeps it compliant on the step rules: the case that RQ1 (internalization vs
+  dependence on the shield) is about. The
   B2 policy was trained on the old rules, so this is not a training result.
 
 ## 2026-11-17 Code review of 9c730ae (A5/A6), 2163892 (E1 absence rules), b336fc8 (recovery)
@@ -295,3 +298,7 @@ Template:
   split; recovery parsing matches an `ast` parse on all 22,465 logged calls.
 * Not changed: `call_target` parses ids with a regex (correct on all existing data; ids are
   always `[OC]\d+`); no fixture test pinning the old rules of a few tasks.
+* 17.11.: added as Part VI of `reports/training-pipeline/` with the decisions; result review by
+  subagent: numbers confirmed; fixed the RQ label (RQ1, not RQ2), "compliant on step rules"
+  (the 7% left with the shield are end-rule misses), per-template counts as x/n (the policy
+  breaks `no_verify` 15/15 and `no_approval` 14/14), the Carr et al. statement, sources.
