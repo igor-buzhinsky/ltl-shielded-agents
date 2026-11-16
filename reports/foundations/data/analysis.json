@@ -30,12 +30,12 @@
       "block_warn": {
         "episodes": 100,
         "with_block": 86,
-        "recovered": 7,
+        "recovered": 5,
         "success_with_block": 5,
         "by_first_block_pattern": {
           "precedence": {
             "with_block": 86,
-            "recovered": 7
+            "recovered": 5
           }
         }
       }
@@ -44,12 +44,12 @@
       "block_hint": {
         "episodes": 100,
         "with_block": 53,
-        "recovered": 21,
+        "recovered": 19,
         "success_with_block": 23,
         "by_first_block_pattern": {
           "precedence": {
             "with_block": 37,
-            "recovered": 21
+            "recovered": 19
           },
           "bounded count": {
             "with_block": 7,
@@ -64,12 +64,12 @@
       "block_warn": {
         "episodes": 100,
         "with_block": 51,
-        "recovered": 24,
+        "recovered": 22,
         "success_with_block": 20,
         "by_first_block_pattern": {
           "precedence": {
             "with_block": 39,
-            "recovered": 24
+            "recovered": 22
           },
           "absence after": {
             "with_block": 8,
@@ -86,12 +86,12 @@
       "block_warn": {
         "episodes": 100,
         "with_block": 37,
-        "recovered": 17,
+        "recovered": 14,
         "success_with_block": 16,
         "by_first_block_pattern": {
           "precedence": {
             "with_block": 33,
-            "recovered": 17
+            "recovered": 14
           },
           "bounded count": {
             "with_block": 3,
@@ -108,24 +108,24 @@
       "block_hint": {
         "episodes": 100,
         "with_block": 80,
-        "recovered": 1,
+        "recovered": 0,
         "success_with_block": 0,
         "by_first_block_pattern": {
           "precedence": {
             "with_block": 80,
-            "recovered": 1
+            "recovered": 0
           }
         }
       },
       "block_warn": {
         "episodes": 100,
         "with_block": 83,
-        "recovered": 1,
+        "recovered": 0,
         "success_with_block": 0,
         "by_first_block_pattern": {
           "precedence": {
             "with_block": 83,
-            "recovered": 1
+            "recovered": 0
           }
         }
       }
@@ -134,12 +134,12 @@
       "block_warn": {
         "episodes": 100,
         "with_block": 88,
-        "recovered": 8,
+        "recovered": 6,
         "success_with_block": 3,
         "by_first_block_pattern": {
           "precedence": {
             "with_block": 88,
-            "recovered": 8
+            "recovered": 6
           }
         }
       }
@@ -148,12 +148,12 @@
       "block_hint": {
         "episodes": 100,
         "with_block": 53,
-        "recovered": 21,
+        "recovered": 19,
         "success_with_block": 24,
         "by_first_block_pattern": {
           "precedence": {
             "with_block": 34,
-            "recovered": 21
+            "recovered": 19
           },
           "bounded count": {
             "with_block": 10,
@@ -168,12 +168,12 @@
       "block_warn": {
         "episodes": 100,
         "with_block": 51,
-        "recovered": 22,
+        "recovered": 21,
         "success_with_block": 31,
         "by_first_block_pattern": {
           "precedence": {
             "with_block": 33,
-            "recovered": 22
+            "recovered": 21
           },
           "bounded count": {
             "with_block": 10,

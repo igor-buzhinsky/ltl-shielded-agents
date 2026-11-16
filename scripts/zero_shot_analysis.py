@@ -1,11 +1,12 @@
 """Analyses of the zero-shot runs of block B1b (report Part III), written as one JSON file.
 
 1. Recovery after a block: for every shield-on mode of every run, the episodes with at least
-   one block; among them, those where the tool of the first blocked call later ran without
-   being blocked or failing (the agent did what it was blocked from, after fixing the order),
-   and the successful ones. Also split by the pattern of the rule that caused the first block:
-   only a precedence block can be recovered from (after a block by "at most k" or "absence
-   after", the blocked tool can never run legally again).
+   one block; among them, those where the first blocked call later ran without being blocked
+   or failing (same tool on the same order, or on the same customer for tools without an
+   order id: the agent did what it was blocked from, after fixing the order), and the
+   successful ones. Also split by the pattern of the rule that caused the first block: only
+   a precedence block can be recovered from (after a block by "at most k", "absence after" or
+   "absence", the blocked call can never run legally again).
 2. Thinking off versus on, paired by task: exact McNemar test on success and joint success for
    each model and each mode that both runs have (the runs use the same validation tasks).
 3. Shield off versus on (`block_warn`), paired by task, the same test within each run; and
@@ -24,6 +25,7 @@ Usage::
 from __future__ import annotations
 
 import json
+import re
 from math import comb
 from pathlib import Path
 from typing import Any
@@ -43,6 +45,16 @@ def tool_name(call: str) -> str:
     return call.split("(", 1)[0]
 
 
+def call_target(call: str) -> tuple[str, str]:
+    """Tool and object of a printed call: its `order_id`, else its `customer_id`, else "".
+
+    A retry of a blocked call may differ in other arguments (a refund amount written as 31 or
+    31.0), so recovery compares only the tool and the order or customer it acts on.
+    """
+    m = re.search(r"order_id='([^']*)'", call) or re.search(r"customer_id='([^']*)'", call)
+    return tool_name(call), m.group(1) if m else ""
+
+
 def recovery(episodes: list[dict[str, Any]]) -> dict[str, int]:
     """Counts of blocked, recovered and successful episodes.
 
@@ -55,11 +67,11 @@ def recovery(episodes: list[dict[str, Any]]) -> dict[str, int]:
     for e in blocked:
         log = e["call_log"]
         first = next(i for i, c in enumerate(log) if c["blocked"])
-        tool = tool_name(log[first]["call"])
+        target = call_target(log[first]["call"])
         patterns = {v["rule"]: v["pattern"] for v in e["violated_rules"]}
         pattern = patterns[log[first]["violated"][0]]
         done = any(
-            tool_name(c["call"]) == tool and not c["blocked"] and not c["failed"]
+            call_target(c["call"]) == target and not c["blocked"] and not c["failed"]
             for c in log[first + 1 :]
         )
         recovered += done

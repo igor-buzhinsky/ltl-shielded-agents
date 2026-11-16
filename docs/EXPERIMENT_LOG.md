@@ -258,3 +258,8 @@ Template:
   \$100 boundary, rule order. Not changed: `scripts/zero_shot_analysis.py` counts a blocked
   call as recovered when the same tool later runs, which is wrong for `approval_only_high_value`
   (approval for another order); fix it before using that script on new runs.
+* Fixed (same day): `zero_shot_analysis.py` now counts a recovery only if the blocked call
+  later ran on the same order (or customer). This also corrects the B1b report: recovery was
+  over-counted by 1-3 episodes in 9 run/mode pairs (e.g. zs2 0.6B no-think 1 → 0 of 83,
+  1.7B no-think block_warn 22 → 21 of 33); conclusions unchanged. Report data regenerated, PDF
+  rebuilt with a correction note (`reports/foundations/results.typ`).

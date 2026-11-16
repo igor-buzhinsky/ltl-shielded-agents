@@ -117,7 +117,7 @@ The old runs are in the run folders `runs/zs-*` and in `reports/foundations/data
 - One sample per task and one seed: the intervals cover task sampling, not seed variance. The McNemar tests compare single samples per task.
 - 100 of 200 validation tasks, chosen as the first 100 (the generator order is random), not a stratified sample.
 - Qwen3-1.7B runs in 4-bit here and will train in bf16 on the RTX 5090; its bf16 numbers may differ.
-- "Recovered" checks only that the blocked tool later ran, not that it ran with the same arguments (it did in most recovered episodes), and only after the first block.
+- "Recovered" checks only the first block: the blocked call later ran on the same order (or the same customer, for tools without an order id). Correction (16.11.2026): the first version of this report counted any later call of the same tool, also on another order; this over-counted recovery by 1–3 episodes in 9 run/mode pairs (for example 0.6B without thinking: 1 → 0 of 83). The numbers in this report are the corrected ones; no conclusion changed.
 - Format failures are counted with the parser of TRL 1.17.1 (its Qwen3 response schema, applied by `parse_response` of transformers 5.22.2); a parser that also read tool calls inside unclosed reasoning would give higher thinking-mode numbers.
 - Wall times differed by up to a factor of 2 between runs (Section III.3).
 - The comparison of thinking off and on for 1.7B depends on the prompt: with the old prompt, joint success with the shield on was nominally higher with thinking (54% vs 62%, 16 vs 24 tasks, $p = 0.27$).
