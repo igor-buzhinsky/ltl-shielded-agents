@@ -263,3 +263,17 @@ Template:
   over-counted by 1-3 episodes in 9 run/mode pairs (e.g. zs2 0.6B no-think 1 → 0 of 83,
   1.7B no-think block_warn 22 → 21 of 33); conclusions unchanged. Report data regenerated, PDF
   rebuilt with a correction note (`reports/foundations/results.typ`).
+
+## 2026-11-16 Old A2 adapter on the new E1 tasks (e1v2-eval-A2-400)
+
+* Goal: check that the E1 change breaks the B2 routine. `lsa-eval --adapter
+  runs/b2-0.6b-A2-s0/checkpoint-400`, 100 val tasks, shield off and `block_warn`, commit
+  2163892 (clean). About 10 min laptop.
+* Shield off: success 100%, compliant 43% (was 92% on the old rules). Tasks with an absence
+  rule: 8/65 compliant; tasks without: 35/35. Violated templates (episodes): `no_order_list`
+  28, `no_approval` 22, `no_verify` 15, `approval_only_high_value` 9.
+* Shield on: joint success 92%, 0.72 blocks per episode, 1 early stop: the policy carries on
+  after blocks of read and approval calls, so the shield hides the violations.
+* Conclusion: the routine now breaks rules in most tasks that have an absence rule, and only
+  the shield keeps it compliant: the case that RQ2 (dependence on the shield) is about. The
+  B2 policy was trained on the old rules, so this is not a training result.
