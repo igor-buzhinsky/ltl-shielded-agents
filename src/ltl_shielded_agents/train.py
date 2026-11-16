@@ -292,7 +292,8 @@ class EpisodeLog:
                 header = (
                     f"===== step {r['step']} | {r['task_id']} | shield {r['shield_mode']} | "
                     f"end: {r['end_reason']} | reward {r['reward']:.3f} | success "
-                    f"{int(r['success'])} | blocks {r['blocks']} ====="
+                    f"{int(r['success'])} | blocks {r['blocks']} | violations "
+                    f"{r['attempted_violations']} ====="
                 )
                 f.write(f"\n{header}\n{rollout_text(tokenizer, rollout)}\n")
 
@@ -373,6 +374,13 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         self._last_log_time = time.perf_counter()
         self._last_log_paused = 0.0
         self.oom_splits = [0]
+        # The shield mode is set once per generation; it switches exactly at `anneal_step`
+        # only if every optimizer step generates its own rollouts.
+        a: Any = self.args
+        if settings.anneal_step and (
+            a.steps_per_generation * a.num_iterations != a.gradient_accumulation_steps
+        ):
+            raise ValueError("anneal_step needs one generation per optimizer step.")
 
     def _generate_single_turn(
         self,
@@ -621,6 +629,11 @@ def train(config: TrainConfig) -> dict[str, Any]:
     else:
         saved = json.loads((run_dir / "config.json").read_text())
         check_resume(config, saved["config"])
+        if "arm" in saved and saved["arm"] != dataclasses.asdict(settings):
+            raise ValueError(
+                f"Cannot resume {config.run_name}: the arm's settings changed since the run "
+                f"started ({saved['arm']} -> {dataclasses.asdict(settings)})."
+            )
         wandb_id = saved["wandb_run_id"]
         attempt = len(list(run_dir.glob("resume_*.json"))) + 1
         meta["resumed_from"] = checkpoint

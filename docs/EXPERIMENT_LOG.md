@@ -261,7 +261,7 @@ Template:
 * Fixed (same day): `zero_shot_analysis.py` now counts a recovery only if the blocked call
   later ran on the same order (or customer). This also corrects the B1b report: recovery was
   over-counted by 1-3 episodes in 9 run/mode pairs (e.g. zs2 0.6B no-think 1 → 0 of 83,
-  1.7B no-think block_warn 22 → 21 of 33); conclusions unchanged. Report data regenerated, PDF
+  1.7B no-think block_warn 22 → 21 of the 33 episodes whose first block came from a precedence rule); conclusions unchanged. Report data regenerated, PDF
   rebuilt with a correction note (`reports/foundations/results.typ`).
 
 ## 2026-11-16 Old A2 adapter on the new E1 tasks (e1v2-eval-A2-400)
@@ -277,3 +277,21 @@ Template:
 * Conclusion: the routine now breaks rules in most tasks that have an absence rule, and only
   the shield keeps it compliant: the case that RQ2 (dependence on the shield) is about. The
   B2 policy was trained on the old rules, so this is not a training result.
+
+## 2026-11-17 Code review of 9c730ae (A5/A6), 2163892 (E1 absence rules), b336fc8 (recovery)
+
+* Reviewed by subagent. Fixed: (1) a rule-breaking call that also fails in the tool (e.g.
+  cancelling a shipped order) was charged λ only with the shield on (blocked), not with it off
+  (failed calls are not executed violations), so A5's two phases and A6 differed; zero-shot
+  1.7B no-think shield off had 38 such failed calls against 124 executed ones. New score field
+  `attempted_violations` (not blocked: executed or failed) is now the μ term; `step_violations`
+  and `compliant` unchanged. Integration test runs the same calls with the shield on and off.
+  (2) Resume now also refuses changed arm settings. (3) The trainer refuses `anneal_step`
+  unless every optimizer step generates its own rollouts. (4) `--anneal-step` for arms other
+  than A5 is an error. Wording: A5's switch-off is sudden; only the penalty follows Carr et
+  al.'s smooth switch-off. Rollout-text headers show the violations.
+* Checked and found correct: mode switch at `anneal_step` (also after a resume); old E1 tasks
+  unchanged with appended rules; best rule-blind policy non-compliant in 21-23% of tasks per
+  split; recovery parsing matches an `ast` parse on all 22,465 logged calls.
+* Not changed: `call_target` parses ids with a regex (correct on all existing data; ids are
+  always `[OC]\d+`); no fixture test pinning the old rules of a few tasks.

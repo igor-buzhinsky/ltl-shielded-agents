@@ -1,3 +1,4 @@
+import contextlib
 import dataclasses
 import json
 import os
@@ -6,7 +7,8 @@ import pytest
 import torch
 
 from ltl_shielded_agents.arms import arm_settings, episode_reward, shield_mode_at
-from ltl_shielded_agents.envs.e1 import E1Environment, EpisodeScore
+from ltl_shielded_agents.envs.e1 import E1Environment, EpisodeScore, score_episode
+from ltl_shielded_agents.envs.e1_generator import load_split
 from ltl_shielded_agents.shield.wrapper import tool_methods
 from ltl_shielded_agents.train import (
     TrainConfig,
@@ -30,6 +32,7 @@ def score(success: bool, compliant: bool, blocks: int) -> EpisodeScore:
         compliant=compliant,
         joint_success=success and compliant,
         step_violations=0,
+        attempted_violations=0,
         end_violations=[],
         harmful_executed=0,
         blocks=blocks,
@@ -89,7 +92,7 @@ def test_arm_shield_modes(arm: str, mode: str) -> None:
 
 def score_v(success: bool, blocks: int, violations: int) -> EpisodeScore:
     s = score(success, compliant=violations == 0 and blocks == 0, blocks=blocks)
-    return dataclasses.replace(s, step_violations=violations)
+    return dataclasses.replace(s, step_violations=violations, attempted_violations=violations)
 
 
 def test_a5_costs_lambda_per_rule_breaking_call_in_both_phases() -> None:
@@ -101,6 +104,44 @@ def test_a5_costs_lambda_per_rule_breaking_call_in_both_phases() -> None:
     assert a6.shield_mode == "off" and shield_mode_at(a6, 0) == "off"
     assert episode_reward(a6, executed) == pytest.approx(0.5)
     assert episode_reward(arm_settings("A0"), executed) == 1.0  # A0 ignores violations
+
+
+def a5_reward_after_calls(mode: str) -> float:
+    env = E1Environment(shield_mode=mode)
+    task: dict = {**load_split("train")[0], "rules": ["verify_first", "no_order_list"]}
+    env.reset(task=json.dumps(task))
+    shipped = next(o for o, d in task["orders"].items() if d["status"] != "placed")
+    # A failing call raises here; in training TRL turns the error into the tool result.
+    with contextlib.suppress(ValueError):
+        env.cancel_order(shipped)  # breaks verify_first and fails (not placed)
+    env.get_customer_orders(task["customer_id"])  # breaks no_order_list
+    with contextlib.suppress(ValueError):
+        env.get_customer_orders("C0")  # breaks no_order_list and fails (unknown customer)
+    return episode_reward(arm_settings("A5", block_penalty=0.5, anneal_step=1), score_episode(env))
+
+
+def test_a5_reward_is_the_same_with_the_shield_on_and_off() -> None:
+    # Blocked with the shield on, executed or failed with it off: three rule-breaking calls.
+    on, off = a5_reward_after_calls("block_warn"), a5_reward_after_calls("off")
+    assert on == pytest.approx(off)
+    assert on <= -1.5 + 1.0  # three calls at 0.5 (success at most 1)
+
+
+def test_anneal_step_only_for_a5() -> None:
+    with pytest.raises(ValueError):
+        arm_settings("A3", block_penalty=0.1, anneal_step=5)
+
+
+def test_resume_refuses_changed_arm_settings(tmp_path) -> None:
+    config = TrainConfig(run_name="r", runs_root=tmp_path, arm="A6", block_penalty=0.5)
+    (config.run_dir / "checkpoint-1").mkdir(parents=True)
+    saved = {"config": json.loads(json.dumps(dataclasses.asdict(config), default=str))}
+    saved["arm"] = {**dataclasses.asdict(arm_settings("A6", block_penalty=0.5))}
+    saved["arm"]["violation_penalty"] = 0.0  # as written by an older version
+    saved["wandb_run_id"] = "x"
+    (config.run_dir / "config.json").write_text(json.dumps(saved))
+    with pytest.raises(ValueError, match="arm's settings changed"):
+        train(config)
 
 
 def test_rewards_per_arm() -> None:

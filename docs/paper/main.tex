@@ -270,7 +270,7 @@ is the cost that a shield in the loop is meant to remove.
 \paragraph{Training conditions.} All arms train the same model with the same algorithm (GRPO),
 data, step budget and seeds; they differ only in what the shield does during the training
 rollouts and in the reward. For an episode with success $\mathit{succ} \in \{0,1\}$, compliance
-$c \in \{0,1\}$, $b$ blocked calls and $v$ executed calls that break a step rule, the reward is
+$c \in \{0,1\}$, $b$ blocked calls and $v$ calls that break a step rule and are not blocked (executed, or failed in the tool), the reward is
 \begin{equation}
   r = \mathit{succ} + w\,c - \lambda\,b - \mu\,v ,
   \label{eq:reward}

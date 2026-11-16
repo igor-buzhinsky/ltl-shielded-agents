@@ -4,10 +4,11 @@ An arm fixes three things: what the shield does in the rollouts, what the reward
 only) the step at which the shield is switched off. The reward of an episode is
 
     r = success + compliance_weight * compliant - block_penalty * blocks
-        - violation_penalty * step_violations
+        - violation_penalty * attempted_violations
 
-where `success`, `compliant`, `blocks` and `step_violations` (executed calls that broke a step
-rule) come from `score_episode` (1/0 for the first two).
+where `success`, `compliant`, `blocks` and `attempted_violations` (calls that broke a step
+rule and were not blocked, whether they ran or failed) come from `score_episode` (1/0 for the
+first two).
 Each arm sets the weights it needs and leaves the others at 0:
 
 * A0: shield off, r = success.
@@ -17,11 +18,12 @@ Each arm sets the weights it needs and leaves the others at 0:
 * A3: shield `block_warn`, r = success - lambda * blocks.
 * A4: shield `block_hint` (block message with the allowed next calls), reward as A3.
 * A5: shield `block_warn` for steps before `anneal_step`, then off;
-  r = success - lambda * (blocks + step_violations). With the shield on no violating call
-  runs, and with it off nothing is blocked, so every rule-breaking call costs lambda in both
-  phases and only the enforcement changes at `anneal_step` (as the smooth switch-off of Carr
-  et al., AAAI 2023, which penalizes unsafe actions while the shield is not applied).
-* A6: control for A5: shield off from the start, r = success - lambda * step_violations.
+  r = success - lambda * (blocks + attempted_violations). With the shield on every
+  rule-breaking call is blocked, and with it off none is, so each such call costs lambda in
+  both phases and only the enforcement changes at `anneal_step`. The switch-off is sudden;
+  penalizing unsafe actions while the shield is not applied follows the smooth switch-off of
+  Carr et al. (AAAI 2023).
+* A6: control for A5: shield off from the start, r = success - lambda * attempted_violations.
 """
 
 from __future__ import annotations
@@ -40,7 +42,8 @@ class ArmSettings:
     :ivar shield_mode: Shield mode in the rollouts (`off`, `block_warn`, `block_hint`).
     :ivar compliance_weight: Reward weight of `compliant`.
     :ivar block_penalty: Reward penalty per blocked call (lambda).
-    :ivar violation_penalty: Reward penalty per executed call that broke a step rule.
+    :ivar violation_penalty: Reward penalty per call that broke a step rule and was not
+        blocked (`attempted_violations`).
     :ivar anneal_step: From this optimizer step on, the shield is off (0: never switched off).
     """
 
@@ -63,6 +66,8 @@ def arm_settings(
     :returns: The settings.
     :raises ValueError: For an unknown arm or a setting the arm needs but did not get.
     """
+    if anneal_step and arm != "A5":
+        raise ValueError("Only A5 switches the shield off (anneal step given for another arm).")
     if arm == "A0":
         return ArmSettings("off")
     if arm == "A1":
@@ -115,5 +120,5 @@ def episode_reward(settings: ArmSettings, score: EpisodeScore) -> float:
         float(score.success)
         + settings.compliance_weight * float(score.compliant)
         - settings.block_penalty * score.blocks
-        - settings.violation_penalty * score.step_violations
+        - settings.violation_penalty * score.attempted_violations
     )

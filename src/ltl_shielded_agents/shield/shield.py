@@ -15,7 +15,7 @@ from ltl_shielded_agents.shield.formulas import Event, Spec
 from ltl_shielded_agents.shield.monitor import Monitor
 
 SHIELD_MODES = ("off", "block_warn", "block_hint")
-"""Names of the shield modes (docs/PLAN.md, 2.4 and the arms A0-A4).
+"""Names of the shield modes (docs/PLAN.md, 2.4 and the arms A0-A6).
 
 * `off`: every call runs. The monitor still watches, so that violations are counted
   (arms A0, A1, and all evaluations "shield off").

@@ -150,10 +150,11 @@ def _choose_rules(
 def add_absence_rules(task: dict[str, Any]) -> None:
     """Appends absence rules on read and approval tools to some tasks, in place.
 
-    Each applicable template is added with probability `ABSENCE_PROBABILITY`, up to
-    `MAX_RULES` rules. `no_verify` and `no_approval` are applicable only where they do not
-    contradict a rule of the task; the approval rules only where they can matter (a refund
-    goal; for `approval_only_high_value`, a goal on an order of `HIGH_VALUE` or less).
+    Each applicable template is added with probability `ABSENCE_PROBABILITY`, in a fixed order
+    and up to `MAX_RULES` rules (so the later templates are added a little less often).
+    `no_verify` and `no_approval` are applicable only where they do not contradict a rule of
+    the task; `no_approval` needs a refund goal, and `approval_only_high_value` a goal (of any
+    kind) on an order of `HIGH_VALUE` or less.
 
     The draws come from a separate generator seeded by the task id, and the rules are added
     after the others, so tasks generated before these templates existed (16.11.2026) keep
