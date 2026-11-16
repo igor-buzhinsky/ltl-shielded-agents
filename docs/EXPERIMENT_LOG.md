@@ -190,3 +190,51 @@ Template:
   its run folder has no `max_new_tokens_per_turn` and cannot be resumed with the new code).
   Difference between the arms: A0 trained without the per-turn cap; this matters only for
   turns over 512 tokens, none of which is in A0's records.
+* Update 16.11.: Igor cleared both run folders and restarted A0 and A2 from scratch with the
+  fix (next entry); the folder above no longer exists. Its W&B run (id `b2-0-6b-A0-s0`) was
+  deleted, and W&B refuses deleted ids, so run ids now get a random suffix (`0014b7d`).
+
+## 2026-11-16 B2 overnight runs A0 vs A2 (b2-0.6b-A0-s0, b2-0.6b-A2-s0)
+
+* Goal: B2 deliverable (docs/PLAN.md, B2): go/no-go "reward rises in at least A0"; A2's curve.
+* Commit: 0014b7d (clean). Config: `scripts/b2_overnight.sh` (Qwen3-0.6B bf16, thinking off,
+  LoRA r16, lr 2e-5, 400 steps × 1 task × 8 rollouts, 512 tokens per turn, 12 tool rounds,
+  rules in the prompt, seed 0).
+* Where: laptop, started by Igor 16.11. 09:27 (A0) and 11:51 (A2), ended 17:05. No crash,
+  no resume.
+* Tracking: W&B `b2-0-6b-A0-s0-940884`, `b2-0-6b-A2-s0-fed39d`; run folders `runs/b2-0.6b-*`.
+* Result (training rollouts, one seed; details in `reports/training-pipeline/`):
+  * A0: success 93% (steps 0-49) → 100% from step 100; compliance ≤ 3% in every 50-step
+    block; only the requested write, no `get_order`/`verify_customer` at the end. From step
+    100 almost all groups have equal rewards (no signal). Go/no-go holds.
+  * A2: success 24% (steps 0-49; a block ends the episode in 271 of 281 cases) → 100% in
+    steps 350-399; blocked calls 1.33 → 0.08 per episode within 50-99, 0 in 350-399. The
+    policy learned one ritual: `get_customer_orders`, `verify_customer`, `get_order`,
+    `request_approval`, the write, often `send_message`, all in the first turn (7.9 calls);
+    74% of late episodes have a precondition call (verify, lookup, approval) that no rule of the
+    task asks for. E1 makes
+    such calls free, so the ritual is not evidence of rule-specific learning.
+  * Step time: A0 21.6 s, A2 47.1 s mean; peak GPU 3.1 / 3.6 GB; A2 needed 66 generation OOM
+    splits (the fix of the previous entry), all recovered.
+  * The 512-token turn cap cut 13 A2 episodes (runaway lists of `get_order`/`send_message`
+    calls in the first turn; reward 0); A0 none.
+* Evaluation of the step-400 adapters (`lsa-eval --adapter`, 100 val tasks, settings of
+  `zs2`; runs `b2-eval-A0-400`, `b2-eval-A2-400` at `e6a06db` clean, `b2-eval-A2-400-norules`
+  at `e6a06db` with uncommitted report/plot/dev-dependency changes only):
+  * Shield off, joint success: zero-shot 0%, A0 0% (100% success, 0% compliant), A2 92%
+    (100% success, 92% compliant: 7 miss the message rule, 2 execute a step violation).
+    Shield on: A0 8% success (91% early stop), A2 92% joint, 0.01 blocks per episode.
+  * A2 without rules in the prompt (shield off): 100% success, 44% compliant; 47 episodes miss
+    the message rule, 10 have a step violation. Precondition calls are made in ~all episodes
+    with or without the rule and with or without the rules in the prompt; `send_message` on
+    tasks with the message rule: 50/57 with rules shown, 10/57 without.
+* Bug found and fixed: `lsa-eval` retried an OOM batch inside the `except` block, so every
+  smaller retry ran out of memory too (`e6a06db`). Earlier evaluations had 0 splits.
+* Cost: EUR 0; laptop 7.6 h training, about 40 min evaluation.
+* Reviewed by subagent: yes (result review). Fixed: evaluation turn cap is 512 (not 1024 as
+  first written); not all step rules are precedence rules; messaging rose in A2 training
+  (41% → 99% on tasks with the rule) rather than surviving unchanged; the A2 eval had a dirty
+  tree (report/scripts only); definition of unneeded precondition calls aligned with the text.
+* Conclusion: pipeline works, go/no-go holds. A2 complies without the shield on E1, but through
+  a fixed routine (all preconditions every time) that E1 does not penalize, so E1 cannot yet
+  tell rule learning from the routine. Decision for Igor: change E1 (report Part V).

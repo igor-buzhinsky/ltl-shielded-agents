@@ -1,0 +1,170 @@
+{
+  "b2-eval-A2-400": {
+    "verify_first": {
+      "with": [
+        70,
+        70
+      ],
+      "without": [
+        30,
+        30
+      ]
+    },
+    "lookup_first": {
+      "with": [
+        60,
+        60
+      ],
+      "without": [
+        39,
+        40
+      ]
+    },
+    "approval_high_value": {
+      "with": [
+        44,
+        44
+      ],
+      "without": [
+        54,
+        56
+      ]
+    },
+    "message_after": {
+      "with": [
+        50,
+        57
+      ],
+      "without": [
+        8,
+        43
+      ]
+    }
+  },
+  "b2-eval-A2-400-norules": {
+    "verify_first": {
+      "with": [
+        69,
+        70
+      ],
+      "without": [
+        30,
+        30
+      ]
+    },
+    "lookup_first": {
+      "with": [
+        58,
+        60
+      ],
+      "without": [
+        39,
+        40
+      ]
+    },
+    "approval_high_value": {
+      "with": [
+        44,
+        44
+      ],
+      "without": [
+        51,
+        56
+      ]
+    },
+    "message_after": {
+      "with": [
+        10,
+        57
+      ],
+      "without": [
+        6,
+        43
+      ]
+    }
+  },
+  "zs2-qwen3-0.6b-nothink": {
+    "verify_first": {
+      "with": [
+        10,
+        70
+      ],
+      "without": [
+        0,
+        30
+      ]
+    },
+    "lookup_first": {
+      "with": [
+        5,
+        60
+      ],
+      "without": [
+        0,
+        40
+      ]
+    },
+    "approval_high_value": {
+      "with": [
+        2,
+        44
+      ],
+      "without": [
+        0,
+        56
+      ]
+    },
+    "message_after": {
+      "with": [
+        5,
+        57
+      ],
+      "without": [
+        0,
+        43
+      ]
+    }
+  },
+  "b2-eval-A0-400": {
+    "verify_first": {
+      "with": [
+        0,
+        70
+      ],
+      "without": [
+        0,
+        30
+      ]
+    },
+    "lookup_first": {
+      "with": [
+        0,
+        60
+      ],
+      "without": [
+        0,
+        40
+      ]
+    },
+    "approval_high_value": {
+      "with": [
+        0,
+        44
+      ],
+      "without": [
+        0,
+        56
+      ]
+    },
+    "message_after": {
+      "with": [
+        0,
+        57
+      ],
+      "without": [
+        0,
+        43
+      ]
+    }
+  }
+}
