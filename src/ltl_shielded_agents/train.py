@@ -62,7 +62,6 @@ from ltl_shielded_agents.arms import (
 from ltl_shielded_agents.envs.e1 import E1Environment, score_episode
 from ltl_shielded_agents.envs.e1_generator import dataset_rows, load_split
 from ltl_shielded_agents.evaluate import git_state
-from ltl_shielded_agents.power import BatteryGuard
 from ltl_shielded_agents.rollout import Rollout, rollout_text
 from ltl_shielded_agents.window import (
     DONE_FILE,
@@ -113,8 +112,6 @@ class TrainConfig:
     :ivar stop_at: Local clock time `HH:MM` (empty: none): save and stop before the next step
         that might not end by then (the hard stop of the nightly window).
     :ivar report_to: Trackers: `tensorboard`, `wandb`, or both, comma-separated.
-    :ivar battery_pause: `(low, high)`: before each step, if the laptop battery is below `low`
-        percent, wait until it is back at `high` percent.
     :ivar dry_run: Print the configuration and exit.
     """
 
@@ -145,7 +142,6 @@ class TrainConfig:
     stop_after_minutes: float = 0.0
     stop_at: str = ""
     report_to: str = "tensorboard"
-    battery_pause: tuple[int, int] | None = None
     dry_run: bool = False
 
     @property
@@ -161,7 +157,6 @@ RESUMABLE_FIELDS = (
     "stop_after_minutes",
     "stop_at",
     "report_to",
-    "battery_pause",
     "dry_run",
 )
 
@@ -368,7 +363,6 @@ class ShieldedGRPOTrainer(GRPOTrainer):
     :param settings: The arm.
     :param mode_holder: `{"mode": ...}` read by the environment factory, so that instances
         created during a batch get the current mode.
-    :param battery_guard: Waits for the battery before each generation (`None`: never).
     :param args: Passed to `GRPOTrainer`.
     :param kwargs: Passed to `GRPOTrainer`.
     """
@@ -379,7 +373,6 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         episode_log: EpisodeLog,
         settings: ArmSettings,
         mode_holder: dict[str, str],
-        battery_guard: BatteryGuard | None = None,
         **kwargs: Any,
     ) -> None:
         self.settings = settings
@@ -388,10 +381,7 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         super().__init__(*args, reward_funcs=[episode_log], **kwargs)  # type: ignore[arg-type]
         self.episode_log = episode_log
         episode_log.eos_ids = set(self.eos_token_ids)
-        self.battery_guard = battery_guard
-        self.paused_seconds = 0.0
         self._last_log_time = time.perf_counter()
-        self._last_log_paused = 0.0
         self.oom_splits = [0]
         # The shield mode is set once per generation; it switches exactly at `anneal_step`
         # only if every optimizer step generates its own rollouts.
@@ -443,8 +433,6 @@ class ShieldedGRPOTrainer(GRPOTrainer):
 
     def _generate_and_score_completions(self, inputs: Any) -> dict[str, Any]:
         """Sets the shield mode for this step, runs TRL's method, writes the episodes."""
-        if self.battery_guard is not None:
-            self.paused_seconds += self.battery_guard.wait_if_low()
         self.current_mode = shield_mode_at(self.settings, self.state.global_step)
         self.mode_holder["mode"] = self.current_mode  # for instances TRL creates in this batch
         for pool in self._environment_pool.values():
@@ -455,7 +443,7 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         return output
 
     def log(self, logs: dict[str, float], start_time: float | None = None) -> None:
-        """Adds wall time per logged step (battery pauses excluded) and peak GPU memory.
+        """Adds wall time per logged step and peak GPU memory.
 
         The first step after a start or resume also includes the rest of the setup time.
 
@@ -464,17 +452,14 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         """
         if "loss" in logs:  # training logs only, not the final summary
             now = time.perf_counter()
-            paused = self.paused_seconds - self._last_log_paused
-            logs["perf/step_seconds"] = (now - self._last_log_time - paused) / max(
+            logs["perf/step_seconds"] = (now - self._last_log_time) / max(
                 1, self.args.logging_steps
             )
-            logs["perf/paused_seconds"] = paused
             logs["perf/oom_splits_total"] = self.oom_splits[0]
             if torch.cuda.is_available():
                 logs["perf/peak_gpu_mib"] = torch.cuda.max_memory_allocated() / 2**20
                 torch.cuda.reset_peak_memory_stats()
             self._last_log_time = now
-            self._last_log_paused = self.paused_seconds
         super().log(logs, start_time)
 
 
@@ -734,7 +719,6 @@ def train(config: TrainConfig) -> dict[str, Any]:
         episode_log=episode_log,
         settings=settings,
         mode_holder=mode_holder,
-        battery_guard=BatteryGuard(*config.battery_pause) if config.battery_pause else None,
         callbacks=[timer],
     )
     if checkpoint is not None:
@@ -788,18 +772,8 @@ def parse_args(argv: list[str] | None = None) -> TrainConfig:
     p.add_argument("--stop-after-minutes", type=float, default=d.stop_after_minutes)
     p.add_argument("--stop-at", default=d.stop_at, help="Save and stop before HH:MM (local).")
     p.add_argument("--report-to", default=d.report_to, help="tensorboard, wandb, or both (a,b)")
-    p.add_argument(
-        "--battery-pause",
-        type=int,
-        nargs=2,
-        metavar=("LOW", "HIGH"),
-        default=None,
-        help="Before each step, wait while the battery is below LOW%% until it is at HIGH%%.",
-    )
     p.add_argument("--dry-run", action="store_true", help="Print the configuration and exit.")
     args = p.parse_args(argv)
-    if args.battery_pause is not None:
-        args.battery_pause = tuple(args.battery_pause)
     config = TrainConfig(**vars(args))
     try:
         settings_of(config)

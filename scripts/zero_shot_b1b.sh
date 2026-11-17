@@ -7,8 +7,7 @@
 # skipped, so the script can be restarted after a crash.
 #
 # PREFIX sets the run-name prefix (default zs; zs2 = rerun after the prompt change of
-# 13.11.2026). EXTRA holds more lsa-eval options for every run, for example
-# EXTRA="--battery-pause 50 60" on the laptop.
+# 13.11.2026). EXTRA holds more lsa-eval options for every run.
 set -e
 cd "$(dirname "$0")/.."
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
