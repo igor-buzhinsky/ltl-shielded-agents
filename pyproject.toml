@@ -12,6 +12,7 @@ dependencies = ["torch (>=2.15.0,<3.0.0)", "transformers (>=5.13)", "trl (==1.17
 [project.scripts]
 lsa-train = "ltl_shielded_agents.train:main"
 lsa-eval = "ltl_shielded_agents.evaluate:main"
+lsa-night = "ltl_shielded_agents.nightly:main"
 
 [tool.poetry]
 packages = [{ include = "ltl_shielded_agents", from = "src" }]

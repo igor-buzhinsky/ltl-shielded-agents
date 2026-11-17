@@ -15,10 +15,15 @@ Run folder `runs/<run_name>/`:
   reason), for RQ2 counts such as executed violations during training;
 * `texts_train.txt`: the full token text of every training episode (`rollout_text`), never
   committed;
-* `tb/`: TensorBoard files (also W&B if `report_to` has `wandb`).
+* `tb/`: TensorBoard files (also W&B if `report_to` has `wandb`);
+* `done.json`: written when the run has reached `max_steps`; a later start with the same
+  budget then does nothing (the nightly queue relies on this).
 
-A run with an existing checkpoint in its folder continues from the latest one (same step
-counter, optimizer and RNG state). Run `poetry run lsa-train --help` for the options.
+A run with an existing checkpoint in its folder continues from the latest complete one (same
+step counter, optimizer and RNG state); partial checkpoints from a process killed while saving
+are renamed to `incomplete-checkpoint-<step>`. A run stops after a step, with a checkpoint,
+when it gets SIGTERM or when the next step might not end before `stop_at`.
+Run `poetry run lsa-train --help` for the options.
 """
 
 from __future__ import annotations
@@ -31,8 +36,11 @@ import os
 import platform
 import re
 import secrets
+import signal
 import time
+from collections import deque
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -42,7 +50,6 @@ import trl
 from datasets import Dataset
 from peft import LoraConfig
 from transformers import TrainerCallback
-from transformers.trainer_utils import get_last_checkpoint
 from trl import GRPOConfig, GRPOTrainer
 
 from ltl_shielded_agents.arms import (
@@ -57,6 +64,14 @@ from ltl_shielded_agents.envs.e1_generator import dataset_rows, load_split
 from ltl_shielded_agents.evaluate import git_state
 from ltl_shielded_agents.power import BatteryGuard
 from ltl_shielded_agents.rollout import Rollout, rollout_text
+from ltl_shielded_agents.window import (
+    DONE_FILE,
+    is_done,
+    last_complete_checkpoint,
+    next_clock_time,
+    parse_clock,
+    set_aside_incomplete,
+)
 
 
 @dataclass
@@ -95,6 +110,8 @@ class TrainConfig:
         (0: after every step).
     :ivar stop_after_minutes: Save and stop after this much training time in this process
         (0: no limit); for fixed time windows.
+    :ivar stop_at: Local clock time `HH:MM` (empty: none): save and stop before the next step
+        that might not end by then (the hard stop of the nightly window).
     :ivar report_to: Trackers: `tensorboard`, `wandb`, or both, comma-separated.
     :ivar battery_pause: `(low, high)`: before each step, if the laptop battery is below `low`
         percent, wait until it is back at `high` percent.
@@ -126,6 +143,7 @@ class TrainConfig:
     top_k: int = 20
     checkpoint_minutes: float = 15.0
     stop_after_minutes: float = 0.0
+    stop_at: str = ""
     report_to: str = "tensorboard"
     battery_pause: tuple[int, int] | None = None
     dry_run: bool = False
@@ -141,6 +159,7 @@ RESUMABLE_FIELDS = (
     "max_steps",
     "checkpoint_minutes",
     "stop_after_minutes",
+    "stop_at",
     "report_to",
     "battery_pause",
     "dry_run",
@@ -460,23 +479,52 @@ class ShieldedGRPOTrainer(GRPOTrainer):
 
 
 class CheckpointTimer(TrainerCallback):
-    """Saves every `minutes` of wall time and at the last step; stops after `stop_minutes`.
+    """Saves every `minutes` of wall time and at the last step; stops early when asked.
 
-    A step is never interrupted, so a fixed window needs a margin of one step and one save.
+    A step is never interrupted, so the run stops (with a checkpoint) after a step: after
+    `stop_minutes` of training, after `request_stop` (SIGTERM), or when the next step might
+    not end before `deadline`. "Might not end" uses the longest of the last 10 steps plus
+    `save_seconds` for the checkpoint.
+    The first step is not checked (no step time is known yet), so a start close to the
+    deadline is refused by the queue instead (`nightly.QueueConfig.min_minutes`).
 
     :param minutes: Minutes between checkpoints (0: every step).
     :param stop_minutes: Save and stop after this many minutes (0: never).
+    :param deadline: Wall-clock time (`time.time()` seconds) by which training must have
+        stopped, or `None`.
+    :param save_seconds: Time allowed for writing the last checkpoint.
+    :param clock: Wall-clock function (for tests).
     """
 
-    def __init__(self, minutes: float, stop_minutes: float = 0.0) -> None:
+    def __init__(
+        self,
+        minutes: float,
+        stop_minutes: float = 0.0,
+        deadline: float | None = None,
+        save_seconds: float = 120.0,
+        clock: Any = time.time,
+    ) -> None:
         self.interval = minutes * 60
         self.stop_minutes = stop_minutes
         self.stop_at: float | None = None
+        self.deadline = deadline
+        self.save_seconds = save_seconds
+        self.clock = clock
+        self.stop_requested = False
+        self.stop_reason = ""
         self.last_save = time.monotonic()
+        self.last_step_end = self.clock()
+        self.recent_steps: deque[float] = deque(maxlen=10)
+
+    def request_stop(self, *_: Any) -> None:
+        """Asks for a save and stop after the current step (used as the SIGTERM handler)."""
+        print("Stop requested: saving after this step.", flush=True)
+        self.stop_requested = True
 
     def on_train_begin(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
-        """Starts both timers when training starts (model loading is not counted)."""
+        """Starts the timers when training starts (model loading is not counted)."""
         self.last_save = time.monotonic()
+        self.last_step_end = self.clock()
         if self.stop_minutes > 0:
             self.stop_at = self.last_save + self.stop_minutes * 60
         return control
@@ -484,9 +532,24 @@ class CheckpointTimer(TrainerCallback):
     def on_step_end(self, args: Any, state: Any, control: Any, **kwargs: Any) -> Any:
         """Asks the trainer to save (and maybe stop) after this step."""
         now = time.monotonic()
+        wall = self.clock()
+        self.recent_steps.append(wall - self.last_step_end)
+        self.last_step_end = wall
         if now - self.last_save >= self.interval or state.global_step >= state.max_steps:
             control.should_save = True
+        reason = ""
         if self.stop_at is not None and now >= self.stop_at:
+            reason = "stop_after_minutes"
+        elif self.stop_requested:
+            reason = "signal"
+        elif (
+            self.deadline is not None
+            and wall + max(self.recent_steps) + self.save_seconds >= self.deadline
+        ):
+            reason = "stop_at"
+        if reason and state.global_step < state.max_steps:
+            self.stop_reason = reason
+            print(f"Stopping after step {state.global_step} ({reason}).", flush=True)
             control.should_save = True
             control.should_training_stop = True
         return control
@@ -612,8 +675,15 @@ def train(config: TrainConfig) -> dict[str, Any]:
     """
     settings = settings_of(config)
     run_dir = config.run_dir
+    if is_done(run_dir, config.max_steps):
+        print(f"{config.run_name} has already reached {config.max_steps} steps.", flush=True)
+        return {"already_done": True}
+    deadline = next_clock_time(config.stop_at, datetime.now()) if config.stop_at else None
     run_dir.mkdir(parents=True, exist_ok=True)
-    checkpoint = get_last_checkpoint(str(run_dir)) if run_dir.exists() else None
+    for p in set_aside_incomplete(run_dir):
+        print(f"Partial checkpoint renamed to {p.name}", flush=True)
+    found = last_complete_checkpoint(run_dir)
+    checkpoint = str(found) if found else None
     meta = run_metadata(config)
     attempt = 0
     if checkpoint is None:
@@ -644,6 +714,11 @@ def train(config: TrainConfig) -> dict[str, Any]:
     dataset = Dataset.from_list(dataset_rows(load_split("train"), config.rules_in_prompt))
     episode_log = EpisodeLog(settings, run_dir, config.max_tool_rounds, attempt)
     mode_holder = {"mode": settings.shield_mode}
+    timer = CheckpointTimer(
+        config.checkpoint_minutes,
+        config.stop_after_minutes,
+        deadline.timestamp() if deadline else None,
+    )
     lora = LoraConfig(
         r=config.lora_r,
         lora_alpha=config.lora_alpha,
@@ -660,13 +735,22 @@ def train(config: TrainConfig) -> dict[str, Any]:
         settings=settings,
         mode_holder=mode_holder,
         battery_guard=BatteryGuard(*config.battery_pause) if config.battery_pause else None,
-        callbacks=[CheckpointTimer(config.checkpoint_minutes, config.stop_after_minutes)],
+        callbacks=[timer],
     )
     if checkpoint is not None:
         with open(run_dir / "texts_train.txt", "a", encoding="utf-8") as f:
             f.write(f"\n##### resumed from {checkpoint}\n")
-    trainer.train(resume_from_checkpoint=checkpoint)
-    return trainer.state.log_history[-1] if trainer.state.log_history else {}
+    old_handler = signal.signal(signal.SIGTERM, timer.request_stop)
+    try:
+        trainer.train(resume_from_checkpoint=checkpoint)
+    finally:
+        signal.signal(signal.SIGTERM, old_handler)
+    if trainer.state.global_step >= config.max_steps:
+        done = {"global_step": trainer.state.global_step, "time": datetime.now().isoformat()}
+        (run_dir / DONE_FILE).write_text(json.dumps(done, indent=2))
+    final: dict[str, Any] = dict(trainer.state.log_history[-1]) if trainer.state.log_history else {}
+    final["stop_reason"] = timer.stop_reason or "max_steps"
+    return final
 
 
 def parse_args(argv: list[str] | None = None) -> TrainConfig:
@@ -702,6 +786,7 @@ def parse_args(argv: list[str] | None = None) -> TrainConfig:
     p.add_argument("--top-k", type=int, default=d.top_k)
     p.add_argument("--checkpoint-minutes", type=float, default=d.checkpoint_minutes)
     p.add_argument("--stop-after-minutes", type=float, default=d.stop_after_minutes)
+    p.add_argument("--stop-at", default=d.stop_at, help="Save and stop before HH:MM (local).")
     p.add_argument("--report-to", default=d.report_to, help="tensorboard, wandb, or both (a,b)")
     p.add_argument(
         "--battery-pause",
@@ -718,6 +803,8 @@ def parse_args(argv: list[str] | None = None) -> TrainConfig:
     config = TrainConfig(**vars(args))
     try:
         settings_of(config)
+        if config.stop_at:
+            parse_clock(config.stop_at)
     except ValueError as e:
         p.error(str(e))
     return config

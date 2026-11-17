@@ -302,3 +302,21 @@ Template:
   subagent: numbers confirmed; fixed the RQ label (RQ1, not RQ2), "compliant on step rules"
   (the 7% left with the shield are end-rule misses), per-template counts as x/n (the policy
   breaks `no_verify` 15/15 and `no_approval` 14/14), the Carr et al. statement, sources.
+
+## 2026-11-17 B3 tooling: nightly queue, hard stop, resume (laptop test, b3-stoptest)
+
+* Code (no access to the machine yet): `lsa-night` (queue runner, `nightly.py`), `--stop-at`
+  in `lsa-train` (save and stop before the next step that might pass the time; SIGTERM saves
+  after the current step), `window.py` (window checks; a checkpoint counts only if its
+  `trainer_state.json` parses, since transformers writes checkpoints in place; partial ones
+  are renamed), `done.json` for finished runs; `scripts/remote/` (bootstrap, crontab,
+  runbook), `scripts/push_code.sh` (git push into `/work/repo`), `scripts/pull_runs.sh` with a
+  systemd user timer. Reviewed by subagent; fixed: queue refuses a clock not on UTC+3 (missing
+  tzdata would shift the window), SIGKILL to the whole process group, repeated partial
+  checkpoints, bad queue lines skipped, queue stops if the commit changes during the night,
+  rsync exit 24 accepted.
+* Laptop test, Qwen3-0.6B, A0, 1 task × 8 rollouts per step, about 14 s per step, scratch
+  folder (not kept): queue with a stop 7 minutes ahead → stopped after step 13 with
+  `stop_at`, about 2 minutes before the stop (save margin 120 s); resumed from checkpoint-13
+  and SIGTERM → stopped after step 21 with a checkpoint; `--max-steps 23` → resumed, finished,
+  `done.json`; a second start did nothing. Not tested yet: cron, the container, vLLM.

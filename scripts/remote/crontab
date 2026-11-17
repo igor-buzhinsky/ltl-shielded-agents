@@ -1,0 +1,7 @@
+# Crontab of the RTX 5090 container (docs/PLAN.md, 3.3). bootstrap.sh copies it to
+# /work/crontab, which the container loads on every start. The schedule is read in the cron
+# daemon's local time, which must be UTC+3 (check with `date`); lsa-night checks the
+# window again itself (02:00-07:45 UTC+3 by default), so a wrong clock cannot start runs by day.
+SHELL=/bin/sh
+TZ=Etc/GMT-3
+0 2 * * * . /work/env.sh && cd /work/repo && .venv/bin/lsa-night /work/queue.txt >> /work/logs/night-$(date +\%F).log 2>&1

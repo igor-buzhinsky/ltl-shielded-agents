@@ -135,6 +135,7 @@ def test_anneal_step_only_for_a5() -> None:
 def test_resume_refuses_changed_arm_settings(tmp_path) -> None:
     config = TrainConfig(run_name="r", runs_root=tmp_path, arm="A6", block_penalty=0.5)
     (config.run_dir / "checkpoint-1").mkdir(parents=True)
+    (config.run_dir / "checkpoint-1" / "trainer_state.json").write_text("{}")
     saved = {"config": json.loads(json.dumps(dataclasses.asdict(config), default=str))}
     saved["arm"] = {**dataclasses.asdict(arm_settings("A6", block_penalty=0.5))}
     saved["arm"]["violation_penalty"] = 0.0  # as written by an older version
