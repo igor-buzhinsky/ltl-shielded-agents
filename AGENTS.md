@@ -76,7 +76,7 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 * **Public history:** the repository will be made public with its full history. Never commit
   secrets (keys live in env vars: `WANDB_API_KEY`, `O41_RRUN_API_KEY`, `HF_TOKEN`), personal
   documents, or large data. Check `git diff --cached` before each commit.
-* **Ask first:** cloud jobs over EUR 30 or 12 hours, any RTX 5090 use outside the 01:00–07:00 window, new paid services, deleting data in GCS or
+* **Ask first:** cloud jobs over EUR 30 or 12 hours, any RTX 5090 use outside the 02:00–08:00 UTC+3 window, new paid services, deleting data in GCS or
   W&B, force pushes and history rewrites, making anything public.
 * **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in
   chat. All key reporting (findings, numbers, decisions) goes into Typst reports with built PDFs
@@ -88,5 +88,11 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 
 * Laptop: RTX 3050 Ti 4 GB. Use it for development, tests, Qwen3-0.6B runs. Runs longer than
   ~1 hour are overnight runs (`systemd-inhibit --what=sleep`, checkpoints every ~15 minutes).
+* Main GPU (from 12.11.2026): a private RTX 5090 machine (about 28–29 GB VRAM usable), free,
+  shared with its owner. We get an isolated Docker container (root, ssh via Tailscale, keep
+  everything under `/work`). GPU use only 02:00–08:00 UTC+3 (01:00–07:00 Helsinki in
+  winter), runs ≤ 6 hours with a hard stop before 08:00 UTC+3 (owner stops GPU jobs at 08:05),
+  started by cron in the container; no attempts to reach the host PC or the owner's network.
+  Runs one at a time; run folders copied with rsync.
 * Backup: GCP spot GPUs via rrun; checkpoints to GCS; resume from the latest checkpoint on every
   start (`RRUN_ATTEMPT` > 1 means a restart). See docs/PLAN.md, sections 3.3 and 4.

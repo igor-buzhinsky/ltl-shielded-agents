@@ -53,8 +53,7 @@ rule is on purpose: Igor wants future sessions to avoid that bias.
 * **Hardware:** a laptop with an NVIDIA RTX 3050 Ti (4 GB), 16 CPU threads, 31 GB RAM. It is
   not on 24/7 and must sleep sometimes, so long GPU runs on it are overnight runs.
   **Main GPU (from 12.11.2026):** a private machine with an NVIDIA RTX 5090 (32 GB, Blackwell),
-  reached over ssh, free of charge, shared with its owner: our window is 01:00–07:00 Helsinki
-  time daily, so at most 6 GPU-hours per day (section 3.3). Backup: spot GPUs on GCP.
+  reached over ssh, free of charge, shared with its owner: our window is 02:00–08:00 UTC+3 daily (01:00–07:00 Helsinki until 28.03.2027), so at most 6 GPU-hours per day (section 3.3). Backup: spot GPUs on GCP.
 * **Agent use:** Claude Code (Opus 5.5) does most of the implementation and writing, on a Pro
   plan with ~80% of monthly tokens for this project (Max is possible if really needed). This
   makes token-heavy habits (huge logs in context, repeated full-file reads, many subagents)
@@ -227,9 +226,29 @@ a job finishes. So no result depends on a third-party service.
 **Main (from 12.11.2026): a private machine with an RTX 5090**, lent to Igor free of charge,
 reached over ssh. Facts from the owner (12.11.2026):
 
-* Shared with the owner. **Our window: 01:00–07:00 Helsinki time, every day** (the owner gives
-  the deadline as 08:00 UTC+3, the same moment until Finland's summer time starts in March
-  2027). Runs must finish, or checkpoint and stop, by 07:00. No reboots.
+* Shared with the owner. **Our window: 02:00–08:00 UTC+3, every day** (the
+  owner's terms are in UTC+3; this is 01:00–07:00 Helsinki until Finland's summer time starts on
+  28.03.2027, then 02:00–08:00 Helsinki). Runs must finish, or checkpoint and stop, by 08:00 UTC+3.
+  No reboots.
+* Access (owner's reply, 17.11.2026; replaces the earlier plan): an isolated
+  Docker container with the GPU, built by the owner from a base image we choose, with a real
+  Linux sshd (key-only) and root inside. Tailscale runs inside the container, and the container
+  itself is the node shared with Igor's Tailscale account (not the whole PC). scp, rsync and
+  port forwarding work; the container cannot reach the host PC or the local network. Internet
+  without limits (PyPI, Hugging Face, W&B). Persistent storage `/work`. `TZ=Etc/GMT-3` inside the
+  container. Base image `nvidia/cuda:13.2.1-devel-ubuntu24.04` (agreed 17.11.2026; matches
+  torch 2.15's CUDA 13.2).
+* What survives (owner, 17.11.2026): a restart of the container or the PC keeps everything. A
+  rebuild keeps `/work`, `/root`, the Tailscale state and the ssh host keys (same name and
+  fingerprint), but loses apt packages and the system crontab. So: the bootstrap script must be
+  safe to re-run (it reinstalls apt packages; the Poetry environment lives in `/work`), and our
+  crontab lives in `/work/crontab`, which the container loads on every start. Restart policy
+  "unless-stopped".
+* The nightly queue is started by cron inside the container (it runs 24/7). The owner's
+  backstop at 08:05 UTC+3 kills every process in the container except sshd, tailscaled and cron
+  (not only GPU jobs); the container keeps running. Daytime GPU use: one session of up to 30
+  minutes, agreed with the owner in advance (first one: Thu 19.11.2026, within 22:00–23:00 UTC+3
+  = 21:00–22:00 Helsinki).
 
 Spec-sheet facts (not measured by us): 32 GB GDDR7, about 1.8 TB/s memory
 bandwidth (an L4 has 24 GB and about 0.3 TB/s; an A100 has 40 or 80 GB and 1.6–2.0 TB/s),
@@ -253,11 +272,21 @@ vLLM (our torch 2.15 + cu132 qualifies; vLLM is checked in B3). Consequences:
   the training pass; TRL supports it), 8-bit or 4-bit weights for generation. These cost speed,
   not feasibility. Full fine-tuning of 4B would not fit, but the plan uses LoRA only. If B3 shows
   that 4B does not fit, B6 falls back to an A100 on GCP (the backup below).
+* **Where things live.** Everything we need to keep goes under `/work` in the container
+  (≤ 150 GB): code, Poetry environment, model cache (about 1–2 GB per small model in
+  bf16, about 8 GB for Qwen3-4B), run folders (LoRA checkpoints are small; optimizer states of
+  LoRA too). Run folders are copied to the laptop and old checkpoints pruned, so 150 GB is enough.
+* **Start and stop in the window.** The laptop sleeps at night, so it cannot start the runs.
+  Cron in the container starts the night's queue at 02:00 UTC+3; every run has a hard stop at
+  about 07:45 UTC+3 (SIGTERM → save a checkpoint and exit), so the GPU is free at 08:00 even if a
+  run takes longer than planned. Cron uses UTC+3, so the window needs no change in March. The
+  owner's backstop stops GPU jobs at 08:05 UTC+3, so a checkpoint must never be in the middle of being
+  written then: checkpoints are written to a temporary folder and renamed when complete.
 * **Storage and copying.** Checkpoints and run folders live on the machine's disk;
   `scripts/pull_runs.sh` copies them to `runs/` on the laptop with `rsync` over ssh (instead of
   `gsutil` from GCS). GCS is used only for GCP backup runs.
 * **Resume.** No preemption, but every run that does not finish in one window is stopped
-  before 07:00 and continues the next night, so resume from the last checkpoint is part of
+  before 08:00 UTC+3 and continues the next night, so resume from the last checkpoint is part of
   normal operation, not only of failures (same code as for spot VMs; checkpoints every
   ~15 minutes and at the hard stop).
 * **Code on the machine.** The repository is private: a read-only deploy key on the machine, or
@@ -298,6 +327,7 @@ creates a spot VM and a cron-style checker on the laptop (Igor wrote similar too
 | W&B | entity `igorbuz-`, project `LTL Shields` (forge.coreweave.com/wandb/igorbuz-/LTL%20Shields) | Key in `WANDB_API_KEY` (set in `~/.bashrc`; never commit it). Check in B2 that the entity name and the default API host work. |
 | Hugging Face | personal account | Fine-grained token on the laptop only, as `HF_TOKEN`. Cloud jobs need no token for public models (Qwen). |
 | GCP | project `<project id>`, gcloud authenticated on the laptop | Paid account since 09.11.2026 (trial credits kept). Budget alert in EUR 100 steps on gross cost (credits not subtracted). GPU quota: `GPUS_ALL_REGIONS` N; increase pending. Backup only since 12.11.2026 (section 3.3). |
+| RTX 5090 machine | ssh via Tailscale into an isolated Docker container (root, key-only), persistent `/work` (details in section 3.3) | Free; main GPU from 12.11.2026. Shared with the owner: window 02:00–08:00 UTC+3, runs ≤ 6 h, no reboots. |
 | rrun | account created; key in `O41_RRUN_API_KEY` (`~/.bashrc`) | Free at the moment. CLI not installed yet; install and connect GCP in B3. |
 
 ### 3.5 Other tools
@@ -333,9 +363,9 @@ on GCP):
    per step on one short smoke run (< EUR 5) and the block's budget.
 5. Igor approves the block's GPU-time plan (and, for GCP, its budget).
 
-**Remote stage (B3–B6):** runs on the RTX 5090 machine, one at a time, only in the
-nightly window 01:00–07:00 Helsinki time (a nightly queue started by a scheduled task, with a
-hard stop before 07:00); every run has a run name, a commit hash (clean working tree required) and
+**Remote stage (B3–B6):** runs on the RTX 5090 machine (Docker container), one at a time, only
+in the nightly window 02:00–08:00 UTC+3 (a nightly queue started by cron, with a hard stop before
+08:00 UTC+3); every run has a run name, a commit hash (clean working tree required) and
 a config file; checkpoints and TensorBoard files go to `runs/<run_name>/` on the machine and are
 copied to the laptop; metrics go to W&B. GCP backup runs: spot GPUs via rrun with `--max-price`
 and `--deadline`, run folders in `gs://<bucket>/runs/<run_name>/`.
@@ -408,6 +438,13 @@ This block is the largest; it has two halves with a check-in with Igor between t
 
 ### B3. Remote GPU setup: RTX 5090 (≈1 day)
 
+* Access and environment on the machine: Tailscale on the laptop, ssh key for the container,
+  everything under `/work`, a bootstrap script that is safe to re-run after a container rebuild, repository (deploy key or rsync), Poetry environment
+  with CUDA builds for Blackwell (torch, vLLM; `python3-dev` for Triton, `mona` for the tests),
+  W&B login; `scripts/pull_runs.sh` (rsync over ssh); the nightly queue script, the cron
+  entry in `/work/crontab` that starts it at 02:00 UTC+3, and the hard stop before 08:00 UTC+3 (tested in the one agreed
+  daytime session of up to 30 minutes, with a short fake window; most of the setup needs no
+  GPU and can be done in the daytime without it).
 * Smoke runs (first night): Qwen3-1.7B, A2, 20 steps with co-located vLLM, including a run
   stopped by the hard stop and resumed; Qwen3-4B, a few steps at the longest context B6 needs
   (answers whether the A100 runs fit the 28–29 GB we can use, section 3.3).
@@ -533,6 +570,12 @@ short version.
   can only be fixed by a history rewrite, which needs Igor.
 * Every cloud job: `--max-price`, `--deadline`, clean git tree, logged in
   `docs/EXPERIMENT_LOG.md` with expected and actual cost.
+* RTX 5090 machine (not Igor's own): GPU use only in the window 02:00–08:00 UTC+3; every
+  run ≤ 6 hours with a hard stop before 08:00 UTC+3; no attempts to reach the host PC or the
+  owner's network; ask Igor before daytime GPU use or any change the owner has to make
+  (container limits, base image); every run logged in
+  `docs/EXPERIMENT_LOG.md` with expected and actual GPU time; keys only in the container's
+  environment, never in the repository.
 
 ### 6.6 Reports for Igor
 
@@ -595,6 +638,7 @@ checked.
 | 10.11.2026 | Qwen3 family, thinking off by default (to be checked in B1b); Qwen3.5-2B as fallback | B1a report Part V |
 | 10.11.2026 | B1a report approved; B1b may start | Igor |
 | 10.11.2026 | E1: own generator with persistent-state tools, AgentLTL constraint patterns as templates; S3 only in restricted form | B1a report Parts I, III |
+| 17.11.2026 | RTX 5090 machine, owner's change of plan: isolated Docker container with the GPU (Tailscale inside the container, root, sshd, cron, `/work`); window stated as 02:00–08:00 UTC+3, backstop 08:05 UTC+3; base image `nvidia/cuda:13.2.1-devel-ubuntu24.04` (matches torch 2.15's CUDA 13.2), root login; crontab in `/work/crontab`; backstop kills all processes except sshd, tailscaled, cron; first daytime session Thu 19.11.2026, 22:00–23:00 UTC+3 | Owner's reply; section 3.3 |
 | 12.11.2026 | Main GPU: free RTX 5090 over ssh; GCP spot (rrun) becomes the backup, its cost estimates kept; scope of experiments unchanged; Qwen3-4B runs on the 5090 if B3 shows they fit 32 GB | Igor; section 3.3 |
 | 15.11.2026 | B1b report approved; Part V proposals 1–8: (1) B2 laptop runs Qwen3-0.6B with thinking off, GRPO groups of 8; (2) B2 overnight A0 vs A2, go/no-go "reward rises in at least A0", A2 the main curve; (3) main E1 runs (Qwen3-1.7B) thinking off; (4) rules in the prompt for the main runs, no-rules variant as a later ablation; (5) 12 tool rounds and the B1b token budgets, log episodes at the round limit; (6) TRL's parser kept, format failures logged only if a run uses thinking; (7) policy loaded in bf16; (8) `python3-dev` and `mona` in the B3 bootstrap | Igor; `reports/foundations/` Part V |
 | 15.11.2026 | E1 finish instruction "Every message must contain a tool call until the request is fully handled. …"; rollout texts saved locally in every evaluation and training run | Igor; B1b report III.4; B2 |
@@ -607,3 +651,6 @@ checked.
 1. GCP GPU quota (backup only now): increase pending
    (`GPUS_ALL_REGIONS` N, regional spot quotas where spot L4 / A100 are available). Not
    blocking while the RTX 5090 is available.
+2. RTX 5090 machine (owner's container plan, 17.11.2026, section 3.3). Still needed: the
+   container's Tailscale name and host key fingerprint (the owner sends them when the container
+   is up), and our ssh key installed. Daytime session agreed: Thu 19.11.2026, 22:00–23:00 UTC+3.
