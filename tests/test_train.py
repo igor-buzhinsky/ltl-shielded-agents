@@ -17,6 +17,7 @@ from ltl_shielded_agents.train import (
     generate_in_halves,
     grpo_config,
     main,
+    next_attempt,
     parse_args,
     setup_trackers,
     train,
@@ -285,3 +286,12 @@ def test_wandb_id_is_new_per_start(monkeypatch, tmp_path) -> None:
     setup_trackers(config, run_id)
     assert os.environ["WANDB_RUN_ID"] == run_id
     assert os.environ["WANDB_NAME"] == "b2-0.6b-A0-s0"
+
+
+def test_next_attempt_is_above_logged_attempts(tmp_path) -> None:
+    assert next_attempt(tmp_path) == 1
+    (tmp_path / "resume_1.json").write_text("{}")
+    assert next_attempt(tmp_path) == 2
+    # attempt 2 logged episodes, but its resume_2.json was lost with the machine
+    (tmp_path / "episodes_train.jsonl").write_text('{"attempt": 2}\n{"attem')
+    assert next_attempt(tmp_path) == 3

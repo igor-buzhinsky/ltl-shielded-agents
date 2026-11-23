@@ -652,6 +652,28 @@ def setup_trackers(config: TrainConfig, wandb_id: str) -> None:
         os.environ["WANDB_DIR"] = str(config.run_dir)
 
 
+def next_attempt(run_dir: Path) -> int:
+    """Number of the next resume of a run, larger than all earlier ones.
+
+    Counting `resume_*.json` is not enough on spot machines: a lost attempt may have logged
+    episodes whose `resume_<k>.json` never reached the bucket, and two attempts with the
+    same number would look like one in the episode log.
+
+    :param run_dir: The run folder.
+    :returns: The number.
+    """
+    k = len(list(run_dir.glob("resume_*.json")))
+    log = run_dir / "episodes_train.jsonl"
+    if log.exists():
+        with open(log, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    k = max(k, int(json.loads(line).get("attempt", 0)))
+                except ValueError:  # a line cut by a kill
+                    continue
+    return k + 1
+
+
 def train(config: TrainConfig) -> dict[str, Any]:
     """Trains (or resumes) one run.
 
@@ -690,7 +712,7 @@ def train(config: TrainConfig) -> dict[str, Any]:
                 f"started ({saved['arm']} -> {dataclasses.asdict(settings)})."
             )
         wandb_id = saved["wandb_run_id"]
-        attempt = len(list(run_dir.glob("resume_*.json"))) + 1
+        attempt = next_attempt(run_dir)
         meta["resumed_from"] = checkpoint
         (run_dir / f"resume_{attempt}.json").write_text(json.dumps(meta, indent=2, default=str))
         print(f"Resuming from {checkpoint}", flush=True)

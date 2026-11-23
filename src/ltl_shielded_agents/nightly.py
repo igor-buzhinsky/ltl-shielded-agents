@@ -191,8 +191,9 @@ def run_queue(
         code = run_until(
             [*command, *args, "--stop-at", config.stop],
             train_config.runs_root / f"{name}.log",
-            stop + timedelta(minutes=config.term_minutes),
-            stop + timedelta(minutes=config.kill_minutes),
+            # As offsets from the real clock, so that a test clock (`now`) cannot kill at once.
+            datetime.now() + (stop - t) + timedelta(minutes=config.term_minutes),
+            datetime.now() + (stop - t) + timedelta(minutes=config.kill_minutes),
         )
         done = is_done(train_config.run_dir, train_config.max_steps)
         outcome = "finished" if done else ("stopped" if code == 0 else f"failed ({code})")

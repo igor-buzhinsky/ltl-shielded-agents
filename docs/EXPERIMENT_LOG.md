@@ -320,3 +320,25 @@ Template:
   `stop_at`, about 2 minutes before the stop (save margin 120 s); resumed from checkpoint-13
   and SIGTERM → stopped after step 21 with a checkpoint; `--max-steps 23` → resumed, finished,
   `done.json`; a second start did nothing. Not tested yet: cron, the container, vLLM.
+
+## 2026-11-23 GCP job tooling: laptop test against the real bucket (b3-jobtest-laptop)
+
+* Code: `gcs_sync.py` (run folder ↔ `gs://lsa-runs-16212e/runs/<run>/`: only complete
+  checkpoints, `trainer_state.json` last; rotation mirrored only after the newest checkpoint
+  is up; nothing before the first checkpoint), `scripts/gcp/job.sh` (uv + Python 3.12 +
+  `poetry install --only main`, pull, watch every 2 min, train, final push; SIGTERM → save,
+  push; exit 75 if the run is not finished, so rrun restarts it), `scripts/gcp/launch.sh`
+  (`git archive` of a clean HEAD, key as `--secret`, commit as `LSA_GIT_COMMIT`). Review by
+  subagent; fixed: logs from an attempt that dies before its first checkpoint blocked the run,
+  SIGTERM to the job lost the last checkpoint, a partial checkpoint in the bucket could mix
+  with a new one, `git` missing on the VM, retries for pull/push, unique attempt numbers.
+* Laptop test (Qwen3-0.6B, 12 steps, checkpoint every step, `job.sh` run as on a VM with an
+  empty home folder, fresh copy of the code for each attempt): attempt 1 got SIGTERM, stopped
+  after step 9 and pushed; attempt 2 pulled, resumed from checkpoint-9, finished; attempt 3
+  found the run done. Bucket ends with checkpoint-11 and -12; episodes: attempt 0 steps 0-8,
+  attempt 1 steps 9-11, 8 episodes each. Setup 114 s with empty caches, 20-27 s with cached
+  downloads (a VM always has empty caches).
+* Bug found by the test (fixed before the rerun above): the watcher was started through a shell
+  function, so `kill` hit the function's subshell and the watcher kept running; three leftover
+  watchers deleted each other's checkpoints in the bucket. Test data deleted from the bucket.
+* Not tested yet: rrun itself, the VM image, preemption on GCP.

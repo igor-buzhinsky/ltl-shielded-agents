@@ -18,6 +18,7 @@ import dataclasses
 import gc
 import json
 import math
+import os
 import platform
 import subprocess
 import time
@@ -71,7 +72,21 @@ class EvalConfig:
 
 
 def git_state() -> dict[str, Any]:
-    """Returns the current commit and whether the working tree has changes."""
+    """Returns the current commit and whether the working tree has changes.
+
+    Outside a git work tree (an rrun job gets `git archive` of a clean commit, without
+    `.git`), the commit comes from `LSA_GIT_COMMIT`, set by `scripts/gcp/launch.sh`.
+    """
+    try:
+        inside = subprocess.run(
+            ["git", "rev-parse", "--is-inside-work-tree"], capture_output=True, text=True
+        ).stdout.strip()
+    except OSError:  # no git on the machine
+        inside = ""
+    if inside != "true" and os.environ.get("LSA_GIT_COMMIT"):
+        return {"commit": os.environ["LSA_GIT_COMMIT"], "dirty": False, "source": "env"}
+    if inside != "true":  # commit unknown: count the code as changed
+        return {"commit": "", "dirty": True}
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout
     status = subprocess.run(
         ["git", "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True

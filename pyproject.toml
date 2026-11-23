@@ -7,7 +7,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 # trl is pinned exactly: its multi-turn API is experimental (docs/PLAN.md, 3.1). vLLM is not
 # here: it is installed only on cloud VMs (block B3).
-dependencies = ["torch (>=2.15.0,<3.0.0)", "transformers (>=5.13)", "trl (==1.17.1)", "peft (>=0.21.2,<0.22.0)", "bitsandbytes (>=0.50.2,<0.51.0)", "wandb (>=0.31.0,<0.32.0)", "tensorboard (>=2.21.0,<3.0.0)"]
+dependencies = ["torch (>=2.15.0,<3.0.0)", "transformers (>=5.13)", "trl (==1.17.1)", "peft (>=0.21.2,<0.22.0)", "bitsandbytes (>=0.50.2,<0.51.0)", "wandb (>=0.31.0,<0.32.0)", "tensorboard (>=2.21.0,<3.0.0)", "google-cloud-storage (>=3,<4)"]
 
 [project.scripts]
 lsa-train = "ltl_shielded_agents.train:main"
