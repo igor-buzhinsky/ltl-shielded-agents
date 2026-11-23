@@ -338,6 +338,7 @@ creates a spot VM and a cron-style checker on the laptop (Igor wrote similar too
 | Hugging Face | personal account | Fine-grained token on the laptop only, as `HF_TOKEN`. Cloud jobs need no token for public models (Qwen). |
 | GCP | project `<project id>`, gcloud authenticated on the laptop | Paid account since 09.11.2026 (trial credits kept). Budget alert in EUR 100 steps on gross cost (credits not subtracted). GPU quota: `GPUS_ALL_REGIONS` N, preemptible L4 quota. Backup only since 12.11.2026 (section 3.3). |
 | RTX 5090 machine | ssh via Tailscale into an isolated Docker container (root, key-only), persistent `/work` (details in section 3.3) | Free; main GPU from 12.11.2026. Shared with the owner: window 02:00–08:00 UTC+3, runs ≤ 6 h, no reboots. |
+| GCS for rrun jobs | bucket `gs://lsa-runs-16212e` (europe-west4, Standard, uniform access, public access prevented); service account `lsa-bucket-writer` with <role> on this bucket only, no project roles | JSON key on the laptop only (`~/.config/lsa/lsa-bucket-writer.json`, mode 600), passed to jobs with `--secret`. Checked: the key can write, read and delete objects in the bucket, cannot list the project's buckets. |
 | rrun | account created; key in `O41_RRUN_API_KEY` (`~/.bashrc`) | Free at the moment. CLI `o41-rrun` 0.1.2 installed, GCP connected (23.11.2026). The API key in `O41_RRUN_API_KEY` overrides the sign-in and may only manage jobs: commands such as `clouds set` need `env -u O41_RRUN_API_KEY`. |
 
 ### 3.5 Other tools
@@ -654,12 +655,11 @@ checked.
 | 15.11.2026 | E1 finish instruction "Every message must contain a tool call until the request is fully handled. …"; rollout texts saved locally in every evaluation and training run | Igor; B1b report III.4; B2 |
 | 16.11.2026 | E1: absence rules on read tools and the approval tool in some tasks: `no_order_list`, `no_verify` (only without `verify_first`), `no_approval` (refund tasks without `approval_high_value`), `approval_only_high_value` (approval only for orders over \$100); each with probability 0.4 when applicable, at most 5 rules. `no_verify` and `no_approval` forbid calls that other tasks require, so no rule-blind fixed call sequence is compliant everywhere (a fixed policy fails 21% of train tasks). Rules are drawn from a separate random stream per task id and appended, so existing tasks and rule numbers are unchanged | Igor (absence rules on read and approval tools); the two conflicting templates added after a review subagent showed that with only the first and last template a fixed policy is still compliant in every task |
 | 17.11.2026 | B2 report Part V, decisions 2–4 accepted: learning rate 2e-5 kept for B3/B4 (revisit only if 1.7B learns too slowly); A0 may use fewer steps than the other arms when its groups stop giving signal; A1 weight w = 1; per-turn cap 512 tokens in training and evaluation | Igor; `reports/training-pipeline/` |
+| 23.11.2026 | GCP backup storage: bucket `gs://lsa-runs-16212e` and a service account limited to it, key passed to rrun jobs as a secret (VMs have no GCP identity) | Igor; section 3.4 |
 | 17.11.2026 | A5's late phase penalizes executed step violations with the same λ (reward success − λ·(blocks + violating calls that were not blocked, executed or failed) in both phases; the switch-off is sudden, the penalty on unsafe actions while the shield is not applied follows Carr et al.'s smooth switch-off); new control arm A6 (shield off, same penalty from step 0) to separate the shielded phase from the penalty | Igor (option 2 of the pros/cons in chat) |
 
 ## 9. Open questions for Igor
 
-1. GCP storage for rrun jobs: a bucket and a service account limited to that bucket, whose
-   key is passed to jobs as an rrun secret (proposal, 23.11.2026); Igor decides. GPU quota set up.
-2. RTX 5090 machine (owner's container plan, 17.11.2026, section 3.3). Still needed: the
+1. RTX 5090 machine (owner's container plan, 17.11.2026, section 3.3). Still needed: the
    container's Tailscale name and host key fingerprint (the owner sends them when the container
-   is up), and our ssh key installed. Daytime session agreed: Thu 19.11.2026, 22:00–23:00 UTC+3.
+   is up), and our ssh key installed. Setup moved to Fri 27.11.2026 (the 19.11. session did not take place).
