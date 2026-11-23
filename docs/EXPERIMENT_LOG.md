@@ -342,3 +342,38 @@ Template:
   function, so `kill` hit the function's subshell and the watcher kept running; three leftover
   watchers deleted each other's checkpoints in the bucket. Test data deleted from the bucket.
 * Not tested yet: rrun itself, the VM image, preemption on GCP.
+
+## 2026-11-23 First GCP smoke run via rrun (b3-smoke-1.7b-A2, rrun job j-4xngnp4ydy)
+
+* Goal: test the GCP path (rrun, spot L4, GCS run folder, resume) and measure time per step.
+* Config: commit `a96f2b3` (clean), `scripts/gcp/launch.sh b3-smoke-1.7b-A2 --model
+  Qwen/Qwen3-1.7B --arm A2 --max-steps 20 --report-to tensorboard,wandb`; defaults otherwise
+  (2 tasks × 8 rollouts per step, micro-batch 8, HF generate, no vLLM, checkpoints every
+  15 min, seed 0). `MAX_PRICE=0.6 TIMEOUT=2h DEADLINE=3h`.
+* Where: spot L4 (g2, 8 vCPUs, 32 GB RAM) at the quoted $<rrun price>/h; attempt 1 was preempted, attempt 2
+  finished.
+* A first job (j-r59858fmjc, same config) never got a machine because of a project setting
+  (fixed 23.11.2026). It ended at its deadline; no VM, no cost.
+* Results:
+  * Environment setup on the VM: 95 s and 91 s.
+  * Real preemption. No SIGTERM line from `job.sh` reached the log stream, which had gaps
+    (per-step lines of attempt 1 after step 14 are missing in it, the TensorBoard files have
+    them), so a notice cannot be ruled out. The bucket had checkpoint-15 (global step 15);
+    attempt 2 pulled it, resumed (W&B run resumed too), finished global step 20, exit 0,
+    `done.json`. Global steps 16–19 ran twice, and the part of step 20 running at the
+    preemption was lost (episode records, 0-based `step`: attempt 0 steps 0–18, attempt 1
+    steps 15–19, 16 episodes each). The repeated steps reproduced attempt 1 (same
+    completion lengths and about the same step times).
+  * Time per step (`perf/step_seconds` from TensorBoard, all steps): attempt 1, 19 steps,
+    mean 136 s (median 109, range 47–343); attempt 2, 5 steps, mean 99 s (range 56–210),
+    lower only because it ran other steps; about 132 s over the 20 distinct steps. Peak GPU
+    memory allocated by torch: 13,830 MiB (13.5 GiB); the L4 shows 22.5 GiB.
+  * Training success rate over all 384 logged episodes: 73% (74% over the 320 episodes
+    without repeats; smoke run, not a result).
+* Result review by subagent: fixed step indexing, step times from TensorBoard instead of the
+  gappy log stream (first draft: 148 s from 14 steps), memory units, the notice claim.
+* Cost: VM time about 61 min (launch to end of both machines, from rrun's events) × $<rrun price>/h
+  ≈ $<cost>, computed from the quoted price; the GCP bill is not read yet.
+* Conclusions for the plan: the GCP path works end to end, including a real preemption.
+  With HF generate, one 1.7B step costs about 135 s ≈ $<cost> on a spot L4; vLLM is the next
+  step. Checkpoints every 10 min instead of 15 would cut the work lost per preemption.
