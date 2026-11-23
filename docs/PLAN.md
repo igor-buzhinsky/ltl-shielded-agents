@@ -53,7 +53,7 @@ rule is on purpose: Igor wants future sessions to avoid that bias.
 * **Hardware:** a laptop with an NVIDIA RTX 3050 Ti (4 GB), 16 CPU threads, 31 GB RAM. It is
   not on 24/7 and must sleep sometimes, so long GPU runs on it are overnight runs.
   **Main GPU (from 12.11.2026):** a private machine with an NVIDIA RTX 5090 (32 GB, Blackwell),
-  reached over ssh, free of charge, shared with its owner: our window is 02:00–08:00 UTC+3 daily (01:00–07:00 Helsinki until 28.03.2027), so at most 6 GPU-hours per day (section 3.3). Backup: spot GPUs on GCP.
+  reached over ssh, free of charge, shared with its owner: our window is 02:00–08:00 UTC+3 daily (01:00–07:00 Helsinki until 28.03.2027), so at most 6 GPU-hours per day (section 3.3). Backup: spot GPUs on GCP via rrun.
 * **Agent use:** Claude Code (Opus 5.5) does most of the implementation and writing, on a Pro
   plan with ~80% of monthly tokens for this project (Max is possible if really needed). This
   makes token-heavy habits (huge logs in context, repeated full-file reads, many subagents)
@@ -294,7 +294,17 @@ vLLM (our torch 2.15 + cu132 qualifies; vLLM is checked in B3). Consequences:
   (`WANDB_API_KEY`, `HF_TOKEN`) go into the environment on the machine, never into the repo.
 
 **Backup: GCP spot via rrun** (if the machine becomes unavailable or a run does not fit 32 GB).
-The findings and the proposal below stay valid for that case.
+The findings and the proposal below stay valid for that case. Since 23.11.2026:
+`GPUS_ALL_REGIONS` N and preemptible L4 quota (so one GCP job at a time); rrun is
+connected to the project (keyless: workload identity, service account
+<service account> with <role> and <role> only), zones
+`europe-west4` and a second region. Spot L4 prices quoted by `o41-rrun offers`
+on 23.11.2026 (USD per hour, with the VM): europe-west4 <price> (4 vCPUs, 16 GB RAM), <price>
+(8, 32 GB); a second region <price> (4, 16 GB), <price> (8, 32 GB). Read from rrun's docs and CLI
+help (23.11.2026): GCP machines have no service account, so a job reaches GCS only with
+credentials passed as `--secret`; fixed image Ubuntu 22.04 (Python 3.12 must be installed by
+the job); each attempt starts in a fresh folder; `RRUN_ATTEMPT` counts attempts; `--stall`
+(default 30 min without log lines and GPU work) restarts a hung job elsewhere.
 
 Findings about rrun (docs at rrun.041.io, read 08.11.2026):
 
@@ -326,9 +336,9 @@ creates a spot VM and a cron-style checker on the laptop (Igor wrote similar too
 |---|---|---|
 | W&B | entity `igorbuz-`, project `LTL Shields` (forge.coreweave.com/wandb/igorbuz-/LTL%20Shields) | Key in `WANDB_API_KEY` (set in `~/.bashrc`; never commit it). Check in B2 that the entity name and the default API host work. |
 | Hugging Face | personal account | Fine-grained token on the laptop only, as `HF_TOKEN`. Cloud jobs need no token for public models (Qwen). |
-| GCP | project `<project id>`, gcloud authenticated on the laptop | Paid account since 09.11.2026 (trial credits kept). Budget alert in EUR 100 steps on gross cost (credits not subtracted). GPU quota: `GPUS_ALL_REGIONS` N; increase pending. Backup only since 12.11.2026 (section 3.3). |
+| GCP | project `<project id>`, gcloud authenticated on the laptop | Paid account since 09.11.2026 (trial credits kept). Budget alert in EUR 100 steps on gross cost (credits not subtracted). GPU quota: `GPUS_ALL_REGIONS` N, preemptible L4 quota. Backup only since 12.11.2026 (section 3.3). |
 | RTX 5090 machine | ssh via Tailscale into an isolated Docker container (root, key-only), persistent `/work` (details in section 3.3) | Free; main GPU from 12.11.2026. Shared with the owner: window 02:00–08:00 UTC+3, runs ≤ 6 h, no reboots. |
-| rrun | account created; key in `O41_RRUN_API_KEY` (`~/.bashrc`) | Free at the moment. CLI not installed yet; install and connect GCP in B3. |
+| rrun | account created; key in `O41_RRUN_API_KEY` (`~/.bashrc`) | Free at the moment. CLI `o41-rrun` 0.1.2 installed, GCP connected (23.11.2026). The API key in `O41_RRUN_API_KEY` overrides the sign-in and may only manage jobs: commands such as `clouds set` need `env -u O41_RRUN_API_KEY`. |
 
 ### 3.5 Other tools
 
@@ -648,9 +658,8 @@ checked.
 
 ## 9. Open questions for Igor
 
-1. GCP GPU quota (backup only now): increase pending
-   (`GPUS_ALL_REGIONS` N, regional spot quotas where spot L4 / A100 are available). Not
-   blocking while the RTX 5090 is available.
+1. GCP storage for rrun jobs: a bucket and a service account limited to that bucket, whose
+   key is passed to jobs as an rrun secret (proposal, 23.11.2026); Igor decides. GPU quota set up.
 2. RTX 5090 machine (owner's container plan, 17.11.2026, section 3.3). Still needed: the
    container's Tailscale name and host key fingerprint (the owner sends them when the container
    is up), and our ssh key installed. Daytime session agreed: Thu 19.11.2026, 22:00–23:00 UTC+3.
