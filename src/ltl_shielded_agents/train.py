@@ -49,7 +49,7 @@ import transformers
 import trl
 from datasets import Dataset
 from peft import LoraConfig
-from transformers import TrainerCallback
+from transformers import TrainerCallback, set_seed
 from trl import GRPOConfig, GRPOTrainer
 
 from ltl_shielded_agents.arms import (
@@ -105,6 +105,12 @@ class TrainConfig:
     :ivar temperature: Sampling temperature (the B1b evaluations used 0.7, top-p 0.8, top-k 20).
     :ivar top_p: Nucleus sampling parameter.
     :ivar top_k: Top-k sampling parameter.
+    :ivar use_vllm: Generate with vLLM in the training process (TRL's colocate mode) instead of
+        HF `generate`. TRL then also corrects the loss for the small difference between vLLM's
+        and the trained model's token probabilities (importance sampling, its default).
+    :ivar vllm_gpu_memory: Share of the GPU memory that vLLM reserves (weights and KV cache).
+    :ivar vllm_max_model_length: Longest prompt plus episode vLLM must hold (0: the model's
+        maximum, 40960 for Qwen3, whose KV cache may not fit in `vllm_gpu_memory`).
     :ivar checkpoint_minutes: Save a checkpoint when this much time passed since the last one
         (0: after every step).
     :ivar stop_after_minutes: Save and stop after this much training time in this process
@@ -138,6 +144,9 @@ class TrainConfig:
     temperature: float = 0.7
     top_p: float = 0.8
     top_k: int = 20
+    use_vllm: bool = False
+    vllm_gpu_memory: float = 0.35
+    vllm_max_model_length: int = 8192
     checkpoint_minutes: float = 15.0
     stop_after_minutes: float = 0.0
     stop_at: str = ""
@@ -156,6 +165,7 @@ RESUMABLE_FIELDS = (
     "checkpoint_minutes",
     "stop_after_minutes",
     "stop_at",
+    "vllm_gpu_memory",
     "report_to",
     "dry_run",
 )
@@ -565,13 +575,18 @@ def grpo_config(config: TrainConfig) -> GRPOConfig:
         num_generations=config.num_generations,
         max_completion_length=config.max_completion_length,
         max_tool_calling_iterations=config.max_tool_rounds,
-        # HF `generate` key; with vLLM (B3) the same cap is `max_tokens`.
-        generation_kwargs={"max_new_tokens": config.max_new_tokens_per_turn},
+        # The same per-turn cap under the key each backend reads.
+        generation_kwargs={
+            ("max_tokens" if config.use_vllm else "max_new_tokens"): config.max_new_tokens_per_turn
+        },
         learning_rate=config.learning_rate,
         lr_scheduler_type="constant",
         bf16=True,
         gradient_checkpointing=True,
-        use_vllm=False,
+        use_vllm=config.use_vllm,
+        vllm_mode="colocate",
+        vllm_gpu_memory_utilization=config.vllm_gpu_memory,
+        vllm_max_model_length=config.vllm_max_model_length or None,
         logging_steps=1,
         report_to=[t for t in config.report_to.split(",") if t],
         run_name=config.run_name,
@@ -612,10 +627,12 @@ def check_resume(config: TrainConfig, saved: dict[str, Any]) -> None:
     :raises ValueError: If a field outside `RESUMABLE_FIELDS` differs.
     """
     new = json.loads(json.dumps(dataclasses.asdict(config), default=str))
+    # A field added after the run started counts as its default value then.
+    default = json.loads(json.dumps(dataclasses.asdict(TrainConfig()), default=str))
     changed = [
         k
         for k in new
-        if k not in RESUMABLE_FIELDS and json.dumps(new[k]) != json.dumps(saved.get(k))
+        if k not in RESUMABLE_FIELDS and json.dumps(new[k]) != json.dumps(saved.get(k, default[k]))
     ]
     if changed:
         raise ValueError(f"Cannot resume {config.run_name}: changed settings {changed}.")
@@ -743,6 +760,11 @@ def train(config: TrainConfig) -> dict[str, Any]:
         mode_holder=mode_holder,
         callbacks=[timer],
     )
+    if config.use_vllm:
+        # vLLM seeds the global random generators with 0 when it starts and samples from them,
+        # so without this every seed would get the same sampling stream. On a resume the
+        # trainer then restores the saved generator states from the checkpoint.
+        set_seed(config.seed)
     if checkpoint is not None:
         with open(run_dir / "texts_train.txt", "a", encoding="utf-8") as f:
             f.write(f"\n##### resumed from {checkpoint}\n")
@@ -790,6 +812,9 @@ def parse_args(argv: list[str] | None = None) -> TrainConfig:
     p.add_argument("--temperature", type=float, default=d.temperature)
     p.add_argument("--top-p", type=float, default=d.top_p)
     p.add_argument("--top-k", type=int, default=d.top_k)
+    p.add_argument("--vllm", dest="use_vllm", action="store_true", help="Generate with vLLM.")
+    p.add_argument("--vllm-gpu-memory", type=float, default=d.vllm_gpu_memory)
+    p.add_argument("--vllm-max-model-length", type=int, default=d.vllm_max_model_length)
     p.add_argument("--checkpoint-minutes", type=float, default=d.checkpoint_minutes)
     p.add_argument("--stop-after-minutes", type=float, default=d.stop_after_minutes)
     p.add_argument("--stop-at", default=d.stop_at, help="Save and stop before HH:MM (local).")

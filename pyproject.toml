@@ -5,9 +5,10 @@ description = "Training tool-using LLM agents with a temporal-logic shield in th
 authors = [{ name = "Igor Buzhinsky", email = "igor.buzhinsky@gmail.com" }]
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-# trl is pinned exactly: its multi-turn API is experimental (docs/PLAN.md, 3.1). vLLM is not
-# here: it is installed only on cloud VMs (block B3).
-dependencies = ["torch (>=2.15.0,<3.0.0)", "transformers (>=5.13)", "trl (==1.17.1)", "peft (>=0.21.2,<0.22.0)", "bitsandbytes (>=0.50.2,<0.51.0)", "wandb (>=0.31.0,<0.32.0)", "tensorboard (>=2.21.0,<3.0.0)", "google-cloud-storage (>=3,<4)"]
+# trl is pinned exactly: its multi-turn API is experimental (docs/PLAN.md, 3.1). torch and
+# transformers follow vLLM 0.32.0 (the newest vLLM that trl 1.17.1 accepts; it pins torch
+# 2.13.0 and transformers < 5.20), so that the laptop and the GPU machines run the same versions.
+dependencies = ["torch (==2.13.0)", "transformers (>=5.16.1,<5.20)", "trl (==1.17.1)", "peft (>=0.21.2,<0.22.0)", "bitsandbytes (>=0.50.2,<0.51.0)", "wandb (>=0.31.0,<0.32.0)", "tensorboard (>=2.21.0,<3.0.0)", "google-cloud-storage (>=3,<4)"]
 
 [project.scripts]
 lsa-train = "ltl_shielded_agents.train:main"
@@ -16,6 +17,14 @@ lsa-night = "ltl_shielded_agents.nightly:main"
 
 [tool.poetry]
 packages = [{ include = "ltl_shielded_agents", from = "src" }]
+
+# vLLM for generation on the GPU machines (RTX 5090, GCP); not on the laptop. vLLM pins torch
+# exactly, so the main torch pin above must match the vLLM version here (B3, 24.11.2026).
+[tool.poetry.group.vllm]
+optional = true
+
+[tool.poetry.group.vllm.dependencies]
+vllm = "0.32.0"
 
 [tool.poetry.group.dev.dependencies]
 black = "^25.0"

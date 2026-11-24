@@ -295,3 +295,21 @@ def test_next_attempt_is_above_logged_attempts(tmp_path) -> None:
     # attempt 2 logged episodes, but its resume_2.json was lost with the machine
     (tmp_path / "episodes_train.jsonl").write_text('{"attempt": 2}\n{"attem')
     assert next_attempt(tmp_path) == 3
+
+
+def test_vllm_options_reach_trl() -> None:
+    args = grpo_config(TrainConfig(use_vllm=True, vllm_gpu_memory=0.4))
+    assert args.use_vllm and args.vllm_mode == "colocate"
+    assert args.vllm_gpu_memory_utilization == 0.4
+    assert args.generation_kwargs == {"max_tokens": 512}
+    assert args.vllm_max_model_length == 8192
+    assert grpo_config(TrainConfig(vllm_max_model_length=0)).vllm_max_model_length is None
+    assert grpo_config(TrainConfig()).generation_kwargs == {"max_new_tokens": 512}
+
+
+def test_resume_treats_new_fields_as_defaults() -> None:
+    saved = json.loads(json.dumps(TrainConfig().__dict__, default=str))
+    del saved["use_vllm"]  # a run started before the field existed
+    check_resume(TrainConfig(), saved)
+    with pytest.raises(ValueError, match="use_vllm"):
+        check_resume(TrainConfig(use_vllm=True), saved)

@@ -5,8 +5,8 @@
 #
 # Every attempt (RRUN_ATTEMPT 1, 2, ... after a preemption) starts on a fresh machine with
 # rrun's fixed image (Ubuntu 22.04, no Python 3.12): install uv, Python 3.12 and the locked
-# environment; copy the run folder from the bucket; train, resuming from the last complete
-# checkpoint; copy the folder back every 2 minutes and at the end.
+# environment with vLLM; copy the run folder from the bucket; train, resuming from the last
+# complete checkpoint; copy the folder back every 2 minutes and at the end.
 #
 # Usage: bash scripts/gcp/job.sh <run_name> [lsa-train options]
 set -euo pipefail
@@ -27,7 +27,7 @@ uv python install 3.12 >/dev/null
 uv tool install "poetry==$POETRY_VERSION" >/dev/null
 export POETRY_VIRTUALENVS_IN_PROJECT=true
 poetry env use "$(uv python find 3.12)" >/dev/null
-poetry install --only main --no-interaction >/dev/null
+poetry install --without dev --with vllm --no-interaction >/dev/null
 stamp "environment ready after $(( $(date +%s) - T0 )) s"
 
 export HF_HOME=$PWD/hf PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRL_EXPERIMENTAL_SILENCE=1
@@ -42,7 +42,9 @@ WATCH=$!
 # On SIGTERM (spot preemption, rrun's --timeout) the training saves after its current step;
 # this script waits for it and then copies the folder back.
 set +e
-$PY -m ltl_shielded_agents.train --run-name "$RUN_NAME" "$@" &
+# Checkpoints every 10 minutes: a preemption comes without a usable notice (smoke run,
+# 23.11.2026). An option given to launch.sh comes later and wins.
+$PY -m ltl_shielded_agents.train --run-name "$RUN_NAME" --checkpoint-minutes 10 "$@" &
 TRAIN=$!
 TRAPPED=0
 trap 'TRAPPED=1; stamp "SIGTERM: asking the training to save and stop"; kill -TERM "$TRAIN" 2>/dev/null' TERM
