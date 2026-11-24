@@ -88,11 +88,13 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 
 * Laptop: RTX 3050 Ti 4 GB. Use it for development, tests, Qwen3-0.6B runs. Runs longer than
   ~1 hour are overnight runs (`systemd-inhibit --what=sleep`, checkpoints every ~15 minutes).
-* Main GPU (from 12.11.2026): a private RTX 5090 machine (about 28–29 GB VRAM usable), free,
+* Main GPU (since 24.11.2026): GCP spot GPUs (L4) via rrun, `scripts/gcp/launch.sh`; run
+  folders in `gs://lsa-runs-16212e/runs/`; quota. See docs/PLAN.md, section 3.3.
+* Extra GPU (setup 27.11.2026): a private RTX 5090 machine (about 28–29 GB VRAM usable), free,
   shared with its owner. We get an isolated Docker container (root, ssh via Tailscale, keep
   everything under `/work`). GPU use only 02:00–08:00 UTC+3 (01:00–07:00 Helsinki in
   winter), runs ≤ 6 hours with a hard stop before 08:00 UTC+3 (owner stops GPU jobs at 08:05),
   started by cron in the container; no attempts to reach the host PC or the owner's network.
   Runs one at a time; run folders copied with rsync.
-* Backup: GCP spot GPUs via rrun; checkpoints to GCS; resume from the latest checkpoint on every
-  start (`RRUN_ATTEMPT` > 1 means a restart). See docs/PLAN.md, sections 3.3 and 4.
+* GCP jobs restart after a preemption (`RRUN_ATTEMPT` > 1) and resume from the latest complete
+  checkpoint in the bucket; preemptions come without a usable notice.

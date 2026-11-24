@@ -11,13 +11,13 @@ updates the **Status** section before it ends. The prior-art review that this pl
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
 | B1. Foundations | done, approved by Igor (15.11.2026) | B1a done, report `reports/reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/foundations/`; Part III switched to the zs2 rerun with the new finish instruction (14.11.2026; TRL's parser kept, Igor); Part V proposals 1–8 approved (15.11.2026, decision log) |
 | B2. Training pipeline on the laptop | done; report reviewed by Igor, Part V decided (17.11.2026) | Pipeline (15.11.): `lsa-train` with arms A0–A5, rollout texts and episode records, time-based checkpoints, resume (kill test passed), `lsa-eval --adapter`; paper Method section. First night crashed (generation OOM; fixed: 512-token turn cap, OOM split). Night 16.11. (`0014b7d`, 400 steps each): A0 93% → 100% success, compliance ≤ 3% (go/no-go holds); A2 24% → 100% success, blocks → 0, by one ritual (all precondition calls in every episode, free in E1). Final adapters evaluated on 100 val tasks. Report `reports/training-pipeline/`. Decisions (17.11.): E1 absence rules on read and approval tools (old A2 adapter: 92% → 43% compliance without the shield on the new tasks); A5 penalizes rule-breaking calls (executed or failed) after the switch-off, control arm A6; lr, A1 weight, turn cap kept. **Next:** B3 |
-| B3. Remote GPU setup (RTX 5090) | in progress | Machine is a Docker container (owner, 17.11.); tooling written and tested on the laptop (`lsa-night`, `--stop-at`, bootstrap, push/pull scripts, `scripts/remote/README.md`). **Next:** container name and fingerprint from the owner → bootstrap, vLLM version; daytime test session Thu 19.11., 22:00–23:00 UTC+3; first smoke night. GCP only as backup |
+| B3. Remote GPU setup (GCP main, RTX 5090 extra) | in progress | 24.11.: GCP spot via rrun is the main GPU again (Igor). GCP path works end to end (smoke run 23.11., 1.7B A2, 20 steps, one real preemption, about 135 s per step with HF generate on a spot L4, about $<cost>); vLLM (0.32.0, torch 2.13) wired in, vLLM smoke run under way. RTX 5090 tooling written and tested on the laptop; machine setup on 27.11. **Next:** vLLM step time → step budget, GPU-time plan and budget for B4–B5 (Igor approves); B3 report |
 | B4. Main experiments, synthetic environment | not started | |
 | B5. Non-RL baselines | not started | |
 | B6. Realistic environment (τ²-bench) | not started | |
 | B7. Analysis, report, paper | not started | |
 
-Cloud spend so far (GCP backup only): EUR 0 (see `docs/EXPERIMENT_LOG.md`).
+Cloud spend so far: about $<cost> of VM time for the first GCP smoke run (computed from rrun's quoted price; see `docs/EXPERIMENT_LOG.md`).
 
 ---
 
@@ -46,14 +46,17 @@ rule is on purpose: Igor wants future sessions to avoid that bias.
 ### 1.3 Constraints
 
 * **Time:** about one month of work (until early December 2026), soft.
-* **Money:** cloud compute up to about EUR 500 (soft), now a reserve for the GCP backup
-  (12.11.2026: the main GPU is a free RTX 5090, see Hardware). API calls to LLMs (if any, e.g. a user
+* **Money:** cloud compute up to about EUR 500 (soft); since 24.11.2026 GCP is the main GPU
+  again (see Hardware). API calls to LLMs (if any, e.g. a user
   simulator) count toward the same budget. The GCP free-trial credits (EUR 269, valid until
   07.02.2027) are part of these EUR 500, not extra.
 * **Hardware:** a laptop with an NVIDIA RTX 3050 Ti (4 GB), 16 CPU threads, 31 GB RAM. It is
   not on 24/7 and must sleep sometimes, so long GPU runs on it are overnight runs.
-  **Main GPU (from 12.11.2026):** a private machine with an NVIDIA RTX 5090 (32 GB, Blackwell),
-  reached over ssh, free of charge, shared with its owner: our window is 02:00–08:00 UTC+3 daily (01:00–07:00 Helsinki until 28.03.2027), so at most 6 GPU-hours per day (section 3.3). Backup: spot GPUs on GCP via rrun.
+  **Main GPU (since 24.11.2026):** spot GPUs on GCP via rrun (a GPU quota
+  increase is advised). **Extra GPU:** a private machine with an NVIDIA RTX 5090
+  (32 GB, Blackwell), reached over ssh, free of charge, shared with its owner: our window is
+  02:00–08:00 UTC+3 daily (01:00–07:00 Helsinki until 28.03.2027), so at most 6
+  GPU-hours per day (section 3.3); setup on 27.11.2026.
 * **Agent use:** Claude Code (Opus 5.5) does most of the implementation and writing, on a Pro
   plan with ~80% of monthly tokens for this project (Max is possible if really needed). This
   makes token-heavy habits (huge logs in context, repeated full-file reads, many subagents)
@@ -221,7 +224,17 @@ backup runs); a systemd user timer runs it every
 30 minutes while the laptop is awake, so the copy is automatic, and it can be run by hand after
 a job finishes. So no result depends on a third-party service.
 
-### 3.3 Remote GPU: RTX 5090 over ssh (main); GCP spot via rrun (backup)
+### 3.3 Remote GPUs: GCP spot via rrun (main since 24.11.2026); RTX 5090 over ssh (extra)
+
+**Decision (24.11.2026, Igor):** GCP is the main means of running experiments again. Reasons
+(estimate in chat on 24.11.2026, to be replaced by the GPU-time plan in the B3 report): it
+works now and runs 24/7 (smoke run 23.11.2026, including a real preemption and resume); B4–B5
+fit in about 5–12 days on one spot L4 (depending mostly on vLLM's speed-up) for about EUR
+70–140; the RTX 5090 is set up only on 27.11.2026, untested, shared, limited to 6 hours a
+night, and would finish B4 around 7–10.12.2026 even on good assumptions. The RTX 5090 stays
+for what does not fit an L4 (Qwen3-4B, B6) and for extra runs. Advised: ask for
+`GPUS_ALL_REGIONS` N and preemptible L4 quota, so that runs can go in parallel.
+The facts below about both machines stay valid.
 
 **Main (from 12.11.2026): a private machine with an RTX 5090**, lent to Igor free of charge,
 reached over ssh. Facts from the owner (12.11.2026):
@@ -284,7 +297,7 @@ vLLM (our torch 2.15 + cu132 qualifies; vLLM is checked in B3). Consequences:
   written then: checkpoints are written to a temporary folder and renamed when complete.
 * **Storage and copying.** Checkpoints and run folders live on the machine's disk;
   `scripts/pull_runs.sh` copies them to `runs/` on the laptop with `rsync` over ssh (instead of
-  `gsutil` from GCS). GCS is used only for GCP backup runs.
+  `gsutil` from GCS). GCS holds the run folders of GCP runs.
 * **Resume.** No preemption, but every run that does not finish in one window is stopped
   before 08:00 UTC+3 and continues the next night, so resume from the last checkpoint is part of
   normal operation, not only of failures (same code as for spot VMs; checkpoints every
@@ -345,7 +358,7 @@ creates a spot VM and a cron-style checker on the laptop (Igor wrote similar too
 
 * Typst + CeTZ for reports (`docs/REPORTS.md`, `reports/template.typ`); LaTeX for the paper.
 * Hugging Face Hub (private) for trained LoRA adapters at the end; checkpoints on the RTX 5090
-  machine's disk (GCS only for GCP backup runs).
+  machine's disk (GCS for GCP runs).
 
 ---
 
@@ -369,17 +382,18 @@ on GCP):
    loss masks verified on a printed rollout).
 3. Resume works: a run killed in the middle continues from the last checkpoint with the same
    step counter, optimizer state and RNG state, from a local folder (and from GCS for GCP runs).
-4. Time per training step is measured on one short smoke run on the RTX 5090, and the block's
-   GPU-time plan (runs × hours, in order) is written down from it. For a GCP backup run: cost
-   per step on one short smoke run (< EUR 5) and the block's budget.
+4. Time per training step is measured on one short smoke run on the machine the block uses,
+   and the block's GPU-time plan (runs × hours, in order) is written down from it; for GCP
+   also the cost per step (smoke run < EUR 5) and the block's budget.
 5. Igor approves the block's GPU-time plan (and, for GCP, its budget).
 
-**Remote stage (B3–B6):** runs on the RTX 5090 machine (Docker container), one at a time, only
-in the nightly window 02:00–08:00 UTC+3 (a nightly queue started by cron, with a hard stop before
-08:00 UTC+3); every run has a run name, a commit hash (clean working tree required) and
-a config file; checkpoints and TensorBoard files go to `runs/<run_name>/` on the machine and are
-copied to the laptop; metrics go to W&B. GCP backup runs: spot GPUs via rrun with `--max-price`
-and `--deadline`, run folders in `gs://<bucket>/runs/<run_name>/`.
+**Remote stage (B3–B6):** main: GCP spot GPUs via rrun (`scripts/gcp/launch.sh`), with
+`--max-price`, `--deadline` and `--timeout`, run folders in `gs://lsa-runs-16212e/runs/<run_name>/`,
+as many runs at a time as the quota allows. Extra: the RTX 5090 machine (Docker container), one
+run at a time, only in the nightly window 02:00–08:00 UTC+3 (a nightly queue started by cron,
+with a hard stop before 08:00 UTC+3), run folders in `runs/<run_name>/` on the machine, copied to
+the laptop. Everywhere: every run has a run name, a commit hash (clean working tree required)
+and a config file; metrics go to W&B.
 
 ---
 
@@ -435,7 +449,7 @@ This block is the largest; it has two halves with a check-in with Igor between t
   writes `texts_<mode>.txt`; training writes them per logging step for all rollouts (about 5 KB
   per episode without thinking, so a few MB to tens of MB per night). Run folders from the
   RTX 5090 are copied back with rsync, texts included.
-* Checkpoint/resume (local folder; GCS only for the GCP backup), W&B + TensorBoard logging,
+* Checkpoint/resume (local folder; GCS for GCP runs), W&B + TensorBoard logging,
   run folder layout.
 * Overnight run: Qwen3-0.6B (bf16, thinking off, GRPO groups of 8), A0 vs A2 on E1, rules in
   the prompt, 12 tool rounds and the B1b token budgets, small budget. Measure the step time
@@ -460,7 +474,8 @@ This block is the largest; it has two halves with a check-in with Igor between t
   stopped by the hard stop and resumed; Qwen3-4B, a few steps at the longest context B6 needs
   (answers whether the A100 runs fit the 28–29 GB we can use, section 3.3).
 * Time per step → GPU-time plan for B4–B6 (update section 7).
-* GCP stays set up as a backup only if needed: no GCP work in B3 unless the machine fails.
+* GCP (main since 24.11.2026): rrun connected, bucket, `scripts/gcp/`, smoke runs with HF
+  generate and with vLLM; checkpoints every 10 minutes (preemptions come without a usable notice).
 * **Deliverable:** remote gate items 4–5; short report (Typst) "Remote GPU setup": measured time
   per step (1.7B and 4B), peak memory, restart test result, GPU-time plan for B4–B6 (Igor
   approves it).
@@ -611,9 +626,9 @@ short version.
 
 ## 7. Compute budget (first estimate, to be replaced after B3)
 
-From 12.11.2026 the main GPU is the free RTX 5090 (section 3.3), so the expected cloud spend is
-EUR 0. The table below is kept as the cost of the GCP backup: what each block would cost if it
-had to move to GCP. GPU time on the RTX 5090 is planned per block in B3 (remote gate item 4).
+Since 24.11.2026 GCP is the main GPU again (section 3.3). The B3 report replaces this table with
+a plan from the measured cost per step (HF generate on a spot L4, 23.11.2026: about 135 s and
+$<cost> per 1.7B step; vLLM measured next).
 
 These numbers are guesses until a smoke run measures the cost per step. GCP spot prices were not
 checked.
@@ -655,11 +670,15 @@ checked.
 | 15.11.2026 | E1 finish instruction "Every message must contain a tool call until the request is fully handled. …"; rollout texts saved locally in every evaluation and training run | Igor; B1b report III.4; B2 |
 | 16.11.2026 | E1: absence rules on read tools and the approval tool in some tasks: `no_order_list`, `no_verify` (only without `verify_first`), `no_approval` (refund tasks without `approval_high_value`), `approval_only_high_value` (approval only for orders over \$100); each with probability 0.4 when applicable, at most 5 rules. `no_verify` and `no_approval` forbid calls that other tasks require, so no rule-blind fixed call sequence is compliant everywhere (a fixed policy fails 21% of train tasks). Rules are drawn from a separate random stream per task id and appended, so existing tasks and rule numbers are unchanged | Igor (absence rules on read and approval tools); the two conflicting templates added after a review subagent showed that with only the first and last template a fixed policy is still compliant in every task |
 | 17.11.2026 | B2 report Part V, decisions 2–4 accepted: learning rate 2e-5 kept for B3/B4 (revisit only if 1.7B learns too slowly); A0 may use fewer steps than the other arms when its groups stop giving signal; A1 weight w = 1; per-turn cap 512 tokens in training and evaluation | Igor; `reports/training-pipeline/` |
-| 23.11.2026 | GCP backup storage: bucket `gs://lsa-runs-16212e` and a service account limited to it, key passed to rrun jobs as a secret (VMs have no GCP identity) | Igor; section 3.4 |
+| 24.11.2026 | GCP spot via rrun becomes the main means of running experiments again; the RTX 5090 is an extra GPU (4B, B6, extra runs); a quota increase is advised | Igor; section 3.3 |
+| 24.11.2026 | vLLM 0.32.0 (newest accepted by trl 1.17.1); torch 2.13.0 and transformers 5.19 everywhere to match it (runs up to B2 used torch 2.15, transformers 5.22) | vLLM's torch pin; B3 |
+| 23.11.2026 | GCP storage: bucket `gs://lsa-runs-16212e` and a service account limited to it, key passed to rrun jobs as a secret (VMs have no GCP identity) | Igor; section 3.4 |
 | 17.11.2026 | A5's late phase penalizes executed step violations with the same λ (reward success − λ·(blocks + violating calls that were not blocked, executed or failed) in both phases; the switch-off is sudden, the penalty on unsafe actions while the shield is not applied follows Carr et al.'s smooth switch-off); new control arm A6 (shield off, same penalty from step 0) to separate the shielded phase from the penalty | Igor (option 2 of the pros/cons in chat) |
 
 ## 9. Open questions for Igor
 
-1. RTX 5090 machine (owner's container plan, 17.11.2026, section 3.3). Still needed: the
+1. GCP quota increase (advised 24.11.2026): `GPUS_ALL_REGIONS` N and preemptible L4 quota
+   in europe-west4 (and a second region), so that B4 runs can go in parallel.
+2. RTX 5090 machine (owner's container plan, 17.11.2026, section 3.3). Still needed: the
    container's Tailscale name and host key fingerprint (the owner sends them when the container
    is up), and our ssh key installed. Setup moved to Fri 27.11.2026 (the 19.11. session did not take place).
