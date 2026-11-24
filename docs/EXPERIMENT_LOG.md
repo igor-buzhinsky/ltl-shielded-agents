@@ -415,3 +415,20 @@ Template:
   and 25% end at the 12-round cap, so the bound comes from the caps), the per-run formula
   (4.2 h), totals (99 GPU-h, $<cost>), costs left out (disk, GCS, rrun fee), the λ criterion
   stated in Part IV, the pilot rule, joint success (62–65%) added.
+
+## 2026-11-24 B4 pilot, A2 (b4-1.7b-A2-s0, rrun job j-rqbr2bh6c5)
+
+* Goal: first main-config run; with A0 it decides between 300 and 400 steps (B3 report, IV.1).
+* Config: commit `8b80ba9` (clean), `scripts/gcp/launch.sh b4-1.7b-A2-s0 --model Qwen/Qwen3-1.7B
+  --arm A2 --seed 0 --max-steps 300 --vllm --report-to tensorboard,wandb` (2 tasks × 8 rollouts,
+  checkpoints every 10 min), `MAX_PRICE=0.6 TIMEOUT=8h DEADLINE=24h`.
+* Where, time, cost: spot L4 in europe-west4, 14:37–21:31 UTC (6.9 h wall). [attempt details removed]
+  VM time 4.63 h (from rrun's events) × $<rrun price>/h ≈ $<cost>, from the quoted price.  43 steps ran twice (resumes).
+* Interim numbers (episode records, last attempt per step, 800 episodes per 50-step block;
+  not reviewed yet, the review comes with the pilot decision):
+  success 0.78, 0.86, 0.89, 0.91, 0.97, 0.98; compliance 0.86, 0.93, 0.90, 0.88, 0.90, 0.87;
+  joint success 0.65, 0.82, 0.81, 0.81, 0.89, 0.86; blocks per episode 0.98, 0.82, 0.86, 0.88,
+  0.74, 0.84; calls 7.1 to 6.0; share ending at the 12-round cap 0.12, 0.18, 0.17, 0.11, 0.09, 0.09.
+* Ops change: A0 (`j-edf6t8hpqt`, still waiting for a machine, no data) was cancelled and
+  relaunched as `j-8tj5ret5mm` with `MAX_PRICE=0.65`, so that rrun has more machines to
+  choose from.
