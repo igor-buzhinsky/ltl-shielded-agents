@@ -406,3 +406,12 @@ Template:
 * Conclusion for the plan: on one spot L4 with vLLM, a 300-step 1.7B run is about 3.5 h of
   steps (if the first 20 steps are typical), roughly $<cost>, plus about 6 min of setup per attempt
   and steps repeated after preemptions; GPU-time plan for B4–B5 in the B3 report.
+
+## 2026-11-24 B3 report (no run)
+
+* `reports/remote-gpu-setup/` (step times from `scripts/plots/b3_smoke.py`): GCP path,
+  checks, the two smoke runs, proposed step budget and GPU-time plan for B4–B5. Reviewed by
+  subagent; fixed: the episode-growth argument (at 1.7B episodes already have about 8 calls
+  and 25% end at the 12-round cap, so the bound comes from the caps), the per-run formula
+  (4.2 h), totals (99 GPU-h, $<cost>), costs left out (disk, GCS, rrun fee), the λ criterion
+  stated in Part IV, the pilot rule, joint success (62–65%) added.

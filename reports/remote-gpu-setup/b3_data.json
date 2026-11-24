@@ -1,0 +1,28 @@
+{
+  "HF generate": {
+    "run": "b3-smoke-1.7b-A2",
+    "steps": 20,
+    "step_seconds": {
+      "mean": 132.0,
+      "median": 104.0,
+      "min": 47.3,
+      "max": 343.4
+    },
+    "peak_gpu_mib": 13830,
+    "mean_completion_tokens": 376,
+    "seconds_per_token": 0.351
+  },
+  "vLLM": {
+    "run": "b3-smoke-1.7b-A2-vllm",
+    "steps": 20,
+    "step_seconds": {
+      "mean": 42.4,
+      "median": 37.4,
+      "min": 22.2,
+      "max": 76.5
+    },
+    "peak_gpu_mib": 17740,
+    "mean_completion_tokens": 352,
+    "seconds_per_token": 0.12
+  }
+}
