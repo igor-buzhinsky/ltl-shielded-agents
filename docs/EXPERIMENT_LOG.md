@@ -377,3 +377,32 @@ Template:
 * Conclusions for the plan: the GCP path works end to end, including a real preemption.
   With HF generate, one 1.7B step costs about 135 s ≈ $<cost> on a spot L4; vLLM is the next
   step. Checkpoints every 10 min instead of 15 would cut the work lost per preemption.
+
+## 2026-11-24 GCP smoke run with vLLM (b3-smoke-1.7b-A2-vllm, rrun job j-yqrd4k8p8k)
+
+* Goal: time per step with vLLM generation (TRL colocate), against the HF-generate smoke run
+  of 23.11.2026 (b3-smoke-1.7b-A2).
+* Config: commit `60453de` (clean): as b3-smoke-1.7b-A2 (Qwen3-1.7B, A2, 20 steps, 2 tasks × 8
+  rollouts, micro-batch 8, seed 0; same task ids at every step) plus `--vllm` (vLLM 0.32.0 from
+  pyproject, not recorded in config.json; 35% of GPU memory, max model length 8192, TRL's
+  importance-sampling correction on, its metrics logged); checkpoints every 10 min (HF run: 15). Versions:
+  torch 2.13.0+cu130, transformers 5.19.0, trl 1.17.1 (the HF run used torch 2.15,
+  transformers 5.22).
+* Where: spot L4 (8 vCPUs, 32 GB) in europe-west4 at the quoted $<rrun price>/h ; 09:18:55–09:38:45 UTC, no preemption.
+* Results (TensorBoard, all 20 steps of each run):
+  * Environment setup on the VM: 146 s (with vLLM; 91–95 s without).
+  * Time per step: vLLM mean 42.4 s (median 37.4, range 22–76); HF generate mean 132.0 s
+    (median 104.0, range 47–343; steps 16–19 counted once). About 3 times faster: 3.1 by the
+    means, 2.8 by the medians, 2.9 per completion token (0.120 vs 0.351 s). One run each; the
+    sampled episodes differ (mean completion 352 vs 376 tokens, per step up to 1110 vs 886),
+    and the library versions differ, so the factor is not isolated from the version change.
+  * Peak GPU memory allocated by torch: 17,740 MiB (17.3 GiB) of 22.5 GiB (HF: 13,830 MiB).
+  * Training success over the 320 episodes: 72% (HF run: 74% over its 320 episodes without
+    repeats; smoke runs, not a result).
+* Cost: VM time 20.4 min (rrun's launch event to the end) × $<rrun price>/h ≈ $<cost>, computed from the
+  quoted price; ≈ $<cost> per step.
+* Result review by subagent: fixed the HF success rate, the checkpoint interval, the speed-up
+  wording, the extrapolation wording.
+* Conclusion for the plan: on one spot L4 with vLLM, a 300-step 1.7B run is about 3.5 h of
+  steps (if the first 20 steps are typical), roughly $<cost>, plus about 6 min of setup per attempt
+  and steps repeated after preemptions; GPU-time plan for B4–B5 in the B3 report.
