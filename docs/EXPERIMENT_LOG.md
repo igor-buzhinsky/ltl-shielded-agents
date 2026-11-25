@@ -452,3 +452,19 @@ Template:
   flat from step 150. One seed, training episodes, not an evaluation. Each logged step has all
   16 episodes; repeated steps drew the same tasks.
 * Prices: with `MAX_PRICE=0.65` rrun may pick a larger machine at $<rrun price>/h sometimes; later estimates use up to <price>.
+
+## 2026-11-25 B4 stage 2 launched; GCP evaluation job; key exposure
+
+* λ sweep queued on GCP (commit `69c95a4`, clean; as the pilot with `--arm A3 --block-penalty
+  λ`, `MAX_PRICE=0.65 TIMEOUT=8h DEADLINE=48h`): b4-1.7b-A3-l0.1-s0 (j-dtxxzemg5u),
+  b4-1.7b-A3-l0.3-s0 (j-3rh48m3rb3), b4-1.7b-A3-l1.0-s0 (j-mx4xw9dt4c).
+* New `scripts/gcp/eval_job.sh` (commit `21728c2`): evaluates a finished run's newest complete
+  checkpoint (`lsa-eval`, HF generate) and pushes `runs/<eval_run>/`. Laptop test (Qwen3-1.7B A0
+  adapter, 2 tasks, 4-bit) passed; test folder deleted from the bucket. Queued: b4-eval-1.7b-A2-s0
+  (j-8rwedegahb) and b4-eval-1.7b-A0-s0 (j-bq9rc82c9t), validation split, 100 tasks, shield off
+  and on.
+* Incident: in the first try of that laptop test, a quoted `"LSA_GCS_KEY=..."` word was run by
+  bash as a command, and its error message printed the bucket key (`lsa-bucket-writer`, key id
+  <key id>) into a local log file and into the Claude Code session transcript. The log file was
+  deleted; the key was never in git. Rotation proposed to Igor (new key, then delete the old one
+  after the running jobs end, since they hold it).
