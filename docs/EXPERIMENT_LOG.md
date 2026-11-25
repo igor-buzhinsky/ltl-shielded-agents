@@ -432,3 +432,23 @@ Template:
 * Ops change: A0 (`j-edf6t8hpqt`, still waiting for a machine, no data) was cancelled and
   relaunched as `j-8tj5ret5mm` with `MAX_PRICE=0.65`, so that rrun has more machines to
   choose from.
+
+## 2026-11-25 B4 pilot, A0 (b4-1.7b-A0-s0, rrun job j-8tj5ret5mm), and the pilot decision
+
+* Config: as the A2 pilot (commit `8b80ba9`, clean) with `--arm A0` (shield off);
+  `MAX_PRICE=0.65`.
+* Where, time, cost: two attempts at the quoted $<rrun price>/h (86.8 and 62.7 min); wall 21:33–00:09 UTC (2.6 h), VM time 2.49 h,
+  ≈ $<cost> from the quoted prices. 16 steps ran twice. A0's episodes are short (calls 6.5 → 1.9),
+  so its steps are much faster than A2's.
+* Training numbers per 50-step block (800 episodes each): success 0.91, 0.96, 0.98, 0.95, 0.98,
+  0.98; compliance 0.41, 0.37, 0.13, 0.02, 0.02, 0.01; joint success 0.38, 0.36, 0.12, 0.02,
+  0.02, 0.00 (0 of 800 in steps 250–299); executed step violations per episode 1.18 → 1.42.
+  As at 0.6B, A0 learns to ignore the rules.
+* Pilot decision (rule of the B3 report, IV.1): keep 300 steps. Result review by subagent
+  (recomputed all blocks; SE over the 50 step means of a block): in A2 over steps 200–300 no
+  measure changes by more than the noise (success +0.014 ± 0.022, compliance −0.038 ± 0.043,
+  joint −0.034 ± 0.044 from 200–249 to 250–299; success is at 0.98). The one change above the
+  noise is A2's success from 150–199 to 200–249 (+0.054, about 1.8 SE), before the window. A0 is
+  flat from step 150. One seed, training episodes, not an evaluation. Each logged step has all
+  16 episodes; repeated steps drew the same tasks.
+* Prices: with `MAX_PRICE=0.65` rrun may pick a larger machine at $<rrun price>/h sometimes; later estimates use up to <price>.
