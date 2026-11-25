@@ -472,3 +472,15 @@ Template:
   <key id> created (`~/.config/lsa/lsa-bucket-writer.json`; tested: write, read, delete in the
   bucket). The old key <key id> (`lsa-bucket-writer.old.json`) stays
   until the five queued jobs that hold it have finished, then it is deleted in GCP and on disk.
+
+## 2026-11-25 B4 stage 2 done (λ sweep trained); more runs queued
+
+* A3 runs (commit `69c95a4`): λ = 0.1 (j-dtxxzemg5u; 178 min of VM time), λ = 0.3 (j-3rh48m3rb3; 178 min), λ = 1.0 (j-mx4xw9dt4c;
+  205 min). With the quota, a preempted job
+  waits while the next queued job takes the GPU, so the queue kept the GPU busy from 00:11 to
+  10:02 UTC. Evaluation b4-eval-1.7b-A2-s0 (j-8rwedegahb): 28 min of VM time including setup.
+* Queued (commit `cf18b61`, new bucket key): evaluations of the three A3 runs (validation, 100
+  tasks, shield off and on: j-xvzsxwjth3, j-4hc2d5dr3v, j-w99fjxgy8p), then the runs that do
+  not need λ: b4-1.7b-A1-s0 (j-c9xsk8egfw), A0 s1, s2 (j-m89brm6hf9, j-bc3x4tgvjv), A2 s1, s2
+  (j-w835muq4d6, j-dxzccft9t9), A1 s1, s2 (j-vf2vevq7y2, j-x8wdcm86jf); same config as the
+  pilot, `MAX_PRICE=0.65 TIMEOUT=8h DEADLINE=96h`.
