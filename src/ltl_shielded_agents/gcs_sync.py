@@ -135,11 +135,14 @@ class RunSync:
 
     :param store: The bucket.
     :param run_dir: The local run folder; its copy is `runs/<run_dir.name>/`.
+    :param needs_checkpoint: Push nothing before the first complete checkpoint (training
+        runs); `False` for folders without checkpoints, such as evaluations.
     """
 
-    def __init__(self, store: Store, run_dir: Path) -> None:
+    def __init__(self, store: Store, run_dir: Path, needs_checkpoint: bool = True) -> None:
         self.store = store
         self.run_dir = run_dir
+        self.needs_checkpoint = needs_checkpoint
         self.prefix = f"runs/{run_dir.name}/"
         self.sent: dict[str, tuple[int, int]] = {}  # relative path -> (size, mtime) sent
 
@@ -167,7 +170,9 @@ class RunSync:
 
         Plain files first, then each complete checkpoint with its `trainer_state.json` last.
         """
-        if last_complete_checkpoint(self.run_dir) is None:
+        if not self.run_dir.is_dir():
+            return
+        if self.needs_checkpoint and last_complete_checkpoint(self.run_dir) is None:
             return
         for p in sorted(self.run_dir.iterdir()):
             if p.name in SKIPPED_TOP or p.name.startswith("incomplete-"):
@@ -210,8 +215,10 @@ class RunSync:
                 if self.sent.get(rel) == stamp:
                     continue
                 top = rel.split("/", 1)[0]
-                trusted = not CHECKPOINT_RE.match(top) or (
-                    f"{self.prefix}{top}/{STATE_FILE}" in remote
+                # A folder without checkpoints (an evaluation run again under the same name)
+                # may have new files of the old size: send everything.
+                trusted = self.needs_checkpoint and (
+                    not CHECKPOINT_RE.match(top) or f"{self.prefix}{top}/{STATE_FILE}" in remote
                 )
                 if rel not in self.sent and trusted and remote.get(self.prefix + rel) == stamp[0]:
                     self.sent[rel] = stamp
@@ -284,8 +291,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--bucket", required=True, help="Bucket name without gs://")
     p.add_argument("--run-dir", type=Path, required=True)
     p.add_argument("--every", type=float, default=120.0, help="Seconds between pushes (watch).")
+    p.add_argument(
+        "--no-checkpoints", action="store_true", help="The folder has no checkpoints (evaluation)."
+    )
     a = p.parse_args(argv)
-    sync = RunSync(GcsStore(a.bucket), a.run_dir)
+    sync = RunSync(GcsStore(a.bucket), a.run_dir, needs_checkpoint=not a.no_checkpoints)
     if a.action in ("pull", "push"):
         n = 0
         for tries in range(1, 4):  # GCS errors are often transient

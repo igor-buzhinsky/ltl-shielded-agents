@@ -13,25 +13,10 @@ set -euo pipefail
 RUN_NAME=$1
 shift
 : "${LSA_BUCKET:?}" "${LSA_GCS_KEY:?}" "${LSA_GIT_COMMIT:?}"
-UV_VERSION=0.12.21      # same as on the laptop
-POETRY_VERSION=2.4.1    # same as on the laptop
+JOB_NAME="run $RUN_NAME"
+# shellcheck source=scripts/gcp/setup.sh
+. scripts/gcp/setup.sh
 
-stamp() { echo "[job $(date -u +%H:%M:%S)] $*"; }
-stamp "run $RUN_NAME, attempt ${RRUN_ATTEMPT:-?}, zone ${RRUN_ZONE:-?}, spot ${RRUN_SPOT:-?}, commit $LSA_GIT_COMMIT"
-nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
-T0=$(date +%s)
-
-curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh >/dev/null
-export PATH=$HOME/.local/bin:$PATH
-uv python install 3.12 >/dev/null
-uv tool install "poetry==$POETRY_VERSION" >/dev/null
-export POETRY_VIRTUALENVS_IN_PROJECT=true
-poetry env use "$(uv python find 3.12)" >/dev/null
-poetry install --without dev --with vllm --no-interaction >/dev/null
-stamp "environment ready after $(( $(date +%s) - T0 )) s"
-
-export HF_HOME=$PWD/hf PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRL_EXPERIMENTAL_SILENCE=1
-PY=.venv/bin/python
 GCS=(-m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$RUN_NAME")
 $PY "${GCS[@]}" pull
 # Started directly, not through a function: `$!` must be the Python process itself, or the

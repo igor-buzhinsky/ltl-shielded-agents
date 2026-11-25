@@ -115,3 +115,24 @@ def test_partial_remote_checkpoint_is_overwritten_not_trusted(tmp_path) -> None:
     checkpoint(run, 10)
     RunSync(store, run).push()
     assert (stale / "adapter_model.safetensors").read_bytes() == b"w" * 10
+
+
+def test_folder_without_checkpoints_is_pushed_when_allowed(tmp_path) -> None:
+    run = tmp_path / "local" / "eval"
+    run.mkdir(parents=True)
+    (run / "summary.json").write_text("{}")
+    store = OrderStore(tmp_path / "bucket")
+    assert RunSync(store, run).push() == 0
+    assert RunSync(store, run, needs_checkpoint=False).push() == 1
+
+
+def test_folder_without_checkpoints_resends_files_of_equal_size(tmp_path) -> None:
+    store = OrderStore(tmp_path / "bucket")
+    old = tmp_path / "bucket" / "runs" / "eval"
+    old.mkdir(parents=True)
+    (old / "summary.json").write_text("old")
+    run = tmp_path / "local" / "eval"
+    run.mkdir(parents=True)
+    (run / "summary.json").write_text("new")
+    RunSync(store, run, needs_checkpoint=False).push()
+    assert (old / "summary.json").read_text() == "new"

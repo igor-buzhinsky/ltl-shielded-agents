@@ -5,16 +5,25 @@
 # preemption; a restart, or a later launch with the same run name, resumes the run.
 #
 # Usage: scripts/gcp/launch.sh <run_name> [lsa-train options]
+#        JOB=eval_job scripts/gcp/launch.sh <eval_run> <train_run> [lsa-eval options]
 # Settings (environment): GPU (default L4), RAM in GB (32), MAX_PRICE in USD/h (0.6),
+# JOB (job: training; eval_job: evaluation of a training run's final adapter),
 # DEADLINE (12h: no new machine after it), TIMEOUT (0: none; kills the command after it),
 # LSA_BUCKET (lsa-runs-16212e), LSA_GCS_KEY_FILE (~/.config/lsa/lsa-bucket-writer.json).
 # W&B: export WANDB_API_KEY and pass --report-to tensorboard,wandb.
 set -eu
 cd "$(dirname "$0")/../.."
-[ $# -ge 1 ] || { echo "usage: $0 <run_name> [lsa-train options]" >&2; exit 2; }
+JOB=${JOB:-job}
+[ -f "scripts/gcp/$JOB.sh" ] || { echo "no scripts/gcp/$JOB.sh" >&2; exit 2; }
+if [ "$JOB" = eval_job ]; then
+    [ $# -ge 2 ] || { echo "usage: JOB=eval_job $0 <eval_run> <train_run> [lsa-eval options]" >&2; exit 2; }
+else
+    [ $# -ge 1 ] || { echo "usage: $0 <run_name> [lsa-train options]" >&2; exit 2; }
+fi
 RUN=$1
 shift
-if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+# Untracked files count too: they would be missing from the `git archive` on the VM.
+if [ -n "$(git status --porcelain --untracked-files=normal -- src scripts tests pyproject.toml poetry.lock)" ]; then
     echo "The working tree has changes: commit first (runs need a clean commit)." >&2
     exit 1
 fi
@@ -34,4 +43,4 @@ o41-rrun run -C "$DIR" --name "$RUN" --cloud gcp --gpu "${GPU:-L4}" --spot \
     --ram "${RAM:-32}" --max-price "${MAX_PRICE:-0.6}" --deadline "${DEADLINE:-12h}" \
     --timeout "${TIMEOUT:-0}" --keep 0s \
     --env "LSA_BUCKET=${LSA_BUCKET:-lsa-runs-16212e}" --env "LSA_GIT_COMMIT=$COMMIT" \
-    $SECRETS -- bash scripts/gcp/job.sh "$RUN" "$@"
+    $SECRETS -- bash "scripts/gcp/$JOB.sh" "$RUN" "$@"
