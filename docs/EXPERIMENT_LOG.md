@@ -468,3 +468,7 @@ Template:
   <key id>) into a local log file and into the Claude Code session transcript. The log file was
   deleted; the key was never in git. Rotation proposed to Igor (new key, then delete the old one
   after the running jobs end, since they hold it).
+* Key rotation (25.11.2026): new key
+  <key id> created (`~/.config/lsa/lsa-bucket-writer.json`; tested: write, read, delete in the
+  bucket). The old key <key id> (`lsa-bucket-writer.old.json`) stays
+  until the five queued jobs that hold it have finished, then it is deleted in GCP and on disk.
