@@ -484,3 +484,6 @@ Template:
   not need λ: b4-1.7b-A1-s0 (j-c9xsk8egfw), A0 s1, s2 (j-m89brm6hf9, j-bc3x4tgvjv), A2 s1, s2
   (j-w835muq4d6, j-dxzccft9t9), A1 s1, s2 (j-vf2vevq7y2, j-x8wdcm86jf); same config as the
   pilot, `MAX_PRICE=0.65 TIMEOUT=8h DEADLINE=96h`.
+* 25.11.2026: the five jobs holding the old bucket key finished (A3 sweep, A2 and A0
+  evaluations, all succeeded); old key <key id> deleted in GCP and on disk. Only key <key id>
+  remains.
