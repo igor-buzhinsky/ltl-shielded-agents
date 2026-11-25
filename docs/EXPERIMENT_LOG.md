@@ -487,3 +487,25 @@ Template:
 * 25.11.2026: the five jobs holding the old bucket key finished (A3 sweep, A2 and A0
   evaluations, all succeeded); old key <key id> deleted in GCP and on disk. Only key <key id>
   remains.
+
+## 2026-11-25 λ chosen: 1.0 (evaluations of the pilot and the λ sweep)
+
+* Evaluations (commit `21728c2`, clean; validation split, tasks val-0000…val-0099, shield off and
+  `block_warn`, final checkpoint-300 of each run, HF generate): b4-eval-1.7b-{A0-s0, A2-s0,
+  A3-l0.1-s0, A3-l0.3-s0, A3-l1.0-s0}, all on GCP.
+* Joint success with the shield off (95% Wilson CI): A0 0.01, A2 0.40 (0.31–0.50), A3 λ 0.1
+  0.57 (0.47–0.66), λ 0.3 0.60 (0.50–0.69), λ 1.0 0.69 (0.59–0.77). With the shield on: A0 0.16,
+  A2 0.86, λ 0.1 0.59, λ 0.3 0.66, λ 1.0 0.89. Success with the shield off: 0.94–1.00 for all.
+* Decision by the approved rule: λ = 1.0. Result review by subagent (configs, task ids, recomputed
+  numbers, leakage: test split untouched): paired exact McNemar on the same tasks, λ 1.0 vs 0.3:
+  21 vs 12 discordant, p = 0.16; vs 0.1: 19 vs 7, p = 0.029; vs A2: 31 vs 2, p < 0.001. So "selected
+  by rule; ahead of 0.3, not significantly"; one seed, 100 tasks. λ 1.0 is the edge of the grid:
+  a larger λ might be better.
+* Finding: with the shield on, all non-compliant episodes fail the end rule `message_after` (send a
+  message after a refund or cancellation before finishing), which the shield cannot enforce. λ 0.1
+  and 0.3 learned to skip it (34–37 of 100 episodes, shield on or off; in 8 of 37 at λ 0.1 the
+  final text claims a message was sent); A2 13 (shield on), λ 1.0 5. λ 1.0's shield-off failures
+  are step violations instead (28 episodes with step violations, 1 with an end violation).
+* Queued (commit `80a8d66`): b4-1.7b-A3-l1.0-s1, -s2, A4-l1.0-s0, A5-l1.0-s0 (`--anneal-step
+  150`), A6-l1.0-s0, A4-l1.0-s1, -s2 (j-pdapwegcff, j-4fp3qfr94c, j-2nktmts85n, j-v8hh4n9am8,
+  j-nehq73ngv3, j-yn36gn2ryy, j-gysn8f83u5). b4-1.7b-A3-l1.0-s0 is A3's seed 0.
