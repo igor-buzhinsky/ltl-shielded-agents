@@ -523,3 +523,7 @@ Template:
   1567–2842; A6 1924; A5 836 (after the switch-off).
 * Queued: test evaluations of all 17 final adapters, 200 test tasks, shield off and on,
   `b4-test-1.7b-<run>` (job ids in the session; commit `53fa632`).
+* Stage 5 (Igor, 27.11.2026, against my recommendation to skip it): A5 and A6 seeds 1 and 2
+  queued (commit `efea61a`): b4-1.7b-A5-l1.0-s1 (j-77yes34p4q), A6-l1.0-s1 (j-yjn2av38ru),
+  A5-l1.0-s2 (j-qgyk73z2za), A6-l1.0-s2 (j-azf3abaf3f); validation and test evaluations start
+  when each finishes.
