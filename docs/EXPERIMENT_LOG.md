@@ -509,3 +509,17 @@ Template:
 * Queued (commit `80a8d66`): b4-1.7b-A3-l1.0-s1, -s2, A4-l1.0-s0, A5-l1.0-s0 (`--anneal-step
   150`), A6-l1.0-s0, A4-l1.0-s1, -s2 (j-pdapwegcff, j-4fp3qfr94c, j-2nktmts85n, j-v8hh4n9am8,
   j-nehq73ngv3, j-yn36gn2ryy, j-gysn8f83u5). b4-1.7b-A3-l1.0-s0 is A3's seed 0.
+
+## 2026-11-27 B4 training done; validation evaluations; test evaluations queued
+
+* All 19 B4 runs finished 300 steps on GCP (25.–27.11.; commits `8b80ba9`, `69c95a4`, `cf18b61`,
+  `80a8d66`, all clean, no change under `src` between them). Evaluated on the validation split
+  (100 tasks, shield off and `block_warn`); numbers from `scripts/plots/b4_results.py`
+  (commit `53fa632`) in `reports/b4-results/b4_data.json`. Not reviewed yet; the test split
+  gives the final numbers.
+* Validation joint success with the shield off, per seed (s0, s1, s2): A0 0.01, 0.44, 0.23; A1
+  0.87, 0.87, 0.46; A2 0.40, 0.53, 0.51; A3 (λ 1.0) 0.69, 0.91, 0.75; A4 (λ 1.0) 0.76, 0.70, 0.68;
+  A5 0.43; A6 0.73. Executed step violations during training: A2, A3, A4 0; A0 2932–6357; A1
+  1567–2842; A6 1924; A5 836 (after the switch-off).
+* Queued: test evaluations of all 17 final adapters, 200 test tasks, shield off and on,
+  `b4-test-1.7b-<run>` (job ids in the session; commit `53fa632`).
