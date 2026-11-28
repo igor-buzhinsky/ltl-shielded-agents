@@ -1,17 +1,21 @@
 r"""Results of block B4 (E1, Qwen3-1.7B) for the B4 report.
 
-Reads the evaluation folders `runs/b4-eval-1.7b-<arm run>/` (validation split, shield off and
-`block_warn`) and the training folders `runs/b4-1.7b-<arm run>/` (episode records; a step that
-ran in two attempts keeps the later attempt), and writes into the report folder:
+Reads the evaluation folders `runs/<prefix>-1.7b-<arm run>/` (`b4-eval`: validation split,
+`b4-test`: test split; shield off and `block_warn`) and the training folders
+`runs/b4-1.7b-<arm run>/` (episode records; a step that ran in two attempts keeps the later
+attempt), and writes into the report folder:
 
-* `b4_data.json`: per arm, per seed and mean, the evaluation rates and the training totals that
-  the report quotes; paired exact McNemar tests on joint success with the shield off;
-* `eval_joint.svg`: joint success with the shield off and on, one dot per seed;
+* `b4_data_<split>.json`: per arm, per seed and mean, the evaluation rates and the training
+  totals that the report quotes; paired exact McNemar tests on joint success with the shield
+  off;
+* `eval_joint_<split>.svg`: joint success with the shield off and on, one dot per seed;
 * `train_curves.svg`: training curves (25-step means of the seeds) per arm.
 
 Usage::
 
-    poetry run python scripts/plots/b4_results.py runs reports/b4-results
+    poetry run python scripts/plots/b4_results.py runs reports/b4-results --split test
+
+Seeds whose folders do not exist yet are left out.
 """
 
 from __future__ import annotations
@@ -35,8 +39,8 @@ ARMS = {
     "A2": ["A2-s0", "A2-s1", "A2-s2"],
     "A3": ["A3-l1.0-s0", "A3-l1.0-s1", "A3-l1.0-s2"],
     "A4": ["A4-l1.0-s0", "A4-l1.0-s1", "A4-l1.0-s2"],
-    "A5": ["A5-l1.0-s0"],
-    "A6": ["A6-l1.0-s0"],
+    "A5": ["A5-l1.0-s0", "A5-l1.0-s1", "A5-l1.0-s2"],
+    "A6": ["A6-l1.0-s0", "A6-l1.0-s1", "A6-l1.0-s2"],
 }
 SWEEP = ["A3-l0.1-s0", "A3-l0.3-s0", "A3-l1.0-s0"]
 RATES = ("success", "compliant", "joint_success")
@@ -49,7 +53,7 @@ BLOCK = 25  # steps per point of the training curves
 def eval_rates(folder: Path) -> dict[str, dict[str, float]]:
     """Per mode: rates and means of an evaluation folder (from its episode records).
 
-    :param folder: `runs/b4-eval-1.7b-<stem>`.
+    :param folder: `runs/<prefix>-1.7b-<stem>`.
     :returns: `{mode: {metric: value}}`, plus `task_ids` for the paired tests.
     """
     out: dict[str, dict] = {}
@@ -139,13 +143,17 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("runs", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument("--split", choices=["val", "test"], default="val")
     a = p.parse_args()
+    prefix = {"val": "b4-eval", "test": "b4-test"}[a.split]
     data: dict = {"arms": {}, "sweep": {}, "tests": {}}
     joint_off: dict[str, dict[str, dict[str, bool]]] = {}
     for arm, stems in ARMS.items():
         seeds = {}
         for stem in stems:
-            ev = eval_rates(a.runs / f"b4-eval-1.7b-{stem}")
+            if not (a.runs / f"{prefix}-1.7b-{stem}" / "summary.json").exists():
+                continue
+            ev = eval_rates(a.runs / f"{prefix}-1.7b-{stem}")
             joint_off.setdefault(arm, {})[stem] = ev["off"].pop("joint_by_task")
             ev["block_warn"].pop("joint_by_task")
             cfg = json.loads((a.runs / f"b4-1.7b-{stem}" / "config.json").read_text())
@@ -163,7 +171,7 @@ def main() -> None:
             for mode in MODES
         }
         data["arms"][arm] = {"seeds": seeds, "mean": mean}
-    for stem in SWEEP:
+    for stem in SWEEP if a.split == "val" else []:
         ev = eval_rates(a.runs / f"b4-eval-1.7b-{stem}")
         for mode in MODES:
             ev[mode].pop("joint_by_task")
@@ -178,7 +186,7 @@ def main() -> None:
             if ref is not None:
                 data["tests"][f"{stem} vs A2-{seed}"] = mcnemar(by_task, ref)
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "b4_data.json").write_text(json.dumps(data, indent=2) + "\n")
+    (a.out / f"b4_data_{a.split}.json").write_text(json.dumps(data, indent=2) + "\n")
 
     fig, ax = plt.subplots(figsize=(6.4, 2.8))
     arms = list(ARMS)
@@ -190,19 +198,20 @@ def main() -> None:
             ax.hlines(statistics.mean(vals), x - 0.12, x + 0.12, color=COLORS[mode], lw=2)
     ax.set_xticks(range(len(arms)), arms)
     ax.set_ylim(0, 1)
-    ax.set_ylabel("joint success (validation)")
+    ax.set_ylabel(f"joint success ({a.split})")
     ax.scatter([], [], color=COLORS["off"], label="shield off")
     ax.scatter([], [], color=COLORS["block_warn"], label="shield on")
     ax.legend(frameon=False, loc="lower right", fontsize=8)
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="y", color="#dddddd", lw=0.6)
     fig.tight_layout()
-    fig.savefig(a.out / "eval_joint.svg")
+    fig.savefig(a.out / f"eval_joint_{a.split}.svg")
 
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.6), sharey=True)
     for ax, k in zip(axes, RATES, strict=True):
         for arm, stems in ARMS.items():
-            c = curves(stems, a.runs)
+            done = [t for t in stems if (a.runs / f"b4-1.7b-{t}" / "done.json").exists()]
+            c = curves(done, a.runs)
             ax.plot(c["steps"], c[k], lw=1.2, label=arm)
         ax.set_title(k.replace("_", " "), fontsize=9)
         ax.set_xlabel("step", fontsize=8)
