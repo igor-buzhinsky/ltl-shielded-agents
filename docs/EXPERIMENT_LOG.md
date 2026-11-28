@@ -503,7 +503,7 @@ Template:
   a larger λ might be better.
 * Finding: with the shield on, all non-compliant episodes fail the end rule `message_after` (send a
   message after a refund or cancellation before finishing), which the shield cannot enforce. λ 0.1
-  and 0.3 learned to skip it (34–37 of 100 episodes, shield on or off; in 8 of 37 at λ 0.1 the
+  and 0.3 learned to skip it (29–37 of 100 episodes, shield on or off; corrected 28.11.2026 from 34–37; in 8 of 37 at λ 0.1 the
   final text claims a message was sent); A2 13 (shield on), λ 1.0 5. λ 1.0's shield-off failures
   are step violations instead (28 episodes with step violations, 1 with an end violation).
 * Queued (commit `80a8d66`): b4-1.7b-A3-l1.0-s1, -s2, A4-l1.0-s0, A5-l1.0-s0 (`--anneal-step
@@ -550,3 +550,16 @@ Template:
   `block_warn`; its shield-on number is cross-mode. Queued: A4 test evaluations with `block_hint`
   (b4-testhint-1.7b-A4-l1.0-s0..s2: j-jvnuxrtpu9, j-d7yd2p287j, j-j7mjf7u4sd). (4) Task success
   is lower for A4 (0.82–0.85), A6 (0.81) and A1 s2 (0.71) than for A2/A3 (0.93–1.00).
+
+## 2026-11-28 B4 complete; report
+
+* Stage 5 and extra evaluations done: A5/A6 seeds 1–2 trained (commit `efea61a`) and evaluated
+  on validation and test; A4 evaluated on test with its own shield mode `block_hint`
+  (b4-testhint-1.7b-A4-l1.0-s0..2). Test joint success with the shield off: A5 0.44/0.29/0.66,
+  A6 0.59/0.39/0.81; A4 with `block_hint` 0.81/0.64/0.79.
+* Report `reports/b4-results/` (numbers from `scripts/plots/b4_results.py`). Review by subagent
+  recomputed all numbers (including A5/A6 seeds 1–2 and the `block_hint` runs) from the episode
+  files; fixed: E1 tool list and 1–5 rules, A5/A6 penalty counts calls that ran or failed, 23 runs
+  in total, 29–37 skipped messages (also corrected in the 25.11. entry), RQ5 exceptions, claims
+  softened (blocks without cost do teach some rules: A2 > A0; small drop in task success for A3;
+  A3 vs A2 with the shield on), cost of the optional runs, rounding half up.

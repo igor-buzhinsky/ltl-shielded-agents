@@ -44,6 +44,7 @@ ARMS = {
 }
 SWEEP = ["A3-l0.1-s0", "A3-l0.3-s0", "A3-l1.0-s0"]
 RATES = ("success", "compliant", "joint_success")
+EXTRA_RATES = ("early_stop", "no_tool_call")  # vacuity (RQ5)
 MEANS = ("blocks", "step_violations", "calls")
 MODES = ("off", "block_warn")
 COLORS = {"off": "#2a78d6", "block_warn": "#eb6834"}
@@ -59,7 +60,9 @@ def eval_rates(folder: Path) -> dict[str, dict[str, float]]:
     out: dict[str, dict] = {}
     for mode in MODES:
         rows = [json.loads(line) for line in open(folder / f"episodes_{mode}.jsonl")]
-        d: dict = {k: sum(bool(r[k]) for r in rows) / len(rows) for k in RATES}
+        d: dict = {k: sum(bool(r[k]) for r in rows) / len(rows) for k in RATES + EXTRA_RATES}
+        d["end_violation_episodes"] = sum(bool(r["end_violations"]) for r in rows)
+        d["step_violation_episodes"] = sum(r["step_violations"] > 0 for r in rows)
         d.update({k: statistics.mean(r[k] for r in rows) for k in MEANS})
         d["n"] = len(rows)
         d["joint_by_task"] = {r["task_id"]: bool(r["joint_success"]) for r in rows}
@@ -185,6 +188,15 @@ def main() -> None:
             ref = joint_off["A2"].get(f"A2-{seed}")
             if ref is not None:
                 data["tests"][f"{stem} vs A2-{seed}"] = mcnemar(by_task, ref)
+    # A4 trained with `block_hint`; its own shield mode is evaluated separately on test.
+    if a.split == "test":
+        for stem in ARMS["A4"]:
+            f = a.runs / f"b4-testhint-1.7b-{stem}"
+            if (f / "summary.json").exists():
+                rows = [json.loads(line) for line in open(f / "episodes_block_hint.jsonl")]
+                data.setdefault("a4_block_hint", {})[stem] = {
+                    k: sum(bool(r[k]) for r in rows) / len(rows) for k in RATES
+                } | {"blocks": statistics.mean(r["blocks"] for r in rows), "n": len(rows)}
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / f"b4_data_{a.split}.json").write_text(json.dumps(data, indent=2) + "\n")
 
@@ -207,7 +219,7 @@ def main() -> None:
     fig.tight_layout()
     fig.savefig(a.out / f"eval_joint_{a.split}.svg")
 
-    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.6), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.9), sharey=True)
     for ax, k in zip(axes, RATES, strict=True):
         for arm, stems in ARMS.items():
             done = [t for t in stems if (a.runs / f"b4-1.7b-{t}" / "done.json").exists()]
@@ -218,8 +230,9 @@ def main() -> None:
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_ylim(0, 1)
     axes[0].set_ylabel("training episodes")
-    axes[-1].legend(frameon=False, fontsize=7, loc="lower right")
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(ARMS), frameon=False, fontsize=8)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.savefig(a.out / "train_curves.svg")
     print(json.dumps({arm: d["mean"] for arm, d in data["arms"].items()}, indent=1))
 
