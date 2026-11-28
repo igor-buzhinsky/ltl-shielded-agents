@@ -527,3 +527,26 @@ Template:
   queued (commit `efea61a`): b4-1.7b-A5-l1.0-s1 (j-77yes34p4q), A6-l1.0-s1 (j-yjn2av38ru),
   A5-l1.0-s2 (j-qgyk73z2za), A6-l1.0-s2 (j-azf3abaf3f); validation and test evaluations start
   when each finishes.
+
+## 2026-11-28 B4 test results (A0–A4 three seeds, A5/A6 seed 0), reviewed
+
+* Test evaluations (commit `53fa632`, clean; tasks test-0000…0199, shield off and `block_warn`,
+  checkpoint-300 of each run); numbers from `scripts/plots/b4_results.py --split test` (commit
+  `5dfce9e`) in `reports/b4-results/b4_data_test.json`. Result review by subagent: all numbers
+  recomputed from the episode files and matching; configs and leakage checked (test used only
+  now, after λ was chosen).
+* Joint success with the shield off, seeds 0/1/2 (mean): A0 0.01/0.46/0.23 (0.23); A1
+  0.78/0.81/0.43 (0.67); A2 0.44/0.57/0.53 (0.52); A3 0.69/0.78/0.71 (0.73); A4 0.65/0.57/0.67
+  (0.63); A5 s0 0.44; A6 s0 0.59. Shield on: A2 0.82/0.97/0.87; A3 0.89/0.93/0.81.
+* Holds in every seed: A3 > A2 with the shield off (paired McNemar p ≤ 1e-4 per seed; A3's lowest
+  seed above A2's highest); A2 depends on the shield (on − off = 0.34–0.40, A3: 0.09–0.20); A2 > A0.
+  Does not hold: A3 > A1 (A1 ahead in 2 of 3 seeds); A1 > A2 (reversed in s2). With 3 seeds,
+  "in every seed" is descriptive (a sign test cannot reach p < 0.25); McNemar covers task
+  sampling, not training-run variation. A5/A6: one seed, preliminary.
+* Caveats from the review: (1) "executed violations" counts step rules only; shielded arms have
+  0 by construction but still break the end rule `message_after` in training (A2 237–531, A3
+  331–580 episodes per seed, A4 s1 1495). (2) A5's 836 executed violations are all after step
+  150 (0 before, 1426 blocks). (3) A4 trained with `block_hint` but was evaluated with
+  `block_warn`; its shield-on number is cross-mode. Queued: A4 test evaluations with `block_hint`
+  (b4-testhint-1.7b-A4-l1.0-s0..s2: j-jvnuxrtpu9, j-d7yd2p287j, j-j7mjf7u4sd). (4) Task success
+  is lower for A4 (0.82–0.85), A6 (0.81) and A1 s2 (0.71) than for A2/A3 (0.93–1.00).
