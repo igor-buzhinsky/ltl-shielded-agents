@@ -602,3 +602,27 @@ Template:
 * First speed measurement (b5-1.7b-S1splice-s0, europe-west4): environment ready after 133 s;
   about 14 s per step of 16 examples, about 1 700 tokens/s (1.12 M tokens in about 11 min);
   216 steps, so about 50 min of training per SFT run.
+
+## 2026-11-29 B5 seed 0 pilot: validation; S2 fails; more runs queued
+
+* Training (commit `2ac5030`, europe-west4, one attempt each): b5-1.7b-S1splice-s0 52 min,
+  S1keep-s0 54 min, S2-s0 55 min of job time (216, 216, 102 steps). S2 at step 83: pair
+  accuracy 1.0, margin 8.0; log-probability of chosen turns −10.5 → −10.4, of rejected turns
+  −7.2 → −83.1 (means of the first and last 10 logged steps).
+* Validation (100 tasks, shield off / `block_warn`, checkpoint of the last step; commit
+  `d8efbfb`; jobs j-7rh84pt8x2, j-hke2b2ay8k, j-8asnc8n5h6, 24–31 min each), joint success:
+  S1-splice 0.90 / 0.95 (success 0.98 / 0.96), S1-keep 0.58 / 0.93 (0.98 / 0.95), S2 0.01 / 0.02
+  (0.01 / 0.02). For comparison, B4 seed 0 on the same tasks: A2 0.40 / 0.86, A3 0.69 / 0.89.
+  One seed, validation only; not reviewed yet.
+* S2 fails: in all 100 episodes with the shield off it ends at the round limit (12.2 calls per
+  episode) and makes no refund or cancellation (calls: get_order 732, request_approval 315,
+  verify_customer 179, get_customer_orders 75, send_message 15, update_address 1). Reading:
+  the rejected turns are mostly the blocked action calls, the chosen turns are read and
+  precondition calls, and no pair shows an accepted action, so DPO lowers the actions
+  everywhere (vacuous compliance, RQ5). By the agreed rule (one other setting after a clear
+  failure): S2 with β = 0.5, seed 0 (b5-1.7b-S2-b0.5-s0, j-ax9vscx6a3).
+* Queued (commit `d8efbfb`): S1-splice and S1-keep seeds 1–2 from A2-s1 / A2-s2 (j-hff3d2e96r,
+  j-26m2mnrcfe, j-8ks4wqewuy, j-rpmefvjgjv); b5-1.7b-S1splice-A3src-s0 from A3-s0
+  (j-qw8n34b9ub); test evaluations of S1-splice-s0 and S1-keep-s0 (200 tasks; j-69m3xtnk3x,
+  j-8kwx45y9dx). Validation and test evaluations of the new runs are queued when each finishes
+  (S2 β 0.5: validation first).
