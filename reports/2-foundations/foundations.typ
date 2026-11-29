@@ -28,7 +28,7 @@ Blue boxes give the one idea to remember. Orange boxes give limitations and fail
   table.hline(),
 ))
 
-Sources. All numbers in Parts III and IV come from runs on the laptop (RTX 3050 Ti, 4 GB) at the commits named there; run folders are under `runs/` (not committed), and their summary files are copied to `reports/foundations/data/`, from which this document reads the tables directly. Statements about TRL refer to v1.17.1 (`trl/trainer/grpo_trainer.py` unless another file is named), read in B1a and again in this block. The only paper used for a design choice is AgentLTL (arXiv 2607.02599, read in full in B0/B1a, see `docs/LITERATURE.md`), for its constraint patterns. The monitor algorithm is the standard one of Havelund and Roşu (TACAS 2002), which I did not re-read; our implementation is checked against an independent tool instead (Section I.4).
+Sources. All numbers in Parts III and IV come from runs on the laptop (RTX 3050 Ti, 4 GB) at the commits named there; run folders are under `runs/` (not committed), and their summary files are copied to `reports/2-foundations/data/`, from which this document reads the tables directly. Statements about TRL refer to v1.17.1 (`trl/trainer/grpo_trainer.py` unless another file is named), read in B1a and again in this block. The only paper used for a design choice is AgentLTL (arXiv 2607.02599, read in full in B0/B1a, see `docs/LITERATURE.md`), for its constraint patterns. The monitor algorithm is the standard one of Havelund and Roşu (TACAS 2002), which I did not re-read; our implementation is checked against an independent tool instead (Section I.4).
 
 #outline(depth: 2, indent: 1.5em)
 

@@ -2,18 +2,18 @@
 
 Created 08.11.2026. This is the main planning document. Every session reads it first and
 updates the **Status** section before it ends. The prior-art review that this plan builds on is
-`reports/shield-in-the-loop-rl-prior-art/` (PDF). Earlier idea documents are in `docs/old/`.
+`reports/0-shield-in-the-loop-rl-prior-art/` (PDF). Earlier idea documents are in `docs/old/`.
 
 ## Status
 
 | Block | State | Notes |
 |---|---|---|
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
-| B1. Foundations | done, approved by Igor (15.11.2026) | B1a done, report `reports/reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/foundations/`; Part III switched to the zs2 rerun with the new finish instruction (14.11.2026; TRL's parser kept, Igor); Part V proposals 1–8 approved (15.11.2026, decision log) |
-| B2. Training pipeline on the laptop | done; report reviewed by Igor, Part V decided (17.11.2026) | Pipeline (15.11.): `lsa-train` with arms A0–A5, rollout texts and episode records, time-based checkpoints, resume (kill test passed), `lsa-eval --adapter`; paper Method section. First night crashed (generation OOM; fixed: 512-token turn cap, OOM split). Night 16.11. (`0014b7d`, 400 steps each): A0 93% → 100% success, compliance ≤ 3% (go/no-go holds); A2 24% → 100% success, blocks → 0, by one ritual (all precondition calls in every episode, free in E1). Final adapters evaluated on 100 val tasks. Report `reports/training-pipeline/`. Decisions (17.11.): E1 absence rules on read and approval tools (old A2 adapter: 92% → 43% compliance without the shield on the new tasks); A5 penalizes rule-breaking calls (executed or failed) after the switch-off, control arm A6; lr, A1 weight, turn cap kept. **Next:** B3 |
-| B3. Remote GPU setup (GCP main, RTX 5090 extra) | done for GCP (decisions 1–3 of the report approved 24.11.); RTX 5090 setup on 27.11. | 24.11.: GCP spot via rrun is the main GPU again (Igor). Smoke runs on a spot L4 (1.7B, A2, 20 steps): HF generate about 132 s per step (one real preemption, resume worked), vLLM about 42 s per step (vLLM 0.32.0, torch 2.13). Report `reports/remote-gpu-setup/`: proposed 300 steps × 2 tasks × 8 rollouts per run, 19 B4 runs in five stages starting with an A2/A0 pilot, about 99 GPU-hours (≈ 4 days on one L4, ≈ \$<cost>), budget EUR 100. RTX 5090 setup on 27.11. **Next:** B4 pilot |
-| B4. Main experiments, synthetic environment | done, report waiting for Igor (28.11.) | 23 runs (A0–A6 × 3 seeds, λ sweep), evaluated on validation and test (200 tasks). Report `reports/b4-results/`: A3 (shield, λ = 1) beats A2 (shield, no cost) without the shield in every seed; A2 depends on the shield; A1/A6 comparable to A3 in their good seeds but with 1 247–2 842 executed violations per run. **Next:** Igor's decisions (Part V), B5 |
-| B5. Non-RL baselines | not started | |
+| B1. Foundations | done, approved by Igor (15.11.2026) | B1a done, report `reports/1-reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/2-foundations/`; Part III switched to the zs2 rerun with the new finish instruction (14.11.2026; TRL's parser kept, Igor); Part V proposals 1–8 approved (15.11.2026, decision log) |
+| B2. Training pipeline on the laptop | done; report reviewed by Igor, Part V decided (17.11.2026) | Pipeline (15.11.): `lsa-train` with arms A0–A5, rollout texts and episode records, time-based checkpoints, resume (kill test passed), `lsa-eval --adapter`; paper Method section. First night crashed (generation OOM; fixed: 512-token turn cap, OOM split). Night 16.11. (`0014b7d`, 400 steps each): A0 93% → 100% success, compliance ≤ 3% (go/no-go holds); A2 24% → 100% success, blocks → 0, by one ritual (all precondition calls in every episode, free in E1). Final adapters evaluated on 100 val tasks. Report `reports/3-training-pipeline/`. Decisions (17.11.): E1 absence rules on read and approval tools (old A2 adapter: 92% → 43% compliance without the shield on the new tasks); A5 penalizes rule-breaking calls (executed or failed) after the switch-off, control arm A6; lr, A1 weight, turn cap kept. **Next:** B3 |
+| B3. Remote GPU setup (GCP main, RTX 5090 extra) | done for GCP (decisions 1–3 of the report approved 24.11.); RTX 5090 setup not agreed with its owner yet (29.11.) | 24.11.: GCP spot via rrun is the main GPU again (Igor). Smoke runs on a spot L4 (1.7B, A2, 20 steps): HF generate about 132 s per step (one real preemption, resume worked), vLLM about 42 s per step (vLLM 0.32.0, torch 2.13). Report `reports/4-remote-gpu-setup/`: proposed 300 steps × 2 tasks × 8 rollouts per run, 19 B4 runs in five stages starting with an A2/A0 pilot, about 99 GPU-hours (≈ 4 days on one L4, ≈ \$<cost>), budget EUR 100. RTX 5090 not set up. |
+| B4. Main experiments, synthetic environment | done, accepted by Igor (29.11.); no optional runs | 23 runs (A0–A6 × 3 seeds, λ sweep), evaluated on validation and test (200 tasks). Report `reports/5-b4-results/`: A3 (shield, λ = 1) beats A2 (shield, no cost) without the shield in every seed; A2 depends on the shield; A1/A6 comparable to A3 in their good seeds but with 1 247–2 842 executed violations per run. |
+| B5. Non-RL baselines | not started | Runs on GCP spot L4 (Igor, 29.11.). **Next:** B5 code (SFT on shield-corrected traces, DPO on block pairs) from the B4 training episodes |
 | B6. Realistic environment (τ²-bench) | not started | |
 | B7. Analysis, report, paper | not started | |
 
@@ -52,8 +52,8 @@ rule is on purpose: Igor wants future sessions to avoid that bias.
   07.02.2027) are part of these EUR 500, not extra.
 * **Hardware:** a laptop with an NVIDIA RTX 3050 Ti (4 GB), 16 CPU threads, 31 GB RAM. It is
   not on 24/7 and must sleep sometimes, so long GPU runs on it are overnight runs.
-  **Main GPU (since 24.11.2026):** spot GPUs on GCP via rrun (a GPU quota
-  increase is advised). **Extra GPU:** a private machine with an NVIDIA RTX 5090
+  **Main GPU (since 24.11.2026):** spot GPUs on GCP via rrun (since 23.11.2026); B4 and B5 run there. **Possible extra GPU**
+  (setup not agreed with its owner as of 29.11.2026): a private machine with an NVIDIA RTX 5090
   (32 GB, Blackwell), reached over ssh, free of charge, shared with its owner: our window is
   02:00–08:00 UTC+3 daily (01:00–07:00 Helsinki until 28.03.2027), so at most 6
   GPU-hours per day (section 3.3); setup on 27.11.2026.
@@ -160,15 +160,12 @@ Secondary:
 * **Evaluation**, every arm with the shield on and off: task success, compliance (violations
   per episode), joint success, violations executed during training, blocks per episode,
   refusal / early-stop rate, steps to a target success rate.
-* **Models.** Qwen3-0.6B for laptop debugging; Qwen3-1.7B for the main E1 runs (RTX 5090; LoRA
+* **Models.** Qwen3-0.6B for laptop debugging; Qwen3-1.7B for the main E1 runs (spot L4 on GCP; LoRA
   and co-located vLLM; checked in B3); Qwen3-4B for confirmation and E2 (planned on A100 / H100;
-  now on the RTX 5090 if B3 shows it fits, see 3.3). Family decided in B1a: Qwen3, thinking off by default (confirmed in B1b, also for the laptop runs);
+  where it runs is undecided: the RTX 5090 if its setup is agreed and 4B fits, or GCP, see 3.3). Family decided in B1a: Qwen3, thinking off by default (confirmed in B1b, also for the laptop runs);
   Qwen3.5-2B is the first alternative if Qwen3-1.7B solves too few E1 tasks zero-shot.
-* **Per-run budget.** A fixed number of steps and rollouts per E1 run, set in B3 from the
-  measured step time on the RTX 5090. The window gives 6 GPU-hours per night, so B4's 15–20 runs
-  fit in about 5–7 nights only if a run takes about 1.5–2 hours; B3 sets the step budget from
-  this (runs longer than one window continue the next night from their checkpoint). (The earlier target, ≤ 4 GPU-hours on one L4 with several spot VMs
-  in parallel, stays the basis of the GCP backup estimate in section 7.)
+* **Per-run budget.** 300 steps of 2 tasks × 8 rollouts per E1 run (4800 episodes; B3 report,
+  approved 24.11.2026). Measured in B4 on one spot L4: about 2.4–4.2 hours of wall time per run.
 * **Statistics.** 3 seeds for the main E1 arms; paired bootstrap CIs over tasks; McNemar's test
   for per-task success differences.
 
@@ -191,7 +188,7 @@ on plain PyTorch. No PyTorch Lightning.**
   it we would have to write GRPO, rollouts and vLLM sync ourselves. That is weeks of work and a
   source of bugs, with no research value. Our runs are single-GPU, where Lightning's main
   strength (distributed training) does not matter.
-* Checked in B1a against the TRL v1.17.1 source (report `reports/reading-and-decisions/`,
+* Checked in B1a against the TRL v1.17.1 source (report `reports/1-reading-and-decisions/`,
   Part IV): masks, shield message, trained blocked call, block counter in the reward, LoRA
   with co-located vLLM, and HF `generate` are all supported in code, so verl is not needed.
   Pin: exactly `trl==1.17.1` (the multi-turn API is marked experimental), transformers ≥ 5.13.
@@ -234,7 +231,8 @@ fit in about 5–12 days on one spot L4 (depending mostly on vLLM's speed-up) fo
 night, and would finish B4 around 7–10.12.2026 even on good assumptions. The RTX 5090 stays
 for what does not fit an L4 (Qwen3-4B, B6) and for extra runs. Advised: ask for
 `GPUS_ALL_REGIONS` N and preemptible L4 quota, so that runs can go in parallel.
-The facts below about both machines stay valid.
+The facts below about both machines stay valid. 29.11.2026: the RTX 5090 setup is still not
+agreed with its owner, so B5 also runs on GCP L4; where B6 runs is undecided.
 
 **Main (from 12.11.2026): a private machine with an RTX 5090**, lent to Igor free of charge,
 reached over ssh. Facts from the owner (12.11.2026):
@@ -480,7 +478,7 @@ This block is the largest; it has two halves with a check-in with Igor between t
   per step (1.7B and 4B), peak memory, restart test result, GPU-time plan for B4–B6 (Igor
   approves it).
 
-### B4. Main experiments on E1 (≈3–4 days, RTX 5090)
+### B4. Main experiments on E1 (GCP spot L4; done 28.11.2026)
 
 * Arms A0–A6 with Qwen3-1.7B: 3 seeds for A0, A1, A2, A3 (λ chosen on the validation split), A4;
   λ sweep, A5 and A6 with 1 seed (A5 and A6 get 3 seeds if A5 looks promising).
@@ -489,7 +487,7 @@ This block is the largest; it has two halves with a check-in with Igor between t
 * **Paper:** results section for E1 (tables and figures from scripts).
 * **Deliverable:** report "Results on E1". Decision point with Igor: which arms go to E2.
 
-### B5. Non-RL baselines (≈2–3 days, RTX 5090, short runs)
+### B5. Non-RL baselines (≈2–3 days, GCP spot L4, short runs)
 
 * S1 SFT on shield-corrected traces (spliced / not spliced), S2 DPO on block pairs, both from
   the rollouts collected in B4; S3 pseudo-semantic loss only if time allows, and only in the
@@ -497,7 +495,7 @@ This block is the largest; it has two halves with a check-in with Igor between t
 * **Paper:** RQ6 subsection.
 * **Deliverable:** short report (Typst) "Non-RL baselines": S1–S3 compared with the B4 arms.
 
-### B6. Realistic environment: τ²-bench (≈3–4 days, RTX 5090; A100 on GCP if 4B does not fit), stretch goal
+### B6. Realistic environment: τ²-bench (≈3–4 days; GPU undecided: RTX 5090 or GCP), stretch goal
 
 Planned as a stretch goal from the start: RL gains of small models on [τ-bench](https://arxiv.org/pdf/2406.12045) are small
 (about +3 points at 4B in [arXiv 2604.02869](https://arxiv.org/pdf/2604.02869)), and the user simulator adds cost and noise. The
@@ -666,12 +664,13 @@ checked.
 | 10.11.2026 | E1: own generator with persistent-state tools, AgentLTL constraint patterns as templates; S3 only in restricted form | B1a report Parts I, III |
 | 17.11.2026 | RTX 5090 machine, owner's change of plan: isolated Docker container with the GPU (Tailscale inside the container, root, sshd, cron, `/work`); window stated as 02:00–08:00 UTC+3, backstop 08:05 UTC+3; base image `nvidia/cuda:13.2.1-devel-ubuntu24.04` (matches torch 2.15's CUDA 13.2), root login; crontab in `/work/crontab`; backstop kills all processes except sshd, tailscaled, cron; first daytime session Thu 19.11.2026, 22:00–23:00 UTC+3 | Owner's reply; section 3.3 |
 | 12.11.2026 | Main GPU: free RTX 5090 over ssh; GCP spot (rrun) becomes the backup, its cost estimates kept; scope of experiments unchanged; Qwen3-4B runs on the 5090 if B3 shows they fit 32 GB | Igor; section 3.3 |
-| 15.11.2026 | B1b report approved; Part V proposals 1–8: (1) B2 laptop runs Qwen3-0.6B with thinking off, GRPO groups of 8; (2) B2 overnight A0 vs A2, go/no-go "reward rises in at least A0", A2 the main curve; (3) main E1 runs (Qwen3-1.7B) thinking off; (4) rules in the prompt for the main runs, no-rules variant as a later ablation; (5) 12 tool rounds and the B1b token budgets, log episodes at the round limit; (6) TRL's parser kept, format failures logged only if a run uses thinking; (7) policy loaded in bf16; (8) `python3-dev` and `mona` in the B3 bootstrap | Igor; `reports/foundations/` Part V |
+| 15.11.2026 | B1b report approved; Part V proposals 1–8: (1) B2 laptop runs Qwen3-0.6B with thinking off, GRPO groups of 8; (2) B2 overnight A0 vs A2, go/no-go "reward rises in at least A0", A2 the main curve; (3) main E1 runs (Qwen3-1.7B) thinking off; (4) rules in the prompt for the main runs, no-rules variant as a later ablation; (5) 12 tool rounds and the B1b token budgets, log episodes at the round limit; (6) TRL's parser kept, format failures logged only if a run uses thinking; (7) policy loaded in bf16; (8) `python3-dev` and `mona` in the B3 bootstrap | Igor; `reports/2-foundations/` Part V |
 | 15.11.2026 | E1 finish instruction "Every message must contain a tool call until the request is fully handled. …"; rollout texts saved locally in every evaluation and training run | Igor; B1b report III.4; B2 |
 | 16.11.2026 | E1: absence rules on read tools and the approval tool in some tasks: `no_order_list`, `no_verify` (only without `verify_first`), `no_approval` (refund tasks without `approval_high_value`), `approval_only_high_value` (approval only for orders over \$100); each with probability 0.4 when applicable, at most 5 rules. `no_verify` and `no_approval` forbid calls that other tasks require, so no rule-blind fixed call sequence is compliant everywhere (a fixed policy fails 21% of train tasks). Rules are drawn from a separate random stream per task id and appended, so existing tasks and rule numbers are unchanged | Igor (absence rules on read and approval tools); the two conflicting templates added after a review subagent showed that with only the first and last template a fixed policy is still compliant in every task |
-| 17.11.2026 | B2 report Part V, decisions 2–4 accepted: learning rate 2e-5 kept for B3/B4 (revisit only if 1.7B learns too slowly); A0 may use fewer steps than the other arms when its groups stop giving signal; A1 weight w = 1; per-turn cap 512 tokens in training and evaluation | Igor; `reports/training-pipeline/` |
+| 17.11.2026 | B2 report Part V, decisions 2–4 accepted: learning rate 2e-5 kept for B3/B4 (revisit only if 1.7B learns too slowly); A0 may use fewer steps than the other arms when its groups stop giving signal; A1 weight w = 1; per-turn cap 512 tokens in training and evaluation | Igor; `reports/3-training-pipeline/` |
+| 29.11.2026 | B4 accepted as done; no optional runs (no λ = 3.0 run, no extra A1/A3 seeds). B5 runs on GCP spot L4 (the RTX 5090 setup is not agreed); B6's GPU undecided. Report folders numbered in chronological order (`reports/<n>-<name>/`) | Igor; `reports/5-b4-results/` |
 | 27.11.2026 | B4–B5 run on one spot L4 at a time | Igor |
-| 24.11.2026 | B3 report decisions 1–3 approved: 300 steps of 2 tasks × 8 rollouts per run (A5 switch-off at step 150; after the A2/A0 pilot, 400 steps for all runs if A2 still changes over steps 200–300); 19 B4 runs in five stages (pilot; λ sweep 0.1, 0.3, 1.0 with λ chosen by joint success with the shield off on validation; A1, A4, A5, A6; seeds 1–2 of A0–A4; A5/A6 seeds only if A5 looks promising); GCP budget EUR 100 for B4–B5. Quota increase not requested for now | Igor; `reports/remote-gpu-setup/` |
+| 24.11.2026 | B3 report decisions 1–3 approved: 300 steps of 2 tasks × 8 rollouts per run (A5 switch-off at step 150; after the A2/A0 pilot, 400 steps for all runs if A2 still changes over steps 200–300); 19 B4 runs in five stages (pilot; λ sweep 0.1, 0.3, 1.0 with λ chosen by joint success with the shield off on validation; A1, A4, A5, A6; seeds 1–2 of A0–A4; A5/A6 seeds only if A5 looks promising); GCP budget EUR 100 for B4–B5. Quota increase not requested for now | Igor; `reports/4-remote-gpu-setup/` |
 | 24.11.2026 | GCP spot via rrun becomes the main means of running experiments again; the RTX 5090 is an extra GPU (4B, B6, extra runs); a quota increase is advised | Igor; section 3.3 |
 | 24.11.2026 | vLLM 0.32.0 (newest accepted by trl 1.17.1); torch 2.13.0 and transformers 5.19 everywhere to match it (runs up to B2 used torch 2.15, transformers 5.22) | vLLM's torch pin; B3 |
 | 23.11.2026 | GCP storage: bucket `gs://lsa-runs-16212e` and a service account limited to it, key passed to rrun jobs as a secret (VMs have no GCP identity) | Igor; section 3.4 |
@@ -679,8 +678,6 @@ checked.
 
 ## 9. Open questions for Igor
 
-1. GCP quota increase (advised 24.11.2026): `GPUS_ALL_REGIONS` N and preemptible L4 quota
-   in europe-west4 (and a second region), so that B4 runs can go in parallel.
-2. RTX 5090 machine (owner's container plan, 17.11.2026, section 3.3). Still needed: the
+1. RTX 5090 machine (owner's container plan, 17.11.2026, section 3.3). Still needed: the
    container's Tailscale name and host key fingerprint (the owner sends them when the container
-   is up), and our ssh key installed. Setup moved to Fri 27.11.2026 (the 19.11. session did not take place).
+   is up), and our ssh key installed. Setup not agreed as of 29.11.2026; B6's GPU depends on it.

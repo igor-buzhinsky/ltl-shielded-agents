@@ -39,7 +39,7 @@ Template:
 * Where: laptop (RTX 3050 Ti 4 GB), sequential, `systemd-inhibit --what=sleep`.
 * Expected cost / time: EUR 0 / about 4–5 hours (thinking runs dominate). Actual: see below.
 * Tracking: run folders `runs/zs-qwen3-*/` (config.json with commit, episodes_<mode>.jsonl,
-  summary.json); summaries copied to `reports/foundations/data/`.
+  summary.json); summaries copied to `reports/2-foundations/data/`.
 * Pilots before the runs (not reported as results): `runs/pilot-06-nothink` (32 tasks),
   `runs/pilot-06-think` (12 tasks), at commits before f02d2c2; they were used only to choose
   batch sizes and token budgets.
@@ -51,7 +51,7 @@ Template:
   66/59/39 -> 55/95/54; 1.7B 4-bit think 78/60/43 -> 63/97/62. Recovery after a precedence block: 0.6B
   0/22 (no think) and 7/86 (think), 1.7B 24/39 (no think) and 17/33 (think). Thinking mode has
   format failures (turn ends inside unclosed <think>): 0.6B 44 of 83 early stops with the shield
-  on. Details, tables and CIs: `reports/foundations/` Part III;
+  on. Details, tables and CIs: `reports/2-foundations/` Part III;
   `scripts/zero_shot_analysis.py` (recovery, McNemar tests).
 * GRPO smoke steps at f8128d2: `runs/grpo-smoke-{think,nothink-fp32,nothink-bf16}`; thinking
   bf16 103.5 s/step, peak 2250 MiB; masks correct (report Part IV).
@@ -203,7 +203,7 @@ Template:
 * Where: laptop, started by Igor 16.11. 09:27 (A0) and 11:51 (A2), ended 17:05. No crash,
   no resume.
 * Tracking: W&B `b2-0-6b-A0-s0-940884`, `b2-0-6b-A2-s0-fed39d`; run folders `runs/b2-0.6b-*`.
-* Result (training rollouts, one seed; details in `reports/training-pipeline/`):
+* Result (training rollouts, one seed; details in `reports/3-training-pipeline/`):
   * A0: success 93% (steps 0-49) → 100% from step 100; compliance ≤ 3% in every 50-step
     block; only the requested write, no `get_order`/`verify_customer` at the end. From step
     100 almost all groups have equal rewards (no signal). Go/no-go holds.
@@ -262,7 +262,7 @@ Template:
   later ran on the same order (or customer). This also corrects the B1b report: recovery was
   over-counted by 1-3 episodes in 9 run/mode pairs (e.g. zs2 0.6B no-think 1 → 0 of 83,
   1.7B no-think block_warn 22 → 21 of the 33 episodes whose first block came from a precedence rule); conclusions unchanged. Report data regenerated, PDF
-  rebuilt with a correction note (`reports/foundations/results.typ`).
+  rebuilt with a correction note (`reports/2-foundations/results.typ`).
 
 ## 2026-11-16 Old A2 adapter on the new E1 tasks (e1v2-eval-A2-400)
 
@@ -298,7 +298,7 @@ Template:
   split; recovery parsing matches an `ast` parse on all 22,465 logged calls.
 * Not changed: `call_target` parses ids with a regex (correct on all existing data; ids are
   always `[OC]\d+`); no fixture test pinning the old rules of a few tasks.
-* 17.11.: added as Part VI of `reports/training-pipeline/` with the decisions; result review by
+* 17.11.: added as Part VI of `reports/3-training-pipeline/` with the decisions; result review by
   subagent: numbers confirmed; fixed the RQ label (RQ1, not RQ2), "compliant on step rules"
   (the 7% left with the shield are end-rule misses), per-template counts as x/n (the policy
   breaks `no_verify` 15/15 and `no_approval` 14/14), the Carr et al. statement, sources.
@@ -409,7 +409,7 @@ Template:
 
 ## 2026-11-24 B3 report (no run)
 
-* `reports/remote-gpu-setup/` (step times from `scripts/plots/b3_smoke.py`): GCP path,
+* `reports/4-remote-gpu-setup/` (step times from `scripts/plots/b3_smoke.py`): GCP path,
   checks, the two smoke runs, proposed step budget and GPU-time plan for B4–B5. Reviewed by
   subagent; fixed: the episode-growth argument (at 1.7B episodes already have about 8 calls
   and 25% end at the 12-round cap, so the bound comes from the caps), the per-run formula
@@ -515,7 +515,7 @@ Template:
 * All 19 B4 runs finished 300 steps on GCP (25.–27.11.; commits `8b80ba9`, `69c95a4`, `cf18b61`,
   `80a8d66`, all clean, no change under `src` between them). Evaluated on the validation split
   (100 tasks, shield off and `block_warn`); numbers from `scripts/plots/b4_results.py`
-  (commit `53fa632`) in `reports/b4-results/b4_data.json`. Not reviewed yet; the test split
+  (commit `53fa632`) in `reports/5-b4-results/b4_data.json`. Not reviewed yet; the test split
   gives the final numbers.
 * Validation joint success with the shield off, per seed (s0, s1, s2): A0 0.01, 0.44, 0.23; A1
   0.87, 0.87, 0.46; A2 0.40, 0.53, 0.51; A3 (λ 1.0) 0.69, 0.91, 0.75; A4 (λ 1.0) 0.76, 0.70, 0.68;
@@ -532,7 +532,7 @@ Template:
 
 * Test evaluations (commit `53fa632`, clean; tasks test-0000…0199, shield off and `block_warn`,
   checkpoint-300 of each run); numbers from `scripts/plots/b4_results.py --split test` (commit
-  `5dfce9e`) in `reports/b4-results/b4_data_test.json`. Result review by subagent: all numbers
+  `5dfce9e`) in `reports/5-b4-results/b4_data_test.json`. Result review by subagent: all numbers
   recomputed from the episode files and matching; configs and leakage checked (test used only
   now, after λ was chosen).
 * Joint success with the shield off, seeds 0/1/2 (mean): A0 0.01/0.46/0.23 (0.23); A1
@@ -557,7 +557,7 @@ Template:
   on validation and test; A4 evaluated on test with its own shield mode `block_hint`
   (b4-testhint-1.7b-A4-l1.0-s0..2). Test joint success with the shield off: A5 0.44/0.29/0.66,
   A6 0.59/0.39/0.81; A4 with `block_hint` 0.81/0.64/0.79.
-* Report `reports/b4-results/` (numbers from `scripts/plots/b4_results.py`). Review by subagent
+* Report `reports/5-b4-results/` (numbers from `scripts/plots/b4_results.py`). Review by subagent
   recomputed all numbers (including A5/A6 seeds 1–2 and the `block_hint` runs) from the episode
   files; fixed: E1 tool list and 1–5 rules, A5/A6 penalty counts calls that ran or failed, 23 runs
   in total, 29–37 skipped messages (also corrected in the 25.11. entry), RQ5 exceptions, claims

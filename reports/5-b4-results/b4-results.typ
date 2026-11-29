@@ -60,7 +60,7 @@ Sources. All numbers come from our runs on GCP spot L4 GPUs (Part I.3). Training
 == Arms and training
 
 #align(center, table(
-  columns: (0.8cm, 2.4cm, 1fr), stroke: none, align: left,
+  columns: (0.8cm, 4.4cm, 1fr), stroke: none, align: left,
   table.hline(),
   [*Arm*], [*Shield in training*], [*Reward*],
   table.hline(stroke: 0.5pt),

@@ -9,7 +9,7 @@ Reads the run's `episodes_<mode>.jsonl` and the validation split; run it from th
 root. Usage::
 
     poetry run python scripts/plots/e1v2_absence.py runs/e1v2-eval-A2-400 \
-        reports/training-pipeline/data/e1v2-absence.json
+        reports/3-training-pipeline/data/e1v2-absence.json
 """
 
 from __future__ import annotations

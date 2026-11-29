@@ -38,7 +38,7 @@ Blue boxes give the one idea to remember. Orange boxes give limitations and fail
   table.hline(),
 ))
 
-Sources. All numbers come from our runs on the laptop (RTX 3050 Ti, 4 GB). The two training runs are `runs/b2-0.6b-A0-s0` and `runs/b2-0.6b-A2-s0`, both at commit `0014b7d` (clean tree), W&B runs `b2-0-6b-A0-s0-940884` and `b2-0-6b-A2-s0-fed39d` (project `LTL Shields`). The evaluations of the final adapters are `runs/b2-eval-A0-400` and `runs/b2-eval-A2-400` at commit `e6a06db` (A0 clean; A2 with uncommitted changes to this report, the plot scripts and the development dependencies only, so the evaluation code was that of `e6a06db`); the zero-shot baseline is `runs/zs2-qwen3-0.6b-nothink` (commit `79799df`, B1b report). The curves and the per-block numbers are computed by `scripts/plots/b2_curves.py` from the episode records, rollout texts and TensorBoard files; the summaries are copied to `reports/training-pipeline/data/`. No paper is used for a number in this report. Statements about TRL refer to v1.17.1.
+Sources. All numbers come from our runs on the laptop (RTX 3050 Ti, 4 GB). The two training runs are `runs/b2-0.6b-A0-s0` and `runs/b2-0.6b-A2-s0`, both at commit `0014b7d` (clean tree), W&B runs `b2-0-6b-A0-s0-940884` and `b2-0-6b-A2-s0-fed39d` (project `LTL Shields`). The evaluations of the final adapters are `runs/b2-eval-A0-400` and `runs/b2-eval-A2-400` at commit `e6a06db` (A0 clean; A2 with uncommitted changes to this report, the plot scripts and the development dependencies only, so the evaluation code was that of `e6a06db`); the zero-shot baseline is `runs/zs2-qwen3-0.6b-nothink` (commit `79799df`, B1b report). The curves and the per-block numbers are computed by `scripts/plots/b2_curves.py` from the episode records, rollout texts and TensorBoard files; the summaries are copied to `reports/3-training-pipeline/data/`. No paper is used for a number in this report. Statements about TRL refer to v1.17.1.
 
 #outline(depth: 2, indent: 1.5em)
 
@@ -354,6 +354,6 @@ With the shield off, compliance falls from #pct(E2.off.compliant.rate) on the ol
 
 == Corrections
 
-- Not to this report: the recovery count of the B1b report (`reports/foundations/`) counted a later call of the same tool on another order as a recovery; corrected on 16.11.2026 in commit `b336fc8` (1–3 episodes in 9 run/mode pairs, conclusions unchanged).
+- Not to this report: the recovery count of the B1b report (`reports/2-foundations/`) counted a later call of the same tool on another order as a recovery; corrected on 16.11.2026 in commit `b336fc8` (1–3 episodes in 9 run/mode pairs, conclusions unchanged).
 
 #summary[E1 now has absence rules on read and approval tools, and no fixed call sequence that solves the tasks is compliant in every task. The B2 A2 policy, unchanged, drops from #pct(E2.off.compliant.rate) to #pct(VS.off.compliant.rate) compliance without the shield on the new tasks, while the shield keeps it at #pct(VS.block_warn.compliant.rate). A5 now costs $lambda$ per rule-breaking call in both phases, with A6 as its control. Next: B3, and the short laptop rerun of A0 and A2 on the new E1 (Section V.3), which is still planned.]

@@ -5,7 +5,7 @@ the report folder, `curves.svg` (small multiples, 10-step means) and `b2_data.js
 that the report quotes, per 50-step block). Usage::
 
     poetry run python scripts/plots/b2_curves.py runs/b2-0.6b-A0-s0 runs/b2-0.6b-A2-s0 \
-        reports/training-pipeline
+        reports/3-training-pipeline
 """
 
 from __future__ import annotations

@@ -38,7 +38,7 @@ Expected size: about 2 days of agent work, laptop only, no cloud spending.
     * Decide TRL vs verl. Also decide the model family (Qwen3 vs newer small models with good tool
       calling; PLAN 2.4) and the TRL version to pin.
 5. Report and plan
-    * Short Typst report `reports/reading-and-decisions/` (following `docs/REPORTS.md`): what the
+    * Short Typst report `reports/1-reading-and-decisions/` (following `docs/REPORTS.md`): what the
       readings changed, novelty check, licenses, framework and model decisions with evidence.
       Review it with one subagent before handing it to Igor.
     * Update `docs/PLAN.md` (Status, decision log, B1b if the decisions change it) and

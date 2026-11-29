@@ -25,7 +25,7 @@ poetry run lsa-train --help
 * `tests/`: tests.
 * `docs/PLAN.md`: research questions, roadmap, guardrails for agent-assisted work.
 * `docs/paper/`: paper draft (LaTeX).
-* `reports/`: reports in Typst (the prior-art review is in `reports/shield-in-the-loop-rl-prior-art/`).
+* `reports/`: reports in Typst (the prior-art review is in `reports/0-shield-in-the-loop-rl-prior-art/`).
 
 ## Development
 

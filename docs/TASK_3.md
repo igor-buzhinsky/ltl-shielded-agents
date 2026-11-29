@@ -1,7 +1,7 @@
 # Task 3: Shield, E1 environment, zero-shot numbers (block B1b)
 
 Draft by Claude, to be edited by Igor. Context: `docs/PLAN.md` (block B1b, sections 2.1, 2.4,
-3.1) and the B1a report `reports/reading-and-decisions/` (approved 10.11.2026), which has the
+3.1) and the B1a report `reports/1-reading-and-decisions/` (approved 10.11.2026), which has the
 framework and model decisions and the TRL facts this task builds on (Part IV: file and line
 references for TRL v1.17.1). Expected size: about 2–3 days of agent work, laptop only, no cloud
 spending.
@@ -70,7 +70,7 @@ This task runs in a new session. Read `AGENTS.md`, `docs/PLAN.md` (Status, 2.1, 
       environment, block-and-warn, metrics: success, compliance, joint success, executed
       violations, blocks, refusal rate). Results stay `\todo{}` except zero-shot numbers that
       link to runs.
-    * Typst report `reports/foundations/` (following `docs/REPORTS.md`): shield design (with a
+    * Typst report `reports/2-foundations/` (following `docs/REPORTS.md`): shield design (with a
       CeTZ figure of the wrapper), E1 environment, zero-shot numbers with run ids and commit, the
       go/no-go result, memory and speed measurements, what B2 needs to change. Review it with
       one result-review subagent (config, metric, seeds, leakage, claim) before handing it over.

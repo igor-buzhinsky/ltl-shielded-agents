@@ -5,7 +5,7 @@ after a preemption keeps the value of its last attempt) and writes, into the rep
 `step_times.svg` and `b3_data.json` (the numbers that the report quotes). Usage::
 
     poetry run python scripts/plots/b3_smoke.py runs/b3-smoke-1.7b-A2 \
-        runs/b3-smoke-1.7b-A2-vllm reports/remote-gpu-setup
+        runs/b3-smoke-1.7b-A2-vllm reports/4-remote-gpu-setup
 """
 
 from __future__ import annotations

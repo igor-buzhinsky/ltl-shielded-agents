@@ -106,7 +106,7 @@ The first runs (prefix `zs`, 10–11.11.) had the finish instruction "When the r
 - *1.7B, thinking on: probably worse.* Success fell ($p = 0.041$ shield off, $p = 0.047$ on), and early stops rose (significant only with the shield off); with about 33 uncorrected tests, $p$-values near 0.04 are weak evidence. Episodes whose last turn hides a well-formed tool call in unclosed reasoning rose from #F("zs-qwen3-1.7b-4bit-think", "off").tool_call_in_reasoning to #F("zs2-qwen3-1.7b-4bit-think", "off").tool_call_in_reasoning (shield off) and from #F("zs-qwen3-1.7b-4bit-think", "block_warn").tool_call_in_reasoning to #F("zs2-qwen3-1.7b-4bit-think", "block_warn").tool_call_in_reasoning (on). The new instruction seems to push the model to put a tool call into every turn, and in thinking mode it often does so before closing `<think>`. This is an interpretation of the counts, not a tested cause.
 - *0.6B, thinking on:* no significant change.
 
-The old runs are in the run folders `runs/zs-*` and in `reports/foundations/data/zs-*.json`, at these commits (the runs marked "dirty" had uncommitted changes only in the paper and literature files, committed next as f8128d2, no code change):
+The old runs are in the run folders `runs/zs-*` and in `reports/2-foundations/data/zs-*.json`, at these commits (the runs marked "dirty" had uncommitted changes only in the paper and literature files, committed next as f8128d2, no code change):
 #commits(runs: OLD_RUNS)
 
 == Go/no-go

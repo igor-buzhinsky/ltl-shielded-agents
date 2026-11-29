@@ -13,7 +13,7 @@ attempt), and writes into the report folder:
 
 Usage::
 
-    poetry run python scripts/plots/b4_results.py runs reports/b4-results --split test
+    poetry run python scripts/plots/b4_results.py runs reports/5-b4-results --split test
 
 Seeds whose folders do not exist yet are left out.
 """

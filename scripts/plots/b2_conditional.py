@@ -5,7 +5,7 @@ report). Rules that ask for a call: the precondition rules and the message rule.
 `episodes_off.jsonl` of evaluation runs and the validation split. Usage::
 
     poetry run python scripts/plots/b2_conditional.py \
-        reports/training-pipeline/data/conditional.json runs/b2-eval-A2-400 \
+        reports/3-training-pipeline/data/conditional.json runs/b2-eval-A2-400 \
         runs/b2-eval-A2-400-norules runs/zs2-qwen3-0.6b-nothink runs/b2-eval-A0-400
 """
 

@@ -2,14 +2,14 @@
 
 A *report* is a document for Igor that explains a topic or a set of results so that he can check
 it and decide what to do next: a literature review, a design study, the results of an experiment
-block. The reference example is `reports/shield-in-the-loop-rl-prior-art/` (PDF in the same
+block. The reference example is `reports/0-shield-in-the-loop-rl-prior-art/` (PDF in the same
 folder). New reports must look and read like it.
 
 ## Format and files
 
 * Typst with CeTZ for diagrams. Do not use LaTeX for reports (the paper in `docs/paper/` is LaTeX).
-* One folder per report: `reports/<short-kebab-name>/` with `<name>.typ`, `build.sh` and the
-  built `<name>.pdf`. Commit the PDF too, so that Igor can read it without building.
+* One folder per report: `reports/<n>-<short-kebab-name>/` with `<name>.typ`, `build.sh` and the
+  built `<name>.pdf`. `<n>` numbers the reports in the order they were written (0, 1, 2, …). Commit the PDF too, so that Igor can read it without building.
 * Start the file with:
 
   ```typst

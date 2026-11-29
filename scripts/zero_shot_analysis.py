@@ -19,7 +19,7 @@
 
 Usage::
 
-    poetry run python scripts/zero_shot_analysis.py > reports/foundations/data/analysis.json
+    poetry run python scripts/zero_shot_analysis.py > reports/2-foundations/data/analysis.json
 """
 
 from __future__ import annotations

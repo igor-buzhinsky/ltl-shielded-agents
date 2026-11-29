@@ -9,7 +9,7 @@ active, and measuring what the agent learns about the rules. The owner is Igor B
 1. `docs/PLAN.md`: goal, research questions, roadmap blocks, guardrails. Check **Status** and
    the current block before doing anything.
 2. `docs/EXPERIMENT_LOG.md`: last entries.
-3. For background: `reports/shield-in-the-loop-rl-prior-art/shield-in-the-loop-rl-prior-art.pdf`.
+3. For background: `reports/0-shield-in-the-loop-rl-prior-art/shield-in-the-loop-rl-prior-art.pdf`.
 
 ## Layout
 
@@ -20,7 +20,7 @@ active, and measuring what the agent learns about the rules. The owner is Igor B
 | `docs/PLAN.md` | Plan and guardrails (the main document) |
 | `docs/EXPERIMENT_LOG.md`, `docs/LITERATURE.md` | Run log with costs; reading log |
 | `docs/REPORTS.md`, `reports/template.typ` | How to write reports for Igor (Typst + CeTZ) |
-| `reports/<name>/` | Reports (`.typ`, `build.sh`, built `.pdf`) |
+| `reports/<n>-<name>/` | Reports (`.typ`, `build.sh`, built `.pdf`), numbered in chronological order |
 | `docs/paper/` | Paper draft (LaTeX), `build.sh` |
 | `docs/old/` | Earlier idea documents (do not update) |
 

@@ -636,7 +636,7 @@ where $V$ is the set of violated constraints. The structural layers L3--L5 carry
 
 == Revisions of 10.11.2026 <sec:revisions>
 
-The B1a readings (`docs/LITERATURE.md`; the B1a report `reports/reading-and-decisions/`) changed these claims of the 07.11.2026 version:
+The B1a readings (`docs/LITERATURE.md`; the B1a report `reports/1-reading-and-decisions/`) changed these claims of the 07.11.2026 version:
 
 - *Carr et al.:* the shield-removal numbers (27 / 5 vs 1867 / 502) came from a secondary summary; they are now verified in Table 1 of the paper, with their setting (@sec:fusion).
 - *$tau^2$-bench:* the user-simulator error rates came from a secondary summary; they are now verified in Table 2, with the critical-error rates and a caption inconsistency (Part VI).
