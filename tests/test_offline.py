@@ -1,0 +1,35 @@
+import dataclasses
+import json
+
+import pytest
+
+from ltl_shielded_agents.offline import OfflineConfig, check_resume, parse_args, trainer_args
+
+
+def saved_of(config: OfflineConfig, sha: str = "abc") -> dict:
+    return {
+        "config": json.loads(json.dumps(dataclasses.asdict(config), default=str)),
+        "data": {"sha256": sha},
+    }
+
+
+def test_resume_allows_process_settings_only() -> None:
+    config = OfflineConfig(run_name="r", method="dpo")
+    saved = saved_of(config)
+    check_resume(dataclasses.replace(config, checkpoint_minutes=1.0), saved, {"sha256": "abc"})
+    with pytest.raises(ValueError, match="changed settings"):
+        check_resume(dataclasses.replace(config, beta=0.5), saved, {"sha256": "abc"})
+    with pytest.raises(ValueError, match="data changed"):
+        check_resume(config, saved, {"sha256": "def"})
+
+
+def test_method_defaults_and_options() -> None:
+    assert OfflineConfig(method="sft").lr == 1e-4
+    assert OfflineConfig(method="dpo").lr == 2e-5
+    assert OfflineConfig(method="dpo", learning_rate=1e-6).lr == 1e-6
+    assert parse_args(["--method", "sft", "--splice"]).splice
+    with pytest.raises(SystemExit):
+        parse_args(["--method", "dpo", "--splice"])
+    with pytest.raises(ValueError):
+        trainer_args(OfflineConfig(batch_size=16, micro_batch=3))
+    assert trainer_args(OfflineConfig())["gradient_accumulation_steps"] == 8

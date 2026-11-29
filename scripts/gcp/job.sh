@@ -8,7 +8,11 @@
 # environment with vLLM; copy the run folder from the bucket; train, resuming from the last
 # complete checkpoint; copy the folder back every 2 minutes and at the end.
 #
-# Usage: bash scripts/gcp/job.sh <run_name> [lsa-train options]
+# LSA_MODULE (default ltl_shielded_agents.train) selects the trainer; for the B5 baselines it is
+# ltl_shielded_agents.offline, and LSA_SOURCE_RUN names the B4 run whose folder is copied from
+# the bucket first (its episodes are the data).
+#
+# Usage: bash scripts/gcp/job.sh <run_name> [lsa-train or lsa-offline options]
 set -euo pipefail
 RUN_NAME=$1
 shift
@@ -19,6 +23,9 @@ JOB_NAME="run $RUN_NAME"
 
 GCS=(-m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$RUN_NAME")
 $PY "${GCS[@]}" pull
+if [ -n "${LSA_SOURCE_RUN:-}" ]; then
+    $PY -m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$LSA_SOURCE_RUN" pull
+fi
 # Started directly, not through a function: `$!` must be the Python process itself, or the
 # kill below misses it and it keeps deleting checkpoints in the bucket (found in a test).
 $PY "${GCS[@]}" watch --every 120 &
@@ -29,7 +36,11 @@ WATCH=$!
 set +e
 # Checkpoints every 10 minutes: a preemption comes without a usable notice (smoke run,
 # 23.11.2026). An option given to launch.sh comes later and wins.
-$PY -m ltl_shielded_agents.train --run-name "$RUN_NAME" --checkpoint-minutes 10 "$@" &
+# The source run is read from the folder that was pulled, so the two cannot differ.
+SOURCE=()
+[ -n "${LSA_SOURCE_RUN:-}" ] && SOURCE=(--source-run "runs/$LSA_SOURCE_RUN")
+$PY -m "${LSA_MODULE:-ltl_shielded_agents.train}" --run-name "$RUN_NAME" --checkpoint-minutes 10 \
+    "${SOURCE[@]}" "$@" &
 TRAIN=$!
 TRAPPED=0
 trap 'TRAPPED=1; stamp "SIGTERM: asking the training to save and stop"; kill -TERM "$TRAIN" 2>/dev/null' TERM

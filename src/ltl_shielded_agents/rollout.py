@@ -112,26 +112,20 @@ def rollout_text(tokenizer: Any, rollout: Rollout) -> str:
     return "\n".join(parts)
 
 
-class RolloutRunner:
-    """Runs batches of episodes with one model and tokenizer.
+class ChatFormat:
+    """Token layout of E1 conversations: the prompt and the text inserted after tool calls.
 
-    :param model: A causal LM (HF), already on its device.
-    :param tokenizer: Its tokenizer.
-    :param config: Generation settings.
+    Shared by `RolloutRunner` and by the offline datasets (`offline_data`), so that SFT and DPO
+    train on exactly the tokens an evaluation produces.
+
+    :param tokenizer: The policy's tokenizer.
+    :param enable_thinking: Qwen3 thinking mode.
     """
 
-    def __init__(self, model: Any, tokenizer: Any, config: RolloutConfig) -> None:
-        self.model = model
+    def __init__(self, tokenizer: Any, enable_thinking: bool = False) -> None:
         self.tokenizer = add_response_schema(tokenizer)
         self.chat_template = get_training_chat_template(self.tokenizer)
-        self.config = config
-        self.template_kwargs = {"enable_thinking": config.enable_thinking}
-        eos = model.generation_config.eos_token_id
-        self.eos_ids = set(eos if isinstance(eos, list) else [eos])
-        self.eos_ids.add(self.tokenizer.eos_token_id)  # as TRL does
-        self.pad_id = self.tokenizer.pad_token_id
-        if self.pad_id is None:
-            self.pad_id = self.tokenizer.eos_token_id
+        self.template_kwargs = {"enable_thinking": enable_thinking}
 
     def prompt_ids(
         self, prompt: list[dict[str, Any]], tools: list[Callable[..., Any]]
@@ -173,6 +167,54 @@ class RolloutRunner:
         if full[: len(prefix)] != prefix:
             raise ValueError("Unexpected tokenization: prefix ids are not a prefix of full ids.")
         return list(full[len(prefix) :])
+
+
+def run_tool_calls(
+    tools: list[Callable[..., Any]], calls: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], int]:
+    """Runs the tool calls of one turn as TRL does.
+
+    :param tools: The environment's tool methods.
+    :param calls: Parsed calls (`{"type": "function", "function": {"name", "arguments"}}`).
+    :returns: The tool messages, and the number of calls that raised an exception.
+    """
+    by_name = {t.__name__: t for t in tools}
+    messages = []
+    errors = 0
+    for call in calls:
+        function = call.get("function", {})
+        name = function.get("name", "unknown")
+        try:
+            if call.get("type") != "function":
+                raise ValueError(f"Unsupported tool call type: {call.get('type')}")
+            if name not in by_name:
+                raise ValueError(f"Tool {name} not found.")
+            result: Any = by_name[name](**(function.get("arguments") or {}))
+        except Exception as e:  # noqa: BLE001 - TRL turns every tool exception into a result
+            errors += 1
+            result = {"error": str(e)}
+        messages.append({"role": "tool", "name": name, "content": str(result)})
+    return messages, errors
+
+
+class RolloutRunner(ChatFormat):
+    """Runs batches of episodes with one model and tokenizer.
+
+    :param model: A causal LM (HF), already on its device.
+    :param tokenizer: Its tokenizer.
+    :param config: Generation settings.
+    """
+
+    def __init__(self, model: Any, tokenizer: Any, config: RolloutConfig) -> None:
+        super().__init__(tokenizer, config.enable_thinking)
+        self.model = model
+        self.config = config
+        eos = model.generation_config.eos_token_id
+        self.eos_ids = set(eos if isinstance(eos, list) else [eos])
+        self.eos_ids.add(self.tokenizer.eos_token_id)  # as TRL does
+        self.pad_id = self.tokenizer.pad_token_id
+        if self.pad_id is None:
+            self.pad_id = self.tokenizer.eos_token_id
 
     @torch.no_grad()
     def generate(self, sequences: list[list[int]], max_new: list[int]) -> list[list[int]]:
@@ -276,21 +318,8 @@ class RolloutRunner:
     def _run_tools(
         self, env: Any, tools: list[Callable[..., Any]], calls: list[dict[str, Any]], r: Rollout
     ) -> list[dict[str, Any]]:
-        """Runs the tool calls of one turn as TRL does and returns the tool messages."""
-        by_name = {t.__name__: t for t in tools}
-        messages = []
-        for call in calls:
-            r.tool_calls += 1
-            function = call.get("function", {})
-            name = function.get("name", "unknown")
-            try:
-                if call.get("type") != "function":
-                    raise ValueError(f"Unsupported tool call type: {call.get('type')}")
-                if name not in by_name:
-                    raise ValueError(f"Tool {name} not found.")
-                result: Any = by_name[name](**(function.get("arguments") or {}))
-            except Exception as e:  # noqa: BLE001 - TRL turns every tool exception into a result
-                r.tool_errors += 1
-                result = {"error": str(e)}
-            messages.append({"role": "tool", "name": name, "content": str(result)})
+        """Runs the tool calls of one turn (`run_tool_calls`) and counts them in `r`."""
+        messages, errors = run_tool_calls(tools, calls)
+        r.tool_calls += len(calls)
+        r.tool_errors += errors
         return messages

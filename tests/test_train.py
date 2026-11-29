@@ -283,7 +283,7 @@ def test_wandb_id_is_new_per_start(monkeypatch, tmp_path) -> None:
     ):
         monkeypatch.setenv(key, "")  # so that monkeypatch restores what setup_trackers sets
     config = TrainConfig(run_name="b2-0.6b-A0-s0", runs_root=tmp_path, report_to="wandb")
-    setup_trackers(config, run_id)
+    setup_trackers(config.run_dir, config.run_name, config.report_to, run_id)
     assert os.environ["WANDB_RUN_ID"] == run_id
     assert os.environ["WANDB_NAME"] == "b2-0.6b-A0-s0"
 

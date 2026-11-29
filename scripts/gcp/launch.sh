@@ -5,6 +5,8 @@
 # preemption; a restart, or a later launch with the same run name, resumes the run.
 #
 # Usage: scripts/gcp/launch.sh <run_name> [lsa-train options]
+#        LSA_MODULE=ltl_shielded_agents.offline LSA_SOURCE_RUN=<b4_run> \
+#            scripts/gcp/launch.sh <run_name> [lsa-offline options]   (B5 baselines)
 #        JOB=eval_job scripts/gcp/launch.sh <eval_run> <train_run> [lsa-eval options]
 # Settings (environment): GPU (default L4), RAM in GB (32), MAX_PRICE in USD/h (0.6),
 # JOB (job: training; eval_job: evaluation of a training run's final adapter),
@@ -36,6 +38,9 @@ DIR=$(mktemp -d)
 trap 'rm -rf "$DIR"' EXIT
 git archive HEAD | tar -x -C "$DIR"
 
+EXTRA_ENV=""
+[ -n "${LSA_MODULE:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_MODULE=$LSA_MODULE"
+[ -n "${LSA_SOURCE_RUN:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_SOURCE_RUN=$LSA_SOURCE_RUN"
 SECRETS="--secret LSA_GCS_KEY"
 [ -n "${WANDB_API_KEY:-}" ] && SECRETS="$SECRETS --secret WANDB_API_KEY"
 # shellcheck disable=SC2086
@@ -43,4 +48,4 @@ o41-rrun run -C "$DIR" --name "$RUN" --cloud gcp --gpu "${GPU:-L4}" --spot \
     --ram "${RAM:-32}" --max-price "${MAX_PRICE:-0.6}" --deadline "${DEADLINE:-12h}" \
     --timeout "${TIMEOUT:-0}" --keep 0s \
     --env "LSA_BUCKET=${LSA_BUCKET:-lsa-runs-16212e}" --env "LSA_GIT_COMMIT=$COMMIT" \
-    $SECRETS -- bash "scripts/gcp/$JOB.sh" "$RUN" "$@"
+    $EXTRA_ENV $SECRETS -- bash "scripts/gcp/$JOB.sh" "$RUN" "$@"

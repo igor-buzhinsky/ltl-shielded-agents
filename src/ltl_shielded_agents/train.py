@@ -650,23 +650,25 @@ def wandb_run_id(run_name: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]", "-", run_name) + "-" + secrets.token_hex(3)
 
 
-def setup_trackers(config: TrainConfig, wandb_id: str) -> None:
+def setup_trackers(run_dir: Path, run_name: str, report_to: str, wandb_id: str) -> None:
     """Points TensorBoard and W&B at the run, so a resumed run continues the same logs.
 
-    :param config: The configuration.
+    :param run_dir: The run folder.
+    :param run_name: The run name (W&B's display name).
+    :param report_to: Trackers, as `TrainConfig.report_to`.
     :param wandb_id: The W&B run id saved in the run folder at the fresh start.
     """
-    os.environ["TENSORBOARD_LOGGING_DIR"] = str(config.run_dir / "tb")
-    if "wandb" in config.report_to:
+    os.environ["TENSORBOARD_LOGGING_DIR"] = str(run_dir / "tb")
+    if "wandb" in report_to:
         if not os.environ.get("WANDB_API_KEY") and os.environ.get("WANDB_MODE") != "offline":
             raise ValueError("report_to has wandb, but WANDB_API_KEY is not set (or WANDB_MODE).")
         # Entity and project of docs/PLAN.md, 3.4.
         os.environ.setdefault("WANDB_ENTITY", "igorbuz-")
         os.environ.setdefault("WANDB_PROJECT", "LTL Shields")
         os.environ["WANDB_RUN_ID"] = wandb_id
-        os.environ["WANDB_NAME"] = config.run_name
+        os.environ["WANDB_NAME"] = run_name
         os.environ["WANDB_RESUME"] = "allow"
-        os.environ["WANDB_DIR"] = str(config.run_dir)
+        os.environ["WANDB_DIR"] = str(run_dir)
 
 
 def next_attempt(run_dir: Path) -> int:
@@ -733,7 +735,7 @@ def train(config: TrainConfig) -> dict[str, Any]:
         meta["resumed_from"] = checkpoint
         (run_dir / f"resume_{attempt}.json").write_text(json.dumps(meta, indent=2, default=str))
         print(f"Resuming from {checkpoint}", flush=True)
-    setup_trackers(config, wandb_id)
+    setup_trackers(run_dir, config.run_name, config.report_to, wandb_id)
 
     dataset = Dataset.from_list(dataset_rows(load_split("train"), config.rules_in_prompt))
     episode_log = EpisodeLog(settings, run_dir, config.max_tool_rounds, attempt)

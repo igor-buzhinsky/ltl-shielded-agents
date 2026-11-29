@@ -13,6 +13,7 @@ dependencies = ["torch (==2.13.0)", "transformers (>=5.16.1,<5.20)", "trl (==1.1
 [project.scripts]
 lsa-train = "ltl_shielded_agents.train:main"
 lsa-eval = "ltl_shielded_agents.evaluate:main"
+lsa-offline = "ltl_shielded_agents.offline:main"
 lsa-night = "ltl_shielded_agents.nightly:main"
 
 [tool.poetry]
