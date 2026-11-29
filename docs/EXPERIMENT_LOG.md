@@ -563,3 +563,42 @@ Template:
   in total, 29–37 skipped messages (also corrected in the 25.11. entry), RQ5 exceptions, claims
   softened (blocks without cost do teach some rules: A2 > A0; small drop in task success for A3;
   A3 vs A2 with the shield on), cost of the optional runs, rounding half up.
+
+## 2026-11-29 B5 design approved; code; seed 0 pilot launched
+
+* Design (proposed in chat, approved by Igor 29.11.2026, proposals 1–3): data from A2's
+  training episodes (one source run per seed); S1 = SFT on clean joint-success episodes
+  (ended by the agent's final answer), two variants S1-keep (blocked calls and block messages
+  kept in the context, no loss on turns with a blocked call) and S1-splice (blocked calls and
+  their messages removed); S2 = DPO on block pairs (prompt: spliced context before a turn with
+  a blocked call; rejected: that turn; chosen: the next turn of the spliced episode), from the
+  base model with the base model as reference; no SFT+DPO method; settings fixed in advance
+  (LoRA r 16 as B4, one pass over the data, lr 1e-4 SFT and 2e-5 DPO, cosine with 5% warmup,
+  16 examples or pairs per step, β 0.1), checked on validation with seed 0 before seeds 1–2.
+  Extra run (Igor): S1-splice from A3-s0's episodes, seed 0, as a check of the data source.
+* Code (commit `2ac5030`, reviewed by subagent: no correctness bugs; fixed: refuse source
+  episodes with a shield mode other than `block_warn`, job.sh passes `--source-run` from
+  `LSA_SOURCE_RUN`, drop episodes whose agent text mentions a block or a rule number, docstrings):
+  `offline_data.py` (parse `texts_train.txt`, replay every episode in E1 with the shield: the
+  logged prompt and every tool result must come out again, the spliced episode must have no
+  block and reach joint success), `offline.py` (`lsa-offline`, TRL SFTTrainer / DPOTrainer).
+  Laptop tests with Qwen3-0.6B: SFT and DPO steps, DPO margins rise, SIGTERM stop and resume,
+  `lsa-eval --adapter` on the result.
+* Data (Qwen3-1.7B tokenizer; no episode failed the replay checks). Kept episodes / of them with
+  blocks / distinct / SFT tokens; DPO pairs / distinct / partial:
+  A2-s0 3452 / 1481 / 1530 / 5.14 M; 1626 / 278 / 248.
+  A2-s1 3677 / 1077 / 1840 / 5.73 M; 1166 / 190 / 79.
+  A2-s2 2856 / 948 / 1600 / 4.45 M; 1077 / 235 / 819.
+  A3-s0 3500 / 778 / 1716 / 5.35 M; 844 / 169 / 302.
+  Left out for mentioning a block: 10, 0, 10, 7. Identical episodes within a GRPO group make
+  about half the SFT examples and about 85% of the DPO pairs repeats; they are kept, once per
+  logged episode, as GRPO saw them (the chat estimate of 1 160–1 620 pairs counted repeats).
+* Known data effects (review): in DPO a rejected turn that follows another blocked turn was
+  written after a block message that is not in the pair's prompt (26 such turns in A3-s0); a
+  spliced partial turn can keep a `send_message` that mentions the removed action (one seen).
+* Queued on GCP (commit `2ac5030`, `MAX_PRICE=0.65 TIMEOUT=4h DEADLINE=24h`, W&B on):
+  b5-1.7b-S1splice-s0 (j-cvtq8uszq9), b5-1.7b-S1keep-s0 (j-2kddnczcms), b5-1.7b-S2-s0
+  (j-jc6t7hun52), all from b4-1.7b-A2-s0. Validation evaluations follow when they finish.
+* First speed measurement (b5-1.7b-S1splice-s0, europe-west4): environment ready after 133 s;
+  about 14 s per step of 16 examples, about 1 700 tokens/s (1.12 M tokens in about 11 min);
+  216 steps, so about 50 min of training per SFT run.
