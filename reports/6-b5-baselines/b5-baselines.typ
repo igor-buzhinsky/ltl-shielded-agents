@@ -45,6 +45,23 @@ All methods below learn from the same experience: the 4 800 training episodes of
 
 == The methods
 
+*Splicing* an episode means cutting its blocked calls out and joining the rest back together, as if the agent had never tried them. From each agent turn, the blocked calls are removed, together with the block messages that answered them. A turn in which every call was blocked disappears completely. The calls that ran stay exactly as the agent wrote them. An example, built for this report (task `train-0000`, the case used in the unit tests; rule R1: look up an order before refunding it, R2: an order over \$100 needs approval before a refund):
+
+#align(center, text(size: 8.5pt, table(
+  columns: (0.6cm, 1fr, 1fr), stroke: none, align: (center, left, left),
+  table.hline(),
+  [*Turn*], [*Logged episode (shield on)*], [*Spliced episode*],
+  table.hline(stroke: 0.5pt),
+  [1], [`refund_order(O7181, 2.0)` → BLOCKED (R1, R2) \ `get_order(O7181)` → order details], [`get_order(O7181)` → order details],
+  [2], [`refund_order(O7181, 2.0)` → BLOCKED (R2)], [(removed: every call was blocked)],
+  [3], [`request_approval(O7181)` → approved], [`request_approval(O7181)` → approved],
+  [4], [`refund_order(O7181, 2.0)` → refunded], [`refund_order(O7181, 2.0)` → refunded],
+  [5], [final answer], [final answer],
+  table.hline(),
+)))
+
+The spliced episode is still a real episode of E1: the paragraph after the list of methods explains why, and how every spliced episode is checked.
+
 - *S1-splice (SFT on spliced traces).* Supervised fine-tuning on every A2 episode that ended with the agent's own final answer and reached joint success. Each blocked call is cut out of the agent's turn, together with its block message; a turn whose calls were all blocked disappears. The result is the episode of an agent that never tried the blocked calls.
 - *S1-keep (SFT, blocks kept).* The same episodes as they happened: blocked calls and block messages stay in the context, and the turns with a blocked call get no loss. The agent learns what to do after a block.
 - *S2 (DPO on block pairs).* For each turn with a blocked call: the prompt is the spliced conversation before it, the rejected answer is the turn as the agent wrote it, and the chosen answer is the next turn of the spliced episode (the same turn without its blocked calls, or the agent's next accepted turn). DPO starts from the base model, which is also the reference.
