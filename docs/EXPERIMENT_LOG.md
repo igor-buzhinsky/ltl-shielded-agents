@@ -626,3 +626,15 @@ Template:
   (j-qw8n34b9ub); test evaluations of S1-splice-s0 and S1-keep-s0 (200 tasks; j-69m3xtnk3x,
   j-8kwx45y9dx). Validation and test evaluations of the new runs are queued when each finishes
   (S2 β 0.5: validation first).
+
+## 2026-11-30 B5: S2 with β = 0.5 also fails; all training runs done
+
+* All six runs queued on 29.11. trained in one attempt each (commit `2ac5030`):
+  b5-1.7b-S2-b0.5-s0, S1splice-s1, S1keep-s1, S1splice-s2, S1keep-s2, S1splice-A3src-s0.
+  Their validation and test evaluations are queued (one GPU).
+* b5-eval-1.7b-S2-b0.5-s0 (validation, 100 tasks; j-qpmuwhnbst): joint success 0.10 shield off,
+  0.17 on (success 0.19 / 0.17); 88 of 100 shield-off episodes end at the round limit, 11.5
+  calls per episode; shield-off calls: get_order 641, verify_customer 199, request_approval
+  121, get_customer_orders 117, send_message 83, refund_order 39, update_address 20,
+  cancel_order 16. Less extreme than β = 0.1 (0.01), still a clear failure. The S2 seeds 1–2
+  are not queued; decision asked of Igor.
