@@ -638,3 +638,33 @@ Template:
   121, get_customer_orders 117, send_message 83, refund_order 39, update_address 20,
   cancel_order 16. Less extreme than β = 0.1 (0.01), still a clear failure. The S2 seeds 1–2
   are not queued; decision asked of Igor.
+
+## 2026-11-30 B5 complete: test results, result review, report
+
+* All evaluations done (commits `d8efbfb`, `823edb7`; same code as `2ac5030`; every evaluation
+  used the final checkpoint). Job time of all B5 jobs about 21.5 h on spot L4s, about $<cost>
+  (upper bound: three evaluations were restarted and their time includes the restart).
+  Numbers from `scripts/plots/b5_results.py` into `reports/6-b5-baselines/b5_data.json`.
+* Test, joint success with the shield off (s0 / s1 / s2, rounded half up): S1-splice 0.86 /
+  0.91 / 0.79, S1-keep 0.57 / 0.61 / 0.66 (shield on 0.91 / 0.92 / 0.87), S1-splice from A3-s0
+  data 0.83; B4 for comparison: A1 0.78 / 0.81 / 0.44, A2 0.44 / 0.58 / 0.53, A3 0.69 / 0.78 /
+  0.72. Paired McNemar (same seed): S1-splice vs A3 41:8, 34:8, 36:22 (p 0.087 in s2);
+  vs A1 34:18, 28:7, 82:11; S1-splice vs S1-keep 60:2, 61:0, 34:8.
+* Result review by subagent (all numbers recomputed from the episode files; configs, final
+  checkpoints, leakage checked: source episodes only from the train split, no choice used the
+  test split). Main finding, adopted: S1's data filter is joint success, which includes the end
+  rule `message_after` that the shield cannot enforce and A3's reward does not count. On the
+  step rules alone (success and no executed step violation), S1-splice vs A3 is 39:9, 33:8,
+  19:25 (s2 p = 0.45, A3 ahead); A3's seed 2 breaks the end rule in 29 of 200 test episodes.
+  The report states this confound and proposes an S1 run with a step-rules-only filter. Other
+  fixes: rounding half up as in B4, S1-keep "a bit less shield-dependent than A2" (on − off
+  0.21–0.35 vs A2 0.34–0.40), S2 β 0.5 acts rarely (38 refunds, 16 cancellations), S2 β 0.1 is
+  not compliant either (0.78: absence-rule violations on read and approval calls), A2's
+  end-rule violations in training counted in S1's cost.
+* Correction to the entries of 29./30.11.: the S2 call counts there included the calls of the
+  last turn at the round limit, which are not executed. Executed calls (episode files): β 0.1
+  get_order 678, request_approval 292, verify_customer 160, get_customer_orders 74,
+  send_message 13, update_address 1; β 0.5 get_order 596, verify_customer 179,
+  request_approval 116, get_customer_orders 114, send_message 71, refund_order 38,
+  update_address 19, cancel_order 16, and 7 calls of an unknown tool `check_order_status`.
+* Report `reports/6-b5-baselines/` (draft reviewed by a second subagent).

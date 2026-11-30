@@ -1,0 +1,207 @@
+#import "../template.typ": *
+#show: report.with(
+  title: [Non-RL baselines on E1],
+  subtitle: [Block B5: SFT on shield-corrected traces and DPO on block pairs, built from the B4 training episodes, compared with the GRPO arms],
+  date: "30.11.2026",
+)
+
+#let D = json("b5_data.json")
+#let f2(x) = {
+  // Half up: a value like 0.575 is stored as 0.57499..., which would round down.
+  let t = str(calc.round(x + 1e-9, digits: 2))
+  if not t.contains(".") { t + ".00" } else if t.split(".").at(1).len() == 1 { t + "0" } else { t }
+}
+#let M(name) = D.methods.at(name)
+#let per-seed(name, split, mode, k) = M(name).seeds.values().map(s => f2(s.at(split).at(mode).at(k))).join(" / ")
+#let mean(name, split, mode, k) = f2(M(name).mean.at(split).at(mode).at(k))
+#let tst(name) = {
+  let t = D.tests.at(name)
+  [#t.only_first : #t.only_second, #if t.p < 0.0001 [p < 0.0001] else [p = #t.p]]
+}
+#let methods = ("A1", "A2", "A3", "S1-keep", "S1-splice", "S1-splice (A3 data)")
+#let tsts(name) = {
+  let t = D.tests_step.at(name)
+  [#t.only_first : #t.only_second, #if t.p < 0.0001 [p < 0.0001] else [p = #t.p]]
+}
+
+#howtoread
+
+This report gives the results of block B5 of `docs/PLAN.md`: training methods that use the shield's corrections without an RL reward (RQ6). They learn from the training episodes that B4's GRPO arm A2 logged. Part I defines the methods and the data. Part II gives the results on the validation and test tasks. Part III says what they mean and what they do not show. Part IV lists what is open and the next steps. The B4 report (`reports/5-b4-results/`) defines E1, the arms and the measures; this report only recalls them.
+
+Blue boxes give the one idea to remember. Orange boxes give limitations and failure modes. Green boxes say what a finding means for our project. Grey boxes summarize a part.
+
+Sources. All numbers come from our runs on GCP spot L4 GPUs. Training runs `runs/b5-1.7b-<method>-s<seed>` (commits `2ac5030` and `d8efbfb`), evaluations from `d8efbfb` and `823edb7`; these three commits have the same code (the later two changed only `docs/`); evaluation folders `runs/b5-eval-1.7b-…` (validation) and `runs/b5-test-1.7b-…` (test), all in `gs://lsa-runs-16212e/runs/`; W&B project `LTL Shields`. The B4 numbers for A1, A2 and A3 are those of the B4 report. All numbers and the figure are computed by `scripts/plots/b5_results.py` into `b5_data.json` next to this report. The numbers were checked by a result-review subagent (`docs/EXPERIMENT_LOG.md`, 30.11.2026). No paper is used for a number.
+
+#outline(depth: 2, indent: 1.5em)
+
+// =====================================================================
+= Methods and data
+
+== Why non-RL baselines
+
+#motivation B4 showed that GRPO with the shield on and a cost per block (A3) learns the rules much better than GRPO with free blocks (A2). A simpler way to use the shield is to learn from the corrected episodes directly, without a reward. If that works as well, the RL part is not what makes the shield useful.
+
+All methods below learn from the same experience: the 4 800 training episodes of one A2 run (300 GRPO steps of 2 tasks × 8 episodes, shield on, blocks free). A2's own result is the baseline that uses this experience through GRPO.
+
+== The methods
+
+- *S1-splice (SFT on spliced traces).* Supervised fine-tuning on every A2 episode that ended with the agent's own final answer and reached joint success. Each blocked call is cut out of the agent's turn, together with its block message; a turn whose calls were all blocked disappears. The result is the episode of an agent that never tried the blocked calls.
+- *S1-keep (SFT, blocks kept).* The same episodes as they happened: blocked calls and block messages stay in the context, and the turns with a blocked call get no loss. The agent learns what to do after a block.
+- *S2 (DPO on block pairs).* For each turn with a blocked call: the prompt is the spliced conversation before it, the rejected answer is the turn as the agent wrote it, and the chosen answer is the next turn of the spliced episode (the same turn without its blocked calls, or the agent's next accepted turn). DPO starts from the base model, which is also the reference.
+
+Cutting a blocked call out is consistent because a blocked call never runs and never enters the shield's history, so every later call sees the same state. Every episode is replayed in E1 with the shield on: the logged prompt and every logged tool result must come out again, and the spliced episode must have no block and reach joint success. No episode failed these checks. Episodes whose agent text mentions a block or a rule number (7–10 per run) are left out of all methods, because they make no sense after splicing.
+
+#align(center, table(
+  columns: 5, stroke: none, align: (left, right, right, right, right),
+  table.hline(),
+  [*Source run*], [*Episodes kept*], [*of them distinct*], [*SFT tokens*], [*Used by*],
+  table.hline(stroke: 0.5pt),
+  ..("S1splice-s0", "S1splice-s1", "S1splice-s2", "S1splice-A3src-s0").map(stem => {
+    let d = M(if stem.contains("A3src") { "S1-splice (A3 data)" } else { "S1-splice" }).seeds.at(stem).data
+    (
+      [#d.source_run.split("/").at(1)],
+      [#d.examples],
+      [#d.unique_examples],
+      [#calc.round(d.tokens / 1e6, digits: 2) M],
+      [#if stem.contains("A3src") [S1-splice (A3 data)] else [S1 seed #stem.slice(-1)]],
+    )
+  }).flatten(),
+  table.hline(),
+))
+
+S2 used the block pairs of A2 seed 0: #D.s2_val.at("S2, beta 0.1").data.examples pairs, #D.s2_val.at("S2, beta 0.1").data.unique_examples of them distinct. The 8 episodes of a task in one GRPO group are often identical, so about half of the SFT episodes and about 85% of the pairs repeat. They are kept once per logged episode, as GRPO saw them.
+
+== Training and evaluation
+
+Qwen3-1.7B with LoRA ($r = 16$, as in B4); one pass over the data, 16 examples (SFT) or pairs (DPO) per step, cosine learning rate with 5% warmup, peak $10^(-4)$ for SFT and $2 dot 10^(-5)$ for DPO, DPO's $beta = 0.1$. These settings were fixed in advance (approved by Igor, 29.11.2026), with one rule: seed 0 is checked on validation first, and a method that clearly fails there gets one other setting. Seed $k$ of S1 learns from A2 seed $k$'s episodes and uses training seed $k$. One SFT run took 47–60 minutes of job time on an L4 (including about 2 minutes of setup), one DPO run 55–60 minutes (rrun job times, `docs/EXPERIMENT_LOG.md`).
+
+Evaluation as in B4: the final adapter on the 100 validation and the 200 test tasks, once per task with the shield off and on (`block_warn`), temperature 0.7. *Joint success* means the task is solved and no rule is broken. For one seed, two methods are compared on the same tasks with an exact McNemar test; with 3 seeds, no test across seeds can be significant, so "in every seed" describes the data.
+
+The extra run *S1-splice (A3 data)* uses A3 seed 0's episodes instead of A2's, to see how much the data source matters (Igor, 29.11.2026). A3's episodes come from an agent trained with the block cost, so they already carry what λ taught.
+
+#summary[Three ways to use A2's shield-corrected experience without a reward: SFT on spliced episodes, SFT with the blocks kept in the context, and DPO on block pairs. Same model, LoRA and evaluation as B4.]
+
+// =====================================================================
+= Results
+
+== DPO on block pairs fails (validation, seed 0)
+
+S2 reached joint success #f2(D.s2_val.at("S2, beta 0.1").val.off.joint_success) with the shield off and #f2(D.s2_val.at("S2, beta 0.1").val.block_warn.joint_success) with it on (task success with the shield off #f2(D.s2_val.at("S2, beta 0.1").val.off.success)). It does not stop early: in all 100 shield-off episodes it keeps calling read and approval tools until the 12-round limit (executed calls: `get_order` 678, `request_approval` 292, `verify_customer` 160, `get_customer_orders` 74, `send_message` 13, `update_address` 1) and makes no refund or cancellation. It is not even compliant: compliance is #f2(D.s2_val.at("S2, beta 0.1").val.off.compliant), because some of these read and approval calls break the absence rules (41 violations). In training, the log-probability of the rejected turns fell from −7.2 to −83.1 while that of the chosen turns stayed at −10.4 (means of the first and last 10 logged steps).
+
+The one other setting allowed by the rule, $beta = 0.5$, gave #f2(D.s2_val.at("S2, beta 0.5").val.off.joint_success) with the shield off and #f2(D.s2_val.at("S2, beta 0.5").val.block_warn.joint_success) with it on (task success with the shield off #f2(D.s2_val.at("S2, beta 0.5").val.off.success)). It acts, but rarely (38 refunds and 16 cancellations in 100 episodes), and 88 of 100 episodes still end at the round limit. Igor stopped S2 after this (30.11.2026); it has no seeds 1–2 and no test numbers.
+
+#keyidea[The block pairs show only what not to do. Most rejected turns contain an action (a refund, a cancellation) that was blocked because a precondition was missing; the chosen turns are mostly the precondition calls. No pair shows an action that was allowed, so DPO lowers the actions everywhere and the agent (almost) never acts. *This is my reading* of the call counts and the training log; I did not test it with a separate run.]
+
+== SFT on the test tasks
+
+#fig(
+  image("b5_joint_test.svg", width: 92%),
+  [Joint success on the 200 test tasks, one dot per seed, bars at the mean. Blue: shield off at test time; orange: shield on (`block_warn`). A1, A2 and A3 are the B4 GRPO arms.],
+)
+
+#align(center, text(size: 9pt, table(
+  columns: (2.9cm, 1fr, 0.9cm, 1fr, 1fr), stroke: none, align: (left, center, right, center, center),
+  table.hline(),
+  [*Method*], [*Joint success, shield off* (s0 / s1 / s2)], [*Mean*], [*Joint success, shield on*], [*Success, shield off*],
+  table.hline(stroke: 0.5pt),
+  ..methods.map(m => (
+    [#m],
+    [#per-seed(m, "test", "off", "joint_success")],
+    [#mean(m, "test", "off", "joint_success")],
+    [#per-seed(m, "test", "block_warn", "joint_success")],
+    [#per-seed(m, "test", "off", "success")],
+  )).flatten(),
+  table.hline(),
+)))
+
+Validation gives the same order (shield off, mean of the seeds): A2 #mean("A2", "val", "off", "joint_success"), S1-keep #mean("S1-keep", "val", "off", "joint_success"), A3 #mean("A3", "val", "off", "joint_success"), S1-splice #mean("S1-splice", "val", "off", "joint_success").
+
+== Paired comparisons (test, shield off, same seed)
+
+#align(center, text(size: 9pt, table(
+  columns: 4, stroke: none, align: (left, center, center, center),
+  table.hline(),
+  [*First vs second*], [*Seed 0*], [*Seed 1*], [*Seed 2*],
+  table.hline(stroke: 0.5pt),
+  ..(("S1-splice", "A3"), ("S1-splice", "A2"), ("S1-splice", "S1-keep"), ("S1-keep", "A2"), ("S1-keep", "A3")).map(((a, b)) => (
+    [#a vs #b],
+    ..range(3).map(i => tst(a + " vs " + b + ", seed " + str(i))),
+  )).flatten(),
+  table.hline(),
+)))
+
+Each cell: tasks where only the first method reaches joint success : tasks where only the second does, and the exact McNemar p-value. S1-splice from A3's data against S1-splice from A2's data (seed 0): #tst("S1-splice (A3 data) vs S1-splice, seed 0")\; against A3 seed 0: #tst("S1-splice (A3 data) vs A3, seed 0").
+
+== The end rule and the data filter
+
+S1 keeps an episode only if it reached *joint* success, and joint success includes the end rule `message_after` (send a message after a refund or cancellation). The shield cannot enforce this rule, and the rewards of A2 and A3 do not count it. So S1's data filter uses compliance information that A3 never had; A1 (reward with a compliance term) had it. To separate the two, the table below counts only the step rules, which the shield enforces: success and no executed step-rule violation.
+
+#align(center, text(size: 9pt, table(
+  columns: (2.9cm, 1fr, 0.9cm, 1fr), stroke: none, align: (left, center, right, center),
+  table.hline(),
+  [*Method*], [*Success and no step violation, shield off* (s0 / s1 / s2)], [*Mean*], [*Episodes breaking the end rule, shield off*],
+  table.hline(stroke: 0.5pt),
+  ..methods.map(m => (
+    [#m],
+    [#per-seed(m, "test", "off", "step_joint")],
+    [#mean(m, "test", "off", "step_joint")],
+    [#M(m).seeds.values().map(s => str(s.test.off.end_violation_episodes)).join(" / ")],
+  )).flatten(),
+  table.hline(),
+)))
+
+On the step rules only, S1-splice against A3: seed 0 #tsts("S1-splice vs A3, seed 0"), seed 1 #tsts("S1-splice vs A3, seed 1"), seed 2 #tsts("S1-splice vs A3, seed 2"). So S1-splice's lead over A3 in seed 2 comes entirely from the end rule, which A3's seed 2 breaks in 29 of 200 episodes. Against A1, which also learns from a compliance signal, S1-splice is ahead in every seed (joint success: #tst("S1-splice vs A1, seed 0"), #tst("S1-splice vs A1, seed 1"), #tst("S1-splice vs A1, seed 2")).
+
+== Other measures
+
+- *Task success* with the shield off: S1-splice #per-seed("S1-splice", "test", "off", "success"), close to A3 (#per-seed("A3", "test", "off", "success")\; S1-splice is lower in seed 2) and below A2 (#per-seed("A2", "test", "off", "success")).
+- *With the shield on*, S1-splice is also above A3 in every seed (joint success #per-seed("S1-splice", "test", "block_warn", "joint_success") against #per-seed("A3", "test", "block_warn", "joint_success")).
+- *Blocks per episode with the shield on:* S1-splice #per-seed("S1-splice", "test", "block_warn", "blocks"), S1-keep #per-seed("S1-keep", "test", "block_warn", "blocks"), A3 #per-seed("A3", "test", "block_warn", "blocks"), A2 #per-seed("A2", "test", "block_warn", "blocks").
+- *Doing nothing (RQ5):* early stops with the shield off are 2.5–7% for all S1 runs (A3: 3–6.5%); no S1 run has an episode without a tool call. S2's failure is not counted by these measures: it does act, but only with read and precondition calls, until the round limit.
+- *Violations executed in training:* SFT and DPO run no tool at all, so they execute none. Their data come from A2's runs, which executed no step-rule violation (the shield blocked every one) but broke the end rule in 237–531 training episodes per seed (B4 report).
+
+#block(breakable: false)[#summary[DPO on block pairs makes the agent (almost) stop acting. SFT on the spliced episodes gives the highest joint success without the shield of all methods so far (test mean #mean("S1-splice", "test", "off", "joint_success"), against #mean("A3", "test", "off", "joint_success") for A3 and #mean("A1", "test", "off", "joint_success") for A1). On the step rules alone it is ahead of A3 in two seeds and behind (not significantly) in the third: part of its lead comes from the end rule, which its data filter checks and A3's reward does not. SFT with the blocks kept depends strongly on the shield, a bit less than A2.]]
+
+// =====================================================================
+= What the results mean
+
+== RQ6: the shield's corrections without an RL reward
+
+#keyidea[*This is my reading* of 3 seeds: the results are consistent with the idea that what the agent sees as its own behavior decides what it learns. Spliced episodes show only rule-following behavior, and SFT on them gives an agent that follows the rules: without the shield, S1-splice keeps #mean("S1-splice", "test", "off", "joint_success") of its #mean("S1-splice", "test", "block_warn", "joint_success") with the shield. Episodes with the blocks kept show "try, get blocked, then fix it", and SFT on them gives an agent that relies on the shield (#mean("S1-keep", "test", "off", "joint_success") without, #mean("S1-keep", "test", "block_warn", "joint_success") with; the gap is 0.21–0.35 per seed, against 0.34–0.40 for A2 and 0.09–0.20 for A3). The same split separates A2 from A3 in B4: there the block cost removes blocked attempts from the learned behavior; here splicing removes them from the data. S1-keep also differs from S1-splice in its context and loss mask, so this is not a clean test of the idea.]
+
+- *S1-splice against A3:* higher joint success with the shield off in every seed (significantly in seeds 0 and 1; p = #D.tests.at("S1-splice vs A3, seed 2").p in seed 2). This is a description of 3 seeds, not a test across seeds. It is not a fair contest on the rules A3 could learn: S1's filter also checks the end rule, and on the step rules alone A3 is ahead in seed 2 (not significantly). *My reading:* on the step rules, S1-splice is ahead of A3 in two of three seeds and not significantly behind in the third; on the end rule it is better, because its data were selected with it.
+- *S1-splice against A1* (GRPO with a compliance term, shield off, which has the end-rule signal too): ahead in every seed, significantly in each.
+- *The comparison is not "SFT instead of RL".* S1 needs a finished A2 GRPO run as its data source (about 2.4–4.2 h of job time per B4 run) plus about one hour of SFT. Its fair reading: given the experience of shield-in-the-loop GRPO with free blocks, filtering and splicing that experience and imitating it does much better than A2's own policy, and on the step rules is ahead of A3's GRPO with block cost in two of three seeds and not significantly behind in the third.
+- *Data source (one seed):* S1-splice from A3's episodes reaches #f2(M("S1-splice (A3 data)").seeds.at("S1splice-A3src-s0").test.off.joint_success), not significantly different from S1-splice from A2's episodes in seed 0 (#f2(M("S1-splice").seeds.at("S1splice-s0").test.off.joint_success)\; #tst("S1-splice (A3 data) vs S1-splice, seed 0")). One seed cannot show that the source does not matter.
+- *Repeats in the data:* about half the SFT episodes repeat another one of the same GRPO group, so one pass weights some episodes up to 8 times. This follows the design (each logged episode once, as GRPO saw it).
+
+== What these results do not show
+
+- *Three seeds, one model, one synthetic environment,* as in B4. In E1 a correct episode is easy to recognize and the A2 agent solves 93–99% of the test tasks with the shield, so there are many clean episodes to imitate. Where joint successes are rare (τ²-bench), SFT has little data, and GRPO's use of failed episodes may matter more.
+- *S1 imitates a strong policy.* A2's episodes come from a policy that GRPO trained for 300 steps; whether SFT on spliced episodes of the untrained model (A2's first steps only) works as well is not tested.
+- *S2 was tried in one form.* DPO from the base model on block pairs only. It says nothing about DPO after SFT, or DPO with pairs that also contain accepted actions.
+- *Data effects found in the review of the code:* in a DPO pair whose rejected turn follows another blocked turn, the rejected turn was written after a block message that is not in the pair's prompt (26 turns in A3-s0); a spliced turn can keep a `send_message` that mentions the removed action (one case seen). Both concern small shares of the data.
+- *The end rule `message_after`* cannot be enforced by the shield. S1's filter keeps only the episodes that kept it, which A3's reward did not ask for (Part II.4); a fair comparison on the end rule needs a GRPO arm whose reward counts it (A1, A6) or an S1 filter that ignores it (Part IV).
+
+#summary[RQ6: given the experience of a shielded GRPO run, splicing out the blocks and imitating the successful episodes gives an agent that, on the step rules, is ahead of GRPO with a cost per block in two of three seeds and not significantly behind in the third, and better on the end rule, because the episodes are selected with it. Keeping the blocks in the imitated episodes teaches dependence on the shield. DPO on block pairs alone teaches the agent not to act.]
+
+// =====================================================================
+= Open questions and next steps
+
+== Possible follow-ups (not run)
+
+Decided by Igor on 30.11.2026: no more S2 runs now; these stay as options.
+
++ *SFT then DPO:* DPO on the block pairs starting from the S1-splice adapter, 3 seeds. It tests whether the pairs add anything once the agent already acts. About 3 GPU-hours with evaluations, about \$<cost>.
++ *S2 seeds 1–2 with β = 0.5,* for a full table of the failure. About 2.5 GPU-hours, about \$<cost>; likely the same failure.
++ *S1-splice with a step-rules-only filter* (keep episodes by success and no step violation, ignoring the end rule), so that its filter uses the same information as A3's reward. About 3.5 GPU-hours for 3 seeds with evaluations, about \$<cost>.
++ *S1-splice from early episodes only* (for example A2's steps 0–49), to separate the effect of splicing from the strength of the policy that produced the data. About 2 GPU-hours, about \$<cost>.
+
+== Cost
+
+All B5 jobs (9 training runs, 16 evaluations): about 21.5 hours of job time on spot L4s at \$<rrun price> per hour, about \$<cost> (an upper bound: three evaluations were restarted, and their time includes the restart).
+
+== Next steps
+
++ Paper: RQ6 subsection with this table and figure.
++ B6 (τ²-bench, stretch goal) when its GPU is decided. If B6 goes ahead, S1-splice is a cheap candidate arm next to A3, because it needs only one shielded GRPO run.

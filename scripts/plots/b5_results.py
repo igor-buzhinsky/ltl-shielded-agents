@@ -1,0 +1,170 @@
+r"""Results of block B5 (non-RL baselines on E1, Qwen3-1.7B) for the B5 report.
+
+Reads the evaluation folders `runs/b5-eval-1.7b-<run>/` (validation) and
+`runs/b5-test-1.7b-<run>/` (test), the B5 training folders `runs/b5-1.7b-<run>/` (their
+`config.json` holds the data summary), and for comparison the B4 evaluations of A2 and A3
+(`runs/b4-eval-…`, `runs/b4-test-…`). Writes into the report folder:
+
+* `b5_data.json`: per method and seed, the evaluation rates on validation and test, the data
+  sizes, and paired exact McNemar tests on joint success with the shield off (test split);
+* `b5_joint_test.svg`: joint success on test with the shield off and on, one dot per seed.
+
+The rates and the McNemar test are those of `b4_results.py`, so B4 and B5 numbers are computed
+the same way.
+
+Usage::
+
+    poetry run python scripts/plots/b5_results.py runs reports/6-b5-baselines
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import matplotlib.pyplot as plt  # noqa: E402
+from b4_results import COLORS, MODES, eval_rates, mcnemar  # noqa: E402  (sets the backend)
+
+# Method -> (evaluation stem per seed, prefix of the evaluation folders).
+METHODS = {
+    "A1": ([f"A1-s{s}" for s in range(3)], "b4"),
+    "A2": ([f"A2-s{s}" for s in range(3)], "b4"),
+    "A3": ([f"A3-l1.0-s{s}" for s in range(3)], "b4"),
+    "S1-keep": ([f"S1keep-s{s}" for s in range(3)], "b5"),
+    "S1-splice": ([f"S1splice-s{s}" for s in range(3)], "b5"),
+    "S1-splice (A3 data)": (["S1splice-A3src-s0"], "b5"),
+}
+S2_VAL = {"S2, beta 0.1": "S2-s0", "S2, beta 0.5": "S2-b0.5-s0"}  # validation only
+KEEP = ("success", "compliant", "joint_success", "early_stop", "no_tool_call", "blocks", "calls")
+MEAN_KEYS = KEEP + ("step_joint",)
+# Paired tests on test, shield off, joint success: (first, second) as (method, seed index).
+PAIRS = [
+    ("S1-splice", "A3"),
+    ("S1-splice", "A2"),
+    ("S1-keep", "A2"),
+    ("S1-splice", "S1-keep"),
+    ("S1-keep", "A3"),
+    ("S1-splice", "A1"),
+]
+
+
+def step_joint_by_task(folder: Path, mode: str) -> dict[str, bool]:
+    """Per task: success and no executed step-rule violation (the end rule is not counted).
+
+    The shield enforces only the step rules; the end rule `message_after` is scored but never
+    blocked, and S1's data filter (joint success) checks it while the A2/A3 rewards do not.
+
+    :param folder: The evaluation folder.
+    :param mode: Shield mode.
+    :returns: Task id -> outcome.
+    """
+    rows = [json.loads(line) for line in open(folder / f"episodes_{mode}.jsonl")]
+    return {r["task_id"]: bool(r["success"]) and r["step_violations"] == 0 for r in rows}
+
+
+def rates(folder: Path) -> dict:
+    """Rates of one evaluation folder, without the per-task outcomes.
+
+    :param folder: The evaluation folder.
+    :returns: `{mode: {metric: value}}` (with `step_joint`, joint success on the step rules
+        only, and `end_violation_episodes`), and the shield-off per-task outcomes.
+    """
+    r = eval_rates(folder)
+    out: dict = {}
+    for m in MODES:
+        step = step_joint_by_task(folder, m)
+        out[m] = {k: r[m][k] for k in KEEP} | {
+            "n": r[m]["n"],
+            "step_joint": sum(step.values()) / len(step),
+            "end_violation_episodes": r[m]["end_violation_episodes"],
+        }
+    out["joint_by_task_off"] = r["off"]["joint_by_task"]
+    out["step_by_task_off"] = step_joint_by_task(folder, "off")
+    return out
+
+
+def data_summary(root: Path, stem: str) -> dict:
+    """Data sizes of a B5 training run (from its `config.json`)."""
+    meta = json.loads((root / f"b5-1.7b-{stem}" / "config.json").read_text())
+    d = meta["data"]
+    keys = ("source_run", "examples", "unique_examples", "tasks", "tokens", "trained_tokens")
+    out = {k: d[k] for k in keys if k in d}
+    out["git"] = meta["git"]["commit"][:7]
+    return out
+
+
+def main() -> None:
+    """Writes the data file and the plot."""
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("runs", type=Path)
+    p.add_argument("out", type=Path)
+    a = p.parse_args()
+    data: dict = {"methods": {}, "s2_val": {}, "tests": {}, "tests_step": {}}
+    per_task: dict = {}
+    per_task_step: dict = {}
+    for method, (stems, prefix) in METHODS.items():
+        seeds = {}
+        for stem in stems:
+            entry: dict = {}
+            for split, tag in (("val", "eval"), ("test", "test")):
+                folder = a.runs / f"{prefix}-{tag}-1.7b-{stem}"
+                r = rates(folder)
+                joint, step = r.pop("joint_by_task_off"), r.pop("step_by_task_off")
+                if split == "test":
+                    per_task[(method, stem)] = joint
+                    per_task_step[(method, stem)] = step
+                entry[split] = r
+            if prefix == "b5":
+                entry["data"] = data_summary(a.runs, stem)
+            seeds[stem] = entry
+        mean = {
+            split: {
+                m: {k: statistics.mean(s[split][m][k] for s in seeds.values()) for k in MEAN_KEYS}
+                for m in MODES
+            }
+            for split in ("val", "test")
+        }
+        data["methods"][method] = {"seeds": seeds, "mean": mean}
+    for name, stem in S2_VAL.items():
+        r = rates(a.runs / f"b5-eval-1.7b-{stem}")
+        r.pop("joint_by_task_off")
+        r.pop("step_by_task_off")
+        data["s2_val"][name] = {"val": r, "data": data_summary(a.runs, stem)}
+    for first, second in PAIRS:
+        for i in range(3):
+            s1, s2 = METHODS[first][0][i], METHODS[second][0][i]
+            t = mcnemar(per_task[(first, s1)], per_task[(second, s2)])
+            data["tests"][f"{first} vs {second}, seed {i}"] = t
+            t = mcnemar(per_task_step[(first, s1)], per_task_step[(second, s2)])
+            data["tests_step"][f"{first} vs {second}, seed {i}"] = t
+    a3src = METHODS["S1-splice (A3 data)"][0][0]
+    for other, stem in (("S1-splice", "S1splice-s0"), ("A3", "A3-l1.0-s0")):
+        t = mcnemar(per_task[("S1-splice (A3 data)", a3src)], per_task[(other, stem)])
+        data["tests"][f"S1-splice (A3 data) vs {other}, seed 0"] = t
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "b5_data.json").write_text(json.dumps(data, indent=2))
+
+    fig, ax = plt.subplots(figsize=(7, 3.2))
+    names = list(METHODS)
+    for x, method in enumerate(names):
+        seeds = data["methods"][method]["seeds"].values()
+        for dx, mode in ((-0.15, "off"), (0.15, "block_warn")):
+            vals = [s["test"][mode]["joint_success"] for s in seeds]
+            ax.bar(x + dx, statistics.mean(vals), width=0.28, color=COLORS[mode], alpha=0.35)
+            ax.scatter([x + dx] * len(vals), vals, color=COLORS[mode], s=14, zorder=3)
+    ax.set_xticks(range(len(names)), names, fontsize=8)
+    ax.set_ylabel("joint success (test)")
+    ax.set_ylim(0, 1)
+    ax.grid(axis="y", alpha=0.3)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=COLORS[m], alpha=0.6) for m in MODES]
+    ax.legend(handles, ["shield off", "shield on"], fontsize=8, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(a.out / "b5_joint_test.svg")
+
+
+if __name__ == "__main__":
+    main()
