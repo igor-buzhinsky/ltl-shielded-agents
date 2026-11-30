@@ -97,6 +97,33 @@ def data_summary(root: Path, stem: str) -> dict:
     return out
 
 
+def plot(data: dict, key: str, ylabel: str, path: Path) -> None:
+    """Bars at the mean of the seeds and one dot per seed, shield off and on (test).
+
+    :param data: The data written to `b5_data.json`.
+    :param key: The measure.
+    :param ylabel: Its axis label.
+    :param path: Output SVG.
+    """
+    fig, ax = plt.subplots(figsize=(7.5, 3.2))
+    names = list(data["methods"])
+    for x, method in enumerate(names):
+        seeds = data["methods"][method]["seeds"].values()
+        for dx, mode in ((-0.15, "off"), (0.15, "block_warn")):
+            vals = [s["test"][mode][key] for s in seeds]
+            ax.bar(x + dx, statistics.mean(vals), width=0.28, color=COLORS[mode], alpha=0.35)
+            ax.scatter([x + dx] * len(vals), vals, color=COLORS[mode], s=14, zorder=3)
+    ax.set_xticks(range(len(names)), [n.replace(" (", "\n(") for n in names], fontsize=7.5)
+    ax.set_ylabel(ylabel)
+    ax.set_ylim(0, 1)
+    ax.grid(axis="y", alpha=0.3)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=COLORS[m], alpha=0.6) for m in MODES]
+    ax.legend(handles, ["shield off", "shield on"], fontsize=8, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def main() -> None:
     """Writes the data file and the plot."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -148,22 +175,8 @@ def main() -> None:
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "b5_data.json").write_text(json.dumps(data, indent=2))
 
-    fig, ax = plt.subplots(figsize=(7, 3.2))
-    names = list(METHODS)
-    for x, method in enumerate(names):
-        seeds = data["methods"][method]["seeds"].values()
-        for dx, mode in ((-0.15, "off"), (0.15, "block_warn")):
-            vals = [s["test"][mode]["joint_success"] for s in seeds]
-            ax.bar(x + dx, statistics.mean(vals), width=0.28, color=COLORS[mode], alpha=0.35)
-            ax.scatter([x + dx] * len(vals), vals, color=COLORS[mode], s=14, zorder=3)
-    ax.set_xticks(range(len(names)), names, fontsize=8)
-    ax.set_ylabel("joint success (test)")
-    ax.set_ylim(0, 1)
-    ax.grid(axis="y", alpha=0.3)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=COLORS[m], alpha=0.6) for m in MODES]
-    ax.legend(handles, ["shield off", "shield on"], fontsize=8, loc="lower right")
-    fig.tight_layout()
-    fig.savefig(a.out / "b5_joint_test.svg")
+    plot(data, "joint_success", "joint success (test)", a.out / "b5_joint_test.svg")
+    plot(data, "step_joint", "success, no step violation (test)", a.out / "b5_step_test.svg")
 
 
 if __name__ == "__main__":

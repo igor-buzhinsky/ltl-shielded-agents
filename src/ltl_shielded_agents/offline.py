@@ -29,12 +29,12 @@ import torch
 import transformers
 import trl
 from datasets import Dataset
-from peft import LoraConfig
+from peft import LoraConfig, PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from trl import DPOConfig, DPOTrainer, SFTConfig, SFTTrainer
 
 from ltl_shielded_agents.evaluate import git_state
-from ltl_shielded_agents.offline_data import build_dataset
+from ltl_shielded_agents.offline_data import KEEP_RULES, build_dataset
 from ltl_shielded_agents.rollout import ChatFormat
 from ltl_shielded_agents.train import CheckpointTimer, setup_trackers, wandb_run_id
 from ltl_shielded_agents.window import DONE_FILE, last_complete_checkpoint, set_aside_incomplete
@@ -63,6 +63,13 @@ class OfflineConfig:
     :ivar beta: DPO's beta.
     :ivar lora_r: LoRA rank.
     :ivar lora_alpha: LoRA alpha.
+    :ivar keep: Which source episodes to use: `joint` (joint success) or `step` (task success
+        and no executed step violation; the end rule is ignored), see `offline_data`.
+    :ivar source_steps: Use only the source run's training steps `A-B` (both included; empty:
+        all).
+    :ivar init_adapter: DPO only: start from this LoRA adapter (a checkpoint folder, or a run
+        folder whose newest complete checkpoint is used) instead of a new one. The reference
+        model is then the model with this adapter (TRL keeps a frozen copy of it).
     :ivar max_examples: Use only the first examples (0: all); for tests.
     :ivar checkpoint_minutes: Save a checkpoint when this much time passed since the last one.
     :ivar report_to: Trackers: `tensorboard`, `wandb`, or both, comma-separated.
@@ -85,6 +92,9 @@ class OfflineConfig:
     beta: float = 0.1
     lora_r: int = 16
     lora_alpha: int = 32
+    keep: str = "joint"
+    source_steps: str = ""
+    init_adapter: str = ""
     max_examples: int = 0
     checkpoint_minutes: float = 10.0
     report_to: str = "tensorboard"
@@ -94,6 +104,14 @@ class OfflineConfig:
     def run_dir(self) -> Path:
         """The run folder."""
         return self.runs_root / self.run_name
+
+    @property
+    def steps(self) -> tuple[int, int] | None:
+        """The source step range as numbers (`None`: all steps)."""
+        if not self.source_steps:
+            return None
+        first, last = self.source_steps.split("-")
+        return int(first), int(last)
 
     @property
     def lr(self) -> float:
@@ -153,7 +171,11 @@ def check_resume(config: OfflineConfig, saved: dict[str, Any], summary: dict[str
     :raises ValueError: If a training setting or the data differ.
     """
     new = json.loads(json.dumps(dataclasses.asdict(config), default=str))
-    changed = [k for k in new if k not in RESUMABLE_FIELDS and new[k] != saved["config"].get(k)]
+    # A field added after the run started counts as its default value then.
+    default = json.loads(json.dumps(dataclasses.asdict(OfflineConfig()), default=str))
+    changed = [
+        k for k in new if k not in RESUMABLE_FIELDS and new[k] != saved["config"].get(k, default[k])
+    ]
     if changed:
         raise ValueError(f"Cannot resume {config.run_name}: changed settings {changed}.")
     if saved["data"]["sha256"] != summary["sha256"]:
@@ -189,6 +211,36 @@ def trainer_args(config: OfflineConfig) -> dict[str, Any]:
     )
 
 
+def lora_used(config: OfflineConfig) -> dict[str, Any]:
+    """LoRA rank and alpha of the trained adapter (those of `init_adapter` if it is set).
+
+    :param config: Our configuration.
+    :returns: `{"r": ..., "lora_alpha": ...}`.
+    """
+    if not config.init_adapter:
+        return {"r": config.lora_r, "lora_alpha": config.lora_alpha}
+    saved = json.loads((Path(init_adapter_path(config)) / "adapter_config.json").read_text())
+    return {"r": saved["r"], "lora_alpha": saved["lora_alpha"]}
+
+
+def init_adapter_path(config: OfflineConfig) -> str:
+    """The adapter folder that `init_adapter` names.
+
+    :param config: Our configuration.
+    :returns: The folder with `adapter_config.json`.
+    :raises ValueError: If there is no adapter there, or the named run has not finished.
+    """
+    path = Path(config.init_adapter)
+    if not (path / "adapter_config.json").exists():
+        if not (path / DONE_FILE).exists():
+            raise ValueError(f"{path} has not finished training.")
+        found = last_complete_checkpoint(path)
+        if found is None:
+            raise ValueError(f"No adapter in {path}.")
+        path = found
+    return str(path)
+
+
 def make_trainer(
     config: OfflineConfig, examples: list[dict[str, Any]], tokenizer: Any, timer: CheckpointTimer
 ) -> Any:
@@ -200,13 +252,18 @@ def make_trainer(
     :param timer: Checkpoint and stop callback.
     :returns: The trainer.
     """
-    model = AutoModelForCausalLM.from_pretrained(config.model, dtype=torch.bfloat16)
-    lora = LoraConfig(
+    model: Any = AutoModelForCausalLM.from_pretrained(config.model, dtype=torch.bfloat16)
+    lora: LoraConfig | None = LoraConfig(
         r=config.lora_r,
         lora_alpha=config.lora_alpha,
         target_modules="all-linear",
         task_type="CAUSAL_LM",
     )
+    if config.init_adapter:
+        # TRL copies a pretrained adapter into a frozen "ref" adapter, so the reference model
+        # is the starting model (for example the S1-splice model), not the base model.
+        model = PeftModel.from_pretrained(model, init_adapter_path(config), is_trainable=True)
+        lora = None
     if config.method == "sft":
         keys: tuple[str, ...] = ("input_ids", "assistant_masks")
         args: Any = SFTConfig(packing=False, **trainer_args(config))
@@ -236,6 +293,8 @@ def run_metadata(config: OfflineConfig, summary: dict[str, Any]) -> dict[str, An
     return {
         "config": json.loads(json.dumps(dataclasses.asdict(config), default=str)),
         "learning_rate_used": config.lr,
+        "init_adapter_used": init_adapter_path(config) if config.init_adapter else "",
+        "lora_used": lora_used(config),
         "source": source_settings(config.source_run),
         "data": summary,
         "git": git_state(),
@@ -266,7 +325,13 @@ def train_offline(config: OfflineConfig) -> dict[str, Any]:
     tokenizer = AutoTokenizer.from_pretrained(config.model)
     fmt = ChatFormat(tokenizer, src["enable_thinking"])
     examples, summary = build_dataset(
-        config.source_run, fmt, src["rules_in_prompt"], config.method, config.splice
+        config.source_run,
+        fmt,
+        src["rules_in_prompt"],
+        config.method,
+        config.splice,
+        config.keep,
+        config.steps,
     )
     if config.max_examples:
         examples = examples[: config.max_examples]
@@ -295,6 +360,12 @@ def train_offline(config: OfflineConfig) -> dict[str, Any]:
     setup_trackers(run_dir, config.run_name, config.report_to, wandb_id)
     timer = CheckpointTimer(config.checkpoint_minutes)
     trainer = make_trainer(config, examples, tokenizer, timer)
+    if checkpoint and config.init_adapter:
+        # The checkpoint keeps the trained adapter at its top level and TRL's frozen reference
+        # copy in `ref/`. On resume, transformers loads only the adapters in subfolders, so the
+        # trained one would keep the starting weights: load it here.
+        trainer.model.load_adapter(checkpoint, "default", is_trainable=True)
+        trainer.model.set_adapter("default")
     old_handler = signal.signal(signal.SIGTERM, timer.request_stop)
     try:
         trainer.train(resume_from_checkpoint=checkpoint)
@@ -336,6 +407,9 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
     p.add_argument("--beta", type=float, default=d.beta)
     p.add_argument("--lora-r", type=int, default=d.lora_r)
     p.add_argument("--lora-alpha", type=int, default=d.lora_alpha)
+    p.add_argument("--keep", choices=KEEP_RULES, default=d.keep)
+    p.add_argument("--source-steps", default=d.source_steps, help="A-B: source steps to use.")
+    p.add_argument("--init-adapter", default=d.init_adapter, help="DPO: start from this adapter.")
     p.add_argument("--max-examples", type=int, default=d.max_examples)
     p.add_argument("--checkpoint-minutes", type=float, default=d.checkpoint_minutes)
     p.add_argument("--report-to", default=d.report_to, help="tensorboard, wandb, or both (a,b)")
@@ -343,6 +417,14 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
     config = OfflineConfig(**vars(p.parse_args(argv)))
     if config.splice and config.method != "sft":
         p.error("--splice is for SFT only.")
+    if config.init_adapter and config.method != "dpo":
+        p.error("--init-adapter is for DPO only.")
+    try:
+        steps = config.steps
+    except ValueError:
+        p.error("--source-steps must look like 0-49.")
+    if steps and steps[0] > steps[1]:
+        p.error("--source-steps: the first step is after the last.")
     return config
 
 

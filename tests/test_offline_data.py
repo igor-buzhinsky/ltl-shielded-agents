@@ -124,7 +124,7 @@ def test_read_source_run_keeps_last_attempt_of_final_joint_successes(tmp_path, f
     assert len(episodes) == 1 and episodes[0].step == 0 and episodes[0].blocks == 2
     assert [t.blocked for t in episodes[0].turns[:2]] == [[True, False], [True]]
     assert counts["kept"] == 1 and counts["skipped_repeated_step"] == 1
-    assert counts["skipped_not_final_joint_success"] == 1
+    assert counts["skipped_not_final_or_outcome"] == 1
 
 
 def test_changed_tool_result_is_left_out(tmp_path, fmt) -> None:
@@ -180,3 +180,21 @@ def test_build_dataset_summary(tmp_path, fmt) -> None:
     assert again["sha256"] == summary["sha256"]
     with pytest.raises(ValueError):
         build_dataset(run, fmt, True, "ppo", False)
+
+
+def test_keep_rule_step_ignores_the_end_rule(fmt) -> None:
+    end_rule_broken = {"joint_success": False, "success": True, "step_violations": 0}
+    assert not EpisodeReader(fmt, True, {}, keep="joint").good(end_rule_broken)
+    assert EpisodeReader(fmt, True, {}, keep="step").good(end_rule_broken)
+    step_broken = {"joint_success": False, "success": True, "step_violations": 1}
+    assert not EpisodeReader(fmt, True, {}, keep="step").good(step_broken)
+    with pytest.raises(ValueError):
+        EpisodeReader(fmt, True, {}, keep="end")
+
+
+def test_source_step_range(tmp_path, fmt) -> None:
+    run = write_run(tmp_path, fmt)
+    episodes, _ = read_source_run(run, fmt, True, steps=(0, 0))
+    assert len(episodes) == 1
+    episodes, counts = read_source_run(run, fmt, True, steps=(2, 5))
+    assert episodes == [] and counts["skipped_step_range"] == 2

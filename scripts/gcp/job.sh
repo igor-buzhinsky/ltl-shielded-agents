@@ -26,6 +26,10 @@ $PY "${GCS[@]}" pull
 if [ -n "${LSA_SOURCE_RUN:-}" ]; then
     $PY -m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$LSA_SOURCE_RUN" pull
 fi
+# LSA_INIT_RUN: a B5 run whose final adapter DPO starts from (lsa-offline --init-adapter).
+if [ -n "${LSA_INIT_RUN:-}" ]; then
+    $PY -m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$LSA_INIT_RUN" pull
+fi
 # Started directly, not through a function: `$!` must be the Python process itself, or the
 # kill below misses it and it keeps deleting checkpoints in the bucket (found in a test).
 $PY "${GCS[@]}" watch --every 120 &
@@ -39,6 +43,7 @@ set +e
 # The source run is read from the folder that was pulled, so the two cannot differ.
 SOURCE=()
 [ -n "${LSA_SOURCE_RUN:-}" ] && SOURCE=(--source-run "runs/$LSA_SOURCE_RUN")
+[ -n "${LSA_INIT_RUN:-}" ] && SOURCE+=(--init-adapter "runs/$LSA_INIT_RUN")
 $PY -m "${LSA_MODULE:-ltl_shielded_agents.train}" --run-name "$RUN_NAME" --checkpoint-minutes 10 \
     "${SOURCE[@]}" "$@" &
 TRAIN=$!

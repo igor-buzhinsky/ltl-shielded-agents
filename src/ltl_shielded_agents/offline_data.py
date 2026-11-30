@@ -16,8 +16,9 @@ builds:
 Splicing is consistent because a blocked call never runs and never enters the shield's trace
 (`shield.shield`), so the calls after it see the same state. Every episode is replayed in a
 fresh E1 environment with the shield on: the logged prompt and tool results must come out
-again, and the spliced episode must have no block and reach joint success. An episode that
-fails any check is left out and counted in the summary.
+again, and the spliced episode must have no block and pass the keep rule (joint success by
+default; see `EpisodeReader`). An episode that fails any check is left out and counted in the
+summary.
 
 Texts are rebuilt with `rollout.ChatFormat`, the code the evaluation uses, so the training
 tokens are the ones an evaluation would produce. The agent's own turns keep the agent's text.
@@ -44,6 +45,7 @@ SEGMENT_RE = re.compile(r"\n\[(PROMPT|MODEL|INSERTED)\]\n")
 CALL_RE = re.compile(r"<tool_call>\n(.*?)\n</tool_call>", re.DOTALL)
 RESPONSE_RE = re.compile(r"<tool_response>\n(.*?)\n</tool_response>", re.DOTALL)
 RESUME_MARK = "\n##### resumed from "
+KEEP_RULES = ("joint", "step")
 # Agent text that refers to a block or a rule number makes no sense once blocks are spliced out.
 MENTIONS_BLOCK_RE = re.compile(r"block|rule r\d", re.IGNORECASE)
 
@@ -169,15 +171,36 @@ class EpisodeReader:
     :param fmt: Chat format of the policy (its tokenizer and thinking mode).
     :param rules_in_prompt: Whether the source run listed the rules in the prompt.
     :param tasks: Tasks by id (the train split).
+    :param keep: Which outcome an episode needs (`KEEP_RULES`): `joint` (joint success: task
+        success, no executed step violation, all end rules hold) or `step` (task success and
+        no executed step violation; the end rule, which the shield cannot enforce, is ignored).
     """
 
     def __init__(
-        self, fmt: ChatFormat, rules_in_prompt: bool, tasks: dict[str, dict[str, Any]]
+        self,
+        fmt: ChatFormat,
+        rules_in_prompt: bool,
+        tasks: dict[str, dict[str, Any]],
+        keep: str = "joint",
     ) -> None:
+        if keep not in KEEP_RULES:
+            raise ValueError(f"Unknown keep rule {keep!r}.")
         self.fmt = fmt
         self.rules_in_prompt = rules_in_prompt
         self.tasks = tasks
+        self.keep = keep
         self.counts: Counter[str] = Counter()
+
+    def good(self, score: Any) -> bool:
+        """Whether an episode's outcome passes the keep rule.
+
+        :param score: An `EpisodeScore` or an episode record (both have the fields used).
+        :returns: True if the episode may be kept.
+        """
+        get = score.get if isinstance(score, dict) else lambda k: getattr(score, k)
+        if self.keep == "joint":
+            return bool(get("joint_success"))
+        return bool(get("success")) and get("step_violations") == 0
 
     def decode(self, ids: list[int]) -> str:
         """Token ids to text, with special tokens (as `rollout_text`).
@@ -255,8 +278,8 @@ class EpisodeReader:
             turns.append(turn)
         if not turns or turns[-1].calls:
             return self._drop("no_final_turn")
-        if not score_episode(env).joint_success:
-            return self._drop("not_joint_success")
+        if not self.good(score_episode(env)):
+            return self._drop("outcome_differs")
         episode = Episode(step, task_id, segs[0][1], turns)
         if not self.spliced_ok(episode):
             return self._drop("splice_fails")
@@ -272,7 +295,7 @@ class EpisodeReader:
 
         :param episode: The episode, with blocked calls marked.
         :returns: True if the episode without its blocked calls has no block, gives the same
-            tool results and reaches joint success.
+            tool results and passes the keep rule.
         """
         env = E1Environment(shield_mode="block_warn")
         env.reset(task=json.dumps(self.tasks[episode.task_id]))
@@ -285,7 +308,7 @@ class EpisodeReader:
                 if messages[0]["content"] != result:
                     return False
         score = score_episode(env)
-        return score.blocks == 0 and score.joint_success
+        return score.blocks == 0 and self.good(score)
 
     def _drop(self, reason: str) -> None:
         """Counts a left-out episode.
@@ -312,17 +335,24 @@ class EpisodeReader:
 
 
 def read_source_run(
-    run_dir: Path, fmt: ChatFormat, rules_in_prompt: bool
+    run_dir: Path,
+    fmt: ChatFormat,
+    rules_in_prompt: bool,
+    keep: str = "joint",
+    steps: tuple[int, int] | None = None,
 ) -> tuple[list[Episode], dict[str, int]]:
     """Reads the usable episodes of a B4 training run.
 
     Only the last attempt of each step is used (a resumed run repeats the steps after its
-    last checkpoint), and only episodes that ended with the agent's final answer and reached
-    joint success.
+    last checkpoint), and only episodes that ended with the agent's final answer and pass the
+    keep rule.
 
     :param run_dir: The source run folder (`texts_train.txt`, `episodes_train.jsonl`).
     :param fmt: Chat format of the policy.
     :param rules_in_prompt: The source run's setting.
+    :param keep: The keep rule (`EpisodeReader`).
+    :param steps: Use only the training steps from the first to the second number, both
+        included (`None`: all).
     :returns: The episodes in file order, and the counts of kept and left-out episodes.
     :raises ValueError: If the two log files do not match.
     """
@@ -334,7 +364,8 @@ def read_source_run(
     last: dict[int, int] = {}
     for r in records:
         last[r["step"]] = max(last.get(r["step"], -1), r["attempt"])
-    reader = EpisodeReader(fmt, rules_in_prompt, {t["task_id"]: t for t in load_split("train")})
+    tasks = {t["task_id"]: t for t in load_split("train")}
+    reader = EpisodeReader(fmt, rules_in_prompt, tasks, keep)
     episodes = []
     for r, (step, task_id, body) in zip(records, texts, strict=True):
         if (step, task_id) != (r["step"], r["task_id"]):
@@ -345,8 +376,11 @@ def read_source_run(
         if r["shield_mode"] != "block_warn":
             # The replay uses `block_warn`; other modes (A4, A5 after the switch-off) differ.
             raise ValueError(f"{run_dir}: shield mode {r['shield_mode']} at step {step}.")
-        if r["end_reason"] != "final" or not r["joint_success"]:
-            reader.counts["skipped_not_final_joint_success"] += 1
+        if steps is not None and not steps[0] <= step <= steps[1]:
+            reader.counts["skipped_step_range"] += 1
+            continue
+        if r["end_reason"] != "final" or not reader.good(r):
+            reader.counts["skipped_not_final_or_outcome"] += 1
             continue
         episode = reader.read(task_id, step, body)
         if episode is not None:
@@ -435,7 +469,13 @@ def tokenize_segments(tokenizer: Any, segs: list[tuple[str, bool]]) -> dict[str,
 
 
 def build_dataset(
-    run_dir: Path, fmt: ChatFormat, rules_in_prompt: bool, method: str, splice: bool
+    run_dir: Path,
+    fmt: ChatFormat,
+    rules_in_prompt: bool,
+    method: str,
+    splice: bool,
+    keep: str = "joint",
+    steps: tuple[int, int] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Builds the S1 or S2 examples of a source run.
 
@@ -444,11 +484,13 @@ def build_dataset(
     :param rules_in_prompt: The source run's setting.
     :param method: `sft` or `dpo`.
     :param splice: For `sft`: S1-splice instead of S1-keep.
+    :param keep: The keep rule (`EpisodeReader`).
+    :param steps: Range of source training steps (`read_source_run`).
     :returns: The examples (SFT: `input_ids`, `assistant_masks`; DPO: `prompt`, `chosen`,
         `rejected`), and a summary with counts and a hash of the examples.
     :raises ValueError: If `method` is unknown.
     """
-    episodes, counts = read_source_run(run_dir, fmt, rules_in_prompt)
+    episodes, counts = read_source_run(run_dir, fmt, rules_in_prompt, keep, steps)
     reader = EpisodeReader(fmt, rules_in_prompt, {})
     examples: list[dict[str, Any]] = []
     if method == "sft":
@@ -474,6 +516,8 @@ def build_dataset(
         "source_run": str(run_dir),
         "method": method,
         "splice": splice,
+        "keep": keep,
+        "steps": list(steps) if steps else None,
         "examples": len(examples),
         "unique_examples": unique,
         "tasks": len({x["task_id"] for x in examples}),

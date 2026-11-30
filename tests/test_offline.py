@@ -33,3 +33,26 @@ def test_method_defaults_and_options() -> None:
     with pytest.raises(ValueError):
         trainer_args(OfflineConfig(batch_size=16, micro_batch=3))
     assert trainer_args(OfflineConfig())["gradient_accumulation_steps"] == 8
+
+
+def test_source_steps_and_init_adapter_options() -> None:
+    config = parse_args(["--method", "sft", "--splice", "--source-steps", "0-49", "--keep", "step"])
+    assert config.steps == (0, 49) and config.keep == "step"
+    assert OfflineConfig().steps is None
+    with pytest.raises(SystemExit):
+        parse_args(["--source-steps", "0:49"])
+    with pytest.raises(SystemExit):
+        parse_args(["--source-steps", "50-10"])
+    with pytest.raises(SystemExit):
+        parse_args(["--method", "sft", "--init-adapter", "runs/x"])
+    assert parse_args(["--method", "dpo", "--init-adapter", "runs/x"]).init_adapter == "runs/x"
+
+
+def test_resume_of_a_run_saved_before_new_fields() -> None:
+    config = OfflineConfig(run_name="r")
+    saved = saved_of(config)
+    for k in ("keep", "source_steps", "init_adapter"):
+        del saved["config"][k]
+    check_resume(config, saved, {"sha256": "abc"})
+    with pytest.raises(ValueError, match="changed settings"):
+        check_resume(dataclasses.replace(config, keep="step"), saved, {"sha256": "abc"})
