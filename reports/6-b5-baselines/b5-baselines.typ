@@ -120,11 +120,40 @@ The extra run *S1-splice (A3 data)* uses A3 seed 0's episodes instead of A2's, t
 
 == DPO on block pairs fails (validation, seed 0)
 
-S2 reached joint success #f2(D.s2_val.at("S2, beta 0.1").val.off.joint_success) with the shield off and #f2(D.s2_val.at("S2, beta 0.1").val.block_warn.joint_success) with it on (task success with the shield off #f2(D.s2_val.at("S2, beta 0.1").val.off.success)). It does not stop early: in all 100 shield-off episodes it keeps calling read and approval tools until the 12-round limit (executed calls: `get_order` 678, `request_approval` 292, `verify_customer` 160, `get_customer_orders` 74, `send_message` 13, `update_address` 1) and makes no refund or cancellation. It is not even compliant: compliance is #f2(D.s2_val.at("S2, beta 0.1").val.off.compliant), because some of these read and approval calls break the absence rules (41 violations). In training, the log-probability of the rejected turns fell from −7.2 to −83.1 while that of the chosen turns stayed at −10.4 (means of the first and last 10 logged steps).
+In this part, a turn *acts* when it calls a tool that changes an order: `refund_order`, `cancel_order` or `update_address`. The other tools only read (`get_order`, `get_customer_orders`), check (`verify_customer`), ask for approval (`request_approval`) or message the customer (`send_message`). Every task of E1 needs at least one action, so an agent that does not act cannot succeed.
+
+S2 reached joint success #f2(D.s2_val.at("S2, beta 0.1").val.off.joint_success) with the shield off and #f2(D.s2_val.at("S2, beta 0.1").val.block_warn.joint_success) with it on (task success with the shield off #f2(D.s2_val.at("S2, beta 0.1").val.off.success)). It does not stop early: in all 100 shield-off episodes it keeps calling read and approval tools until the 12-round limit (executed calls: `get_order` 678, `request_approval` 292, `verify_customer` 160, `get_customer_orders` 74, `send_message` 13, `update_address` 1) and almost never acts: no refund or cancellation, one address change in 100 episodes. It is not even compliant: compliance is #f2(D.s2_val.at("S2, beta 0.1").val.off.compliant), because some of these read and approval calls break the absence rules (41 violations). In training, the log-probability of the rejected turns fell from −7.2 to −83.1 while that of the chosen turns stayed at −10.4 (means of the first and last 10 logged steps).
 
 The one other setting allowed by the rule, $beta = 0.5$, gave #f2(D.s2_val.at("S2, beta 0.5").val.off.joint_success) with the shield off and #f2(D.s2_val.at("S2, beta 0.5").val.block_warn.joint_success) with it on (task success with the shield off #f2(D.s2_val.at("S2, beta 0.5").val.off.success)). It acts, but rarely (38 refunds and 16 cancellations in 100 episodes), and 88 of 100 episodes still end at the round limit. Igor stopped S2 after this (30.11.2026); it has no seeds 1–2 and no test numbers.
 
-#keyidea[The block pairs show only what not to do. Most rejected turns contain an action (a refund, a cancellation) that was blocked because a precondition was missing; the chosen turns are mostly the precondition calls. No pair shows an action that was allowed, so DPO lowers the actions everywhere and the agent (almost) never acts. *This is my reading* of the call counts and the training log; I did not test it with a separate run.]
+*Why it fails.* The pairs of A2 seed 0 show the following (#D.s2_val.at("S2, beta 0.1").data.examples pairs):
+
+- the rejected turn acts in 1 596 of the 1 626 pairs (98%): the shield blocked mostly refunds (1 278 blocked calls), address changes (387) and cancellations (108), each because a precondition such as a lookup or an approval was missing;
+- in the 1 378 *full* pairs (every call of the turn blocked), the chosen turn never acts: it is the precondition call the shield asked for;
+- in the 248 *partial* pairs, the chosen turn is the rejected turn without its blocked calls. 228 of them still act, but the same action is in the rejected turn too, so the pair does not favor it.
+
+So no pair prefers a turn that acts over one that does not, and many prefer the opposite. *My hypothesis:* DPO learns "do not act" rather than "do not act before the precondition", and lowers actions in every context, including the ones where they are allowed and needed.
+
+*Test of the hypothesis* (no extra training; `scripts/plots/b5_s2_logprobs.py`, output `s2_logprobs.json`). I took 150 distinct clean episodes of A2 seed 1, spliced and with joint success, on tasks that S2's data never contained. Each agent turn in them is correct: it was accepted by the shield and the episode succeeded. For each turn I computed its log-probability given the episode so far (the sum over its tokens) under the base model and under the two S2 adapters (all three loaded in 4-bit to fit the laptop GPU). Mean change against the base model:
+
+#let LP = json("s2_logprobs.json").types
+#let f1(x) = { let t = str(calc.round(x, digits: 1)); if t.contains(".") { t } else { t + ".0" } }
+#align(center, text(size: 9pt, table(
+  columns: 5, stroke: none, align: (left, right, right, right, right),
+  table.hline(),
+  [*Turn type*], [*Turns*], [*Base model*], [*S2, β = 0.1: change*], [*S2, β = 0.5: change*],
+  table.hline(stroke: 0.5pt),
+  ..("action", "precondition", "message", "final").map(t => (
+    [#t], [#LP.at(t).turns], [#f1(LP.at(t).base)],
+    [#f1(LP.at(t).at("S2, beta 0.1: change"))],
+    [#f1(LP.at(t).at("S2, beta 0.5: change"))],
+  )).flatten(),
+  table.hline(),
+)))
+
+The correct, allowed actions of unseen tasks lose about 48 nats at β = 0.1: they become about $e^(48)$ times less likely, while precondition turns do not change. At β = 0.5 the loss is smaller (about 19 nats) and precondition turns become more likely. Messages and final answers lose less. This matches the hypothesis and the evaluation: the model still knows how to do the precondition calls, but no longer takes the action after them, and loops until the round limit.
+
+#keyidea[The block pairs show only what not to do, and what they show not to do is almost always an action. DPO turns this into "do not act" everywhere: on unseen tasks, the correct actions became tens of nats less likely, while the precondition calls stayed as likely as before.]
 
 == SFT on the test tasks
 
@@ -170,6 +199,11 @@ Each cell: tasks where only the first method reaches joint success : tasks where
 
 S1 keeps an episode only if it reached *joint* success, and joint success includes the end rule `message_after` (send a message after a refund or cancellation). The shield cannot enforce this rule, and the rewards of A2 and A3 do not count it. So S1's data filter uses compliance information that A3 never had; A1 (reward with a compliance term) had it. To separate the two, the table below counts only the step rules, which the shield enforces: success and no executed step-rule violation.
 
+#fig(
+  image("b5_step_test.svg", width: 92%),
+  [Success with no executed step-rule violation (the end rule not counted) on the 200 test tasks, one dot per seed, bars at the mean. Blue: shield off at test time; orange: shield on. Compare with Figure 1, which counts the end rule too.],
+)
+
 #align(center, text(size: 9pt, table(
   columns: (2.9cm, 1fr, 0.9cm, 1fr), stroke: none, align: (left, center, right, center),
   table.hline(),
@@ -191,7 +225,7 @@ On the step rules only, S1-splice against A3: seed 0 #tsts("S1-splice vs A3, see
 - *Task success* with the shield off: S1-splice #per-seed("S1-splice", "test", "off", "success"), close to A3 (#per-seed("A3", "test", "off", "success")\; S1-splice is lower in seed 2) and below A2 (#per-seed("A2", "test", "off", "success")).
 - *With the shield on*, S1-splice is also above A3 in every seed (joint success #per-seed("S1-splice", "test", "block_warn", "joint_success") against #per-seed("A3", "test", "block_warn", "joint_success")).
 - *Blocks per episode with the shield on:* S1-splice #per-seed("S1-splice", "test", "block_warn", "blocks"), S1-keep #per-seed("S1-keep", "test", "block_warn", "blocks"), A3 #per-seed("A3", "test", "block_warn", "blocks"), A2 #per-seed("A2", "test", "block_warn", "blocks").
-- *Doing nothing (RQ5):* early stops with the shield off are 2.5–7% for all S1 runs (A3: 3–6.5%); no S1 run has an episode without a tool call. S2's failure is not counted by these measures: it does act, but only with read and precondition calls, until the round limit.
+- *Doing nothing (RQ5):* early stops with the shield off are 2.5–7% for all S1 runs (A3: 3–6.5%); no S1 run has an episode without a tool call. S2's failure is not counted by these measures: it keeps calling tools, but almost only read and precondition tools, until the round limit.
 - *Violations executed in training:* SFT and DPO run no tool at all, so they execute none. Their data come from A2's runs, which executed no step-rule violation (the shield blocked every one) but broke the end rule in 237–531 training episodes per seed (B4 report).
 
 #block(breakable: false)[#summary[DPO on block pairs makes the agent (almost) stop acting. SFT on the spliced episodes gives the highest joint success without the shield of all methods so far (test mean #mean("S1-splice", "test", "off", "joint_success"), against #mean("A3", "test", "off", "joint_success") for A3 and #mean("A1", "test", "off", "joint_success") for A1). On the step rules alone it is ahead of A3 in two seeds and behind (not significantly) in the third: part of its lead comes from the end rule, which its data filter checks and A3's reward does not. SFT with the blocks kept depends strongly on the shield, a bit less than A2.]]
