@@ -80,13 +80,30 @@ Cutting a blocked call out is consistent because a blocked call never runs and n
       [#d.examples],
       [#d.unique_examples],
       [#calc.round(d.tokens / 1e6, digits: 2) M],
-      [#if stem.contains("A3src") [S1-splice (A3 data)] else [S1 seed #stem.slice(-1)]],
+      [#if stem.contains("A3src") [S1-splice (A3 data)] else [S1-splice and S1-keep, seed #stem.slice(-1)]],
     )
   }).flatten(),
   table.hline(),
 ))
 
-S2 used the block pairs of A2 seed 0: #D.s2_val.at("S2, beta 0.1").data.examples pairs, #D.s2_val.at("S2, beta 0.1").data.unique_examples of them distinct. The 8 episodes of a task in one GRPO group are often identical, so about half of the SFT episodes and about 85% of the pairs repeat. They are kept once per logged episode, as GRPO saw them.
+The table counts S1-splice's examples. S1-keep uses the same episodes; its distinct count is at most 2 higher, because two episodes that differ only in a blocked call become the same after splicing. S2 used the block pairs of A2 seed 0: #D.s2_val.at("S2, beta 0.1").data.examples pairs, #D.s2_val.at("S2, beta 0.1").data.unique_examples of them distinct.
+
+*Why so many examples repeat.* Two examples count as the same when their whole token text is the same. In each GRPO step, the 8 episodes of a task are sampled from one policy for one prompt, and every task of a run appears in exactly one step (300 steps × 2 tasks = 600 tasks). So repeats can only occur among the up to 8 episodes of the same task, and they are frequent because the trained policy is close to deterministic on most tasks (temperature 0.7, but a sharp distribution). For A2 seed 0:
+
+#align(center, text(size: 8.5pt, table(
+  columns: 5, stroke: none, align: (left, right, right, right, right),
+  table.hline(),
+  [], [*Tasks*], [*Examples*], [*Per task*], [*Distinct per task*],
+  table.hline(stroke: 0.5pt),
+  [SFT episodes (S1)], [473], [3 452], [7.30], [3.23],
+  [DPO pairs (S2)], [210], [1 626], [7.74], [1.32],
+  table.hline(),
+)))
+
+- *SFT.* 389 of the 473 tasks keep all 8 episodes (the others lost some to the filter). On average 7.30 kept episodes per task contain 3.23 different ones, so the share of repeats is $1 - 3.23 / 7.30 = 1 - 1530 / 3452 = 0.56$. In 92 tasks (19%), all kept episodes are the same. The share is 0.50 for A2 seed 1 ($1 - 1840 / 3677$), 0.44 for seed 2 ($1 - 1600 / 2856$) and 0.51 for A3 seed 0 ($1 - 1716 / 3500$): "about half".
+- *DPO.* A pair contains only the conversation up to one blocked turn and the two answers, not the rest of the episode. *My explanation:* episodes of the same task usually begin the same way and differ later (for example in the wording of the final message), so their pairs are identical even when the full episodes are not: 7.74 pairs per task, 1.32 different ones, a share of repeats of $1 - 278 / 1626 = 0.83$ (0.84 and 0.78 for the pairs of seeds 1 and 2, which S2 did not use).
+
+The repeats are kept, once per logged episode, as GRPO saw them. One pass over the data therefore weights an episode by how often the policy produced it, up to 8 times.
 
 == Training and evaluation
 
