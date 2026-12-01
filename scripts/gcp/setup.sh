@@ -5,7 +5,7 @@ UV_VERSION=0.12.21      # same as on the laptop
 POETRY_VERSION=2.4.1    # same as on the laptop
 
 stamp() { echo "[job $(date -u +%H:%M:%S)] $*"; }
-stamp "$JOB_NAME, attempt ${RRUN_ATTEMPT:-?}, zone ${RRUN_ZONE:-?}, spot ${RRUN_SPOT:-?}, commit $LSA_GIT_COMMIT"
+stamp "$JOB_NAME, attempt ${RRUN_ATTEMPT:-?}, spot ${RRUN_SPOT:-?}, commit $LSA_GIT_COMMIT"
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
 T0=$(date +%s)
 

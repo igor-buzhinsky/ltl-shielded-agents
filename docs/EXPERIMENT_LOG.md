@@ -781,3 +781,7 @@ Template:
   Bitbucket by Igor. Full pre-rewrite copy (not to be pushed anywhere):
   a copy outside the repository.
 * Open: Claude Code `cleanupPeriodDays` (730) to be lowered before 01.01.2027 (Igor).
+* Follow-ups: `scripts/gcp/setup.sh` no longer prints the zone. W&B checked (all runs): the
+  console logs (`output.log`) have no zones, capacity or preemption lines; the system metadata of
+  GCP runs has no zone, region or project, only the VM's host name, kernel, CPU/RAM/disk and GPU.
+  GCS run folders hold only our own run data.
