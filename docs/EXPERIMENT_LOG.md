@@ -668,3 +668,26 @@ Template:
   request_approval 116, get_customer_orders 114, send_message 71, refund_order 38,
   update_address 19, cancel_order 16, and 7 calls of an unknown tool `check_order_status`.
 * Report `reports/6-b5-baselines/` (draft reviewed by a second subagent).
+
+## 2026-11-30/12-01 B5 follow-ups (Igor: run all four); S2 explanation tested
+
+* Igor (30.11.): clarify "acts" in II.1 and test the explanation of S2's failure; add a bar
+  chart to II.4; run all follow-ups of IV.1 and update the report as they finish.
+* S2 data check (A2-s0 pairs): rejected turn acts (refund, cancel, address change) in 1 596 of
+  1 626 pairs; chosen turn of the 1 378 full pairs never acts; 228 of the 248 partial pairs act
+  in the chosen turn, but with the same action as in the rejected turn. So no pair favors acting.
+* Test without training (`scripts/plots/b5_s2_logprobs.py`, laptop, 4-bit NF4, commit
+  `2c277a9`): 150 distinct clean spliced episodes of A2-s1 on tasks not in A2-s0; mean change of
+  turn log-probability against the base model, β 0.1 / β 0.5: action turns (238) −48.1 / −18.9,
+  precondition turns (395) +0.1 / +3.3, messages (118) −10.3 / −1.2, final answers (150)
+  −12.1 / −2.5. Output `reports/6-b5-baselines/s2_logprobs.json`.
+* Code (commit `2c277a9`, reviewed by subagent; fixed: resume of a DPO run with an init adapter
+  reloaded only `ref/` and would have restarted from the init weights, now reloads the trained
+  adapter (laptop stop/resume test: first resumed margin 0.30, not 0); resume of runs saved
+  before the new fields; empty step ranges; init run must be finished; `lora_used` recorded).
+* Queued and trained (commit `2c277a9`, 30.11. 16:00 – 01.12. 00:48 UTC): b5-1.7b-S2-b0.5-s1/s2
+  (DPO β 0.5 from A2-s1/s2); b5-1.7b-S1splice-step-s0..2 (`--keep step`); S1splice-early-s0..2
+  (`--source-steps 0-49`; 471 / 486 / 394 examples); S1splice-late-s0..2 (`--source-steps
+  250-299 --max-examples` 471 / 486 / 394, the early count of the same seed); S1spliceDPO-s0..2
+  (DPO β 0.1 from b5-1.7b-S1splice-s<k>, pairs of A2-s<k>). Test evaluations (200 tasks) of
+  these and of b5-1.7b-S2-b0.5-s0 queued as each finished.
