@@ -76,6 +76,9 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 * **Public history:** the repository will be made public with its full history. Never commit
   secrets (keys live in env vars: `WANDB_API_KEY`, `O41_RRUN_API_KEY`, `HF_TOKEN`), personal
   documents, or large data. Check `git diff --cached` before each commit.
+* **GCP technical information:** never commit what GCP tools or rrun report about GCP (prices
+  and costs from them, quotas, IAM, project or key ids, zones, capacity and preemption
+  patterns). Costs use Google's public price list (docs/PLAN.md, 3.3 "Prices" and 6.5).
 * **Ask first:** cloud jobs over EUR 30 or 12 hours, any RTX 5090 use outside the 02:00–08:00 UTC+3 window, new paid services, deleting data in GCS or
   W&B, force pushes and history rewrites, making anything public.
 * **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in

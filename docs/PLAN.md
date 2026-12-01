@@ -601,6 +601,13 @@ short version.
   variables, see 3.4), no personal documents, no large data or checkpoints, no private
   third-party data. Check `git diff --cached` for such content before every commit. A mistake
   can only be fixed by a history rewrite, which needs Igor.
+* **GCP technical information stays out of the repository** (GCP terms, section 17, from
+  01.01.2027; see 3.3, "Prices"). Do not commit what GCP tools or rrun report about GCP: prices
+  and costs computed from them (costs use Google's public price list, read by Igor), quota
+  values, IAM settings (roles, policies, service accounts), project or key ids, zones, capacity
+  and preemption patterns (counts, times, stockouts). Allowed: our own run data (step times,
+  job durations, GPU type, region of a run, rrun job ids). `scripts/history_scrub/check.py`
+  finds known patterns in the history.
 * Every cloud job: `--max-price`, `--deadline`, clean git tree, logged in
   `docs/EXPERIMENT_LOG.md` with expected and actual cost.
 * RTX 5090 machine (not Igor's own): GPU use only in the window 02:00–08:00 UTC+3; every
