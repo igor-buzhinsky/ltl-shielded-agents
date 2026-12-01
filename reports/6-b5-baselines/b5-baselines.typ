@@ -371,12 +371,12 @@ The drop of the correct actions separates the failing seed 0 (−28.9 nats at β
 
 The four follow-ups of the first version (30.11.2026) were run (Part II.6). Open questions they raise, not run:
 
-+ *Why S2's damage varies by seed* (Part II.6): three control runs, designed and started on 01.12.2026 and stopped by Igor before any finished: S2 (β = 0.5) on seed 0's data with training seed 1, on seed 1's data with training seed 0, and on a random cut of seed 0's data to seed 1's size (1 166 pairs, `--sample-examples`, the same 73 steps). About 3 GPU-hours with test evaluations, about \$<cost>.
++ *Why S2's damage varies by seed* (Part II.6): three control runs, designed and started on 01.12.2026 and stopped by Igor before any finished: S2 (β = 0.5) on seed 0's data with training seed 1, on seed 1's data with training seed 0, and on a random cut of seed 0's data to seed 1's size (1 166 pairs, `--sample-examples`, the same 73 steps). About 3 GPU-hours with test evaluations, about \$2.
 + *DPO with pairs that also favor allowed actions,* or with an added SFT term on the chosen turns, to see whether the "do not act" effect can be avoided.
 
 == Cost
 
-First part of B5 (9 training runs, 16 evaluations): about 21.5 hours of job time on spot L4s at \$<rrun price> per hour, about \$<cost>. Follow-ups (14 training runs, 15 test evaluations): about 26.6 hours, about \$<cost>. In total about \$<cost>. Both are upper bounds: six evaluations were restarted, and their time includes the restart. The log-probability tests ran on the laptop.
+First part of B5 (9 training runs, 16 evaluations): about 21.5 hours of job time on spot L4s, about \$12–\$14 at Google's public spot prices (\$0.538–\$0.632 per hour, read 01.12.2026). Follow-ups (14 training runs, 15 test evaluations): about 26.6 hours, about \$14–\$17. In total about \$26–\$30. The times are upper bounds (the time of six evaluations includes a restart); the prices are those of g2-standard-8, and a larger machine picked by rrun would cost more. The log-probability tests ran on the laptop.
 
 == Next steps
 

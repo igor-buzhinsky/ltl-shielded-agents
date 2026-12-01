@@ -11,13 +11,13 @@ updates the **Status** section before it ends. The prior-art review that this pl
 | B0. Setup and roadmap | done, reviewed by Igor (10.11.2026) | This document, paper draft, repository; reviewed by a subagent, findings applied |
 | B1. Foundations | done, approved by Igor (15.11.2026) | B1a done, report `reports/1-reading-and-decisions/` approved by Igor (10.11.2026). B1b (11.11.2026): shield, E1, zero-shot runs (go), GRPO smoke step; report `reports/2-foundations/`; Part III switched to the zs2 rerun with the new finish instruction (14.11.2026; TRL's parser kept, Igor); Part V proposals 1–8 approved (15.11.2026, decision log) |
 | B2. Training pipeline on the laptop | done; report reviewed by Igor, Part V decided (17.11.2026) | Pipeline (15.11.): `lsa-train` with arms A0–A5, rollout texts and episode records, time-based checkpoints, resume (kill test passed), `lsa-eval --adapter`; paper Method section. First night crashed (generation OOM; fixed: 512-token turn cap, OOM split). Night 16.11. (`0014b7d`, 400 steps each): A0 93% → 100% success, compliance ≤ 3% (go/no-go holds); A2 24% → 100% success, blocks → 0, by one ritual (all precondition calls in every episode, free in E1). Final adapters evaluated on 100 val tasks. Report `reports/3-training-pipeline/`. Decisions (17.11.): E1 absence rules on read and approval tools (old A2 adapter: 92% → 43% compliance without the shield on the new tasks); A5 penalizes rule-breaking calls (executed or failed) after the switch-off, control arm A6; lr, A1 weight, turn cap kept. **Next:** B3 |
-| B3. Remote GPU setup (GCP main, RTX 5090 extra) | done for GCP (decisions 1–3 of the report approved 24.11.); RTX 5090 setup not agreed with its owner yet (29.11.) | 24.11.: GCP spot via rrun is the main GPU again (Igor). Smoke runs on a spot L4 (1.7B, A2, 20 steps): HF generate about 132 s per step (one real preemption, resume worked), vLLM about 42 s per step (vLLM 0.32.0, torch 2.13). Report `reports/4-remote-gpu-setup/`: proposed 300 steps × 2 tasks × 8 rollouts per run, 19 B4 runs in five stages starting with an A2/A0 pilot, about 99 GPU-hours (≈ 4 days on one L4, ≈ \$<cost>), budget EUR 100. RTX 5090 not set up. |
+| B3. Remote GPU setup (GCP main, RTX 5090 extra) | done for GCP (decisions 1–3 of the report approved 24.11.); RTX 5090 setup not agreed with its owner yet (29.11.) | 24.11.: GCP spot via rrun is the main GPU again (Igor). Smoke runs on a spot L4 (1.7B, A2, 20 steps): HF generate about 132 s per step (one real preemption, resume worked), vLLM about 42 s per step (vLLM 0.32.0, torch 2.13). Report `reports/4-remote-gpu-setup/`: proposed 300 steps × 2 tasks × 8 rollouts per run, 19 B4 runs in five stages starting with an A2/A0 pilot, about 99 GPU-hours (≈ 4 days on one L4, ≈ $53), budget EUR 100. RTX 5090 not set up. |
 | B4. Main experiments, synthetic environment | done, accepted by Igor (29.11.); no optional runs | 23 runs (A0–A6 × 3 seeds, λ sweep), evaluated on validation and test (200 tasks). Report `reports/5-b4-results/`: A3 (shield, λ = 1) beats A2 (shield, no cost) without the shield in every seed; A2 depends on the shield; A1/A6 comparable to A3 in their good seeds but with 1 247–2 842 executed violations per run. |
-| B5. Non-RL baselines | done incl. follow-ups; report waits for Igor (01.12.) | Code `2ac5030`, `2c277a9` (`lsa-offline`); 23 training runs, 31 evaluations on GCP, about $<cost>. Report `reports/6-b5-baselines/`: S1-splice (SFT on spliced A2 episodes) test joint success off 0.86 / 0.91 / 0.79 vs A3 0.69 / 0.78 / 0.72, also ahead on the step rules with a filter that ignores the end rule (2 seeds; level in the third); S1-keep depends on the shield; DPO on block pairs pushes the agent towards not acting (from the base model and from S1-splice); late-training episodes make better SFT data than early ones. Paper: Results section on E1 (RQ1–RQ3, RQ5, RQ6) and Method settings written 01.12. (tables and figure from `scripts/plots/paper_e1.py`). **Next:** Igor's review of the report and of the paper section |
+| B5. Non-RL baselines | done incl. follow-ups; report waits for Igor (01.12.) | Code `2ac5030`, `2c277a9` (`lsa-offline`); 23 training runs, 31 evaluations on GCP, about $26–$30. Report `reports/6-b5-baselines/`: S1-splice (SFT on spliced A2 episodes) test joint success off 0.86 / 0.91 / 0.79 vs A3 0.69 / 0.78 / 0.72, also ahead on the step rules with a filter that ignores the end rule (2 seeds; level in the third); S1-keep depends on the shield; DPO on block pairs pushes the agent towards not acting (from the base model and from S1-splice); late-training episodes make better SFT data than early ones. Paper: Results section on E1 (RQ1–RQ3, RQ5, RQ6) and Method settings written 01.12. (tables and figure from `scripts/plots/paper_e1.py`). **Next:** Igor's review of the report and of the paper section |
 | B6. Realistic environment (τ²-bench) | not started | |
 | B7. Analysis, report, paper | not started | |
 
-Cloud spend so far: about $<cost> of VM time for the first GCP smoke run (computed from rrun's quoted price; see `docs/EXPERIMENT_LOG.md`); B5 about $<cost> of job time (upper bound, 01.12.2026).
+Cloud spend so far: about $0.55 of VM time for the first GCP smoke run; B5 about $26–$30 of job time (01.12.2026; at g2-standard-8 prices, see "Prices"). Both computed from Google's public spot prices (section 3.3, "Prices"); see `docs/EXPERIMENT_LOG.md`.
 
 ---
 
@@ -52,7 +52,8 @@ rule is on purpose: Igor wants future sessions to avoid that bias.
   07.02.2027) are part of these EUR 500, not extra.
 * **Hardware:** a laptop with an NVIDIA RTX 3050 Ti (4 GB), 16 CPU threads, 31 GB RAM. It is
   not on 24/7 and must sleep sometimes, so long GPU runs on it are overnight runs.
-  **Main GPU (since 24.11.2026):** spot GPUs on GCP via rrun (since 23.11.2026); B4 and B5 run there. **Possible extra GPU**
+  **Main GPU (since 24.11.2026):** spot GPUs on GCP via rrun, one GPU at a time; B4 and B5
+  run there. **Possible extra GPU**
   (setup not agreed with its owner as of 29.11.2026): a private machine with an NVIDIA RTX 5090
   (32 GB, Blackwell), reached over ssh, free of charge, shared with its owner: our window is
   02:00–08:00 UTC+3 daily (01:00–07:00 Helsinki until 28.03.2027), so at most 6
@@ -225,12 +226,12 @@ a job finishes. So no result depends on a third-party service.
 
 **Decision (24.11.2026, Igor):** GCP is the main means of running experiments again. Reasons
 (estimate in chat on 24.11.2026, to be replaced by the GPU-time plan in the B3 report): it
-works now and runs 24/7 (smoke run 23.11.2026, including a real preemption and resume); B4–B5
+works now and runs 24/7 (smoke run 23.11.2026, including a resume on a new machine); B4–B5
 fit in about 5–12 days on one spot L4 (depending mostly on vLLM's speed-up) for about EUR
 70–140; the RTX 5090 is set up only on 27.11.2026, untested, shared, limited to 6 hours a
 night, and would finish B4 around 7–10.12.2026 even on good assumptions. The RTX 5090 stays
-for what does not fit an L4 (Qwen3-4B, B6) and for extra runs. Advised: ask for
-`GPUS_ALL_REGIONS` N and preemptible L4 quota, so that runs can go in parallel.
+for what does not fit an L4 (Qwen3-4B, B6) and for extra runs. Advised: ask for more GPU quota,
+so that runs can go in parallel.
 The facts below about both machines stay valid. 29.11.2026: the RTX 5090 setup is still not
 agreed with its owner, so B5 also runs on GCP L4; where B6 runs is undecided.
 
@@ -305,17 +306,24 @@ vLLM (our torch 2.15 + cu132 qualifies; vLLM is checked in B3). Consequences:
   (`WANDB_API_KEY`, `HF_TOKEN`) go into the environment on the machine, never into the repo.
 
 **Backup: GCP spot via rrun** (if the machine becomes unavailable or a run does not fit 32 GB).
-The findings and the proposal below stay valid for that case. Since 23.11.2026:
-`GPUS_ALL_REGIONS` N and preemptible L4 quota (so one GCP job at a time); rrun is
-connected to the project (keyless: workload identity, service account
-<service account> with <role> and <role> only), zones
-`europe-west4` and a second region. Spot L4 prices quoted by `o41-rrun offers`
-on 23.11.2026 (USD per hour, with the VM): europe-west4 <price> (4 vCPUs, 16 GB RAM), <price>
-(8, 32 GB); a second region <price> (4, 16 GB), <price> (8, 32 GB). Read from rrun's docs and CLI
+The findings and the proposal below stay valid for that case. Since 23.11.2026 rrun is
+connected to the project (keyless, with only the roles its setup asks for); one GCP job runs
+at a time. Spot prices: see "Prices" below. Read from rrun's docs and CLI
 help (23.11.2026): GCP machines have no service account, so a job reaches GCS only with
 credentials passed as `--secret`; fixed image Ubuntu 22.04 (Python 3.12 must be installed by
 the job); each attempt starts in a fresh folder; `RRUN_ATTEMPT` counts attempts; `--stall`
 (default 30 min without log lines and GPU work) restarts a hung job elsewhere.
+
+**Prices.** Costs in this repository use Google's public spot price list (read by Igor on
+01.12.2026, USD per hour, g2-standard-8 = 1 L4, 8 vCPUs, 32 GB): europe-west4 $0.538252,
+a second region $0.631944 (rounded to $0.538 and $0.632 elsewhere; costs use the full prices).
+These are g2-standard-8 prices: when rrun picked a larger machine, the cost was higher than
+stated. Prices quoted by rrun or read through GCP tools (CLI, APIs, MCP, agents)
+are not written into the repository: from 01.01.2027 the GCP terms (General Service Terms,
+section 17, "Google Cloud Platform Access Tools") allow keeping such information ("Google
+Technical Information": costs, IAM, topology, failure patterns of calls) for 30 days at most.
+For the same reason the repository does not record quotas, IAM settings, zones or capacity and
+preemption patterns.
 
 Findings about rrun (docs at rrun.041.io, read 08.11.2026):
 
@@ -336,8 +344,9 @@ Findings about rrun (docs at rrun.041.io, read 08.11.2026):
 
 **Proposal: use rrun**, with these precautions:
 a dedicated GCP project with a budget alert (EUR 100 steps) and only the roles rrun's setup asks
-for; `--max-price` and `--deadline` on every job; `o41-rrun offers` to read live spot prices
-before planning a block (I did not check GCP prices myself). This replaces the earlier idea of a
+for; `--max-price` and `--deadline` on every job; plan with Google's public spot price list
+(not with prices quoted by rrun or read through GCP tools, which the GCP terms from 01.01.2027
+let us keep only 30 days). This replaces the earlier idea of a
 resume monitor on the laptop. Fallback if rrun does not work for us: a small `gcloud` script that
 creates a spot VM and a cron-style checker on the laptop (Igor wrote similar tooling before).
 
@@ -347,9 +356,9 @@ creates a spot VM and a cron-style checker on the laptop (Igor wrote similar too
 |---|---|---|
 | W&B | entity `igorbuz-`, project `LTL Shields` (forge.coreweave.com/wandb/igorbuz-/LTL%20Shields) | Key in `WANDB_API_KEY` (set in `~/.bashrc`; never commit it). Check in B2 that the entity name and the default API host work. |
 | Hugging Face | personal account | Fine-grained token on the laptop only, as `HF_TOKEN`. Cloud jobs need no token for public models (Qwen). |
-| GCP | project `<project id>`, gcloud authenticated on the laptop | Paid account since 09.11.2026 (trial credits kept). Budget alert in EUR 100 steps on gross cost (credits not subtracted). GPU quota: `GPUS_ALL_REGIONS` N, preemptible L4 quota. Backup only since 12.11.2026 (section 3.3). |
+| GCP | a dedicated project, gcloud authenticated on the laptop | Paid account since 09.11.2026 (trial credits kept). Budget alert in EUR 100 steps on gross cost (credits not subtracted). Backup only since 12.11.2026 (section 3.3). |
 | RTX 5090 machine | ssh via Tailscale into an isolated Docker container (root, key-only), persistent `/work` (details in section 3.3) | Free; main GPU from 12.11.2026. Shared with the owner: window 02:00–08:00 UTC+3, runs ≤ 6 h, no reboots. |
-| GCS for rrun jobs | bucket `gs://lsa-runs-16212e` (europe-west4, Standard, uniform access, public access prevented); service account `lsa-bucket-writer` with <role> on this bucket only, no project roles | JSON key on the laptop only (`~/.config/lsa/lsa-bucket-writer.json`, mode 600), passed to jobs with `--secret`. Checked: the key can write, read and delete objects in the bucket, cannot list the project's buckets. |
+| GCS for rrun jobs | bucket `gs://lsa-runs-16212e` (public access prevented); a service account with access to this bucket only, no project roles | JSON key on the laptop only (`~/.config/lsa/lsa-bucket-writer.json`, mode 600), passed to jobs with `--secret`. |
 | rrun | account created; key in `O41_RRUN_API_KEY` (`~/.bashrc`) | Free at the moment. CLI `o41-rrun` 0.1.2 installed, GCP connected (23.11.2026). The API key in `O41_RRUN_API_KEY` overrides the sign-in and may only manage jobs: commands such as `clouds set` need `env -u O41_RRUN_API_KEY`. |
 
 ### 3.5 Other tools
@@ -626,7 +635,7 @@ short version.
 
 Since 24.11.2026 GCP is the main GPU again (section 3.3). The B3 report replaces this table with
 a plan from the measured cost per step (HF generate on a spot L4, 23.11.2026: about 135 s and
-$<cost> per 1.7B step; vLLM measured next).
+$0.02 per 1.7B step; vLLM measured next).
 
 These numbers are guesses until a smoke run measures the cost per step. GCP spot prices were not
 checked.

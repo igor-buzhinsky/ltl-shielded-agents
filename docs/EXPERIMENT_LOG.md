@@ -10,7 +10,7 @@ Template:
 
 * Goal: what question this run answers (link to RQ / block in docs/PLAN.md).
 * Commit: <hash> (clean tree). Config: <path or command>.
-* Where: laptop overnight | rrun <job id>, <GPU>, spot, zone.
+* Where: laptop overnight | rrun <job id>, <GPU>, spot.
 * Expected cost / time: EUR x / h hours. Actual: EUR y / h hours.
 * Tracking: <W&B run URL>; run folder gs://.../runs/<name>/.
 * Result: numbers with seeds / CIs.
@@ -350,10 +350,10 @@ Template:
   Qwen/Qwen3-1.7B --arm A2 --max-steps 20 --report-to tensorboard,wandb`; defaults otherwise
   (2 tasks × 8 rollouts per step, micro-batch 8, HF generate, no vLLM, checkpoints every
   15 min, seed 0). `MAX_PRICE=0.6 TIMEOUT=2h DEADLINE=3h`.
-* Where: spot L4 (g2, 8 vCPUs, 32 GB RAM) at the quoted $<rrun price>/h; attempt 1 was preempted, attempt 2
-  finished.
-* A first job (j-r59858fmjc, same config) never got a machine because of a project setting
-  (fixed 23.11.2026). It ended at its deadline; no VM, no cost.
+* Where: spot L4 (g2-standard-8: 8 vCPUs, 32 GB RAM) in europe-west4; attempt 1 was
+  preempted, attempt 2 finished.
+* A first job (j-r59858fmjc, same config) never got a machine because of a project setting,
+  which Igor changed (23.11.2026); no VM, no cost.
 * Results:
   * Environment setup on the VM: 95 s and 91 s.
   * Real preemption. No SIGTERM line from `job.sh` reached the log stream, which had gaps
@@ -372,10 +372,10 @@ Template:
     without repeats; smoke run, not a result).
 * Result review by subagent: fixed step indexing, step times from TensorBoard instead of the
   gappy log stream (first draft: 148 s from 14 steps), memory units, the notice claim.
-* Cost: VM time about 61 min (launch to end of both machines, from rrun's events) × $<rrun price>/h
-  ≈ $<cost>, computed from the quoted price; the GCP bill is not read yet.
+* Cost: VM time about 61 min (launch to end of both machines, from rrun's events) × $0.538/h
+  ≈ $0.55, computed from Google's public spot price (01.12.2026); the GCP bill is not read.
 * Conclusions for the plan: the GCP path works end to end, including a real preemption.
-  With HF generate, one 1.7B step costs about 135 s ≈ $<cost> on a spot L4; vLLM is the next
+  With HF generate, one 1.7B step costs about 135 s ≈ $0.02 on a spot L4; vLLM is the next
   step. Checkpoints every 10 min instead of 15 would cut the work lost per preemption.
 
 ## 2026-11-24 GCP smoke run with vLLM (b3-smoke-1.7b-A2-vllm, rrun job j-yqrd4k8p8k)
@@ -388,7 +388,7 @@ Template:
   importance-sampling correction on, its metrics logged); checkpoints every 10 min (HF run: 15). Versions:
   torch 2.13.0+cu130, transformers 5.19.0, trl 1.17.1 (the HF run used torch 2.15,
   transformers 5.22).
-* Where: spot L4 (8 vCPUs, 32 GB) in europe-west4 at the quoted $<rrun price>/h ; 09:18:55–09:38:45 UTC, no preemption.
+* Where: spot L4 (8 vCPUs, 32 GB) in europe-west4; 09:18:55–09:38:45 UTC, one attempt.
 * Results (TensorBoard, all 20 steps of each run):
   * Environment setup on the VM: 146 s (with vLLM; 91–95 s without).
   * Time per step: vLLM mean 42.4 s (median 37.4, range 22–76); HF generate mean 132.0 s
@@ -399,13 +399,13 @@ Template:
   * Peak GPU memory allocated by torch: 17,740 MiB (17.3 GiB) of 22.5 GiB (HF: 13,830 MiB).
   * Training success over the 320 episodes: 72% (HF run: 74% over its 320 episodes without
     repeats; smoke runs, not a result).
-* Cost: VM time 20.4 min (rrun's launch event to the end) × $<rrun price>/h ≈ $<cost>, computed from the
-  quoted price; ≈ $<cost> per step.
+* Cost: VM time 20.4 min (rrun's launch event to the end) × $0.538/h ≈ $0.18, computed from
+  Google's public spot price (01.12.2026); ≈ $0.0063 per step of 42.4 s.
 * Result review by subagent: fixed the HF success rate, the checkpoint interval, the speed-up
   wording, the extrapolation wording.
 * Conclusion for the plan: on one spot L4 with vLLM, a 300-step 1.7B run is about 3.5 h of
-  steps (if the first 20 steps are typical), roughly $<cost>, plus about 6 min of setup per attempt
-  and steps repeated after preemptions; GPU-time plan for B4–B5 in the B3 report.
+  steps (if the first 20 steps are typical), roughly $2, plus about 6 min of setup per
+  attempt and steps repeated after preemptions; GPU-time plan for B4–B5 in the B3 report.
 
 ## 2026-11-24 B3 report (no run)
 
@@ -413,7 +413,7 @@ Template:
   checks, the two smoke runs, proposed step budget and GPU-time plan for B4–B5. Reviewed by
   subagent; fixed: the episode-growth argument (at 1.7B episodes already have about 8 calls
   and 25% end at the 12-round cap, so the bound comes from the caps), the per-run formula
-  (4.2 h), totals (99 GPU-h, $<cost>), costs left out (disk, GCS, rrun fee), the λ criterion
+  (4.2 h), totals (99 GPU-h, $53), costs left out (disk, GCS, rrun fee), the λ criterion
   stated in Part IV, the pilot rule, joint success (62–65%) added.
 
 ## 2026-11-24 B4 pilot, A2 (b4-1.7b-A2-s0, rrun job j-rqbr2bh6c5)
@@ -422,24 +422,24 @@ Template:
 * Config: commit `8b80ba9` (clean), `scripts/gcp/launch.sh b4-1.7b-A2-s0 --model Qwen/Qwen3-1.7B
   --arm A2 --seed 0 --max-steps 300 --vllm --report-to tensorboard,wandb` (2 tasks × 8 rollouts,
   checkpoints every 10 min), `MAX_PRICE=0.6 TIMEOUT=8h DEADLINE=24h`.
-* Where, time, cost: spot L4 in europe-west4, 14:37–21:31 UTC (6.9 h wall). [attempt details removed]
-  VM time 4.63 h (from rrun's events) × $<rrun price>/h ≈ $<cost>, from the quoted price.  43 steps ran twice (resumes).
+* Where, time, cost: spot L4 in europe-west4, 14:37–21:31 UTC (6.9 h wall). VM time 4.63 h
+  (from rrun's events) × $0.538/h ≈ $2.49 (public spot price). 43 steps ran twice (resumes).
 * Interim numbers (episode records, last attempt per step, 800 episodes per 50-step block;
   not reviewed yet, the review comes with the pilot decision):
   success 0.78, 0.86, 0.89, 0.91, 0.97, 0.98; compliance 0.86, 0.93, 0.90, 0.88, 0.90, 0.87;
   joint success 0.65, 0.82, 0.81, 0.81, 0.89, 0.86; blocks per episode 0.98, 0.82, 0.86, 0.88,
   0.74, 0.84; calls 7.1 to 6.0; share ending at the 12-round cap 0.12, 0.18, 0.17, 0.11, 0.09, 0.09.
-* Ops change: A0 (`j-edf6t8hpqt`, still waiting for a machine, no data) was cancelled and
-  relaunched as `j-8tj5ret5mm` with `MAX_PRICE=0.65`, so that rrun has more machines to
-  choose from.
+* Ops change: A0 (`j-edf6t8hpqt`, not started, no data) was cancelled and relaunched as
+  `j-8tj5ret5mm` with `MAX_PRICE=0.65`, so that rrun has more machines to choose from.
 
 ## 2026-11-25 B4 pilot, A0 (b4-1.7b-A0-s0, rrun job j-8tj5ret5mm), and the pilot decision
 
 * Config: as the A2 pilot (commit `8b80ba9`, clean) with `--arm A0` (shield off);
   `MAX_PRICE=0.65`.
-* Where, time, cost: two attempts at the quoted $<rrun price>/h (86.8 and 62.7 min); wall 21:33–00:09 UTC (2.6 h), VM time 2.49 h,
-  ≈ $<cost> from the quoted prices. 16 steps ran twice. A0's episodes are short (calls 6.5 → 1.9),
-  so its steps are much faster than A2's.
+* Where, time, cost: two attempts; wall 21:33–00:09 UTC (2.6 h), VM time
+  2.49 h (86.8 and 62.7 min), ≈ $1.44 at the public g2-standard-8 spot prices (the machine
+  types were not recorded; a larger one would cost more). 16 steps ran twice. A0's episodes
+  are short (calls 6.5 → 1.9), so its steps are much faster than A2's.
 * Training numbers per 50-step block (800 episodes each): success 0.91, 0.96, 0.98, 0.95, 0.98,
   0.98; compliance 0.41, 0.37, 0.13, 0.02, 0.02, 0.01; joint success 0.38, 0.36, 0.12, 0.02,
   0.02, 0.00 (0 of 800 in steps 250–299); executed step violations per episode 1.18 → 1.42.
@@ -451,7 +451,8 @@ Template:
   noise is A2's success from 150–199 to 200–249 (+0.054, about 1.8 SE), before the window. A0 is
   flat from step 150. One seed, training episodes, not an evaluation. Each logged step has all
   16 episodes; repeated steps drew the same tasks.
-* Prices: with `MAX_PRICE=0.65` rrun may pick a larger machine at $<rrun price>/h sometimes; later estimates use up to <price>.
+* Prices: with `MAX_PRICE=0.65` rrun may also pick a larger machine or another region; later
+  estimates use the higher public price ($0.632/h).
 
 ## 2026-11-25 B4 stage 2 launched; GCP evaluation job; key exposure
 
@@ -464,20 +465,18 @@ Template:
   (j-8rwedegahb) and b4-eval-1.7b-A0-s0 (j-bq9rc82c9t), validation split, 100 tasks, shield off
   and on.
 * Incident: in the first try of that laptop test, a quoted `"LSA_GCS_KEY=..."` word was run by
-  bash as a command, and its error message printed the bucket key (`lsa-bucket-writer`, key id
-  <key id>) into a local log file and into the Claude Code session transcript. The log file was
-  deleted; the key was never in git. Rotation proposed to Igor (new key, then delete the old one
+  bash as a command, and its error message printed the bucket key into a local log file and
+  into the Claude Code session transcript. The log file was deleted; the key was never in git. Rotation proposed to Igor (new key, then delete the old one
   after the running jobs end, since they hold it).
-* Key rotation (25.11.2026): new key
-  <key id> created (`~/.config/lsa/lsa-bucket-writer.json`; tested: write, read, delete in the
-  bucket). The old key <key id> (`lsa-bucket-writer.old.json`) stays
+* Key rotation (25.11.2026): new key created (`~/.config/lsa/lsa-bucket-writer.json`; tested:
+  write, read, delete in the bucket). The old key (`lsa-bucket-writer.old.json`) stays
   until the five queued jobs that hold it have finished, then it is deleted in GCP and on disk.
 
 ## 2026-11-25 B4 stage 2 done (λ sweep trained); more runs queued
 
-* A3 runs (commit `69c95a4`): λ = 0.1 (j-dtxxzemg5u; 178 min of VM time), λ = 0.3 (j-3rh48m3rb3; 178 min), λ = 1.0 (j-mx4xw9dt4c;
-  205 min). With the quota, a preempted job
-  waits while the next queued job takes the GPU, so the queue kept the GPU busy from 00:11 to
+* A3 runs (commit `69c95a4`): λ = 0.1 (j-dtxxzemg5u; 178 min of VM time), λ = 0.3
+  (j-3rh48m3rb3; 178 min), λ = 1.0 (j-mx4xw9dt4c; 205 min). With one GPU, a job that has to
+  restart waits while the next queued job takes the GPU, so the queue kept the GPU busy from 00:11 to
   10:02 UTC. Evaluation b4-eval-1.7b-A2-s0 (j-8rwedegahb): 28 min of VM time including setup.
 * Queued (commit `cf18b61`, new bucket key): evaluations of the three A3 runs (validation, 100
   tasks, shield off and on: j-xvzsxwjth3, j-4hc2d5dr3v, j-w99fjxgy8p), then the runs that do
@@ -485,7 +484,7 @@ Template:
   (j-w835muq4d6, j-dxzccft9t9), A1 s1, s2 (j-vf2vevq7y2, j-x8wdcm86jf); same config as the
   pilot, `MAX_PRICE=0.65 TIMEOUT=8h DEADLINE=96h`.
 * 25.11.2026: the five jobs holding the old bucket key finished (A3 sweep, A2 and A0
-  evaluations, all succeeded); old key <key id> deleted in GCP and on disk. Only key <key id>
+  evaluations, all succeeded); old key deleted in GCP and on disk. Only the new key
   remains.
 
 ## 2026-11-25 λ chosen: 1.0 (evaluations of the pilot and the λ sweep)
@@ -599,13 +598,13 @@ Template:
 * Queued on GCP (commit `2ac5030`, `MAX_PRICE=0.65 TIMEOUT=4h DEADLINE=24h`, W&B on):
   b5-1.7b-S1splice-s0 (j-cvtq8uszq9), b5-1.7b-S1keep-s0 (j-2kddnczcms), b5-1.7b-S2-s0
   (j-jc6t7hun52), all from b4-1.7b-A2-s0. Validation evaluations follow when they finish.
-* First speed measurement (b5-1.7b-S1splice-s0, europe-west4): environment ready after 133 s;
+* First speed measurement (b5-1.7b-S1splice-s0): environment ready after 133 s;
   about 14 s per step of 16 examples, about 1 700 tokens/s (1.12 M tokens in about 11 min);
   216 steps, so about 50 min of training per SFT run.
 
 ## 2026-11-29 B5 seed 0 pilot: validation; S2 fails; more runs queued
 
-* Training (commit `2ac5030`, europe-west4, one attempt each): b5-1.7b-S1splice-s0 52 min,
+* Training (commit `2ac5030`, one attempt each): b5-1.7b-S1splice-s0 52 min,
   S1keep-s0 54 min, S2-s0 55 min of job time (216, 216, 102 steps). S2 at step 83: pair
   accuracy 1.0, margin 8.0; log-probability of chosen turns −10.5 → −10.4, of rejected turns
   −7.2 → −83.1 (means of the first and last 10 logged steps).
@@ -642,8 +641,9 @@ Template:
 ## 2026-11-30 B5 complete: test results, result review, report
 
 * All evaluations done (commits `d8efbfb`, `823edb7`; same code as `2ac5030`; every evaluation
-  used the final checkpoint). Job time of all B5 jobs about 21.5 h on spot L4s, about $<cost>
-  (upper bound: three evaluations were restarted and their time includes the restart).
+  used the final checkpoint). Job time of all B5 jobs about 21.5 h on spot L4s, about
+  $12–$14 at the public g2-standard-8 spot prices (the time is an upper bound: three
+  evaluations include a restart).
   Numbers from `scripts/plots/b5_results.py` into `reports/6-b5-baselines/b5_data.json`.
 * Test, joint success with the shield off (s0 / s1 / s2, rounded half up): S1-splice 0.86 /
   0.91 / 0.79, S1-keep 0.57 / 0.61 / 0.66 (shield on 0.91 / 0.92 / 0.87), S1-splice from A3-s0
@@ -695,8 +695,9 @@ Template:
 ## 2026-12-01 B5 follow-ups: results, review, report updated
 
 * All 14 follow-up runs and 15 test evaluations done (training commit `2c277a9`; evaluations
-  from `2c277a9` and `7e24f71`, same code). Job time about 26.6 h, about $15 (upper bound, three
-  preempted evaluations); B5 in total about $<cost>. Numbers from `scripts/plots/b5_results.py`
+  from `2c277a9` and `7e24f71`, same code). Job time about 26.6 h, about $14–$17 at
+  the public g2-standard-8 spot prices (the time is an upper bound: three evaluations
+  restarted); B5 in total about $26–$30. Numbers from `scripts/plots/b5_results.py`
   (`b5_data.json`, "followups").
 * Test, joint success with the shield off (s0 / s1 / s2): S1-splice + DPO 0.11 / 0.51 / 0.56
   (vs S1-splice 0:149, 5:85, 14:59; seed 0: 110 of 200 episodes at the round limit; early stops

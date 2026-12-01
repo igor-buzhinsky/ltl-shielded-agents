@@ -82,7 +82,7 @@ Each final adapter (step 300) is run once on each task of the *test* split (200 
 
 *Statistics.* For one seed, two arms are compared on the same 200 tasks with an exact McNemar test (counts of tasks where only one of the two succeeds). This covers the randomness of the tasks and the sampling, not the differences between training runs. With 3 seeds per arm, no test across seeds can be significant (a sign test over 3 seeds gives $p >= 0.25$), so "in every seed" is a description of the data, not a test.
 
-The runs ran on one spot L4 at a time (quota) between 24.11. and 28.11.2026; each took about 2.4–4.2 hours of wall time, with checkpoints in the bucket and automatic resumes after preemptions (B3 report).
+The runs ran on one spot L4 at a time between 24.11. and 28.11.2026; each took about 2.4–4.2 hours of wall time, with checkpoints in the bucket and automatic resumes after preemptions (B3 report).
 
 #summary[Seven arms differ in the shield during training and in what the reward counts. All are measured on the same 200 unseen test tasks with the shield off (what the agent has learned) and on (what it does when deployed with the shield). One seed's comparison is a paired test; across seeds, only descriptions.]
 
@@ -248,8 +248,8 @@ A3 reaches mean joint success 0.73 with the shield off, about the level of the b
 
 + Accept B4 as done, with the claims of Part IV (only those that hold in every seed).
 + Optional runs (estimates; neither is needed for the main claim, A3 vs A2):
-  - One A3 run with a larger λ (for example 3.0, seed 0, validation): about 3–3.5 GPU-hours, about \$<cost>. One seed on 100 tasks could not separate λ = 1.0 from 0.3, so it would only show a large effect; if λ = 3.0 won clearly, A3–A6 would need retraining (about 12 runs, about 2 days).
-  - Three more seeds for A1 and A3: 6 runs and 12 evaluations, about 20–31 GPU-hours, about \$<cost>, 1–1.5 days on one GPU. It would not settle A1 vs A3: the seeds already split 2 : 1, so even 5 : 1 out of 6 gives a sign-test p of 0.22.
+  - One A3 run with a larger λ (for example 3.0, seed 0, validation): about 3–3.5 GPU-hours, about \$1.6–2.2. One seed on 100 tasks could not separate λ = 1.0 from 0.3, so it would only show a large effect; if λ = 3.0 won clearly, A3–A6 would need retraining (about 12 runs, about 2 days).
+  - Three more seeds for A1 and A3: 6 runs and 12 evaluations, about 20–31 GPU-hours, about \$11–\$20, 1–1.5 days on one GPU. It would not settle A1 vs A3: the seeds already split 2 : 1, so even 5 : 1 out of 6 gives a sign-test p of 0.22.
   - My recommendation: neither.
 + B5 (non-RL baselines: SFT on shield-corrected traces, DPO on block pairs) from the B4 rollouts, as planned.
 

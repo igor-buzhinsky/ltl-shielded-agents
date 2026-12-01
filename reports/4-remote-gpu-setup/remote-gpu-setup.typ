@@ -28,7 +28,7 @@ Blue boxes give the one idea to remember. Orange boxes give limitations and fail
   table.hline(),
 ))
 
-Sources. All numbers come from our runs: the smoke runs `runs/b3-smoke-1.7b-A2` (commit `a96f2b3`, clean; W&B `b3-smoke-1-7b-A2-4a21a3`; rrun job `j-4xngnp4ydy`) and `runs/b3-smoke-1.7b-A2-vllm` (commit `60453de`, clean; W&B `b3-smoke-1-7b-A2-vllm-afe800`; rrun job `j-yqrd4k8p8k`), the laptop tests in `docs/EXPERIMENT_LOG.md` (17.11. and 23.11.2026), and the B2 runs for the step budget (B2 report). Step times and memory are computed by `scripts/plots/b3_smoke.py` from the TensorBoard files (`b3_data.json` next to this report). Prices are the spot prices that rrun quoted (`o41-rrun offers`, 23.11.2026); costs are computed from them, not read from a GCP bill. Facts about rrun come from its documentation pages (getting started, clouds, machines and costs, jobs and logs, CLI, storage; read 23.11.2026) and its CLI help. No paper is used for a number. Times, hours and euros in Part IV are estimates unless marked as measured.
+Sources. All numbers come from our runs: the smoke runs `runs/b3-smoke-1.7b-A2` (commit `a96f2b3`, clean; W&B `b3-smoke-1-7b-A2-4a21a3`; rrun job `j-4xngnp4ydy`) and `runs/b3-smoke-1.7b-A2-vllm` (commit `60453de`, clean; W&B `b3-smoke-1-7b-A2-vllm-afe800`; rrun job `j-yqrd4k8p8k`), the laptop tests in `docs/EXPERIMENT_LOG.md` (17.11. and 23.11.2026), and the B2 runs for the step budget (B2 report). Step times and memory are computed by `scripts/plots/b3_smoke.py` from the TensorBoard files (`b3_data.json` next to this report). Prices are Google's public spot prices (read 01.12.2026). The first version of this report used prices quoted by rrun; they were replaced on 01.12.2026 because the GCP terms from 01.01.2027 limit keeping such information to 30 days (`docs/PLAN.md`, 3.3, "Prices"). Costs are computed from the prices, not read from a GCP bill. Facts about rrun come from its documentation pages (getting started, clouds, machines and costs, jobs and logs, CLI, storage; read 23.11.2026) and its CLI help. No paper is used for a number. Times, hours and euros in Part IV are estimates unless marked as measured.
 
 #outline(depth: 2, indent: 1.5em)
 
@@ -39,7 +39,7 @@ Sources. All numbers come from our runs: the smoke runs `runs/b3-smoke-1.7b-A2` 
 
 #motivation The laptop GPU (4 GB) is too small for Qwen3-1.7B training. Igor decided on 24.11.2026 to use GCP spot GPUs as the main GPU again, because they work now, run 24/7 and fit the budget (Part IV), while the RTX 5090 is set up only on 27.11.2026.
 
-*Terms.* A *spot VM* is a GCP machine sold at a discount that GCP can take back (*preempt*) at any time; GCP then deletes it. *rrun* is a third-party service that starts our command on the cheapest machine that fits, in our own GCP project, and starts it again on another machine after a preemption (an *attempt*; the command sees `RRUN_ATTEMPT` = 1, 2, …). Our quota is limited; rrun reads the quota and waits when it is used up.
+*Terms.* A *spot VM* is a GCP machine sold at a discount that GCP can take back (*preempt*) at any time; GCP then deletes it. *rrun* is a third-party service that starts our command on the cheapest machine that fits, in our own GCP project, and starts it again on another machine after a preemption (an *attempt*; the command sees `RRUN_ATTEMPT` = 1, 2, …). Our GPU quota allows one job at a time; rrun waits when it is used up.
 
 *One run, step by step* (Figure 1):
 
@@ -70,7 +70,7 @@ Sources. All numbers come from our runs: the smoke runs `runs/b3-smoke-1.7b-A2` 
   [How a GCP run goes. The run folder lives in the bucket, so a new machine after a preemption can continue it. The laptop copies run folders from the bucket for analysis.],
 )
 
-*Storage and credentials.* rrun's VMs have no GCP identity, so a job cannot reach the bucket by itself. A separate service account, `lsa-bucket-writer`, has one role (<role>) on this one bucket and no project roles; its key is on the laptop only and goes to jobs as an rrun secret. Checked on 23.11.2026: the key can write, read and delete objects in the bucket and cannot list the project's buckets. rrun's own service account has only <role> and <role>.
+*Storage and credentials.* rrun's VMs have no GCP identity, so a job cannot reach the bucket by itself. A separate service account has access to this one bucket only and no project roles; its key is on the laptop only and goes to jobs as an rrun secret. Checked on 23.11.2026: the key can write, read and delete objects in the bucket and cannot reach the rest of the project. rrun's own service account has only the roles that rrun's setup asks for. Two project settings had to be changed for rrun, one of them only for the time needed to create the key.
 
 *Copying the run folder safely.* Transformers writes a checkpoint folder in place, and a spot VM can disappear in the middle of a save or an upload. So a checkpoint counts as complete only if its `trainer_state.json` (the last file transformers writes) is valid JSON. The upload sends only complete checkpoints, and that file last; it deletes old checkpoints in the bucket (rotation) only after the newest one is up; it sends nothing before the first checkpoint exists. A run stopped by a signal exits with code 75, which tells rrun to run it again elsewhere instead of counting it as finished.
 
@@ -117,7 +117,7 @@ The tests and four code reviews by subagents found these, all fixed before the s
 
 == Configuration
 
-Both runs: Qwen3-1.7B, arm A2 (shield on, reward = success), 20 steps of 2 tasks × 8 rollouts (micro-batch 8), seed 0, LoRA $r = 16$, learning rate $2 dot 10^(-5)$, rules in the prompt, thinking off, the B2 token budgets. Both runs got the same task ids at every step. Machine: spot L4 (24 GB, about 22.5 GiB usable), 8 vCPUs, 32 GB RAM, at the quoted \$<rrun price>/h in europe-west4. The first run generates with HF `generate`; the second with vLLM 0.32.0 inside the training process (TRL's colocate mode; 35% of the GPU memory for vLLM). TRL then also corrects the loss for the small difference between vLLM's and the trained model's token probabilities (its default). To use vLLM, torch went from 2.15 to 2.13 and transformers from 5.22 to 5.19 (vLLM pins them); the HF run used the old versions.
+Both runs: Qwen3-1.7B, arm A2 (shield on, reward = success), 20 steps of 2 tasks × 8 rollouts (micro-batch 8), seed 0, LoRA $r = 16$, learning rate $2 dot 10^(-5)$, rules in the prompt, thinking off, the B2 token budgets. Both runs got the same task ids at every step. Machine: spot L4 (24 GB, about 22.5 GiB usable), 8 vCPUs, 32 GB RAM (g2-standard-8), in europe-west4 (public spot price \$0.538/h). The first run generates with HF `generate`; the second with vLLM 0.32.0 inside the training process (TRL's colocate mode; 35% of the GPU memory for vLLM). TRL then also corrects the loss for the small difference between vLLM's and the trained model's token probabilities (its default). To use vLLM, torch went from 2.15 to 2.13 and transformers from 5.22 to 5.19 (vLLM pins them); the HF run used the old versions.
 
 == Results
 
@@ -133,7 +133,7 @@ Both runs: Qwen3-1.7B, arm A2 (shield on, reward = success), 20 steps of 2 tasks
   [Peak GPU memory (torch)], [#H.peak_gpu_mib MiB], [#V.peak_gpu_mib MiB],
   [Setup on the VM], [95 s, 91 s], [146 s],
   [Preemptions], [1], [0],
-  [VM time, cost], [61 min, ≈ \$<cost>], [20 min, ≈ \$<cost>],
+  [VM time, cost], [61 min, ≈ \$0.55], [20 min, ≈ \$0.18],
   table.hline(),
 ))
 
@@ -146,19 +146,17 @@ Both runs: Qwen3-1.7B, arm A2 (shield on, reward = success), 20 steps of 2 tasks
 
 *Memory.* vLLM's reserved share counts in the peak: 17.3 GiB of 22.5 GiB with vLLM, 13.5 GiB with HF generate. 1.7B fits with room to spare.
 
-*Preemption and resume, for real.* The HF run was preempted after about 49 minutes (europe-west4). No SIGTERM line from the job reached the log stream, which had gaps, so a notice cannot be ruled out, but there was none we could use. The bucket had checkpoint 15. rrun started attempt 2 on a new machine; it pulled the folder, resumed from checkpoint 15 (the W&B run resumed too) and finished at step 20. Steps 16–19 ran twice and gave the same completion lengths and about the same times, so about 10 minutes of work and one setup were lost. Since then GCP jobs save every 10 minutes instead of 15.
-
-*Capacity.* [Removed from the history: GCP capacity observations.]
+*Preemption and resume, for real.* The HF run was preempted after about 49 minutes. No SIGTERM line from the job reached the log stream, which had gaps, so a notice cannot be ruled out, but there was none we could use. The bucket had checkpoint 15. rrun started attempt 2 on a new machine; it pulled the folder, resumed from checkpoint 15 (the W&B run resumed too) and finished at step 20. Steps 16–19 ran twice and gave the same completion lengths and about the same times, so about 10 minutes of work and one setup were lost. Since then GCP jobs save every 10 minutes instead of 15.
 
 #failmodes[
 - One run per backend, 20 steps each. Step times vary 3–7 fold between steps with episode length.
-- One preemption in about 81 minutes of spot time. The preemption rate over days is not known.
+- Resume was tested with one real preemption. How often spot VMs are preempted is not measured here.
 - Success during the smoke runs is not a result: 20 steps, one seed. Task success was 72–74% of episodes, joint success (success and compliance) 62–65% (TensorBoard means).
 ]
 
 *Long episodes already at the start.* At 1.7B with the shield on, episodes already have about 8 calls (means 8.65 and 8.15), and about a quarter of them (26% and 25%) end at the cap of 12 tool rounds. At 0.6B, A2's episodes grew from about 3 to 8 calls during training (B2 report); at 1.7B they start there. The round cap may limit success in B4; B4 should report the share of episodes that end at the cap.
 
-#summary[With vLLM, a Qwen3-1.7B step on a spot L4 takes about 42 s and costs about \$<cost>; HF generate is about 3 times slower. A real preemption was survived with about 10 minutes lost.]
+#summary[With vLLM, a Qwen3-1.7B step on a spot L4 takes about 42 s and costs about \$0.0063; HF generate is about 3 times slower. A real preemption was survived with about 10 minutes lost.]
 
 // =====================================================================
 = Step budget and GPU-time plan for B4–B5 (proposal)
@@ -201,22 +199,22 @@ Per run: (300 steps × 42.4 s + about 6 minutes per attempt) × 1.15 ≈ 4.2 h. 
   table.hline(),
   [], [*GPU-hours*], [*Days, 1 L4 24/7*], [*Cost*],
   table.hline(stroke: 0.5pt),
-  [B4 training, 19 runs], [≈ 79], [≈ 3.3], [≈ \$<cost>],
-  [Evaluations, 19 adapters], [≈ 13], [≈ 0.6], [≈ \$<cost>],
-  [B5], [≈ 6], [≈ 0.3], [≈ \$<cost>],
-  [*Total*], [*≈ 99*], [*≈ 4.1*], [*≈ \$<cost>*],
-  [With step 5 (+4 runs)], [≈ 118], [≈ 4.9], [≈ \$<cost>],
-  [With 400 steps for all (19 runs)], [≈ 124], [≈ 5.2], [≈ \$<cost>],
+  [B4 training, 19 runs], [≈ 79], [≈ 3.3], [≈ \$43],
+  [Evaluations, 19 adapters], [≈ 13], [≈ 0.6], [≈ \$7],
+  [B5], [≈ 6], [≈ 0.3], [≈ \$3],
+  [*Total*], [*≈ 99*], [*≈ 4.1*], [*≈ \$53*],
+  [With step 5 (+4 runs)], [≈ 118], [≈ 4.9], [≈ \$64],
+  [With 400 steps for all (19 runs)], [≈ 124], [≈ 5.2], [≈ \$67],
   table.hline(),
 ))
 
-All rows except the measured step time are estimates. Costs are the VM's spot price only; left out are the VM's 50 GB disk (about \$<cost> per VM-hour at list price, my estimate), GCS storage (a few GB, cents per month) and rrun's own fee (not stated in its documentation; free at the moment). \$<cost> is roughly EUR <cost>; GCP bills in EUR. rrun queues jobs and starts the next one when the quota allows, so a whole stage can be submitted at once; with the current quota the runs go one after another. With 4 GPUs the days would drop to about a quarter; asking Google for `GPUS_ALL_REGIONS` N (and preemptible L4 quota) is advised.
+All rows except the measured step time are estimates. Costs are the VM's public spot price in europe-west4 only; left out are the VM's 50 GB disk (about \$0.01 per VM-hour at list price, my estimate), GCS storage (a few GB, cents per month) and rrun's own fee (not stated in its documentation; free at the moment). GCP bills in EUR. rrun queues jobs and starts the next one when the quota allows, so a whole stage can be submitted at once; with one GPU the runs go one after another. With 4 GPUs the days would drop to about a quarter; asking Google for more GPU quota is advised.
 
 *Budget proposal:* EUR 100 for B4–B5 on GCP (about twice the central estimate, for longer episodes, reruns and the 400-step case), out of the EUR 500 cloud budget. Every job: `MAX_PRICE=0.6`, `TIMEOUT=8h`, a deadline of one day. The existing budget alert (EUR 100 steps) stays.
 
 #warning[Step times grow with episode length. The caps bound this: if every episode ran to the 12-round cap (now about 8 calls on average), a step would take roughly 1.5 times longer (my inference, assuming time grows with the number of turns). Together with an unknown preemption rate, the budget's factor of 2 covers this; the pilot will show the real step times.]
 
-#summary[Proposed: 300 steps × 16 episodes per run, 19 runs in five stages starting with an A2/A0 pilot, about 99 GPU-hours, 4 days on one spot L4 and about \$<cost>; budget EUR 100.]
+#summary[Proposed: 300 steps × 16 episodes per run, 19 runs in five stages starting with an A2/A0 pilot, about 99 GPU-hours, 4 days on one spot L4 and about \$53; budget EUR 100.]
 
 // =====================================================================
 = Decisions and next steps
@@ -231,7 +229,7 @@ All rows except the measured step time are estimates. Costs are the VM's spot pr
 == What this report does not show
 
 - How fast Qwen3-1.7B learns E1, and whether 300 steps are enough: only 20 steps at 1.7B exist.
-- How often spot VMs are preempted over days, and how often europe-west4 runs out of L4s.
+- How often spot VMs are preempted over days.
 - The RTX 5090 machine: nothing has run on it.
 - Whether Qwen3-4B fits the 28–29 GB of the RTX 5090 for B6 (the plan's 4B check is moved to the machine's setup).
 - The evaluation time of a 1.7B adapter: `lsa-eval` still uses HF generate.
