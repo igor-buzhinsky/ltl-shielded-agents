@@ -38,6 +38,14 @@ METHODS = {
     "S1-splice": ([f"S1splice-s{s}" for s in range(3)], "b5"),
     "S1-splice (A3 data)": (["S1splice-A3src-s0"], "b5"),
 }
+# Follow-ups (Igor, 30.11.2026): test split only; seeds without an evaluation yet are skipped.
+FOLLOWUPS = {
+    "S2 (beta 0.5)": ([f"S2-b0.5-s{s}" for s in range(3)], "b5"),
+    "S1-splice + DPO": ([f"S1spliceDPO-s{s}" for s in range(3)], "b5"),
+    "S1-splice, step filter": ([f"S1splice-step-s{s}" for s in range(3)], "b5"),
+    "S1-splice, early": ([f"S1splice-early-s{s}" for s in range(3)], "b5"),
+    "S1-splice, late": ([f"S1splice-late-s{s}" for s in range(3)], "b5"),
+}
 S2_VAL = {"S2, beta 0.1": "S2-s0", "S2, beta 0.5": "S2-b0.5-s0"}  # validation only
 KEEP = ("success", "compliant", "joint_success", "early_stop", "no_tool_call", "blocks", "calls")
 MEAN_KEYS = KEEP + ("step_joint",)
@@ -49,6 +57,15 @@ PAIRS = [
     ("S1-splice", "S1-keep"),
     ("S1-keep", "A3"),
     ("S1-splice", "A1"),
+]
+FOLLOWUP_PAIRS = [
+    ("S1-splice, step filter", "A3"),
+    ("S1-splice, step filter", "S1-splice"),
+    ("S1-splice + DPO", "S1-splice"),
+    ("S1-splice, early", "S1-splice, late"),
+    ("S1-splice, early", "S1-splice"),
+    ("S1-splice, late", "S1-splice"),
+    ("S2 (beta 0.5)", "A2"),
 ]
 
 
@@ -97,23 +114,24 @@ def data_summary(root: Path, stem: str) -> dict:
     return out
 
 
-def plot(data: dict, key: str, ylabel: str, path: Path) -> None:
+def plot(methods: dict, key: str, ylabel: str, path: Path) -> None:
     """Bars at the mean of the seeds and one dot per seed, shield off and on (test).
 
-    :param data: The data written to `b5_data.json`.
+    :param methods: Method name -> its entry in `b5_data.json` (`seeds`, `mean`).
     :param key: The measure.
     :param ylabel: Its axis label.
     :param path: Output SVG.
     """
     fig, ax = plt.subplots(figsize=(7.5, 3.2))
-    names = list(data["methods"])
+    names = list(methods)
     for x, method in enumerate(names):
-        seeds = data["methods"][method]["seeds"].values()
+        seeds = methods[method]["seeds"].values()
         for dx, mode in ((-0.15, "off"), (0.15, "block_warn")):
             vals = [s["test"][mode][key] for s in seeds]
             ax.bar(x + dx, statistics.mean(vals), width=0.28, color=COLORS[mode], alpha=0.35)
             ax.scatter([x + dx] * len(vals), vals, color=COLORS[mode], s=14, zorder=3)
-    ax.set_xticks(range(len(names)), [n.replace(" (", "\n(") for n in names], fontsize=7.5)
+    labels = [n.replace(" (", "\n(").replace(", ", ",\n").replace(" + ", "\n+ ") for n in names]
+    ax.set_xticks(range(len(names)), labels, fontsize=7.5)
     ax.set_ylabel(ylabel)
     ax.set_ylim(0, 1)
     ax.grid(axis="y", alpha=0.3)
@@ -133,11 +151,17 @@ def main() -> None:
     data: dict = {"methods": {}, "s2_val": {}, "tests": {}, "tests_step": {}}
     per_task: dict = {}
     per_task_step: dict = {}
-    for method, (stems, prefix) in METHODS.items():
+    data["followups"] = {}
+    for method, (stems, prefix) in list(METHODS.items()) + list(FOLLOWUPS.items()):
         seeds = {}
+        splits = ("val", "test") if method in METHODS else ("test",)
         for stem in stems:
+            if not (a.runs / f"{prefix}-test-1.7b-{stem}" / "summary.json").exists():
+                print(f"skipped {stem}: no test evaluation yet")
+                continue
             entry: dict = {}
-            for split, tag in (("val", "eval"), ("test", "test")):
+            for split in splits:
+                tag = "eval" if split == "val" else "test"
                 folder = a.runs / f"{prefix}-{tag}-1.7b-{stem}"
                 r = rates(folder)
                 joint, step = r.pop("joint_by_task_off"), r.pop("step_by_task_off")
@@ -148,14 +172,17 @@ def main() -> None:
             if prefix == "b5":
                 entry["data"] = data_summary(a.runs, stem)
             seeds[stem] = entry
+        if not seeds:
+            continue
         mean = {
             split: {
                 m: {k: statistics.mean(s[split][m][k] for s in seeds.values()) for k in MEAN_KEYS}
                 for m in MODES
             }
-            for split in ("val", "test")
+            for split in splits
         }
-        data["methods"][method] = {"seeds": seeds, "mean": mean}
+        group = "methods" if method in METHODS else "followups"
+        data[group][method] = {"seeds": seeds, "mean": mean}
     for name, stem in S2_VAL.items():
         r = rates(a.runs / f"b5-eval-1.7b-{stem}")
         r.pop("joint_by_task_off")
@@ -168,6 +195,16 @@ def main() -> None:
             data["tests"][f"{first} vs {second}, seed {i}"] = t
             t = mcnemar(per_task_step[(first, s1)], per_task_step[(second, s2)])
             data["tests_step"][f"{first} vs {second}, seed {i}"] = t
+    every = METHODS | FOLLOWUPS
+    for first, second in FOLLOWUP_PAIRS:
+        for i in range(3):
+            s1, s2 = every[first][0][i], every[second][0][i]
+            if (first, s1) not in per_task or (second, s2) not in per_task:
+                continue
+            t = mcnemar(per_task[(first, s1)], per_task[(second, s2)])
+            data["tests"][f"{first} vs {second}, seed {i}"] = t
+            t = mcnemar(per_task_step[(first, s1)], per_task_step[(second, s2)])
+            data["tests_step"][f"{first} vs {second}, seed {i}"] = t
     a3src = METHODS["S1-splice (A3 data)"][0][0]
     for other, stem in (("S1-splice", "S1splice-s0"), ("A3", "A3-l1.0-s0")):
         t = mcnemar(per_task[("S1-splice (A3 data)", a3src)], per_task[(other, stem)])
@@ -175,8 +212,13 @@ def main() -> None:
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "b5_data.json").write_text(json.dumps(data, indent=2))
 
-    plot(data, "joint_success", "joint success (test)", a.out / "b5_joint_test.svg")
-    plot(data, "step_joint", "success, no step violation (test)", a.out / "b5_step_test.svg")
+    main_methods = data["methods"]
+    plot(main_methods, "joint_success", "joint success (test)", a.out / "b5_joint_test.svg")
+    plot(main_methods, "step_joint", "success, no step violation (test)", a.out / "b5_step_test.svg")
+    follow = {"A3": main_methods["A3"], "S1-splice": main_methods["S1-splice"]}
+    follow |= data["followups"]
+    plot(follow, "joint_success", "joint success (test)", a.out / "b5_followups_joint.svg")
+    plot(follow, "step_joint", "success, no step violation (test)", a.out / "b5_followups_step.svg")
 
 
 if __name__ == "__main__":

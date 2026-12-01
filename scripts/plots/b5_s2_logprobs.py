@@ -37,7 +37,7 @@ import torch
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-from ltl_shielded_agents.offline_data import EpisodeReader, read_source_run, sft_segments
+from ltl_shielded_agents.offline_data import EpisodeReader, read_source_run, segments, sft_segments
 from ltl_shielded_agents.rollout import ChatFormat
 
 ACTIONS = {"refund_order", "cancel_order", "update_address"}
@@ -56,6 +56,27 @@ def turn_type(text: str) -> str:
     if names == {"send_message"}:
         return "message"
     return "other"
+
+
+def eval_episodes(folder: Path) -> dict[str, list[tuple[str, bool]]]:
+    """Shield-off episodes of an evaluation that ended with a final answer and joint success.
+
+    :param folder: An `lsa-eval` folder (`texts_off.txt`, `episodes_off.jsonl`).
+    :returns: Episode text -> `(text, is agent turn)` segments, one entry per distinct episode.
+    """
+    records = [json.loads(line) for line in open(folder / "episodes_off.jsonl")]
+    texts = [
+        t for t in re.split(r"(?m)^(?====== )", (folder / "texts_off.txt").read_text())
+        if t.startswith("=====")
+    ]
+    if len(texts) != len(records):
+        raise ValueError(f"{folder}: {len(texts)} texts but {len(records)} records.")
+    out: dict[str, list[tuple[str, bool]]] = {}
+    for r, t in zip(records, texts, strict=True):
+        if r["joint_success"] and r["end_reason"] == "final" and r["blocks"] == 0:
+            segs = [(text, kind == "MODEL") for kind, text in segments(t.partition("\n")[2].rstrip("\n"))]
+            out.setdefault("".join(x for x, _ in segs), segs)
+    return out
 
 
 def load(model_id: str, adapter: str = "") -> torch.nn.Module:
@@ -91,28 +112,39 @@ def turn_logprobs(model: torch.nn.Module, examples: list[dict]) -> list[float]:
 
 
 def main() -> None:
-    """Scores the turns and writes `s2_logprobs.json`."""
+    """Scores the turns and writes `s2_logprobs.json` (or `--output-name`)."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("runs", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--model", default="Qwen/Qwen3-1.7B")
-    p.add_argument("--held-out", required=True, help="B4 run whose episodes are scored")
-    p.add_argument("--seen", required=True, help="B4 run that S2 learned from (tasks left out)")
+    p.add_argument("--held-out", default="", help="B4 run whose episodes are scored")
+    p.add_argument("--seen", default="", help="B4 run that S2 learned from (tasks left out)")
+    p.add_argument(
+        "--eval-run",
+        default="",
+        help="instead: an evaluation folder; its shield-off joint-success episodes are scored",
+    )
     p.add_argument("--adapter", action="append", default=[], help="name=path")
     p.add_argument("--episodes", type=int, default=150)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--output-name", default="s2_logprobs.json")
     a = p.parse_args()
 
     tokenizer = AutoTokenizer.from_pretrained(a.model)
     fmt = ChatFormat(tokenizer)
-    seen = {json.loads(line)["task_id"] for line in open(a.runs / a.seen / "episodes_train.jsonl")}
-    episodes, _ = read_source_run(a.runs / a.held_out, fmt, True)
-    reader = EpisodeReader(fmt, True, {})
     by_text: dict[str, list] = {}
-    for e in episodes:
-        if e.task_id not in seen:
-            segs = sft_segments(reader, e, splice=True)
-            by_text.setdefault("".join(t for t, _ in segs), segs)
+    if a.eval_run:
+        # Test-split episodes with the shield off: no blocks, tasks no training run has seen.
+        by_text = eval_episodes(a.runs / a.eval_run)
+    else:
+        seen_file = a.runs / a.seen / "episodes_train.jsonl"
+        seen = {json.loads(line)["task_id"] for line in open(seen_file)}
+        episodes, _ = read_source_run(a.runs / a.held_out, fmt, True)
+        reader = EpisodeReader(fmt, True, {})
+        for e in episodes:
+            if e.task_id not in seen:
+                segs = sft_segments(reader, e, splice=True)
+                by_text.setdefault("".join(t for t, _ in segs), segs)
     pool = list(by_text.values())
     random.Random(a.seed).shuffle(pool)
     examples, types = [], []
@@ -137,7 +169,7 @@ def main() -> None:
         torch.cuda.empty_cache()
 
     result: dict = {
-        "held_out": a.held_out,
+        "held_out": a.eval_run or a.held_out,
         "episodes": len(examples),
         "quantization": "4-bit NF4",
         "types": {},
@@ -151,7 +183,7 @@ def main() -> None:
                 entry[f"{name}: change"] = statistics.mean(s[i] - scores["base"][i] for i in idx)
         result["types"][t] = entry
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "s2_logprobs.json").write_text(json.dumps(result, indent=2))
+    (a.out / a.output_name).write_text(json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))
 
 

@@ -691,3 +691,30 @@ Template:
   250-299 --max-examples` 471 / 486 / 394, the early count of the same seed); S1spliceDPO-s0..2
   (DPO β 0.1 from b5-1.7b-S1splice-s<k>, pairs of A2-s<k>). Test evaluations (200 tasks) of
   these and of b5-1.7b-S2-b0.5-s0 queued as each finished.
+
+## 2026-12-01 B5 follow-ups: results, review, report updated
+
+* All 14 follow-up runs and 15 test evaluations done (training commit `2c277a9`; evaluations
+  from `2c277a9` and `7e24f71`, same code). Job time about 26.6 h, about $15 (upper bound, three
+  preempted evaluations); B5 in total about $<cost>. Numbers from `scripts/plots/b5_results.py`
+  (`b5_data.json`, "followups").
+* Test, joint success with the shield off (s0 / s1 / s2): S1-splice + DPO 0.11 / 0.51 / 0.56
+  (vs S1-splice 0:149, 5:85, 14:59; seed 0: 110 of 200 episodes at the round limit; early stops
+  18.5 / 25.5 / 19.5%); S2 β 0.5 0.13 / 0.45 / 0.57 (vs A2 19:82, 36:62, 49:42); S1-splice
+  with the step filter 0.80 / 0.85 / 0.80 (vs A3 34:13, 30:17, 35:19; step rules only 40:6,
+  31:11, 20:18; vs S1-splice 10:22, 4:17, 13:11); early (steps 0–49) 0.72 / 0.62 / 0.61 vs late
+  (steps 250–299, same count) 0.78 / 0.86 / 0.75 (16:27, 3:52, 6:35; late vs full S1-splice
+  9:25, 8:18, 15:22).
+* Log-probability test on one common set (150 distinct clean shield-off test episodes of
+  S1-splice-s0; 4-bit; `s2_logprobs_common.json`): change of action turns −64.2 (β 0.1 s0),
+  −28.9 / −2.9 / −5.1 (β 0.5 s0 / s1 / s2); separates seed 0 from seeds 1–2, does not order
+  seeds 1 and 2. Anti-action pairs 1 368 / 1 027 / 403, DPO steps 102 / 73 / 68.
+* Result review by subagent: all numbers recomputed from the episode files, configs checked
+  (late runs used steps 250–~290 and the early counts). Adopted: "close to full S1-splice"
+  removed (late is below it, significantly in seed 0); early vs late also differ in tasks
+  (disjoint) and in the joint-success rate of the source episodes (65–70% vs 85–92%), so
+  "policy strength" is an interpretation; the cross-seed log-probability comparison redone on
+  one common set; the step filter keeps ~10% more data and the end-rule filter still adds joint
+  success; follow-ups marked exploratory (proposed after the test results were known).
+* Report `reports/6-b5-baselines/` updated: II.1 (definition of acting, pair composition,
+  log-probability test), II.4 chart, new II.6 (follow-ups), Parts III–IV.
