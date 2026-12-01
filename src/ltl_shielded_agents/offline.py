@@ -18,6 +18,7 @@ import argparse
 import dataclasses
 import json
 import platform
+import random
 import signal
 import time
 from dataclasses import dataclass
@@ -71,6 +72,8 @@ class OfflineConfig:
         folder whose newest complete checkpoint is used) instead of a new one. The reference
         model is then the model with this adapter (TRL keeps a frozen copy of it).
     :ivar max_examples: Use only the first examples (0: all); for tests.
+    :ivar sample_examples: Use a random sample of this many examples, drawn with `seed` (0: all);
+        applied before `max_examples`.
     :ivar checkpoint_minutes: Save a checkpoint when this much time passed since the last one.
     :ivar report_to: Trackers: `tensorboard`, `wandb`, or both, comma-separated.
     :ivar dry_run: Build the data, print the summary, write the preview, and exit (on the
@@ -96,6 +99,7 @@ class OfflineConfig:
     source_steps: str = ""
     init_adapter: str = ""
     max_examples: int = 0
+    sample_examples: int = 0
     checkpoint_minutes: float = 10.0
     report_to: str = "tensorboard"
     dry_run: bool = False
@@ -333,6 +337,13 @@ def train_offline(config: OfflineConfig) -> dict[str, Any]:
         config.keep,
         config.steps,
     )
+    if config.sample_examples:
+        # Sorted back into file order, so only the choice of examples is random.
+        chosen = sorted(
+            random.Random(config.seed).sample(range(len(examples)), config.sample_examples)
+        )
+        examples = [examples[i] for i in chosen]
+        summary["used_examples"] = len(examples)
     if config.max_examples:
         examples = examples[: config.max_examples]
         summary["used_examples"] = len(examples)
@@ -411,6 +422,7 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
     p.add_argument("--source-steps", default=d.source_steps, help="A-B: source steps to use.")
     p.add_argument("--init-adapter", default=d.init_adapter, help="DPO: start from this adapter.")
     p.add_argument("--max-examples", type=int, default=d.max_examples)
+    p.add_argument("--sample-examples", type=int, default=d.sample_examples)
     p.add_argument("--checkpoint-minutes", type=float, default=d.checkpoint_minutes)
     p.add_argument("--report-to", default=d.report_to, help="tensorboard, wandb, or both (a,b)")
     p.add_argument("--dry-run", action="store_true", help="Build the data and exit.")

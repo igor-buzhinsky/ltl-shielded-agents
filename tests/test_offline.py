@@ -56,3 +56,8 @@ def test_resume_of_a_run_saved_before_new_fields() -> None:
     check_resume(config, saved, {"sha256": "abc"})
     with pytest.raises(ValueError, match="changed settings"):
         check_resume(dataclasses.replace(config, keep="step"), saved, {"sha256": "abc"})
+
+
+def test_sample_examples_option() -> None:
+    assert parse_args(["--sample-examples", "100"]).sample_examples == 100
+    assert OfflineConfig().sample_examples == 0
