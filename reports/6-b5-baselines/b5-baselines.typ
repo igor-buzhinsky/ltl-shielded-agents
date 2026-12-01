@@ -382,3 +382,4 @@ First part of B5 (9 training runs, 16 evaluations): about 21.5 hours of job time
 
 + Paper: RQ6 subsection with this table and figure.
 + B6 (τ²-bench, stretch goal) when its GPU is decided. If B6 goes ahead, S1-splice is a cheap candidate arm next to A3, because it needs only one shielded GRPO run.
++ Optional: S3, the restricted pseudo-semantic loss (B1a report, section on S3). At each tool-call position of a logged A2 episode, the loss raises the probability of the tools that the shield's automaton allows there, instead of only lowering the blocked call, so it may avoid the "do not act" effect of DPO (Parts II.1, II.6). Proposed form (my estimate, not yet designed in detail): offline on the A2 episodes, as S1 and S2; the semantic loss alone and added to S1-splice, 3 seeds; about 1–2 days of work and \$5–10 of GPU time. It is not needed for the main claims of this report.
