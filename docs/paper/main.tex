@@ -372,8 +372,10 @@ finished shielded GRPO run as their data source.
 % 7. Discussion and limitations; 8. Conclusion.                               -> B7
 
 % =====================================================================
-% All numbers in this section come from reports/5-b4-results/b4_data_test.json (B4, GRPO arms)
-% and reports/6-b5-baselines/b5_data.json (B5, non-RL baselines). The tables and the figure are
+% All numbers in this section come from reports/5-b4-results/b4_data_test.json (B4, GRPO arms),
+% reports/5-b4-results/b4_data_val.json (lambda sweep only), reports/6-b5-baselines/b5_data.json
+% (B5, non-RL baselines) and the log-probability files s2_logprobs_common.json and
+% sftdpo_logprobs_s*.json in reports/6-b5-baselines/. The tables and the figure are
 % generated from these files by scripts/plots/paper_e1.py; numbers in the text are copied from
 % the same files. Runs and commits: the Sources paragraphs of the two reports.
 \section{Results on the synthetic environment}
@@ -499,10 +501,15 @@ efficiency (steps to a target success rate), which RQ2 also asks about.
 \subsection{RQ3: what a block should cost and say}
 
 \paragraph{Cost.} The cost per block is the difference between A2 ($\lambda = 0$) and A3
-($\lambda = 1$) above, the largest effect among the GRPO settings. On the validation split,
-with one seed, $\lambda = 1.0$ was selected from $\{0.1, 0.3, 1.0\}$, though not clearly ahead
-of 0.3; it is the largest value we tried, so a larger $\lambda$ might be better still.
-% The validation numbers of the sweep are in reports/5-b4-results/b4_data_val.json (not quoted).
+($\lambda = 1$) above, the largest effect among the GRPO settings. The $\lambda$ sweep on the
+validation split (100 tasks, seed 0) shows the same direction: joint success with the shield
+off was 0.40 at $\lambda = 0$ (A2), 0.57 at 0.1, 0.60 at 0.3 and 0.69 at 1.0 (with the shield on:
+0.86, 0.59, 0.66 and 0.89). $\lambda = 1.0$ was selected by joint success with the shield off, though not clearly ahead
+of 0.3; it is the largest value we tried, so a larger $\lambda$ might be better still. At
+$\lambda = 0.1$ and 0.3, the agent of this seed learned to skip the closing message: the end
+rule was broken in 34 and 30 of the 100 shield-off episodes, against 7 at $\lambda = 0$ and 1 at
+$\lambda = 1.0$.
+% Sweep numbers: reports/5-b4-results/b4_data_val.json ("sweep"; A2 from "arms").
 
 \paragraph{Content.} Listing the calls allowed next in the block message (A4) did not help.
 Without the shield, A4's joint success (0.65 / 0.57 / 0.67) is below A3's in every seed, and its
@@ -584,14 +591,49 @@ seeds 0 and 1, level in seed 2, so the damage depends strongly on the seed. Our 
 blocked call in a pair is almost always an action issued before its precondition, and in a turn
 whose calls were all blocked the chosen answer is the precondition call; so no pair prefers
 acting over not acting, and DPO lowers the probability of actions also where they are allowed.
-On held-out correct episodes, the log-probability of correct action turns fell much more than
-that of precondition turns.
-% Pair composition and the log-probability test: reports/6-b5-baselines, Parts II.1 and II.6
-% (s2_logprobs*.json, sftdpo_logprobs_s*.json); not quoted with numbers here.
+% Pair composition: reports/6-b5-baselines, Part II.1 (counted from the pairs; no data file).
+
+To test this explanation without further training, we took 150 distinct clean shield-off test
+episodes of S1-splice seed 0 (successful, compliant, and on tasks that no S2 adapter trained on),
+in which every turn is correct, and computed the log-probability of each agent turn given the
+episode so far (summed over its tokens; models loaded in 4-bit) under the base model and under
+each S2 adapter (Table~\ref{tab:logprobs}). The correct actions lose 64.2 nats with
+$\beta = 0.1$ and 28.9 / 2.9 / 5.1 nats with $\beta = 0.5$ (seeds 0 / 1 / 2), while the
+precondition turns change by less than 2 nats. The drop separates the failing seed 0 from
+seeds 1 and 2, but does not order seeds 1 and 2 (seed 2 loses slightly more and succeeds more
+often). In seed 0 all three action types lose probability; in seeds 1 and 2 mainly refunds.
+
 Starting DPO ($\beta = 0.1$) from the S1-splice model instead, which is then also the
 reference (a follow-up), gives the same direction: joint
 success falls from 0.86 / 0.91 / 0.79 to 0.11 / 0.51 / 0.56, and early stops rise to 18.5\% /
-25.5\% / 19.5\%.
+25.5\% / 19.5\%. The same test, on 136 clean shield-off test episodes of A3 seed 0 that none of
+these models produced or trained on, measured against each seed's S1-splice model, shows the
+correct actions losing 42.7 / 12.6 / 9.1 nats and the precondition turns 3.5 / 2.8 / 4.7: the
+actions lose the most in every seed, and the size of their drop is ordered like the loss of
+joint success.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Mean change of the log-probability (nats, summed over the tokens of a turn) of correct
+turns under DPO on block pairs, by turn type. Left: S2 adapters against the base model, on 150
+clean test episodes of S1-splice seed 0 (``Base'': mean log-probability under the base model).
+Right: S1-splice + DPO against S1-splice of the same seed, on 136 clean test episodes of A3
+seed 0. The action sub-rows count only turns with exactly one action call. Models loaded in
+4-bit.}
+\label{tab:logprobs}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{6}{c}{S2 (from the base model)} & \multicolumn{4}{c}{S1-splice + DPO} \\
+\cmidrule(lr){2-7} \cmidrule(lr){8-11}
+ & & & $\beta = 0.1$ & \multicolumn{3}{c}{$\beta = 0.5$} & & \multicolumn{3}{c}{$\beta = 0.1$} \\
+Turn type & Turns & Base & s0 & s0 & s1 & s2 & Turns & s0 & s1 & s2 \\
+\midrule
+\inputrows tables/e1_logprobs.tex
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Late-training data gave better SFT than early data.} With the same number of episodes, SFT on
 episodes from A2's last 50 training steps reaches 0.78 / 0.86 / 0.75 without the shield, and on

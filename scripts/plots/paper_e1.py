@@ -1,11 +1,14 @@
 r"""Tables and the figure of the paper's E1 results, from the B4 and B5 data files only.
 
 Reads `reports/5-b4-results/b4_data_test.json` and `reports/6-b5-baselines/b5_data.json`
-(written by `b4_results.py` and `b5_results.py`) and writes into `docs/paper/`:
+(written by `b4_results.py` and `b5_results.py`), and the log-probability files of the B5 report
+(written by `b5_s2_logprobs.py`), and writes into `docs/paper/`:
 
 * `tables/e1_arms.tex`: test results of the GRPO arms A0-A6 and their training violations;
 * `tables/e1_baselines.tex`: test results of the non-RL baselines and the B5 follow-ups;
 * `tables/e1_tests.tex`: paired exact McNemar tests (same seed, same 200 test tasks);
+* `tables/e1_logprobs.tex`: change of the log-probability of correct turns under DPO, from
+  `s2_logprobs_common.json` and `sftdpo_logprobs_s<k>.json`;
 * `figures/e1_joint.pdf`: joint success with the shield off and on, one dot per seed.
 
 Numbers are rounded half up to two decimals, as in the reports. No number is typed by hand,
@@ -31,6 +34,18 @@ import matplotlib.pyplot as plt  # noqa: E402  (after the backend choice)
 ROOT = Path(__file__).resolve().parents[2]
 B4 = ROOT / "reports/5-b4-results/b4_data_test.json"
 B5 = ROOT / "reports/6-b5-baselines/b5_data.json"
+# Log-probability tests of the B5 report (Parts II.1 and II.6), computed by `b5_s2_logprobs.py`.
+S2_LOGPROBS = ROOT / "reports/6-b5-baselines/s2_logprobs_common.json"
+SFTDPO_LOGPROBS = [ROOT / f"reports/6-b5-baselines/sftdpo_logprobs_s{k}.json" for k in range(3)]
+TURN_TYPES = [
+    ("action", "action, all"),
+    ("action:refund_order", r"\quad refund"),
+    ("action:cancel_order", r"\quad cancellation"),
+    ("action:update_address", r"\quad address change"),
+    ("precondition", "precondition"),
+    ("message", "message"),
+    ("final", "final answer"),
+]
 OUT = ROOT / "docs/paper"
 COLORS = {"off": "#2a78d6", "block_warn": "#eb6834"}
 SHIELD_IN_TRAINING = {
@@ -191,6 +206,54 @@ def tests_table(b4: dict, b5: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def f1(x: float) -> str:
+    """Rounds half up to one decimal, with a minus sign for LaTeX.
+
+    :param x: A change of log-probability in nats.
+    :returns: For example `$-$64.2`.
+    """
+    t = str(Decimal(repr(x)).quantize(Decimal("0.1"), ROUND_HALF_UP))
+    return t.replace("-", "$-$") if t != "-0.0" else "0.0"
+
+
+def logprobs_table(s2: dict, sftdpo: list[dict]) -> str:
+    """Mean change of the log-probability of a correct turn, by turn type.
+
+    :param s2: Contents of `s2_logprobs_common.json` (S2 adapters against the base model).
+    :param sftdpo: Contents of `sftdpo_logprobs_s<k>.json`, k = 0, 1, 2 (S1-splice + DPO
+        against S1-splice of the same seed); all three use the same episodes.
+    :returns: LaTeX source of the table body.
+    """
+    s2_cols = [
+        "S2, beta 0.1, seed 0",
+        "S2, beta 0.5, seed 0",
+        "S2, beta 0.5, seed 1",
+        "S2, beta 0.5, seed 2",
+    ]
+    lines = []
+    for key, name in TURN_TYPES:
+        a = s2["types"][key]
+        cells = [name, str(a["turns"]), f1(a["base"])]
+        cells += [f1(a[f"{c}: change"]) for c in s2_cols]
+        b = [d["types"].get(key) for d in sftdpo]
+        if all(b):
+            if (
+                len(
+                    {
+                        (d["held_out"], d["episodes"], x["turns"])
+                        for d, x in zip(sftdpo, b, strict=True)
+                    }
+                )
+                != 1
+            ):
+                raise ValueError(f"The SFT+DPO files differ in their {key} turns.")
+            cells += [str(b[0]["turns"])] + [f1(x["S1-splice + DPO: change"]) for x in b]
+        else:
+            cells += ["--"] * 4
+        lines.append(" & ".join(cells) + r" \\")
+    return "\n".join(lines) + "\n"
+
+
 def figure(b4: dict, b5: dict, path: Path) -> None:
     """Joint success with the shield off and on, one dot per seed, a line at the mean.
 
@@ -225,7 +288,7 @@ def figure(b4: dict, b5: dict, path: Path) -> None:
 
 
 def main() -> None:
-    """Writes the three tables and the figure."""
+    """Writes the four tables and the figure."""
     b4 = json.loads(B4.read_text())
     b5 = json.loads(B5.read_text())
     tables = OUT / "tables"
@@ -235,6 +298,12 @@ def main() -> None:
     (tables / "e1_baselines.tex").write_text(header.format(B5.name) + baselines_table(b5))
     (tables / "e1_tests.tex").write_text(
         header.format(f"{B4.name} and {B5.name}") + tests_table(b4, b5)
+    )
+    s2 = json.loads(S2_LOGPROBS.read_text())
+    sftdpo = [json.loads(f.read_text()) for f in SFTDPO_LOGPROBS]
+    (tables / "e1_logprobs.tex").write_text(
+        header.format(f"{S2_LOGPROBS.name} and sftdpo_logprobs_s*.json")
+        + logprobs_table(s2, sftdpo)
     )
     figure(b4, b5, OUT / "figures/e1_joint.pdf")
     print(f"Wrote {tables}/e1_*.tex and {OUT}/figures/e1_joint.pdf")

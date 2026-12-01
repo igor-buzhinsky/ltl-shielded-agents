@@ -756,3 +756,8 @@ Template:
   (interpretation), end-rule reading; S2 β 0.5 test results marked as follow-up; S1+DPO β and
   reference stated; p < 0.0002 instead of ≤ 0.0001 (stored p is rounded); RQ4–RQ6 defined, H3
   reference removed.
+* Follow-up (Igor): λ sweep numbers (`b4_data_val.json`) added to RQ3; log-probability tests
+  (`s2_logprobs_common.json`, `sftdpo_logprobs_s*.json`) added to RQ6 as text and a generated
+  table (`tables/e1_logprobs.tex`). Reviewed by subagent: numbers correct; adopted: selection
+  rule named, end-rule skipping limited to λ 0.1 / 0.3 (λ 0: 7 of 100), caption note on the
+  action sub-rows (turns with one action call), script checks the shared episode set.
