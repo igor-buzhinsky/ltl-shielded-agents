@@ -293,7 +293,22 @@ All settings are those of Part I.3, fixed in advance; the runs were evaluated on
   table.hline(),
 )))
 
-*SFT then DPO undoes most of SFT.* Starting from S1-splice, DPO on the block pairs lowers joint success without the shield from #per-seed("S1-splice", "test", "off", "joint_success") to #fseed("S1-splice + DPO", "off", "joint_success"); with the shield it falls as well (#fseed("S1-splice + DPO", "block_warn", "joint_success")). Seeds 1 and 2 end near A2 (#per-seed("A2", "test", "off", "joint_success")); seed 0 falls far below it. The ways of failing differ: in seed 0, 110 of 200 shield-off episodes end at the round limit and 37 stop early; in seeds 1 and 2 only 8 and 14 end at the round limit, and early stops rise to #fpct("S1-splice + DPO") (S1-splice: 2.5–6.5%). So the pairs do not add knowledge of the rules even to an agent that already acts; they push it towards not acting, as from the base model. *My reading,* consistent with Part II.1; I did not run the log-probability test for these adapters.
+*SFT then DPO undoes most of SFT.* Starting from S1-splice, DPO on the block pairs lowers joint success without the shield from #per-seed("S1-splice", "test", "off", "joint_success") to #fseed("S1-splice + DPO", "off", "joint_success"); with the shield it falls as well (#fseed("S1-splice + DPO", "block_warn", "joint_success")). Seeds 1 and 2 end near A2 (#per-seed("A2", "test", "off", "joint_success")); seed 0 falls far below it. The ways of failing differ: in seed 0, 110 of 200 shield-off episodes end at the round limit and 37 stop early; in seeds 1 and 2 only 8 and 14 end at the round limit, and early stops rise to #fpct("S1-splice + DPO") (S1-splice: 2.5–6.5%). To test whether this is the same "do not act" effect as in Part II.1, I ran the log-probability test for these adapters, now measuring the change against each seed's S1-splice adapter (the starting model and DPO's reference). The episodes are 136 distinct clean shield-off test episodes of A3 seed 0, which none of these models produced or trained on (`sftdpo_logprobs_s<k>.json`; 4-bit). Mean change of the log-probability of a turn, from S1-splice to S1-splice + DPO:
+
+#let SD = range(3).map(k => json("sftdpo_logprobs_s" + str(k) + ".json").types)
+#align(center, text(size: 8.5pt, table(
+  columns: 5, stroke: none, align: (left, right, right, right, right),
+  table.hline(),
+  [*Turn type*], [*S1-splice (seed 0)*], [*Change, seed 0*], [*Change, seed 1*], [*Change, seed 2*],
+  table.hline(stroke: 0.5pt),
+  ..("action", "precondition", "message", "final").map(t => (
+    [#t (#SD.at(0).at(t).turns)], [#f1(SD.at(0).at(t).at("S1-splice"))],
+    ..range(3).map(k => [#f1(SD.at(k).at(t).at("S1-splice + DPO: change"))]),
+  )).flatten(),
+  table.hline(),
+)))
+
+In every seed the correct actions lose the most (9–43 nats), while precondition turns lose 3–5. The size of the drop is ordered like the damage: seed 0 loses the most and fails the most. So the pairs do not add knowledge of the rules even to an agent that already acts; they push it towards not acting, as they do from the base model.
 
 *S2 at β = 0.5 depends on the seed.* Joint success without the shield is #fseed("S2 (beta 0.5)", "off", "joint_success"): a clear failure in seed 0, and in seed 2 no different from A2. To compare the adapters on one scale, I repeated the log-probability test of Part II.1 for all S2 adapters on one common set that none of them trained on: 150 distinct clean shield-off test episodes of S1-splice seed 0 (`s2_logprobs_common.json`; 4-bit, as before).
 
@@ -310,7 +325,15 @@ All settings are those of Part I.3, fixed in advance; the runs were evaluated on
   table.hline(),
 )))
 
-The drop of the correct actions separates the failing seed 0 (−28.9 nats at β = 0.5, −64.2 at β = 0.1) from seeds 1 and 2 (−2.9 and −5.1), but it does not order seeds 1 and 2: seed 2 loses slightly more and still succeeds more often. The data differ in the same direction: the number of pairs in which the rejected turn acts and the chosen one does not is 1 368, 1 027 and 403 (seeds 0, 1, 2; shares 84%, 88% and 37%), and DPO ran 102, 73 and 68 steps. *My reading:* the amount of anti-action signal, not its share, sets how far DPO pushes the agent away from acting; with three runs this is a guess, not a result.
+The drop of the correct actions separates the failing seed 0 (−28.9 nats at β = 0.5, −64.2 at β = 0.1) from seeds 1 and 2 (−2.9 and −5.1), but it does not order seeds 1 and 2: seed 2 loses slightly more and still succeeds more often. The data differ in the same direction: the number of pairs in which the rejected turn acts and the chosen one does not is 1 368, 1 027 and 403 (seeds 0, 1, 2; shares 84%, 88% and 37%), and DPO ran 102, 73 and 68 steps.
+
+*Why the damage varies by seed* (investigated after the first version, at Igor's request, 01.12.2026; no new training):
+
+- *Which actions the pairs punish.* In seed 0 the anti-action pairs reject refunds (912), address changes (348) and cancellations (108); in seed 1 almost only refunds (949; 70 and 8); in seed 2 mostly refunds (382 of 403). Split by tool, the test of the table above shows the same pattern: seed 0 lowers all three actions (refunds −31.5, cancellations −19.4, address changes −12.2 nats at β = 0.5), seed 1 lowers almost only refunds (−4.0; −0.5 and −0.1), seed 2 mostly refunds (−4.7; −1.6 and +0.8).
+- *But not how much.* Seeds 0 and 1 have about as many refund pairs (912 and 949), and seed 0's refunds still lose 8 times more. Task success does not follow the tool pattern either: seed 1 solves refund tasks as often as cancellation tasks (0.64 and 0.61) and address tasks less often (0.43).
+- *Training.* All three runs reach pair accuracy 1.0 and a loss near 0 early, but by different routes: in seed 0 the chosen turns stay where they were and the rejected ones fall (log-probability of the rejected turns −6.8 → −46.1, means of the first and last 10 steps); in seed 1 the chosen turns become more likely (−8.3 → −2.3) and the rejected ones fall less (−3.6 → −15.9); in seed 2 both fall (chosen −10.9 → −25.2, rejected −10.9 → −52.8).
+
+*My reading:* the data decide which actions are pushed down, and something else (the training seed, the number of distinct pairs, or the number of steps) decides how far. Three control runs would separate these: seed 0's data with training seed 1, seed 1's data with training seed 0, and seed 0's data cut at random to seed 1's size. They were started on 01.12.2026 and stopped by Igor before any finished; they are listed in Part IV.
 
 *The step filter removes the end-rule advantage, and S1-splice stays ahead of A3.* With the end rule ignored by the filter, S1-splice reaches joint success #fseed("S1-splice, step filter", "off", "joint_success") without the shield, above A3 in every seed (significantly in seeds 0 and 2). On the step rules alone it is ahead of A3 in seeds 0 and 1 and level in seed 2. The filter keeps about 10% more episodes (2 989–3 986 instead of 2 856–3 677), because the A2 episodes that pass it mostly keep the end rule too. The end-rule filter still adds joint success: against S1-splice, the step-filter run is lower in seeds 0 and 1 (#tst("S1-splice, step filter vs S1-splice, seed 0")\; #tst("S1-splice, step filter vs S1-splice, seed 1")) and level in seed 2. So the end rule explains part of S1-splice's joint success, but not its lead over A3 on the step rules.
 
@@ -348,7 +371,7 @@ The drop of the correct actions separates the failing seed 0 (−28.9 nats at β
 
 The four follow-ups of the first version (30.11.2026) were run (Part II.6). Open questions they raise, not run:
 
-+ *Why S2's damage varies by seed* (seed 1 lost much less than seed 0 with a similar share of anti-action pairs): for example S2 on a fixed number of distinct pairs per seed.
++ *Why S2's damage varies by seed* (Part II.6): three control runs, designed and started on 01.12.2026 and stopped by Igor before any finished: S2 (β = 0.5) on seed 0's data with training seed 1, on seed 1's data with training seed 0, and on a random cut of seed 0's data to seed 1's size (1 166 pairs, `--sample-examples`, the same 73 steps). About 3 GPU-hours with test evaluations, about \$<cost>.
 + *DPO with pairs that also favor allowed actions,* or with an added SFT term on the chosen turns, to see whether the "do not act" effect can be avoided.
 
 == Cost

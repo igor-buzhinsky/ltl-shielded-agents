@@ -718,3 +718,24 @@ Template:
   success; follow-ups marked exploratory (proposed after the test results were known).
 * Report `reports/6-b5-baselines/` updated: II.1 (definition of acting, pair composition,
   log-probability test), II.4 chart, new II.6 (follow-ups), Parts III–IV.
+
+## 2026-12-01 SFT+DPO log-probability test; S2 seed variation; controls stopped
+
+* SFT then DPO (Igor: confirm with the log-probability test). `scripts/plots/b5_s2_logprobs.py
+  --eval-run b4-test-1.7b-A3-l1.0-s0 --baseline S1-splice-s<k>` (136 distinct clean shield-off
+  test episodes of A3-s0; 4-bit; `sftdpo_logprobs_s<k>.json`): change from S1-splice to
+  S1-splice + DPO, seeds 0 / 1 / 2: action turns −42.7 / −12.6 / −9.1, precondition −3.5 / −2.8
+  / −4.7, messages −9.5 / −7.0 / −4.2, final answers −4.8 / −6.0 / −3.3. Confirms the reading;
+  ordered like the damage (joint success 0.11 / 0.51 / 0.56).
+* S2 seed variation (no training): per action tool on the common set (`s2_logprobs_common.json`,
+  now with `action:<tool>`), β 0.5 s0 / s1 / s2: refunds −31.5 / −4.0 / −4.7, cancellations
+  −19.4 / −0.5 / −1.6, address changes −12.2 / −0.1 / +0.8. Anti-action pairs by rejected tool:
+  s0 refunds 912, address 348, cancel 108; s1 949, 70, 8; s2 382, 12, 9. Test success by goal
+  type (S2 β 0.5 s1): refund 0.64, cancel 0.61, address 0.43. Training logs: s0 rejected
+  −6.8 → −46.1 with chosen flat; s1 chosen −8.3 → −2.3, rejected −3.6 → −15.9; s2 both fall.
+  Reading: the data set which actions are pushed down, not how far.
+* Three control runs (commit `b17497f`: `--sample-examples`) launched and then cancelled at
+  Igor's request (01.12., 15:46 UTC): b5-1.7b-S2-b0.5-d0t1 (j-w6q4ajsx48, ran 19 min, reached
+  step 21, incomplete), -d1t0 (j-b8ed4a9dpu) and -d0cut-t0 (j-xsy5fvv8ej) never started.
+  Listed as a follow-up in the report. The incomplete folder
+  `gs://lsa-runs-16212e/runs/b5-1.7b-S2-b0.5-d0t1/` was deleted from the bucket (Igor).

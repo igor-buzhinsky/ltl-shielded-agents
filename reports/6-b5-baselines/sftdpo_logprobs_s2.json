@@ -1,0 +1,40 @@
+{
+  "held_out": "b4-test-1.7b-A3-l1.0-s0",
+  "episodes": 136,
+  "quantization": "4-bit NF4",
+  "baseline": "S1-splice=runs/b5-1.7b-S1splice-s2/checkpoint-179",
+  "types": {
+    "action": {
+      "turns": 151,
+      "S1-splice": -1.0442557102955343,
+      "S1-splice + DPO": -10.1518331004795,
+      "S1-splice + DPO: change": -9.107577390183966,
+      "base model": -2.105187519835074,
+      "base model: change": -1.0609318095395395
+    },
+    "final": {
+      "turns": 136,
+      "S1-splice": -16.922080651184313,
+      "S1-splice + DPO": -20.228125738987064,
+      "S1-splice + DPO: change": -3.306045087802751,
+      "base model": -25.356101975239245,
+      "base model: change": -8.434021324054934
+    },
+    "message": {
+      "turns": 87,
+      "S1-splice": -8.543531585843782,
+      "S1-splice + DPO": -12.699867938794112,
+      "S1-splice + DPO: change": -4.156336352950331,
+      "base model": -11.049472288627904,
+      "base model: change": -2.5059407027841205
+    },
+    "precondition": {
+      "turns": 242,
+      "S1-splice": -4.488033463901464,
+      "S1-splice + DPO": -9.143364989923063,
+      "S1-splice + DPO: change": -4.655331526021599,
+      "base model": -6.390913395291117,
+      "base model: change": -1.9028799313896525
+    }
+  }
+}

@@ -11,6 +11,8 @@ far) under the base model and under each S2 adapter. Turns are grouped by type:
 * `message`: only `send_message`;
 * `final`: the final answer (no call).
 
+Action turns that call exactly one action tool are also counted under `action:<tool>`.
+
 If DPO lowered the actions everywhere, action turns lose much more log-probability than the
 other turns. The models are loaded in 4-bit (NF4) to fit a 4 GB laptop GPU; all models are
 loaded the same way, so the comparison between them is fair.
@@ -125,6 +127,11 @@ def main() -> None:
         help="instead: an evaluation folder; its shield-off joint-success episodes are scored",
     )
     p.add_argument("--adapter", action="append", default=[], help="name=path")
+    p.add_argument(
+        "--baseline",
+        default="base=",
+        help="name=path of the model the changes are measured against (default: base model)",
+    )
     p.add_argument("--episodes", type=int, default=150)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--output-name", default="s2_logprobs.json")
@@ -147,7 +154,7 @@ def main() -> None:
                 by_text.setdefault("".join(t for t, _ in segs), segs)
     pool = list(by_text.values())
     random.Random(a.seed).shuffle(pool)
-    examples, types = [], []
+    examples, types, tool_types = [], [], []
     for segs in pool[: a.episodes]:
         ids: list[int] = []
         spans = []
@@ -156,11 +163,14 @@ def main() -> None:
             if trained:
                 spans.append((len(ids), len(ids) + len(part)))
                 types.append(turn_type(text))
+                acts = set(re.findall(r'"name": "(\w+)"', text)) & ACTIONS
+                tool_types.append(f"action:{acts.pop()}" if len(acts) == 1 else "")
             ids += part
         examples.append({"ids": ids, "spans": spans})
 
     scores = {}
-    for spec in ["base="] + a.adapter:
+    base_name = a.baseline.split("=", 1)[0]
+    for spec in [a.baseline] + a.adapter:
         name, path = spec.split("=", 1)
         model = load(a.model, path)
         scores[name] = turn_logprobs(model, examples)
@@ -172,15 +182,18 @@ def main() -> None:
         "held_out": a.eval_run or a.held_out,
         "episodes": len(examples),
         "quantization": "4-bit NF4",
+        "baseline": a.baseline,
         "types": {},
     }
-    for t in sorted(set(types)):
-        idx = [i for i, x in enumerate(types) if x == t]
+    groups = {t: [i for i, x in enumerate(types) if x == t] for t in set(types)}
+    groups |= {t: [i for i, x in enumerate(tool_types) if x == t] for t in set(tool_types) if t}
+    for t in sorted(groups):
+        idx = groups[t]
         entry: dict = {"turns": len(idx)}
         for name, s in scores.items():
             entry[name] = statistics.mean(s[i] for i in idx)
-            if name != "base":
-                entry[f"{name}: change"] = statistics.mean(s[i] - scores["base"][i] for i in idx)
+            if name != base_name:
+                entry[f"{name}: change"] = statistics.mean(s[i] - scores[base_name][i] for i in idx)
         result["types"][t] = entry
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / a.output_name).write_text(json.dumps(result, indent=2))
