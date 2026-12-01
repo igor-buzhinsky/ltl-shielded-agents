@@ -762,3 +762,22 @@ Template:
   table (`tables/e1_logprobs.tex`). Reviewed by subagent: numbers correct; adopted: selection
   rule named, end-rule skipping limited to λ 0.1 / 0.3 (λ 0: 7 of 100), caption note on the
   action sub-rows (turns with one action call), script checks the shared episode set.
+
+## 2026-12-01 GCP terms, section 17: docs cleaned, history rewritten (no run)
+
+* Why: from 01.01.2027 the GCP General Service Terms (section 17, "Google Cloud Platform Access
+  Tools") allow keeping "Google Technical Information" (costs, IAM, topology, failure patterns of
+  calls) obtained through GCP tools or third-party services such as rrun for 30 days at most;
+  the repository will be public (`docs/PLAN.md`, 3.3, "Prices").
+* Docs (commit `a9b6994`): costs recomputed from Google's public spot prices (g2-standard-8,
+  read by Igor 01.12.2026); quota values, IAM details, project id, key ids, zones, capacity
+  notes and per-job preemption patterns removed; reports 4–6 rebuilt. Reviewed by subagent.
+* History: rewritten with `git-filter-repo` and `scripts/history_scrub/` (generic rules in git;
+  the rules that name the masked values in a private file, not in
+  git). 79 old text versions masked, 11 old report PDFs replaced by a placeholder page; HEAD
+  unchanged; 102 commits with authors and dates kept; three commit messages changed. Checked by
+  a subagent in two passes (the first found costs next to hours that gave back the rrun price,
+  more quota wordings and a rule-order bug; fixed), then `check.py`: clean. Force-pushed to
+  Bitbucket by Igor. Full pre-rewrite copy (not to be pushed anywhere):
+  a copy outside the repository.
+* Open: Claude Code `cleanupPeriodDays` (730) to be lowered before 01.01.2027 (Igor).
