@@ -591,17 +591,23 @@ short version.
 * Ask Igor before: any cloud job expected to cost more than EUR 30 or to run longer than
   12 hours; any new paid service; deleting data in GCS or W&B; any force push or history
   rewrite; making repositories or W&B projects public.
-* **The repository will become public with its full commit history.** So nothing may ever be
-  committed that should not be public: no API keys or tokens (they live in environment
-  variables, see 3.4), no personal documents, no large data or checkpoints, no private
-  third-party data. Check `git diff --cached` for such content before every commit. A mistake
-  can only be fixed by a history rewrite, which needs Igor.
+* **The repository is public (since 02.12.2026).** Everything committed, including commit
+  messages, reports, PDFs and data files, is published at once and cannot be taken back. Check
+  `git diff --cached` and the commit message before every commit. Never commit: API keys or
+  tokens (they live in environment variables, see 3.4), large data or checkpoints, personal
+  documents; anything about Igor beyond his name and work on this project; anything about the
+  owner of the RTX 5090 machine beyond what our code needs (window times in Helsinki time,
+  `/work`, the container setup), so no identity, city or time zone of the owner, hardware, OS,
+  account names, schedule or habits; paths to private files or backups outside the
+  repository. Do not describe what was removed (notes such as "personal notes removed" point
+  to the removed text); write neutral text instead.
 * **GCP technical information stays out of the repository** (GCP terms, section 17, from
   01.01.2027; see 3.3, "Prices"). Do not commit what GCP tools or rrun report about GCP: prices
   and costs computed from them (costs use Google's public price list, read by Igor), quota
-  values, IAM settings (roles, policies, service accounts), project or key ids, zones, capacity
-  and preemption patterns (counts, times, stockouts). Allowed: our own run data (step times,
-  job durations, GPU type, region of a run, rrun job ids). `scripts/history_scrub/check.py`
+  values and the outcomes of quota requests, IAM settings and organization policies (roles,
+  policies, service accounts), project or key ids, zones, regions of single jobs, capacity and
+  preemption patterns (counts, times and places of single preemptions, stockouts). Allowed: our
+  own run data (step times, job durations, GPU type, rrun job ids). `scripts/history_scrub/check.py`
   finds known patterns in the history.
 * Every cloud job: `--max-price`, `--deadline`, clean git tree, logged in
   `docs/EXPERIMENT_LOG.md` with expected and actual cost.

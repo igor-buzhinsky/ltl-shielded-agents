@@ -73,12 +73,24 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI run
   impressive or shows off a skill (docs/PLAN.md, 1.1). Simple beats clever.
 * **Push back:** if Igor proposes something that is unlikely to work, already done, or too
   expensive, say so with reasons and an alternative before doing it.
-* **Public history:** the repository will be made public with its full history. Never commit
-  secrets (keys live in env vars: `WANDB_API_KEY`, `O41_RRUN_API_KEY`, `HF_TOKEN`), personal
-  documents, or large data. Check `git diff --cached` before each commit.
-* **GCP technical information:** never commit what GCP tools or rrun report about GCP (prices
-  and costs from them, quotas, IAM, project or key ids, zones, capacity and preemption
-  patterns). Costs use Google's public price list (docs/PLAN.md, 3.3 "Prices" and 6.5).
+* **Public repository:** the repository is public (since 02.12.2026). Everything committed,
+  including commit messages, reports, PDFs and data files, is published at once and cannot be
+  taken back. Check `git diff --cached` and the commit message before each commit. Never
+  commit:
+  * secrets (keys live in env vars: `WANDB_API_KEY`, `O41_RRUN_API_KEY`, `HF_TOKEN`), large
+    data, personal documents;
+  * anything about Igor beyond his name and work on this project;
+  * anything about the owner of the RTX 5090 machine beyond what our code needs (window times
+    in Helsinki time, `/work`, the container setup): no identity, city or time zone of the
+    owner, hardware, OS, account names, schedule or habits;
+  * paths to private files or backups outside the repository.
+* **Do not describe what was removed.** Notes such as "personal notes removed" point to the
+  removed text. Write neutral text instead.
+* **GCP technical information:** never commit what GCP tools or rrun report about GCP: prices
+  and costs from them, quotas and the outcomes of quota requests, IAM and organization
+  policies, project or key ids, zones, regions of single jobs, capacity, and preemption
+  patterns (times and places of single preemptions). Costs use Google's public price list
+  (docs/PLAN.md, 3.3 "Prices" and 6.5).
 * **Ask first:** cloud jobs over EUR 30 or 12 hours, any RTX 5090 use outside the 01:00–07:00 Helsinki-time window, new paid services, deleting data in GCS or
   W&B, force pushes and history rewrites, making anything public.
 * **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in
