@@ -1,7 +1,7 @@
 {
   "run_name": "zs-qwen3-1.7b-4bit-think",
   "git": {
-    "commit": "922177d8592fa0ccbbe30b1b8ceb835838910b11",
+    "commit": "5f9d4e1392ceb5354ba648475c5d9ab42ae0c9b5",
     "dirty": false
   },
   "modes": {

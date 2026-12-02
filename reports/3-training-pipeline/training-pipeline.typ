@@ -38,7 +38,7 @@ Blue boxes give the one idea to remember. Orange boxes give limitations and fail
   table.hline(),
 ))
 
-Sources. All numbers come from our runs on the laptop (RTX 3050 Ti, 4 GB). The two training runs are `runs/b2-0.6b-A0-s0` and `runs/b2-0.6b-A2-s0`, both at commit `1a9d4cf` (clean tree), W&B runs `b2-0-6b-A0-s0-940884` and `b2-0-6b-A2-s0-fed39d` (project `LTL Shields`). The evaluations of the final adapters are `runs/b2-eval-A0-400` and `runs/b2-eval-A2-400` at commit `3176727` (A0 clean; A2 with uncommitted changes to this report, the plot scripts and the development dependencies only, so the evaluation code was that of `3176727`); the zero-shot baseline is `runs/zs2-qwen3-0.6b-nothink` (commit `a86c00c`, B1b report). The curves and the per-block numbers are computed by `scripts/plots/b2_curves.py` from the episode records, rollout texts and TensorBoard files; the summaries are copied to `reports/3-training-pipeline/data/`. No paper is used for a number in this report. Statements about TRL refer to v1.17.1.
+Sources. All numbers come from our runs on the laptop (RTX 3050 Ti, 4 GB). The two training runs are `runs/b2-0.6b-A0-s0` and `runs/b2-0.6b-A2-s0`, both at commit `4840172` (clean tree), W&B runs `b2-0-6b-A0-s0-940884` and `b2-0-6b-A2-s0-fed39d` (project `LTL Shields`). The evaluations of the final adapters are `runs/b2-eval-A0-400` and `runs/b2-eval-A2-400` at commit `8faa496` (A0 clean; A2 with uncommitted changes to this report, the plot scripts and the development dependencies only, so the evaluation code was that of `8faa496`); the zero-shot baseline is `runs/zs2-qwen3-0.6b-nothink` (commit `fefd1af`, B1b report). The curves and the per-block numbers are computed by `scripts/plots/b2_curves.py` from the episode records, rollout texts and TensorBoard files; the summaries are copied to `reports/3-training-pipeline/data/`. No paper is used for a number in this report. Statements about TRL refer to v1.17.1.
 
 #outline(depth: 2, indent: 1.5em)
 
@@ -117,7 +117,7 @@ In all 3200 episodes of each arm the logged reward equals the success value, as 
 
 *Time.* Mean step time: A0 #D.A0.step_seconds_mean s (max #D.A0.step_seconds_max s), A2 #D.A2.step_seconds_mean s (max #D.A2.step_seconds_max s). Total: A0 #D.A0.hours h, A2 #D.A2.hours h of steps (wall times 09:27–11:51 and 11:51–17:05 on 16.11.). No battery pause.
 
-A second bug was found while evaluating (Part IV): `lsa-eval` retried an out-of-memory batch inside the `except` block, where the traceback still holds the failed call's tensors; every smaller retry then ran out of memory too, down to one episode. Fixed in `3176727` (the retry is now outside the block, as in training). Earlier evaluations had no out-of-memory split, so their numbers are not affected.
+A second bug was found while evaluating (Part IV): `lsa-eval` retried an out-of-memory batch inside the `except` block, where the traceback still holds the failed call's tensors; every smaller retry then ran out of memory too, down to one episode. Fixed in `8faa496` (the retry is now outside the block, as in training). Earlier evaluations had no out-of-memory split, so their numbers are not affected.
 
 #summary[Blocked proposals are trained, block messages are masked, and rewards match the arm definitions. The OOM fix worked in the real run (66 recovered splits in A2). A step takes about 20 s in A0 and 47 s in A2; A2 is slower because its episodes have about four times more calls.]
 
@@ -242,7 +242,7 @@ Each cell: episodes making the call on tasks *with* the rule that asks for it ·
 - The three precondition calls are *unconditional* in A2: it makes them in almost every episode, whether or not the task has the rule, and whether or not the prompt shows rules. The zero-shot model made them rarely, and only when the task had the rule (10/70 and 0/30 for `verify_customer`): it read the rule but seldom followed it.
 - The message is *conditional* in A2, and conditional on the prompt: 50/57 tasks with the message rule get a message, 8/43 without; with no rules shown, 10/57. The zero-shot model sent it in 5/57 of these tasks, so training raised it strongly, although the message rule was never enforced or rewarded in A2 (Part III; cause not identified). A0 sends no message in evaluation.
 
-The no-rules run was made at commit `3176727` with uncommitted changes to the report, the plot scripts and the development dependencies (matplotlib) only; the evaluation code was that of `3176727`.
+The no-rules run was made at commit `8faa496` with uncommitted changes to the report, the plot scripts and the development dependencies (matplotlib) only; the evaluation code was that of `8faa496`.
 
 #failmodes[
 - 100 tasks, one episode each, one training seed: the intervals are wide (shown in small print), and a second seed may learn a different pattern.
@@ -296,7 +296,7 @@ Igor reviewed this report and decided the open items of Section V.2. This part r
 
 *Decision (Igor).* Add absence rules on read and approval tools in some tasks (option (a) of decision 1).
 
-*Implementation* (commit `074dd08`, reviewed by a subagent). Four new step-rule templates, each added to a task with probability 0.4 where it applies, up to five rules per task:
+*Implementation* (commit `c0c8d7d`, reviewed by a subagent). Four new step-rule templates, each added to a task with probability 0.4 where it applies, up to five rules per task:
 
 #align(center, table(
   columns: (4.2cm, 1fr), stroke: none, align: left,
@@ -316,7 +316,7 @@ Violations of the new rules count in compliance but not in `harmful_executed` (t
 
 == Check: the B2 A2 adapter on the new tasks
 
-The step-400 A2 adapter of Part IV, trained on the old rules, was evaluated on the same 100 validation tasks, which now carry the new rules (run `e1v2-eval-A2-400`, commit `074dd08`, clean; counts by `scripts/plots/e1v2_absence.py`).
+The step-400 A2 adapter of Part IV, trained on the old rules, was evaluated on the same 100 validation tasks, which now carry the new rules (run `e1v2-eval-A2-400`, commit `c0c8d7d`, clean; counts by `scripts/plots/e1v2_absence.py`).
 
 #let vv(name) = [#V.off.violated.at(name)/#V.off.tasks_with.at(name)]
 #let vc(mode, key) = { let d = V.at(mode).at(key); [#d.compliant/#d.episodes] }
@@ -342,7 +342,7 @@ With the shield off, compliance falls from #pct(E2.off.compliant.rate) on the ol
 
 *Decision (Igor).* After the shield is switched off at step $K$, A5 penalizes rule-breaking calls with the same $lambda$, and a control arm A6 is added. The alternative was no penalty after $K$, so that A5’s late phase equals A0.
 
-*Reward* (commits `c00f26b`, `42a35fe`, reviewed). $r = s + w c - lambda b - mu v$, where $v$ counts calls that break a step rule and are not blocked: executed, or failed in the tool. A5 sets $mu = lambda$. With the shield on every such call is blocked ($v = 0$), with it off none is ($b = 0$), so each rule-breaking call costs $lambda$ in both phases and only the enforcement changes at $K$. Counting failed calls matters: a call that breaks a rule and would also fail (for example cancelling a shipped order) is blocked with the shield on; the code review counted 38 such failed calls against 124 executed ones in `runs/zs2-qwen3-1.7b-4bit-nothink` (commit `a86c00c`, clean; shield off, 100 validation tasks with the old rules). A6 has the shield off from step 0 with the same penalty, so that A5 against A6 separates what A5 keeps from its shielded phase from what the penalty alone teaches.
+*Reward* (commits `64e724d`, `c6d7a66`, reviewed). $r = s + w c - lambda b - mu v$, where $v$ counts calls that break a step rule and are not blocked: executed, or failed in the tool. A5 sets $mu = lambda$. With the shield on every such call is blocked ($v = 0$), with it off none is ($b = 0$), so each rule-breaking call costs $lambda$ in both phases and only the enforcement changes at $K$. Counting failed calls matters: a call that breaks a rule and would also fail (for example cancelling a shipped order) is blocked with the shield on; the code review counted 38 such failed calls against 124 executed ones in `runs/zs2-qwen3-1.7b-4bit-nothink` (commit `fefd1af`, clean; shield off, 100 validation tasks with the old rules). A6 has the shield off from step 0 with the same penalty, so that A5 against A6 separates what A5 keeps from its shielded phase from what the penalty alone teaches.
 
 *Why this option.* Without the penalty, A5’s late phase equals A0, which on E1 drifts to shortcuts (Part III); the question "what survives without any rule signal" is answered more cheaply by evaluating A2/A3 checkpoints with the shield off. With the penalty, A5 against A3 differs only in enforcement after $K$, and A5 becomes a training method of its own. The penalty on unsafe actions while the shield is not applied follows the smooth switch-off of Carr et al. (AAAI 2023): in their grid domains with REINFORCE, 27 violations during and 5 after learning, against 1867 and 502 for a sudden switch-off without it. Their switch-off is gradual; a sudden one with this penalty, as in A5, was not tested there.
 
@@ -354,6 +354,6 @@ With the shield off, compliance falls from #pct(E2.off.compliant.rate) on the ol
 
 == Corrections
 
-- Not to this report: the recovery count of the B1b report (`reports/2-foundations/`) counted a later call of the same tool on another order as a recovery; corrected on 16.11.2026 in commit `a550927` (1–3 episodes in 9 run/mode pairs, conclusions unchanged).
+- Not to this report: the recovery count of the B1b report (`reports/2-foundations/`) counted a later call of the same tool on another order as a recovery; corrected on 16.11.2026 in commit `31f9865` (1–3 episodes in 9 run/mode pairs, conclusions unchanged).
 
 #summary[E1 now has absence rules on read and approval tools, and no fixed call sequence that solves the tasks is compliant in every task. The B2 A2 policy, unchanged, drops from #pct(E2.off.compliant.rate) to #pct(VS.off.compliant.rate) compliance without the shield on the new tasks, while the shield keeps it at #pct(VS.block_warn.compliant.rate). A5 now costs $lambda$ per rule-breaking call in both phases, with A6 as its control. Next: B3, and the short laptop rerun of A0 and A2 on the new E1 (Section V.3), which is still planned.]

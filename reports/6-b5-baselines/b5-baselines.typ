@@ -30,7 +30,7 @@ This report gives the results of block B5 of `docs/PLAN.md`: training methods th
 
 Blue boxes give the one idea to remember. Orange boxes give limitations and failure modes. Green boxes say what a finding means for our project. Grey boxes summarize a part.
 
-Sources. All numbers come from our runs on GCP spot L4 GPUs. Training runs `runs/b5-1.7b-<method>-s<seed>` (commits `9f4d794` and `72546b4`), evaluations from `72546b4` and `e299422`; these three commits have the same code (the later two changed only `docs/`); evaluation folders `runs/b5-eval-1.7b-…` (validation) and `runs/b5-test-1.7b-…` (test), all in `gs://lsa-runs-16212e/runs/`; W&B project `LTL Shields`. The B4 numbers for A1, A2 and A3 are those of the B4 report. All numbers and the figure are computed by `scripts/plots/b5_results.py` into `b5_data.json` next to this report. The numbers were checked by a result-review subagent (`docs/EXPERIMENT_LOG.md`, 30.11.2026). No paper is used for a number.
+Sources. All numbers come from our runs on GCP spot L4 GPUs. Training runs `runs/b5-1.7b-<method>-s<seed>` (commits `8b5c417` and `d2b0f23`), evaluations from `d2b0f23` and `cab6ec9`; these three commits have the same code (the later two changed only `docs/`); evaluation folders `runs/b5-eval-1.7b-…` (validation) and `runs/b5-test-1.7b-…` (test), all in `gs://lsa-runs-16212e/runs/`; W&B project `LTL Shields`. The B4 numbers for A1, A2 and A3 are those of the B4 report. All numbers and the figure are computed by `scripts/plots/b5_results.py` into `b5_data.json` next to this report. The numbers were checked by a result-review subagent (`docs/EXPERIMENT_LOG.md`, 30.11.2026). No paper is used for a number.
 
 #outline(depth: 2, indent: 1.5em)
 
@@ -240,7 +240,7 @@ On the step rules only, S1-splice against A3: seed 0 #tsts("S1-splice vs A3, see
 
 #motivation Part IV of the first version of this report listed four follow-ups; Igor asked to run all of them (30.11.2026). They test the readings above: whether DPO helps once the agent already acts, whether S2's failure holds in other seeds, whether S1-splice's lead over A3 comes from the end rule, and whether S1 needs the data of a strong policy.
 
-All settings are those of Part I.3, fixed in advance; the runs were evaluated on the test split only, because no choice depends on them. They are exploratory: they were proposed after the test results of Parts II.2–II.4 were known. Training runs `runs/b5-1.7b-<name>-s<seed>` (commit `d68b387`), evaluations `runs/b5-test-1.7b-…`; 14 new training runs and 15 test evaluations.
+All settings are those of Part I.3, fixed in advance; the runs were evaluated on the test split only, because no choice depends on them. They are exploratory: they were proposed after the test results of Parts II.2–II.4 were known. Training runs `runs/b5-1.7b-<name>-s<seed>` (commit `2e99d62`), evaluations `runs/b5-test-1.7b-…`; 14 new training runs and 15 test evaluations.
 
 - *S1-splice + DPO.* DPO on the block pairs of A2 seed $k$ ($beta = 0.1$), starting from the S1-splice adapter of seed $k$. The reference model is the S1-splice model itself (TRL keeps a frozen copy of the starting adapter).
 - *S2 (β 0.5), seeds 0–2.* As in Part II.1, from the base model, on the pairs of A2 seed $k$.
@@ -333,7 +333,7 @@ The drop of the correct actions separates the failing seed 0 (−28.9 nats at β
 - *But the tool counts do not say how much.* Seeds 0 and 1 have about as many refund pairs (912 and 949), and seed 0's refunds still lose 8 times more. Task success does not follow the tool pattern either: seed 1 solves refund tasks as often as cancellation tasks (0.64 and 0.61) and address tasks less often (0.43).
 - *Training.* All three runs reach pair accuracy 1.0 and a loss near 0 early, but by different routes (Table below, means of the first and last 10 steps): in seed 0 the chosen turns stay where they were and the rejected ones fall far; in seed 1 the chosen turns become more likely and the rejected ones fall less; in seed 2 both fall.
 
-This left three candidate causes of the different damage: the pairs themselves, the training seed (it sets the order of the pairs and the random initialization of LoRA), and the amount of data (seed 0 has 1 626 pairs and 102 steps, seed 1 has 1 166 pairs and 73 steps). *Control runs* (01.–02.12.2026; DPO with β = 0.5 and the settings of Part I.3; commit `f5bc090`, the same training code as the S2 runs):
+This left three candidate causes of the different damage: the pairs themselves, the training seed (it sets the order of the pairs and the random initialization of LoRA), and the amount of data (seed 0 has 1 626 pairs and 102 steps, seed 1 has 1 166 pairs and 73 steps). *Control runs* (01.–02.12.2026; DPO with β = 0.5 and the settings of Part I.3; commit `86f3587`, the same training code as the S2 runs):
 
 - *data 0, training seed 1:* the pairs of A2 seed 0 (the same 1 626 pairs as S2 seed 0; same data hash) with training seed 1;
 - *data 1, training seed 0:* the pairs of A2 seed 1 (the same 1 166 pairs as S2 seed 1; same data hash) with training seed 0;
