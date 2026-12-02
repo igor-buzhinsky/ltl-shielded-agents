@@ -46,6 +46,16 @@ FOLLOWUPS = {
     "S1-splice, early": ([f"S1splice-early-s{s}" for s in range(3)], "b5"),
     "S1-splice, late": ([f"S1splice-late-s{s}" for s in range(3)], "b5"),
 }
+# Controls for the seed dependence of S2 at beta 0.5 (B5 report, Part II.6): name -> stem.
+# "d<k>t<j>": the pairs of A2 seed k with training seed j; "d0cut-t0": a random subset of seed
+# 0's pairs, as many as seed 1 has (1 166), training seed 0.
+S2_CONTROLS = {
+    "data 0, training seed 1": "S2-b0.5-d0t1",
+    "data 1, training seed 0": "S2-b0.5-d1t0",
+    "data 0 cut to 1 166 pairs, training seed 0": "S2-b0.5-d0cut-t0",
+}
+S2_RUNS = {f"S2 (beta 0.5), seed {s}": f"S2-b0.5-s{s}" for s in range(3)} | S2_CONTROLS
+ACTIONS = ("refund_order", "cancel_order", "update_address")
 S2_VAL = {"S2, beta 0.1": "S2-s0", "S2, beta 0.5": "S2-b0.5-s0"}  # validation only
 KEEP = ("success", "compliant", "joint_success", "early_stop", "no_tool_call", "blocks", "calls")
 MEAN_KEYS = KEEP + ("step_joint",)
@@ -104,11 +114,43 @@ def rates(folder: Path) -> dict:
     return out
 
 
+def action_calls(folder: Path, mode: str = "off") -> dict[str, int]:
+    """Action calls that were not blocked (including the ones that returned an error).
+
+    :param folder: The evaluation folder.
+    :param mode: Shield mode.
+    :returns: Action tool -> number of calls over all episodes.
+    """
+    counts = dict.fromkeys(ACTIONS, 0)
+    for line in open(folder / f"episodes_{mode}.jsonl"):
+        for c in json.loads(line)["call_log"]:
+            name = c["call"].split("(")[0]
+            if name in counts and not c["blocked"]:
+                counts[name] += 1
+    return counts
+
+
 def data_summary(root: Path, stem: str) -> dict:
-    """Data sizes of a B5 training run (from its `config.json`)."""
+    """Data sizes of a B5 training run (from its `config.json`).
+
+    With `--sample-examples` or `--max-examples`, `used_examples` is the number trained on; the
+    other counts (`examples`, `unique_examples`, `tasks`) describe the full data set.
+
+    :param root: The runs folder.
+    :param stem: Run name without the `b5-1.7b-` prefix.
+    :returns: The counts and the short commit.
+    """
     meta = json.loads((root / f"b5-1.7b-{stem}" / "config.json").read_text())
     d = meta["data"]
-    keys = ("source_run", "examples", "unique_examples", "tasks", "tokens", "trained_tokens")
+    keys = (
+        "source_run",
+        "examples",
+        "used_examples",
+        "unique_examples",
+        "tasks",
+        "tokens",
+        "trained_tokens",
+    )
     out = {k: d[k] for k in keys if k in d}
     out["git"] = meta["git"]["commit"][:7]
     return out
@@ -205,6 +247,28 @@ def main() -> None:
             data["tests"][f"{first} vs {second}, seed {i}"] = t
             t = mcnemar(per_task_step[(first, s1)], per_task_step[(second, s2)])
             data["tests_step"][f"{first} vs {second}, seed {i}"] = t
+    # S2 controls: every S2 (beta 0.5) run and control against seeds 0 and 1.
+    data["s2_controls"] = {}
+    s2_by_task = {}
+    for name, stem in S2_RUNS.items():
+        folder = a.runs / f"b5-test-1.7b-{stem}"
+        if not (folder / "summary.json").exists():
+            print(f"skipped {stem}: no test evaluation yet")
+            continue
+        r = rates(folder)
+        s2_by_task[name] = r.pop("joint_by_task_off")
+        r.pop("step_by_task_off")
+        meta = json.loads((a.runs / f"b5-1.7b-{stem}" / "config.json").read_text())
+        r["actions_off"] = action_calls(folder)
+        r["data"] = data_summary(a.runs, stem) | {"training_seed": meta["config"]["seed"]}
+        r["steps"] = json.loads((a.runs / f"b5-1.7b-{stem}" / "done.json").read_text()).get(
+            "global_step"
+        )
+        data["s2_controls"][name] = r
+    for name in S2_CONTROLS:
+        for ref in ("S2 (beta 0.5), seed 0", "S2 (beta 0.5), seed 1"):
+            if name in s2_by_task and ref in s2_by_task:
+                data["tests"][f"{name} vs {ref}"] = mcnemar(s2_by_task[name], s2_by_task[ref])
     a3src = METHODS["S1-splice (A3 data)"][0][0]
     for other, stem in (("S1-splice", "S1splice-s0"), ("A3", "A3-l1.0-s0")):
         t = mcnemar(per_task[("S1-splice (A3 data)", a3src)], per_task[(other, stem)])
@@ -214,7 +278,9 @@ def main() -> None:
 
     main_methods = data["methods"]
     plot(main_methods, "joint_success", "joint success (test)", a.out / "b5_joint_test.svg")
-    plot(main_methods, "step_joint", "success, no step violation (test)", a.out / "b5_step_test.svg")
+    plot(
+        main_methods, "step_joint", "success, no step violation (test)", a.out / "b5_step_test.svg"
+    )
     follow = {"A3": main_methods["A3"], "S1-splice": main_methods["S1-splice"]}
     follow |= data["followups"]
     plot(follow, "joint_success", "joint success (test)", a.out / "b5_followups_joint.svg")

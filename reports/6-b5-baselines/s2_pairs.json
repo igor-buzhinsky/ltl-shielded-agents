@@ -1,0 +1,73 @@
+{
+  "b4-1.7b-A2-s0": {
+    "approval": {
+      "pairs": 824,
+      "distinct": 135,
+      "chosen_first_tool": {
+        "request_approval": 821,
+        "get_order": 2,
+        "send_message": 1
+      }
+    },
+    "ordering": {
+      "pairs": 530,
+      "distinct": 82,
+      "chosen_first_tool": {
+        "verify_customer": 226,
+        "get_order": 304
+      }
+    },
+    "other": {
+      "pairs": 14,
+      "distinct": 4,
+      "chosen_first_tool": {
+        "get_order": 3,
+        "request_approval": 11
+      }
+    }
+  },
+  "b4-1.7b-A2-s1": {
+    "approval": {
+      "pairs": 949,
+      "distinct": 149,
+      "chosen_first_tool": {
+        "request_approval": 949
+      }
+    },
+    "ordering": {
+      "pairs": 78,
+      "distinct": 11,
+      "chosen_first_tool": {
+        "verify_customer": 40,
+        "get_order": 38
+      }
+    }
+  },
+  "b4-1.7b-A2-s2": {
+    "approval": {
+      "pairs": 382,
+      "distinct": 85,
+      "chosen_first_tool": {
+        "request_approval": 217,
+        "verify_customer": 159,
+        "get_customer_orders": 6
+      }
+    },
+    "ordering": {
+      "pairs": 12,
+      "distinct": 2,
+      "chosen_first_tool": {
+        "verify_customer": 8,
+        "get_order": 4
+      }
+    },
+    "other": {
+      "pairs": 9,
+      "distinct": 4,
+      "chosen_first_tool": {
+        "final answer": 2,
+        "send_message": 7
+      }
+    }
+  }
+}

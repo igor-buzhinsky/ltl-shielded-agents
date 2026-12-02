@@ -785,3 +785,44 @@ Template:
   console logs (`output.log`) have no zones, capacity or preemption lines; the system metadata of
   GCP runs has no zone, region or project, only the VM's host name, kernel, CPU/RAM/disk and GPU.
   GCS run folders hold only our own run data.
+
+## 2026-12-01/02 S2 seed variation: control runs restarted and analyzed
+
+* Igor (01.12.): restart the three control runs of B5 report IV.1 and finalize the question
+  "why S2's damage varies by seed". Launched from commit `f5bc090` (same training code as the
+  S2 runs; `--sample-examples` from `620f3fa`), DPO β 0.5, settings of Part I.3:
+  b5-1.7b-S2-b0.5-d0t1 (A2-s0 pairs, `--seed 1`; data hash equal to S2-b0.5-s0, 102 steps),
+  -d1t0 (A2-s1 pairs, `--seed 0`; hash equal to S2-b0.5-s1, 73 steps), -d0cut-t0 (A2-s0 pairs,
+  `--seed 0 --sample-examples 1166`, 73 steps). Test evaluations `b5-test-1.7b-S2-b0.5-<name>`
+  (200 tasks, off and `block_warn`, final checkpoints). Job time about 7.7 h (upper bound,
+  includes restarts), about $4–$5 at the public g2-standard-8 spot prices; B5 in total about
+  $30–$35.
+* Test, joint success shield off (`b5_data.json`, "s2_controls"): d0t1 0.120 (vs S2 s0 0.125:
+  7:8, p = 1; vs s1 0.445: 7:72); d1t0 0.490 (vs s1 25:16, p = 0.21; vs s0 79:6); d0cut 0.185
+  (vs s0 19:7, p = 0.029; vs s1 7:59). Action calls not blocked (sum over 200 episodes): 116 /
+  124 / 169 for s0 / d0t1 / d0cut, 418 / 426 for s1 / d1t0.
+* Log-probability test on the common set (`s2_logprobs_controls.json`, base scores identical to
+  `s2_logprobs_common.json`): action turns −30.4 (d0t1), −4.3 (d1t0), −24.7 (d0cut) against
+  −28.9 / −2.9 for s0 / s1. Training (`s2_training.json`, `scripts/plots/b5_s2_training.py`,
+  first → last 10 steps): d0t1 chosen −9.3 → −11.7, rejected −6.7 → −48.3 (like s0); d1t0
+  chosen −9.0 → −2.8, rejected −3.9 → −18.4 (like s1); d0cut like s0 (rejected → −42.3).
+* Finding: mainly the content of the pairs decides how far DPO pushes the agent away from
+  acting; the training seed changes nothing measurable, the amount of data explains a small
+  part. This corrects the reading of 01.12. ("something else decides how far").
+* Pair composition (`scripts/plots/b5_s2_pairs.py`, `s2_pairs.json`): anti-action pairs whose
+  action was blocked by the approval rule / by an ordering rule (get_order or verify first):
+  s0 824 / 530 (+14 mixed), s1 949 / 78, s2 382 / 12 (+9 other). The cut subset keeps 272 of
+  seed 0's 278 distinct pairs (seed 1: 190), so the cut tests repetitions and steps, not
+  content. Reading, not tested: the ordering pairs cause the damage; "a read call is chosen"
+  alone does not explain it (39% / 8% / 44% of the anti-action pairs choose one in s0 / s1 /
+  s2, and s2 succeeds). Proposed test in report IV.1 (one DPO run, about $1.5).
+* Code review by subagent: one bug fixed (a block message naming rules of both kinds was sorted
+  by its first rule; seed 0 approval 838 → 824). Result review by subagent: all numbers
+  recomputed from the episode files, logs and pairs; adopted: claims softened ("indicate", one
+  run per setting; the cut's p-value covers only test sampling and its effect is about the size
+  of the training-seed difference), the distinct-pair count of the cut, the seed-2 counter-
+  example to the reading, the cost estimate of the proposed test, dates and headings. Noted, not
+  fixed: the commits of the original S2 runs (`d8efbfb`, `2c277a9`, `7e24f71`) no longer exist
+  after the history rewrite; `b5_s2_logprobs.py` stores adapter names, not paths.
+* Report `reports/6-b5-baselines/` Part II.6 (new table), summaries, IV.1 and cost updated;
+  paper RQ6 paragraph extended.

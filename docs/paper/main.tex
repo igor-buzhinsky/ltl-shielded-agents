@@ -586,8 +586,8 @@ success 0.01 (shield off) and 0.02 (shield on) on validation with seed 0. It doe
 early: it keeps calling read and approval tools until about the limit (12.18 calls per episode on
 average, at a limit of 12 tool rounds) and almost never refunds, cancels or changes an address.
 With $\beta = 0.5$ it reaches 0.10 and 0.17 on validation. In a follow-up with three seeds at
-$\beta = 0.5$, it reaches 0.13 / 0.45 / 0.57 on the test split without the shield: below A2 in
-seeds 0 and 1, level in seed 2, so the damage depends strongly on the seed. Our explanation: the
+$\beta = 0.5$, it reaches 0.125 / 0.445 / 0.565 on the test split without the shield: below A2 in
+seeds 0 and 1, level in seed 2, so the damage differs strongly between seeds. Our explanation: the
 blocked call in a pair is almost always an action issued before its precondition, and in a turn
 whose calls were all blocked the chosen answer is the precondition call; so no pair prefers
 acting over not acting, and DPO lowers the probability of actions also where they are allowed.
@@ -602,6 +602,17 @@ $\beta = 0.1$ and 28.9 / 2.9 / 5.1 nats with $\beta = 0.5$ (seeds 0 / 1 / 2), wh
 precondition turns change by less than 2 nats. The drop separates the failing seed 0 from
 seeds 1 and 2, but does not order seeds 1 and 2 (seed 2 loses slightly more and succeeds more
 often). In seed 0 all three action types lose probability; in seeds 1 and 2 mainly refunds.
+Three control runs (exploratory, $\beta = 0.5$, one run each) indicate that the pairs, not the
+training seed, cause most of this difference: seed 0's pairs with training seed 1 give joint success 0.12
+without the shield (seed 0: 0.125; paired 7:8 tasks), seed 1's pairs with training seed 0 give
+0.49 (seed 1: 0.445; 25:16), and seed 0's pairs cut at random to seed 1's size (1\,166 pairs,
+73 steps; it keeps 272 of the 278 distinct pairs) give 0.185, a little above seed 0 and far
+below seed 1. Seed 0's data have many more pairs in which an action was blocked by an ordering
+rule (look up the order or verify the customer first): 530 against 78 and 12. A chosen read call
+alone does not explain the damage, since 44\% of seed 2's anti-action pairs also choose one
+(39\% in seed 0, 8\% in seed 1); we suspect the ordering pairs, but did not test this.
+% Controls: reports/6-b5-baselines/b5_data.json ("s2_controls", tests "... vs S2 (beta 0.5), seed k");
+% ordering-pair counts: reports/6-b5-baselines/s2_pairs.json (scripts/plots/b5_s2_pairs.py).
 
 Starting DPO ($\beta = 0.1$) from the S1-splice model instead, which is then also the
 reference (a follow-up), gives the same direction: joint

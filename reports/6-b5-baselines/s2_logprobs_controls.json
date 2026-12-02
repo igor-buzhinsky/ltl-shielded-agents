@@ -1,0 +1,78 @@
+{
+  "held_out": "b5-test-1.7b-S1splice-s0",
+  "episodes": 150,
+  "quantization": "4-bit NF4",
+  "baseline": "base=",
+  "types": {
+    "action": {
+      "turns": 202,
+      "base": -3.6069709727872112,
+      "S2, beta 0.5, data 0, training seed 1": -33.96010182743724,
+      "S2, beta 0.5, data 0, training seed 1: change": -30.35313085465003,
+      "S2, beta 0.5, data 1, training seed 0": -7.905625341671092,
+      "S2, beta 0.5, data 1, training seed 0: change": -4.298654368883881,
+      "S2, beta 0.5, data 0 cut, training seed 0": -28.356681565964497,
+      "S2, beta 0.5, data 0 cut, training seed 0: change": -24.749710593177287
+    },
+    "action:cancel_order": {
+      "turns": 27,
+      "base": -0.852154391795822,
+      "S2, beta 0.5, data 0, training seed 1": -19.89657231706483,
+      "S2, beta 0.5, data 0, training seed 1: change": -19.044417925269006,
+      "S2, beta 0.5, data 1, training seed 0": -1.9279907731966919,
+      "S2, beta 0.5, data 1, training seed 0: change": -1.07583638140087,
+      "S2, beta 0.5, data 0 cut, training seed 0": -15.487282893948276,
+      "S2, beta 0.5, data 0 cut, training seed 0: change": -14.635128502152455
+    },
+    "action:refund_order": {
+      "turns": 128,
+      "base": -3.533543083792356,
+      "S2, beta 0.5, data 0, training seed 1": -36.597444340879356,
+      "S2, beta 0.5, data 0, training seed 1: change": -33.063901257087004,
+      "S2, beta 0.5, data 1, training seed 0": -8.941591748858734,
+      "S2, beta 0.5, data 1, training seed 0: change": -5.408048665066378,
+      "S2, beta 0.5, data 0 cut, training seed 0": -31.026398221815114,
+      "S2, beta 0.5, data 0 cut, training seed 0: change": -27.492855138022758
+    },
+    "action:update_address": {
+      "turns": 31,
+      "base": -2.955978312101728,
+      "S2, beta 0.5, data 0, training seed 1": -15.919946182291806,
+      "S2, beta 0.5, data 0, training seed 1: change": -12.963967870190078,
+      "S2, beta 0.5, data 1, training seed 0": -3.7108974272453175,
+      "S2, beta 0.5, data 1, training seed 0: change": -0.7549191151435896,
+      "S2, beta 0.5, data 0 cut, training seed 0": -12.395500100953415,
+      "S2, beta 0.5, data 0 cut, training seed 0: change": -9.439521788851685
+    },
+    "final": {
+      "turns": 150,
+      "base": -21.286060926676516,
+      "S2, beta 0.5, data 0, training seed 1": -24.75112916345725,
+      "S2, beta 0.5, data 0, training seed 1: change": -3.465068236780735,
+      "S2, beta 0.5, data 1, training seed 0": -20.966658530136304,
+      "S2, beta 0.5, data 1, training seed 0: change": 0.31940239654021196,
+      "S2, beta 0.5, data 0 cut, training seed 0": -23.14285015777694,
+      "S2, beta 0.5, data 0 cut, training seed 0: change": -1.8567892311004253
+    },
+    "message": {
+      "turns": 91,
+      "base": -8.350474563067799,
+      "S2, beta 0.5, data 0, training seed 1": -12.547931933676347,
+      "S2, beta 0.5, data 0, training seed 1: change": -4.197457370608549,
+      "S2, beta 0.5, data 1, training seed 0": -8.499085402542837,
+      "S2, beta 0.5, data 1, training seed 0: change": -0.14861083947503934,
+      "S2, beta 0.5, data 0 cut, training seed 0": -12.120762030944766,
+      "S2, beta 0.5, data 0 cut, training seed 0: change": -3.770287467876967
+    },
+    "precondition": {
+      "turns": 304,
+      "base": -3.766495598532477,
+      "S2, beta 0.5, data 0, training seed 1": -3.136879709242403,
+      "S2, beta 0.5, data 0, training seed 1: change": 0.6296158892900737,
+      "S2, beta 0.5, data 1, training seed 0": -2.741904236416787,
+      "S2, beta 0.5, data 1, training seed 0: change": 1.0245913621156897,
+      "S2, beta 0.5, data 0 cut, training seed 0": -3.1716092936247144,
+      "S2, beta 0.5, data 0 cut, training seed 0: change": 0.5948863049077623
+    }
+  }
+}

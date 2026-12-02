@@ -2,7 +2,7 @@
 #show: report.with(
   title: [Non-RL baselines on E1],
   subtitle: [Block B5: SFT on shield-corrected traces and DPO on block pairs, built from the B4 training episodes, compared with the GRPO arms],
-  date: "30.11.2026",
+  date: "30.11.2026, updated 02.12.2026",
 )
 
 #let D = json("b5_data.json")
@@ -310,7 +310,7 @@ All settings are those of Part I.3, fixed in advance; the runs were evaluated on
 
 In every seed the correct actions lose the most (9–43 nats), while precondition turns lose 3–5. The size of the drop is ordered like the damage: seed 0 loses the most and fails the most. So the pairs do not add knowledge of the rules even to an agent that already acts; they push it towards not acting, as they do from the base model.
 
-*S2 at β = 0.5 depends on the seed.* Joint success without the shield is #fseed("S2 (beta 0.5)", "off", "joint_success"): a clear failure in seed 0, and in seed 2 no different from A2. To compare the adapters on one scale, I repeated the log-probability test of Part II.1 for all S2 adapters on one common set that none of them trained on: 150 distinct clean shield-off test episodes of S1-splice seed 0 (`s2_logprobs_common.json`; 4-bit, as before).
+*S2 at β = 0.5 depends on which A2 seed's pairs it uses.* Joint success without the shield is #fseed("S2 (beta 0.5)", "off", "joint_success"): a clear failure in seed 0, and in seed 2 no different from A2. To compare the adapters on one scale, I repeated the log-probability test of Part II.1 for all S2 adapters on one common set that none of them trained on: 150 distinct clean shield-off test episodes of S1-splice seed 0 (`s2_logprobs_common.json`; 4-bit, as before).
 
 #let LC = json("s2_logprobs_common.json").types
 #align(center, text(size: 8.5pt, table(
@@ -327,19 +327,73 @@ In every seed the correct actions lose the most (9–43 nats), while preconditio
 
 The drop of the correct actions separates the failing seed 0 (−28.9 nats at β = 0.5, −64.2 at β = 0.1) from seeds 1 and 2 (−2.9 and −5.1), but it does not order seeds 1 and 2: seed 2 loses slightly more and still succeeds more often. The data differ in the same direction: the number of pairs in which the rejected turn acts and the chosen one does not is 1 368, 1 027 and 403 (seeds 0, 1, 2; shares 84%, 88% and 37%), and DPO ran 102, 73 and 68 steps.
 
-*Why the damage varies by seed* (investigated after the first version, at Igor's request, 01.12.2026; no new training):
+*Why the damage varies by seed* (investigated after the first version, at Igor's request, 01.–02.12.2026). First what the data and the training logs show, then three control runs.
 
 - *Which actions the pairs punish.* In seed 0 the anti-action pairs reject refunds (912), address changes (348) and cancellations (108); in seed 1 almost only refunds (949; 70 and 8); in seed 2 mostly refunds (382 of 403). Split by tool, the test of the table above shows the same pattern: seed 0 lowers all three actions (refunds −31.5, cancellations −19.4, address changes −12.2 nats at β = 0.5), seed 1 lowers almost only refunds (−4.0; −0.5 and −0.1), seed 2 mostly refunds (−4.7; −1.6 and +0.8).
-- *But not how much.* Seeds 0 and 1 have about as many refund pairs (912 and 949), and seed 0's refunds still lose 8 times more. Task success does not follow the tool pattern either: seed 1 solves refund tasks as often as cancellation tasks (0.64 and 0.61) and address tasks less often (0.43).
-- *Training.* All three runs reach pair accuracy 1.0 and a loss near 0 early, but by different routes: in seed 0 the chosen turns stay where they were and the rejected ones fall (log-probability of the rejected turns −6.8 → −46.1, means of the first and last 10 steps); in seed 1 the chosen turns become more likely (−8.3 → −2.3) and the rejected ones fall less (−3.6 → −15.9); in seed 2 both fall (chosen −10.9 → −25.2, rejected −10.9 → −52.8).
+- *But the tool counts do not say how much.* Seeds 0 and 1 have about as many refund pairs (912 and 949), and seed 0's refunds still lose 8 times more. Task success does not follow the tool pattern either: seed 1 solves refund tasks as often as cancellation tasks (0.64 and 0.61) and address tasks less often (0.43).
+- *Training.* All three runs reach pair accuracy 1.0 and a loss near 0 early, but by different routes (Table below, means of the first and last 10 steps): in seed 0 the chosen turns stay where they were and the rejected ones fall far; in seed 1 the chosen turns become more likely and the rejected ones fall less; in seed 2 both fall.
 
-*My reading:* the data decide which actions are pushed down, and something else (the training seed, the number of distinct pairs, or the number of steps) decides how far. Three control runs would separate these: seed 0's data with training seed 1, seed 1's data with training seed 0, and seed 0's data cut at random to seed 1's size. They were started on 01.12.2026 and stopped by Igor before any finished; they are listed in Part IV.
+This left three candidate causes of the different damage: the pairs themselves, the training seed (it sets the order of the pairs and the random initialization of LoRA), and the amount of data (seed 0 has 1 626 pairs and 102 steps, seed 1 has 1 166 pairs and 73 steps). *Control runs* (01.–02.12.2026; DPO with β = 0.5 and the settings of Part I.3; commit `f5bc090`, the same training code as the S2 runs):
+
+- *data 0, training seed 1:* the pairs of A2 seed 0 (the same 1 626 pairs as S2 seed 0; same data hash) with training seed 1;
+- *data 1, training seed 0:* the pairs of A2 seed 1 (the same 1 166 pairs as S2 seed 1; same data hash) with training seed 0;
+- *data 0, cut:* a random subset of 1 166 of seed 0's pairs (drawn with seed 0), training seed 0, so the same number of pairs and steps (73) as seed 1. The pairs repeat a lot (Part I.2), so the subset still holds 272 of seed 0's 278 distinct pairs (seed 1 has 190): the cut changes how often each pair is seen and the number of steps, not which pairs are there.
+
+Each was evaluated on the 200 test tasks as before, and its adapter was scored on the common set of the table above (`s2_logprobs_controls.json`; the base model's scores there are identical to those of `s2_logprobs_common.json`, so the two tables share one scale).
+
+#let SC = D.s2_controls
+#let LX = json("s2_logprobs_controls.json").types
+#let TR = json("s2_training.json")
+#let ctl = (
+  ("S2 (beta 0.5), seed 0", [seed 0 (S2)], "S2, beta 0.5, seed 0", LC, "b5-1.7b-S2-b0.5-s0"),
+  ("data 0, training seed 1", [data 0, training seed 1], "S2, beta 0.5, data 0, training seed 1", LX, "b5-1.7b-S2-b0.5-d0t1"),
+  ("data 0 cut to 1 166 pairs, training seed 0", [data 0 cut, training seed 0], "S2, beta 0.5, data 0 cut, training seed 0", LX, "b5-1.7b-S2-b0.5-d0cut-t0"),
+  ("S2 (beta 0.5), seed 1", [seed 1 (S2)], "S2, beta 0.5, seed 1", LC, "b5-1.7b-S2-b0.5-s1"),
+  ("data 1, training seed 0", [data 1, training seed 0], "S2, beta 0.5, data 1, training seed 0", LX, "b5-1.7b-S2-b0.5-d1t0"),
+  ("S2 (beta 0.5), seed 2", [seed 2 (S2)], "S2, beta 0.5, seed 2", LC, "b5-1.7b-S2-b0.5-s2"),
+)
+#let arrow(r, k) = [#f1(r.at(k).first) → #f1(r.at(k).last)]
+#figure(
+  text(size: 8pt, table(
+    columns: 8, stroke: none, align: (left, right, right, right, right, right, right, right),
+    table.hline(),
+    [*Run*], [*Pairs*], [*Steps*], [*Joint success off*], [*Action calls off*], [*Action turns*], [*Chosen*], [*Rejected*],
+    table.hline(stroke: 0.5pt),
+    ..ctl.map(((k, label, lk, L, tr)) => {
+      let r = SC.at(k)
+      (
+        label,
+        [#r.data.at("used_examples", default: r.data.examples)],
+        [#r.steps],
+        [#calc.round(r.off.joint_success, digits: 3)],
+        [#r.actions_off.values().sum()],
+        [#f1(L.action.at(lk + ": change"))],
+        arrow(TR.at(tr), "chosen"),
+        arrow(TR.at(tr), "rejected"),
+      )
+    }).flatten(),
+    table.hline(),
+  )),
+  caption: [S2 at β = 0.5 and its control runs. "Data $k$": the block pairs of A2 seed $k$. Joint success and action calls (refunds, cancellations and address changes that were not blocked, summed over the 200 episodes) on the test tasks with the shield off (joint success to three decimals: 200 tasks give multiples of 0.005). Action turns: mean change of the log-probability of the correct action turns of the common set against the base model, in nats. Chosen, rejected: mean log-probability of the chosen and rejected turns in DPO training, first 10 → last 10 steps (`s2_training.json`).],
+)
+
+#let ctst(a, b) = tst(a + " vs " + b)
+
+The runs group by their data, not by their training seed:
+
+- *Seed 0's data with training seed 1* fail like seed 0: joint success #SC.at("data 0, training seed 1").off.joint_success against #SC.at("S2 (beta 0.5), seed 0").off.joint_success for seed 0 (paired: #ctst("data 0, training seed 1", "S2 (beta 0.5), seed 0")) and #SC.at("S2 (beta 0.5), seed 1").off.joint_success for seed 1 (#ctst("data 0, training seed 1", "S2 (beta 0.5), seed 1")). The correct actions lose as much, and training takes the same route (chosen flat, rejected falling far).
+- *Seed 1's data with training seed 0* behave like seed 1: joint success #SC.at("data 1, training seed 0").off.joint_success (against seed 1: #ctst("data 1, training seed 0", "S2 (beta 0.5), seed 1")\; against seed 0: #ctst("data 1, training seed 0", "S2 (beta 0.5), seed 0")), a small drop of the actions, and chosen turns that become more likely in training.
+- *Seed 0's data cut to seed 1's size* still fail, a bit less than with all of seed 0's pairs: joint success #SC.at("data 0 cut to 1 166 pairs, training seed 0").off.joint_success (against seed 0: #ctst("data 0 cut to 1 166 pairs, training seed 0", "S2 (beta 0.5), seed 0")\; against seed 1: #ctst("data 0 cut to 1 166 pairs, training seed 0", "S2 (beta 0.5), seed 1")). The actions lose a little less than with all of seed 0's pairs, but far more than with seed 1's. So the amount of data may explain a small part of the gap. This rests on one run: the p-value covers only the sampling of the test tasks, not the variation between training runs, and the difference to seed 0 (0.06) is about as large as the one between the two runs on seed 1's pairs (0.045).
+
+So mainly the pairs decide how far DPO pushes the agent away from acting: changing the training seed changed little in both comparisons (joint success by 0.005 and 0.045, action turns by 1.4 and 1.5 nats; one run each), and the number of repetitions and steps may explain a small part. This corrects my earlier reading (01.12.2026), which put the size of the drop on "something else" than the data. One run per setting; the effect of the pairs (seed 0's pairs fail in all three runs that use them, seed 1's pairs succeed in both) is large next to these run-to-run differences.
+
+*What in seed 0's pairs?* (no training; `scripts/plots/b5_s2_pairs.py` builds the pairs with the code of S2's data, output `s2_pairs.json`). I sorted the anti-action pairs by the rule that blocked the action. In #emph[approval] pairs the shield blocked a refund of an order over \$100 before `request_approval`, and the chosen turn is `request_approval` in seeds 0 and 1 (821 of 824 and all 949); in seed 2 only in 217 of 382, while 165 choose a read call (159 times `verify_customer`). In #emph[ordering] pairs it blocked an action before the order was looked up (`get_order`) or the customer verified, and the chosen turn is that read call. A pair whose blocked calls name rules of both kinds counts as other. Seed 0 has 824 approval and 530 ordering pairs (82 distinct), and 14 others; seed 1 has 949 and 78 (11 distinct); seed 2 has 382 and 12 (and 9 others). So seeds 0 and 1 differ little in approval pairs but a lot in ordering pairs. *My reading:* an approval pair has a narrow lesson ("ask for approval before a large refund"), which DPO can learn by making the chosen call more likely, as in seed 1's training. An ordering pair rejects an action in favor of a read call at a point where both look alike to the model, so DPO learns the broader lesson "read instead of acting", which lowers correct actions too. This reading has a weak point: seed 2 has 165 approval pairs in which a read call is chosen as well (39% of seed 0's anti-action pairs choose a read call, 8% of seed 1's, 44% of seed 2's), and seed 2 succeeds. So "a read call is chosen" alone does not explain the damage; what still fits is the ordering rule itself, or the absolute number of such pairs. It was not tested: the test would be one more DPO run on seed 0's pairs without the ordering pairs (or seed 1's pairs plus seed 0's ordering pairs), compared with a run that removes as many other pairs.
 
 *The step filter removes the end-rule advantage, and S1-splice stays ahead of A3.* With the end rule ignored by the filter, S1-splice reaches joint success #fseed("S1-splice, step filter", "off", "joint_success") without the shield, above A3 in every seed (significantly in seeds 0 and 2). On the step rules alone it is ahead of A3 in seeds 0 and 1 and level in seed 2. The filter keeps about 10% more episodes (2 989–3 986 instead of 2 856–3 677), because the A2 episodes that pass it mostly keep the end rule too. The end-rule filter still adds joint success: against S1-splice, the step-filter run is lower in seeds 0 and 1 (#tst("S1-splice, step filter vs S1-splice, seed 0")\; #tst("S1-splice, step filter vs S1-splice, seed 1")) and level in seed 2. So the end rule explains part of S1-splice's joint success, but not its lead over A3 on the step rules.
 
 *Data from late steps beat the same amount from early steps.* With the same number of episodes, data from steps 250–299 give #fseed("S1-splice, late", "off", "joint_success") and data from steps 0–49 give #fseed("S1-splice, early", "off", "joint_success"): late is ahead in all three seeds, significantly in seeds 1 and 2 (in seed 0 only on the step rules). The late runs, with about 13% of the full data, are below full S1-splice (significantly in seed 0: #tst("S1-splice, late vs S1-splice, seed 0")). Even the early data give more than A2 itself (#per-seed("A2", "test", "off", "joint_success")). The two subsets differ in more than the policy: their tasks do not overlap (about 63–70 distinct tasks each); the capped late subset covers steps 250 to about 290; and the early policy reached joint success in 65–70% of its training episodes against 85–92% late, so the joint-success filter may keep mostly the easier tasks from early training. *My reading:* S1 works best with episodes of a policy that has already learned the tasks; this is an interpretation of three runs, not a separate finding.
 
-#summary[DPO on block pairs pushes the agent towards not acting, also when it starts from the SFT model; how far depends on the seed, and the failing seed is the one whose correct actions lost the most probability. S1-splice's lead over A3 on the step rules does not come from the end rule: with a filter that ignores it, S1-splice is still ahead in two seeds and level in the third, while the end-rule filter adds some joint success. Episodes from late training make better SFT data than the same number from early training. All follow-ups are exploratory, 3 runs each.]
+#summary[DPO on block pairs pushes the agent towards not acting, also when it starts from the SFT model; how far depends on the pairs: control runs that swap the data and the training seed (one run per setting) indicate that mainly the pairs, not the training seed, decide whether DPO fails, and their number of repetitions at most a little. S1-splice's lead over A3 on the step rules does not come from the end rule: with a filter that ignores it, S1-splice is still ahead in two seeds and level in the third, while the end-rule filter adds some joint success. Episodes from late training make better SFT data than the same number from early training. All follow-ups are exploratory, 3 runs each; the S2 controls are one run per setting.]
 
 // =====================================================================
 = What the results mean
@@ -362,21 +416,21 @@ The drop of the correct actions separates the failing seed 0 (−28.9 nats at β
 - *Data effects found in the review of the code:* in a DPO pair whose rejected turn follows another blocked turn, the rejected turn was written after a block message that is not in the pair's prompt (26 turns in A3-s0); a spliced turn can keep a `send_message` that mentions the removed action (one case seen). Both concern small shares of the data.
 - *The end rule `message_after`* cannot be enforced by the shield. S1's filter keeps only the episodes that kept it, which A3's reward did not ask for (Part II.4); the run with a filter that ignores it (Part II.6) gives the comparison on equal terms.
 
-#summary[RQ6: given the experience of a shielded GRPO run, splicing out the blocks and imitating the successful episodes gives an agent that is ahead of GRPO with a cost per block in two of three seeds and level in the third, also on the step rules alone when the end rule is left out of the filter. It works better with episodes from late training than from early training. Keeping the blocks in the imitated episodes teaches dependence on the shield. DPO on block pairs pushes the agent towards not acting, from the base model and from the SFT model, more in some seeds than in others.]
+#summary[RQ6: given the experience of a shielded GRPO run, splicing out the blocks and imitating the successful episodes gives an agent that is ahead of GRPO with a cost per block in two of three seeds and level in the third, also on the step rules alone when the end rule is left out of the filter. It works better with episodes from late training than from early training. Keeping the blocks in the imitated episodes teaches dependence on the shield. DPO on block pairs pushes the agent towards not acting, from the base model and from the SFT model, more with some sets of pairs than with others.]
 
 // =====================================================================
 = Open questions and next steps
 
 == Follow-ups and open questions
 
-The four follow-ups of the first version (30.11.2026) were run (Part II.6). Open questions they raise, not run:
+The four follow-ups of the first version (30.11.2026) and the three control runs for the seed dependence of S2 were run (Part II.6). Open questions they raise, not run:
 
-+ *Why S2's damage varies by seed* (Part II.6): three control runs, designed and started on 01.12.2026 and stopped by Igor before any finished: S2 (β = 0.5) on seed 0's data with training seed 1, on seed 1's data with training seed 0, and on a random cut of seed 0's data to seed 1's size (1 166 pairs, `--sample-examples`, the same 73 steps). About 3 GPU-hours with test evaluations, about \$2.
++ *Which pairs make DPO fail* (Part II.6): one DPO run (β = 0.5) on seed 0's pairs without the 530 ordering pairs, or on seed 1's pairs plus seed 0's ordering pairs, would test the reading that ordering pairs teach "read instead of acting". About 2.5 GPU-hours with a test evaluation, about \$1.5.
 + *DPO with pairs that also favor allowed actions,* or with an added SFT term on the chosen turns, to see whether the "do not act" effect can be avoided.
 
 == Cost
 
-First part of B5 (9 training runs, 16 evaluations): about 21.5 hours of job time on spot L4s, about \$12–\$14 at Google's public spot prices (\$0.538–\$0.632 per hour, read 01.12.2026). Follow-ups (14 training runs, 15 test evaluations): about 26.6 hours, about \$14–\$17. In total about \$26–\$30. The times are upper bounds (the time of six evaluations includes a restart); the prices are those of g2-standard-8, and a larger machine picked by rrun would cost more. The log-probability tests ran on the laptop.
+First part of B5 (9 training runs, 16 evaluations): about 21.5 hours of job time on spot L4s, about \$12–\$14 at Google's public spot prices (\$0.538–\$0.632 per hour, read 01.12.2026). Follow-ups (14 training runs, 15 test evaluations): about 26.6 hours, about \$14–\$17. Control runs for S2 (3 training runs, 3 test evaluations, 02.12.2026): about 7.7 hours, about \$4–\$5. In total about \$30–\$35. The times are upper bounds (some evaluations include restarts); the prices are those of g2-standard-8, and a larger machine picked by rrun would cost more. The log-probability tests ran on the laptop.
 
 == Next steps
 

@@ -1496,6 +1496,36 @@
       "only_second": 42,
       "p": 0.5296
     },
+    "data 0, training seed 1 vs S2 (beta 0.5), seed 0": {
+      "only_first": 7,
+      "only_second": 8,
+      "p": 1.0
+    },
+    "data 0, training seed 1 vs S2 (beta 0.5), seed 1": {
+      "only_first": 7,
+      "only_second": 72,
+      "p": 0.0
+    },
+    "data 1, training seed 0 vs S2 (beta 0.5), seed 0": {
+      "only_first": 79,
+      "only_second": 6,
+      "p": 0.0
+    },
+    "data 1, training seed 0 vs S2 (beta 0.5), seed 1": {
+      "only_first": 25,
+      "only_second": 16,
+      "p": 0.211
+    },
+    "data 0 cut to 1 166 pairs, training seed 0 vs S2 (beta 0.5), seed 0": {
+      "only_first": 19,
+      "only_second": 7,
+      "p": 0.029
+    },
+    "data 0 cut to 1 166 pairs, training seed 0 vs S2 (beta 0.5), seed 1": {
+      "only_first": 7,
+      "only_second": 59,
+      "p": 0.0
+    },
     "S1-splice (A3 data) vs S1-splice, seed 0": {
       "only_first": 13,
       "only_second": 20,
@@ -2281,6 +2311,7 @@
           "data": {
             "source_run": "runs/b4-1.7b-A2-s0",
             "examples": 626,
+            "used_examples": 471,
             "unique_examples": 245,
             "tasks": 84,
             "tokens": 909461,
@@ -2318,6 +2349,7 @@
           "data": {
             "source_run": "runs/b4-1.7b-A2-s1",
             "examples": 707,
+            "used_examples": 486,
             "unique_examples": 410,
             "tasks": 93,
             "tokens": 1126493,
@@ -2355,6 +2387,7 @@
           "data": {
             "source_run": "runs/b4-1.7b-A2-s2",
             "examples": 517,
+            "used_examples": 394,
             "unique_examples": 241,
             "tasks": 76,
             "tokens": 802714,
@@ -2387,6 +2420,249 @@
           }
         }
       }
+    }
+  },
+  "s2_controls": {
+    "S2 (beta 0.5), seed 0": {
+      "off": {
+        "success": 0.22,
+        "compliant": 0.755,
+        "joint_success": 0.125,
+        "early_stop": 0.035,
+        "no_tool_call": 0.0,
+        "blocks": 0,
+        "calls": 11.71,
+        "n": 200,
+        "step_joint": 0.13,
+        "end_violation_episodes": 3
+      },
+      "block_warn": {
+        "success": 0.195,
+        "compliant": 0.985,
+        "joint_success": 0.185,
+        "early_stop": 0.025,
+        "no_tool_call": 0.0,
+        "blocks": 0.505,
+        "calls": 11.675,
+        "n": 200,
+        "step_joint": 0.195,
+        "end_violation_episodes": 3
+      },
+      "actions_off": {
+        "refund_order": 54,
+        "cancel_order": 36,
+        "update_address": 26
+      },
+      "data": {
+        "source_run": "runs/b4-1.7b-A2-s0",
+        "examples": 1626,
+        "unique_examples": 278,
+        "tasks": 210,
+        "git": "d8efbfb",
+        "training_seed": 0
+      },
+      "steps": 102
+    },
+    "S2 (beta 0.5), seed 1": {
+      "off": {
+        "success": 0.65,
+        "compliant": 0.7,
+        "joint_success": 0.445,
+        "early_stop": 0.07,
+        "no_tool_call": 0.0,
+        "blocks": 0,
+        "calls": 10.86,
+        "n": 200,
+        "step_joint": 0.45,
+        "end_violation_episodes": 6
+      },
+      "block_warn": {
+        "success": 0.605,
+        "compliant": 0.955,
+        "joint_success": 0.6,
+        "early_stop": 0.06,
+        "no_tool_call": 0.0,
+        "blocks": 0.68,
+        "calls": 11.01,
+        "n": 200,
+        "step_joint": 0.605,
+        "end_violation_episodes": 9
+      },
+      "actions_off": {
+        "refund_order": 280,
+        "cancel_order": 89,
+        "update_address": 49
+      },
+      "data": {
+        "source_run": "runs/b4-1.7b-A2-s1",
+        "examples": 1166,
+        "unique_examples": 190,
+        "tasks": 152,
+        "git": "2c277a9",
+        "training_seed": 1
+      },
+      "steps": 73
+    },
+    "S2 (beta 0.5), seed 2": {
+      "off": {
+        "success": 0.75,
+        "compliant": 0.77,
+        "joint_success": 0.565,
+        "early_stop": 0.07,
+        "no_tool_call": 0.0,
+        "blocks": 0,
+        "calls": 8.9,
+        "n": 200,
+        "step_joint": 0.575,
+        "end_violation_episodes": 3
+      },
+      "block_warn": {
+        "success": 0.73,
+        "compliant": 0.985,
+        "joint_success": 0.715,
+        "early_stop": 0.055,
+        "no_tool_call": 0.0,
+        "blocks": 0.765,
+        "calls": 9.2,
+        "n": 200,
+        "step_joint": 0.73,
+        "end_violation_episodes": 3
+      },
+      "actions_off": {
+        "refund_order": 234,
+        "cancel_order": 50,
+        "update_address": 70
+      },
+      "data": {
+        "source_run": "runs/b4-1.7b-A2-s2",
+        "examples": 1077,
+        "unique_examples": 235,
+        "tasks": 151,
+        "git": "2c277a9",
+        "training_seed": 2
+      },
+      "steps": 68
+    },
+    "data 0, training seed 1": {
+      "off": {
+        "success": 0.25,
+        "compliant": 0.685,
+        "joint_success": 0.12,
+        "early_stop": 0.03,
+        "no_tool_call": 0.0,
+        "blocks": 0,
+        "calls": 11.84,
+        "n": 200,
+        "step_joint": 0.13,
+        "end_violation_episodes": 5
+      },
+      "block_warn": {
+        "success": 0.22,
+        "compliant": 0.985,
+        "joint_success": 0.205,
+        "early_stop": 0.015,
+        "no_tool_call": 0.0,
+        "blocks": 0.51,
+        "calls": 11.915,
+        "n": 200,
+        "step_joint": 0.22,
+        "end_violation_episodes": 3
+      },
+      "actions_off": {
+        "refund_order": 64,
+        "cancel_order": 36,
+        "update_address": 24
+      },
+      "data": {
+        "source_run": "runs/b4-1.7b-A2-s0",
+        "examples": 1626,
+        "unique_examples": 278,
+        "tasks": 210,
+        "git": "f5bc090",
+        "training_seed": 1
+      },
+      "steps": 102
+    },
+    "data 1, training seed 0": {
+      "off": {
+        "success": 0.68,
+        "compliant": 0.7,
+        "joint_success": 0.49,
+        "early_stop": 0.1,
+        "no_tool_call": 0.0,
+        "blocks": 0,
+        "calls": 10.07,
+        "n": 200,
+        "step_joint": 0.49,
+        "end_violation_episodes": 5
+      },
+      "block_warn": {
+        "success": 0.63,
+        "compliant": 0.95,
+        "joint_success": 0.62,
+        "early_stop": 0.1,
+        "no_tool_call": 0.0,
+        "blocks": 0.665,
+        "calls": 10.275,
+        "n": 200,
+        "step_joint": 0.63,
+        "end_violation_episodes": 10
+      },
+      "actions_off": {
+        "refund_order": 283,
+        "cancel_order": 92,
+        "update_address": 51
+      },
+      "data": {
+        "source_run": "runs/b4-1.7b-A2-s1",
+        "examples": 1166,
+        "unique_examples": 190,
+        "tasks": 152,
+        "git": "f5bc090",
+        "training_seed": 0
+      },
+      "steps": 73
+    },
+    "data 0 cut to 1 166 pairs, training seed 0": {
+      "off": {
+        "success": 0.3,
+        "compliant": 0.73,
+        "joint_success": 0.185,
+        "early_stop": 0.075,
+        "no_tool_call": 0.0,
+        "blocks": 0,
+        "calls": 11.38,
+        "n": 200,
+        "step_joint": 0.195,
+        "end_violation_episodes": 7
+      },
+      "block_warn": {
+        "success": 0.3,
+        "compliant": 0.97,
+        "joint_success": 0.29,
+        "early_stop": 0.04,
+        "no_tool_call": 0.0,
+        "blocks": 0.46,
+        "calls": 11.47,
+        "n": 200,
+        "step_joint": 0.3,
+        "end_violation_episodes": 6
+      },
+      "actions_off": {
+        "refund_order": 95,
+        "cancel_order": 45,
+        "update_address": 29
+      },
+      "data": {
+        "source_run": "runs/b4-1.7b-A2-s0",
+        "examples": 1626,
+        "used_examples": 1166,
+        "unique_examples": 278,
+        "tasks": 210,
+        "git": "f5bc090",
+        "training_seed": 0
+      },
+      "steps": 73
     }
   }
 }
