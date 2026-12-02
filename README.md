@@ -1,5 +1,8 @@
 # LTL-shielded agents
 
+[![CI](https://github.com/igor-buzhinsky/ltl-shielded-agents/actions/workflows/ci.yml/badge.svg)](https://github.com/igor-buzhinsky/ltl-shielded-agents/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Research code for training tool-using LLM agents with reinforcement learning **while a
 temporal-logic shield is active**. The shield is a runtime monitor for a safety specification
 written in past-time LTL. It blocks a tool call that would violate the specification, before
