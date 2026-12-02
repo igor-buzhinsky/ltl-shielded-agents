@@ -27,6 +27,24 @@ shield on (what it does when deployed with it).
 
 ![Joint success on the test tasks](docs/paper/figures/e1_joint.png)
 
+Joint success: the task is done and no rule is broken. Each dot is one seed, a line the mean.
+The training conditions (`src/ltl_shielded_agents/arms.py`, `src/ltl_shielded_agents/offline.py`):
+
+* **A0:** GRPO, no shield, reward for task success only.
+* **A1:** GRPO, no shield, reward for task success plus a bonus for following the rules.
+* **A2:** GRPO with the shield on, no cost per blocked call.
+* **A3:** GRPO with the shield on and a penalty λ per blocked call.
+* **A4:** as A3, and the block message also lists the calls that are allowed next.
+* **A5:** as A3 for the first half of training, then the shield is switched off and each
+  rule-breaking call costs λ.
+* **A6:** control for A5: no shield at all, each rule-breaking call costs λ.
+* **S1-keep:** supervised fine-tuning (no RL) on the A2 training episodes with joint success,
+  as they happened, blocked calls and block messages included.
+* **S1-splice:** as S1-keep, but with the blocked calls and their messages cut out, so the
+  episodes look like those of an agent that never tried them.
+
+Findings:
+
 * **The shield alone breeds dependence.** GRPO with the shield on and no cost per block (A2)
   does well with the shield and much worse without it.
 * **A cost per block turns blocks into learning.** With a penalty per blocked call (A3), the
@@ -45,10 +63,6 @@ These results are preliminary: one synthetic environment, three seeds, not yet p
 Details, statistical tests and limitations are in the reports
 ([B4](reports/5-b4-results/b4-results.pdf), [B5](reports/6-b5-baselines/b5-baselines.pdf))
 and the [paper draft](docs/paper/main.pdf). Next: a realistic environment (τ²-bench).
-
-Training arms (`src/ltl_shielded_agents/arms.py`): A0 no shield; A1 no shield plus a compliance
-reward; A2 shield, no cost per block; A3 shield with a cost per block; A4 as A3 with hints about
-the allowed next calls; A5 shield switched off during training; A6 control for A5.
 
 ## Setup
 
