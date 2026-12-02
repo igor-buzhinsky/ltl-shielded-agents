@@ -5,6 +5,7 @@ import os
 
 import pytest
 import torch
+import transformers.training_args
 
 from ltl_shielded_agents.arms import arm_settings, episode_reward, shield_mode_at
 from ltl_shielded_agents.envs.e1 import E1Environment, EpisodeScore, score_episode
@@ -25,6 +26,16 @@ from ltl_shielded_agents.train import (
 )
 
 EOS = {7}
+
+
+@pytest.fixture
+def bf16_gpu(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Lets `GRPOConfig(bf16=True)` be built on a machine without a GPU (CI runners).
+
+    The configuration is only built and inspected here, never trained with, so the GPU check
+    of `TrainingArguments` is not what these tests are about.
+    """
+    monkeypatch.setattr(transformers.training_args, "is_torch_bf16_gpu_available", lambda: True)
 
 
 def score(success: bool, compliant: bool, blocks: int) -> EpisodeScore:
@@ -192,7 +203,7 @@ def test_end_reason_round_limit_vs_dropped_results() -> None:
     assert end_reason(two_rounds, 7, EOS, 12) == "length"
 
 
-def test_steps_split_into_micro_batches() -> None:
+def test_steps_split_into_micro_batches(bf16_gpu: None) -> None:
     args = grpo_config(TrainConfig(tasks_per_step=2, num_generations=8, micro_batch=4))
     assert args.gradient_accumulation_steps == 4
     with pytest.raises(ValueError):
@@ -240,7 +251,7 @@ def test_single_row_oom_is_raised() -> None:
         generate_in_halves(fake, [[1]], splits=[0])
 
 
-def test_turn_cap_reaches_trl() -> None:
+def test_turn_cap_reaches_trl(bf16_gpu: None) -> None:
     args = grpo_config(TrainConfig(max_new_tokens_per_turn=300))
     assert args.generation_kwargs == {"max_new_tokens": 300}
 
@@ -297,7 +308,7 @@ def test_next_attempt_is_above_logged_attempts(tmp_path) -> None:
     assert next_attempt(tmp_path) == 3
 
 
-def test_vllm_options_reach_trl() -> None:
+def test_vllm_options_reach_trl(bf16_gpu: None) -> None:
     args = grpo_config(TrainConfig(use_vllm=True, vllm_gpu_memory=0.4))
     assert args.use_vllm and args.vllm_mode == "colocate"
     assert args.vllm_gpu_memory_utilization == 0.4
