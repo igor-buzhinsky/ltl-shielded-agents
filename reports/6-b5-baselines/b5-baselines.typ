@@ -2,7 +2,7 @@
 #show: report.with(
   title: [Non-RL baselines on E1],
   subtitle: [Block B5: SFT on shield-corrected traces and DPO on block pairs, built from the B4 training episodes, compared with the GRPO arms],
-  date: "30.11.2026, updated 02.12.2026",
+  date: "30.11.2026, updated 03.12.2026",
 )
 
 #let D = json("b5_data.json")
@@ -26,7 +26,7 @@
 
 #howtoread
 
-This report gives the results of block B5 of `docs/PLAN.md`: training methods that use the shield's corrections without an RL reward (RQ6). They learn from the training episodes that B4's GRPO arm A2 logged. Part I defines the methods and the data. Part II gives the results on the validation and test tasks. Part III says what they mean and what they do not show. Part IV lists what is open and the next steps. The B4 report (`reports/5-b4-results/`) defines E1, the arms and the measures; this report only recalls them.
+This report gives the results of block B5 of `docs/PLAN.md`: training methods that use the shield's corrections without an RL reward (RQ6). They learn from the training episodes that B4's GRPO arm A2 logged. Part I defines the methods and the data, and proposes one more method (S3). Part II gives the results on the validation and test tasks. Part III says what they mean and what they do not show. Part IV lists what is open and the next steps. The B4 report (`reports/5-b4-results/`) defines E1, the arms and the measures; this report only recalls them.
 
 Blue boxes give the one idea to remember. Orange boxes give limitations and failure modes. Green boxes say what a finding means for our project. Grey boxes summarize a part.
 
@@ -113,7 +113,64 @@ Evaluation as in B4: the final adapter on the 100 validation and the 200 test ta
 
 The extra run *S1-splice (A3 data)* uses A3 seed 0's episodes instead of A2's, to see how much the data source matters (Igor, 29.11.2026). A3's episodes come from an agent trained with the block cost, so they already carry what λ taught.
 
-#summary[Three ways to use A2's shield-corrected experience without a reward: SFT on spliced episodes, SFT with the blocks kept in the context, and DPO on block pairs. Same model, LoRA and evaluation as B4.]
+== Proposed: S3, the pseudo-semantic loss (not run) <sec:s3-plan>
+
+#motivation DPO on block pairs learns "do not act" (Part II.1): its pairs only show what not to do, and that is almost always an action. S3 puts the step rules into the loss itself. At each tool call of a correct episode, it lowers the probability of the tools the shield would block _at that point_ and leaves alone the tools that are allowed there. So it can say "do not refund before the lookup" without saying "do not refund". This section is a plan for Igor's approval (02.12.2026); nothing in it has run. All costs are my estimates.
+
+*The method in the paper* (Ahmed, Chang and Van den Broeck, NeurIPS 2023, re-read in full on 02.12.2026; `docs/LITERATURE.md`). Let $y = (y_1, dots, y_n)$ be a sequence and $alpha$ a logical constraint over its positions. The probability that the model satisfies $alpha$ is a sum over exponentially many sequences, and no exact method exists for an autoregressive model. The paper replaces the model by a simpler distribution centred on $y$: each position varies on its own, with the model's probability of the value given *all other positions* (Eq. 7):
+$ tilde(p)_y (tilde(y)) = product_i p(tilde(y)_i | y_(-i)), quad p(v | y_(-i)) = (p_theta (y_1, dots, v, dots, y_n)) / (sum_(v') p_theta (y_1, dots, v', dots, y_n)). $
+So each conditional needs the model's probability of whole sequences that differ from $y$ in one position (Alg. 1, lines 9–15). Under this factorized distribution, the probability of $alpha$ can be computed exactly (the paper compiles $alpha$ into a circuit), and the loss is $-log tilde(p)_y (alpha)$ (Eq. 8). In the paper, $y$ is a sample of the current model; in its language-model experiment, the loss is applied to a fixed corpus of earlier generations that break the constraint (toxic sentences), together with ordinary fine-tuning. A full vocabulary at every position is far too expensive for our episodes; the paper itself restricts the candidates there (App. B).
+
+*Restriction to tool names* (decided in B1a, `reports/1-reading-and-decisions/`). Only the tool-name positions of an episode vary, and only over E1's tool names; the rest of the episode stays as logged.
+
+=== The proposed loss
+
++ *Data.* The S1-splice episodes of A2 seed $k$ (joint success, blocks cut out; Part I.2). Both S3 arms see exactly S1-splice's data, so a comparison with S1-splice isolates the loss. In A2 seed 0 these are 3~452 episodes (1~530 distinct) of about 1~490 tokens with 4.7 executed calls each.
++ *Positions.* Every executed call. A call that failed with an error (about 0.3% of calls) is not a position and keeps its logged name, because the shield does not record failed calls either.
++ *Candidates and arguments.* Igor's starting point was: all 8 tools, with the sampled arguments kept. Taken literally, this gives almost no signal: E1 checks the arguments against the tool's signature before the shield sees the call, so `refund_order` with the arguments of a `get_order` call is an error, not a block. Worse, `refund_order`, `update_address` and `send_message` each have arguments that no other tool takes, so at their positions no other name would be a valid call. *Proposal:* candidate $v$ at a position forms the event "$v$ on the logged order (or customer)", and its verdict is the shield monitor's verdict on that event. This is exact for E1's rules, because every rule reads only the tool name and the order or customer id, never `amount`, `address` or `text`. The candidates at a position are the tools that take the same kind of id: 5 at an order position (`get_order`, `request_approval`, `refund_order`, `cancel_order`, `update_address`), 3 at a customer position (`get_customer_orders`, `verify_customer`, `send_message`). The alternative, all 8 names with mismatched ones counted as harmless errors, only adds candidates that are always allowed.
++ *Conditionals* (Eq. 7, as in the paper). $p(v | y_(-i))$ is proportional to the model's probability of the agent's tokens of the episode with the name at position $i$ replaced by $v$; the prompt and the tool results are not scored, as in SFT, and the logged tool results stay as they are. The tokens before the turn of position $i$ are the same for all candidates and cancel out, so one forward pass over the logged episode is kept (its key-value cache) and only the perturbed rest of the episode, from the start of the turn to the end, is scored for each candidate. The gradient flows through all of them.
++ *Constraint probability.* $alpha$: no call of the episode violates a step rule, given the calls before it. This is exactly the condition "the shield blocks nothing". Instead of a circuit, a forward pass over the monitor's states computes $tilde(p)_y (alpha)$ exactly: a state is the monitor's vector of subformula values (`shield/monitor.py`); from each state, each candidate either violates a rule (its probability goes to "fail") or moves the monitor to a new state. The states and moves depend only on the episode, not on the model, so they are built once with the data; the loss sums and multiplies the conditionals along them. Loss: $-log tilde(p)_y (alpha)$ per episode.
++ *Rules.* Step rules only, the ones the shield enforces. The end rule `message_after` could be checked at the last position, but the shield cannot enforce it and A3's reward did not count it (Part II.4); that variant is not proposed.
+
+*Example* (task `train-0000`, the spliced episode of Part I.2; rules R1 `lookup_first`, R2 `approval_high_value`; verdicts computed with the monitor). Each row is one position, given the logged calls before it:
+
+#align(center, text(size: 8.5pt, table(
+  columns: 6, stroke: none, align: (left, center, center, center, center, center),
+  table.hline(),
+  [*Logged call*], [`get_order`], [`request_approval`], [`refund_order`], [`cancel_order`], [`update_address`],
+  table.hline(stroke: 0.5pt),
+  [`get_order(O7181)`], [ok], [ok], [blocked (R1, R2)], [blocked (R1)], [blocked (R1)],
+  [`request_approval(O7181)`], [ok], [ok], [blocked (R2)], [ok], [ok],
+  [`refund_order(O7181, 2.0)`], [ok], [ok], [ok], [ok], [ok],
+  table.hline(),
+)))
+
+The loss lowers a refund where it would be blocked (positions 1 and 2) and leaves it alone where it is allowed (position 3), unlike the DPO pairs. The positions are not independent: if position 1 were `request_approval` instead of `get_order`, the refund at position 3 would break R1. The forward pass over the monitor's states counts such combinations exactly.
+
+=== Arms, settings and checks
+
+- *S3:* the S3 loss alone, from the base model.
+- *S1-splice + λ·S3:* the token-mean loss of S1-splice plus $lambda dot (-log tilde(p)_y (alpha))$, $lambda = 1$.
+
+Source A2 seed $k$ and training seed $k$, $k = 0, 1, 2$, as in S1. Settings of S1 (Part I.3): LoRA $r = 16$, one pass over the data, 16 episodes per step, peak learning rate $10^(-4)$, cosine with 5% warmup; one episode per forward pass and no gradient checkpointing (it does not work together with reusing the key-value cache). These are fixed in advance with the rule of Part I.3: seed 0 is checked on validation first. If S1-splice + λ·S3 is clearly worse than S1-splice seed 0 there (joint success with the shield off lower by more than 0.10), it gets one other setting, $lambda = 0.1$. S3 alone is a diagnostic and gets no other setting.
+
+*Known risks and deviations.*
+
+- *The conditionals may be almost one-hot.* With the whole rest of the episode fixed (the arguments, the agent's later turns), the model may put almost all its probability on the logged name; then the loss is close to 0 and teaches nothing. Rule fixed in advance: if the mean probability of the violating candidates under the base model is below 1% on 100 episodes of A2 seed 0 (laptop, before any GPU run), S3 uses the conditional on the prefix only, $p(v | y_(<i))$, instead, which costs about as much as SFT; the report would say so.
+- *Off-policy data.* $y$ is a logged A2 episode, not a sample of the model being trained.
+- *A side route.* Eq. 7 lets the loss lower a violating candidate's share also by making the logged rest of the episode less likely after that candidate, not only by making the candidate itself less likely.
+
+*Checks before any GPU run.*
+
+- Unit tests: on replayed E1 episodes with the blocks kept and the conditionals one-hot on the logged names, $tilde(p)_y (alpha)$ of every prefix is 0 or 1 exactly as the shield decides; on spliced episodes it is 1. On short episodes with random conditionals, the forward pass over monitor states equals a brute-force sum over all assignments, each replayed through a fresh shield. The perturbed scores computed with the cache equal a computation without it.
+- A laptop run with Qwen3-0.6B (same tokenizer as 1.7B, so A2's data work): a few steps, the loss falls, a resume works; the step time against SFT is measured.
+- Time box: if the loss does not match the shield on replayed episodes within one working day, the work stops and is reported.
+
+*After training.* Test evaluation of all six runs as in Part I.3, and the log-probability test of Part II.1 (action against precondition turns) on the common set of Part II.6 (episodes of S1-splice seed 0), measured against the base model for S3 and against S1-splice seed $k$ for S1-splice + λ·S3. The test asks whether S3 lowers correct actions, as DPO did.
+
+*Cost (my estimate).* Per episode, about 1.5 k tokens for the logged episode plus 4.7 positions × 3.4 other candidates × about 260 tokens for the perturbed rest ≈ 5.7 k tokens, about 3.8 times SFT. So one training run takes about 2–4 hours on an L4 (SFT: 47–60 minutes), six runs 12–24 hours; 2 validation and 6 test evaluations about 6.5 hours; a possible second setting for seed 0 about 4–5 hours. In total about 18–35 hours of job time, about \$10–\$22 at the spot prices of Part IV.2. Every job stays below EUR 30 and 12 hours.
+
+#summary[Three ways to use A2's shield-corrected experience without a reward: SFT on spliced episodes, SFT with the blocks kept in the context, and DPO on block pairs. Same model, LoRA and evaluation as B4. A fourth method, S3 (the step rules in the loss, as a pseudo-semantic loss over the tool names), is proposed in Part I.4 and has not run.]
 
 // =====================================================================
 = Results
@@ -436,4 +493,4 @@ First part of B5 (9 training runs, 16 evaluations): about 21.5 hours of job time
 
 + Paper: RQ6 subsection with this table and figure.
 + B6 (τ²-bench, stretch goal) when its GPU is decided. If B6 goes ahead, S1-splice is a cheap candidate arm next to A3, because it needs only one shielded GRPO run.
-+ Optional: S3, the restricted pseudo-semantic loss (B1a report, section on S3). At each tool-call position of a logged A2 episode, the loss raises the probability of the tools that the shield's automaton allows there, instead of only lowering the blocked call, so it may avoid the "do not act" effect of DPO (Parts II.1, II.6). Proposed form (my estimate, not yet designed in detail): offline on the A2 episodes, as S1 and S2; the semantic loss alone and added to S1-splice, 3 seeds; about 1–2 days of work and \$5–10 of GPU time. It is not needed for the main claims of this report.
++ Optional: S3, the restricted pseudo-semantic loss, as planned in @sec:s3-plan (waits for Igor's approval). It lowers the tools the shield would block at each call of a correct episode and leaves the allowed ones alone, so it may avoid the "do not act" effect of DPO (Parts II.1, II.6). Two arms (S3 alone, S1-splice + λ·S3) × 3 seeds; about 18–35 hours of job time, \$10–\$22 (my estimate). It is not needed for the main claims of this report.
