@@ -9,7 +9,8 @@ Reads `reports/5-b4-results/b4_data_test.json` and `reports/6-b5-baselines/b5_da
 * `tables/e1_tests.tex`: paired exact McNemar tests (same seed, same 200 test tasks);
 * `tables/e1_logprobs.tex`: change of the log-probability of correct turns under DPO, from
   `s2_logprobs_common.json` and `sftdpo_logprobs_s<k>.json`;
-* `figures/e1_joint.pdf`: joint success with the shield off and on, one dot per seed.
+* `figures/e1_joint.pdf`: joint success with the shield off and on, one dot per seed (also as
+  `figures/e1_joint.png` for the README).
 
 Numbers are rounded half up to two decimals, as in the reports. No number is typed by hand,
 so the paper's tables cannot drift from the data files.
@@ -285,6 +286,7 @@ def figure(b4: dict, b5: dict, path: Path) -> None:
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
+    fig.savefig(path.with_suffix(".png"), dpi=150)
 
 
 def main() -> None:
@@ -306,7 +308,7 @@ def main() -> None:
         + logprobs_table(s2, sftdpo)
     )
     figure(b4, b5, OUT / "figures/e1_joint.pdf")
-    print(f"Wrote {tables}/e1_*.tex and {OUT}/figures/e1_joint.pdf")
+    print(f"Wrote {tables}/e1_*.tex and {OUT}/figures/e1_joint.{{pdf,png}}")
 
 
 if __name__ == "__main__":

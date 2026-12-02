@@ -1,0 +1,24 @@
+# Local hooks: they use the tool versions locked in poetry.lock, as CI does.
+# Setup: install pre-commit (for example `pipx install pre-commit`), then `pre-commit install`.
+# pytest is left to CI and to the manual check before a commit (AGENTS.md), since it takes ~30 s.
+repos:
+  - repo: local
+    hooks:
+      - id: black
+        name: black
+        entry: poetry run black
+        language: system
+        types: [python]
+        files: ^(src|tests)/
+      - id: ruff
+        name: ruff
+        entry: poetry run ruff check
+        language: system
+        types: [python]
+        files: ^(src|tests)/
+      - id: pyrefly
+        name: pyrefly
+        entry: poetry run pyrefly check
+        language: system
+        pass_filenames: false
+        types: [python]

@@ -27,7 +27,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import matplotlib.pyplot as plt  # noqa: E402
-from b4_results import COLORS, MODES, eval_rates, mcnemar  # noqa: E402  (sets the backend)
+from b4_results import (  # noqa: E402  (sets the backend)
+    COLORS,
+    MODES,
+    eval_rates,
+    mcnemar,
+    rewritten_commit,
+)
 
 # Method -> (evaluation stem per seed, prefix of the evaluation folders).
 METHODS = {
@@ -152,7 +158,7 @@ def data_summary(root: Path, stem: str) -> dict:
         "trained_tokens",
     )
     out = {k: d[k] for k in keys if k in d}
-    out["git"] = meta["git"]["commit"][:7]
+    out["git"] = rewritten_commit(meta["git"]["commit"])
     return out
 
 

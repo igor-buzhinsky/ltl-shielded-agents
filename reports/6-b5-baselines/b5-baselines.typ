@@ -30,7 +30,7 @@ This report gives the results of block B5 of `docs/PLAN.md`: training methods th
 
 Blue boxes give the one idea to remember. Orange boxes give limitations and failure modes. Green boxes say what a finding means for our project. Grey boxes summarize a part.
 
-Sources. All numbers come from our runs on GCP spot L4 GPUs. Training runs `runs/b5-1.7b-<method>-s<seed>` (commits `2ac5030` and `d8efbfb`), evaluations from `d8efbfb` and `823edb7`; these three commits have the same code (the later two changed only `docs/`); evaluation folders `runs/b5-eval-1.7b-…` (validation) and `runs/b5-test-1.7b-…` (test), all in `gs://lsa-runs-16212e/runs/`; W&B project `LTL Shields`. The B4 numbers for A1, A2 and A3 are those of the B4 report. All numbers and the figure are computed by `scripts/plots/b5_results.py` into `b5_data.json` next to this report. The numbers were checked by a result-review subagent (`docs/EXPERIMENT_LOG.md`, 30.11.2026). No paper is used for a number.
+Sources. All numbers come from our runs on GCP spot L4 GPUs. Training runs `runs/b5-1.7b-<method>-s<seed>` (commits `9f4d794` and `72546b4`), evaluations from `72546b4` and `e299422`; these three commits have the same code (the later two changed only `docs/`); evaluation folders `runs/b5-eval-1.7b-…` (validation) and `runs/b5-test-1.7b-…` (test), all in `gs://lsa-runs-16212e/runs/`; W&B project `LTL Shields`. The B4 numbers for A1, A2 and A3 are those of the B4 report. All numbers and the figure are computed by `scripts/plots/b5_results.py` into `b5_data.json` next to this report. The numbers were checked by a result-review subagent (`docs/EXPERIMENT_LOG.md`, 30.11.2026). No paper is used for a number.
 
 #outline(depth: 2, indent: 1.5em)
 
@@ -240,7 +240,7 @@ On the step rules only, S1-splice against A3: seed 0 #tsts("S1-splice vs A3, see
 
 #motivation Part IV of the first version of this report listed four follow-ups; Igor asked to run all of them (30.11.2026). They test the readings above: whether DPO helps once the agent already acts, whether S2's failure holds in other seeds, whether S1-splice's lead over A3 comes from the end rule, and whether S1 needs the data of a strong policy.
 
-All settings are those of Part I.3, fixed in advance; the runs were evaluated on the test split only, because no choice depends on them. They are exploratory: they were proposed after the test results of Parts II.2–II.4 were known. Training runs `runs/b5-1.7b-<name>-s<seed>` (commit `2c277a9`), evaluations `runs/b5-test-1.7b-…`; 14 new training runs and 15 test evaluations.
+All settings are those of Part I.3, fixed in advance; the runs were evaluated on the test split only, because no choice depends on them. They are exploratory: they were proposed after the test results of Parts II.2–II.4 were known. Training runs `runs/b5-1.7b-<name>-s<seed>` (commit `d68b387`), evaluations `runs/b5-test-1.7b-…`; 14 new training runs and 15 test evaluations.
 
 - *S1-splice + DPO.* DPO on the block pairs of A2 seed $k$ ($beta = 0.1$), starting from the S1-splice adapter of seed $k$. The reference model is the S1-splice model itself (TRL keeps a frozen copy of the starting adapter).
 - *S2 (β 0.5), seeds 0–2.* As in Part II.1, from the base model, on the pairs of A2 seed $k$.

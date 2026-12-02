@@ -16,7 +16,7 @@ FAKE_TRAIN = textwrap.dedent(
     from pathlib import Path
     a = sys.argv[1:]
     name, root = a[a.index("--run-name") + 1], a[a.index("--runs-root") + 1]
-    assert a[-2:] == ["--stop-at", "07:45"]
+    assert a[-2:] == ["--stop-at", "06:45"]
     if "fail" in name:
         sys.exit(3)
     d = Path(root) / name
@@ -69,7 +69,7 @@ def test_queue_runs_skips_done_and_survives_failures(tmp_path) -> None:
 def test_queue_stops_without_time_or_outside_the_window(tmp_path) -> None:
     q = write_queue(tmp_path, [f"--run-name a --runs-root {tmp_path}"])
     config = queue_config(tmp_path, q)
-    late = run_queue(config, ["false"], lambda: datetime(2026, 11, 20, 7, 30))
+    late = run_queue(config, ["false"], lambda: datetime(2026, 11, 20, 6, 30))
     assert late == [("a", "no time")]
     day = run_queue(config, ["false"], lambda: datetime(2026, 11, 20, 12, 0))
     assert day == [("a", "outside window")]

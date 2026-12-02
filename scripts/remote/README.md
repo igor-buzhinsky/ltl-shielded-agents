@@ -1,7 +1,9 @@
 # RTX 5090 container: setup and nightly runs
 
 Terms and facts: `docs/PLAN.md`, section 3.3. In short: an isolated Docker container with
-the GPU, root over ssh via Tailscale, everything kept under `/work`, clock on UTC+3. **GPU use only 02:00–08:00 UTC+3**, plus one agreed daytime session of up to 30 minutes.
+the GPU, root over ssh via Tailscale, everything kept under `/work`; our jobs run on Helsinki
+time. **GPU use only 01:00–07:00 Helsinki time** (winter time, UTC+2, until 28.03.2027), plus
+one agreed daytime session of up to 30 minutes.
 
 ## Laptop: ssh alias
 
@@ -29,13 +31,16 @@ ssh lsa-gpu sh /work/repo/scripts/remote/bootstrap.sh   # Poetry environment, cr
 
 Then on the machine: put `WANDB_API_KEY` in `/work/env.sh`, and check:
 
-* `date` shows UTC+3, and the cron daemon uses it too (`cat /etc/timezone`, `ls -l /etc/localtime`);
+* `. /work/env.sh && date` shows Helsinki time (UTC+2); the cron daemon may run on another
+  zone, which the double start time in `scripts/remote/crontab` covers;
 * `poetry run pytest -q` passes (CPU only, no GPU needed);
 * vLLM: not in `pyproject.toml` yet (it pins its own torch); choose a version that fits torch
   2.15 + CUDA 13.2 and install it into `/work/repo/.venv` (block B3).
 
-After a container rebuild, run `bootstrap.sh` again: it installs the lost apt packages; the
-environment and runs in `/work` stay.
+After a container rebuild, run `bootstrap.sh` again: it installs the lost apt packages
+(`tzdata` among them; check `ls /usr/share/zoneinfo/Europe/Helsinki`), then restart cron
+(`service cron restart`), so that the daemon does not run on UTC. The environment and runs in
+`/work` stay.
 
 ## Every day
 
@@ -44,8 +49,9 @@ environment and runs in `/work` stay.
   `--run-name b4-1.7b-A2-s0 --model Qwen/Qwen3-1.7B --arm A2 --seed 0 --max-steps 300 --report-to tensorboard,wandb`.
   Every night the queue is read from the top; finished runs (`done.json`) are skipped,
   stopped runs resume from their last checkpoint.
-* Cron starts `lsa-night /work/queue.txt` at 02:00 UTC+3. Each run saves and stops before
-  07:45 UTC+3; a run still going gets SIGTERM at 07:47 and SIGKILL at 07:57. Logs:
+* Cron starts `lsa-night /work/queue.txt` at 01:00 Helsinki time. Each run saves and stops
+  before 06:45; a run still going gets SIGTERM at 06:47 and SIGKILL at 06:57. If the first
+  start's queue ends before the second start, the second one retries failed runs. Logs:
   `/work/logs/night-<date>.log` (queue) and `/work/repo/runs/<run>.log` (each run).
 * Copy back: `scripts/pull_runs.sh` (by hand, or every 30 minutes with the timer in
   `scripts/systemd/`).
@@ -53,10 +59,10 @@ environment and runs in `/work` stay.
 ## Daytime test session (owner present)
 
 A short window with a small run, to see the start, the stop by `--stop-at`, the SIGTERM
-path and the resume, for example for 22:00–22:30 UTC+3:
+path and the resume, for example for 21:00–21:30 Helsinki time:
 
 ```sh
-.venv/bin/lsa-night /work/queue-test.txt --start 22:00 --stop 22:20 --min-minutes 5
+.venv/bin/lsa-night /work/queue-test.txt --start 21:00 --stop 21:20 --min-minutes 5
 ```
 
 Stop everything that uses the GPU at the agreed end of the session (`nvidia-smi` cannot list

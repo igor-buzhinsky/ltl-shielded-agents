@@ -1,8 +1,8 @@
 """Clock times of the GPU window and run folder states, shared by training and the queue.
 
 The RTX 5090 machine may be used only in a fixed nightly window (docs/PLAN.md, 3.3). Times
-are given as local clock times `HH:MM`; the container's clock is on UTC+3
-(`TZ=Etc/GMT-3`), the time zone of the owner's terms.
+are given as local clock times `HH:MM`; our jobs in the container run on Helsinki time
+(`TZ=Europe/Helsinki`).
 
 Transformers writes a checkpoint folder in place, not in a temporary folder, so a process
 killed while saving leaves a partial `checkpoint-<step>/`. Its `trainer_state.json` is the

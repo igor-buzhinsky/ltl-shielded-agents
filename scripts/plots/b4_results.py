@@ -32,6 +32,26 @@ import matplotlib
 matplotlib.use("svg")
 import matplotlib.pyplot as plt  # noqa: E402  (after the backend choice)
 
+COMMIT_MAP = Path(__file__).resolve().parents[2] / "docs/commit-map.txt"
+
+
+def rewritten_commit(commit: str) -> str:
+    """The short hash of a run's commit after the history rewrite of 01.12.2026.
+
+    Run folders made before the rewrite record the old hash; `docs/commit-map.txt` maps it to
+    the rewritten commit (same code). Other hashes are returned unchanged.
+
+    :param commit: Full or short hash from a run's `config.json`.
+    :returns: The first 7 characters of the rewritten hash.
+    """
+    for line in COMMIT_MAP.read_text().splitlines():
+        if line and not line.startswith("#"):
+            old, new = line.split()
+            if old.startswith(commit) or commit.startswith(old):
+                return new[:7]
+    return commit[:7]
+
+
 # Arm -> run name stems (without the `b4-1.7b-` prefix), seeds 0, 1, 2 where they exist.
 ARMS = {
     "A0": ["A0-s0", "A0-s1", "A0-s2"],
@@ -163,7 +183,7 @@ def main() -> None:
             seeds[stem] = {
                 "eval": ev,
                 "train": train_summary(train_episodes(a.runs / f"b4-1.7b-{stem}")),
-                "commit": cfg["git"]["commit"][:7],
+                "commit": rewritten_commit(cfg["git"]["commit"]),
                 "dirty": cfg["git"]["dirty"],
             }
         mean = {

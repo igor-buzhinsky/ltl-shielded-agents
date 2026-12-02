@@ -15,14 +15,13 @@ active, and measuring what the agent learns about the rules. The owner is Igor B
 
 | Path | Content |
 |---|---|
-| `src/ltl_shielded_agents/` | Python package (training entry point `train.py`; shield, environments, evaluation to come) |
+| `src/ltl_shielded_agents/` | Python package: shield (`shield/`), environments (`envs/`), training (`train.py`), evaluation, offline baselines |
 | `tests/` | pytest tests |
 | `docs/PLAN.md` | Plan and guardrails (the main document) |
 | `docs/EXPERIMENT_LOG.md`, `docs/LITERATURE.md` | Run log with costs; reading log |
 | `docs/REPORTS.md`, `reports/template.typ` | How to write reports for Igor (Typst + CeTZ) |
 | `reports/<n>-<name>/` | Reports (`.typ`, `build.sh`, built `.pdf`), numbered in chronological order |
 | `docs/paper/` | Paper draft (LaTeX), `build.sh` |
-| `docs/old/` | Earlier idea documents (do not update) |
 
 ## Commands
 
@@ -32,12 +31,13 @@ poetry run black src tests          # format
 poetry run ruff check src tests     # lint (add --fix for safe fixes)
 poetry run pyrefly check            # type check
 poetry run pytest                   # tests
-poetry run lsa-train --help         # training entry point (stub)
+poetry run lsa-train --help         # training entry point (also lsa-eval, lsa-offline, lsa-night)
 reports/<name>/build.sh             # build a report
 docs/paper/build.sh                 # build the paper
 ```
 
-All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
+All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI runs them on pushes to
+`main` and on pull requests (`.github/workflows/ci.yml`); `.pre-commit-config.yaml` runs the first three locally.
 
 ## Code style
 
@@ -79,7 +79,7 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
 * **GCP technical information:** never commit what GCP tools or rrun report about GCP (prices
   and costs from them, quotas, IAM, project or key ids, zones, capacity and preemption
   patterns). Costs use Google's public price list (docs/PLAN.md, 3.3 "Prices" and 6.5).
-* **Ask first:** cloud jobs over EUR 30 or 12 hours, any RTX 5090 use outside the 02:00–08:00 UTC+3 window, new paid services, deleting data in GCS or
+* **Ask first:** cloud jobs over EUR 30 or 12 hours, any RTX 5090 use outside the 01:00–07:00 Helsinki-time window, new paid services, deleting data in GCS or
   W&B, force pushes and history rewrites, making anything public.
 * **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in
   chat. All key reporting (findings, numbers, decisions) goes into Typst reports with built PDFs
@@ -95,8 +95,8 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit.
   folders in `gs://lsa-runs-16212e/runs/`; one GPU at a time. See docs/PLAN.md, section 3.3.
 * Extra GPU (setup 27.11.2026): a private RTX 5090 machine (about 28–29 GB VRAM usable), free,
   shared with its owner. We get an isolated Docker container (root, ssh via Tailscale, keep
-  everything under `/work`). GPU use only 02:00–08:00 UTC+3 (01:00–07:00 Helsinki in
-  winter), runs ≤ 6 hours with a hard stop before 08:00 UTC+3 (owner stops GPU jobs at 08:05),
+  everything under `/work`). GPU use only 01:00–07:00 Helsinki time (winter time, UTC+2; until
+  28.03.2027), runs ≤ 6 hours with a hard stop before 07:00 (owner stops GPU jobs at 07:05),
   started by cron in the container; no attempts to reach the host PC or the owner's network.
   Runs one at a time; run folders copied with rsync.
 * GCP jobs restart after a preemption (`RRUN_ATTEMPT` > 1) and resume from the latest complete

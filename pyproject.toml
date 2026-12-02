@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Training tool-using LLM agents with a temporal-logic shield in the loop"
 authors = [{ name = "Igor Buzhinsky", email = "igor.buzhinsky@gmail.com" }]
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 # trl is pinned exactly: its multi-turn API is experimental (docs/PLAN.md, 3.1). torch and
 # transformers follow vLLM 0.32.0 (the newest vLLM that trl 1.17.1 accepts; it pins torch
@@ -37,7 +39,7 @@ hypothesis = "^6.170.15"
 matplotlib = "^3.11.2"
 
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
+requires = ["poetry-core>=2.5.0,<3.0.0"]  # 2.5.0 verified with the PEP 639 license fields
 build-backend = "poetry.core.masonry.api"
 
 [tool.black]

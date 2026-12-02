@@ -1,7 +1,11 @@
 # Crontab of the RTX 5090 container (docs/PLAN.md, 3.3). bootstrap.sh copies it to
-# /work/crontab, which the container loads on every start. The schedule is read in the cron
-# daemon's local time, which must be UTC+3 (check with `date`); lsa-night checks the
-# window again itself (02:00-07:45 UTC+3 by default), so a wrong clock cannot start runs by day.
+# /work/crontab, which the container loads on every start. Our jobs run on Helsinki time (TZ
+# below), but cron reads the schedule in the daemon's own time zone, which the owner sets and
+# which may differ from ours. So the queue is started at 01:00 and at 02:00 daemon
+# time: lsa-night checks the window itself (01:00-06:45 Helsinki time by default) and holds a
+# lock, so the start outside the window stops at once and a start while a queue runs fails on
+# the lock; if the first queue ends before the second start, the second retries failed runs.
+# A wrong clock cannot start runs by day.
 SHELL=/bin/sh
-TZ=Etc/GMT-3
-0 2 * * * . /work/env.sh && cd /work/repo && .venv/bin/lsa-night /work/queue.txt >> /work/logs/night-$(date +\%F).log 2>&1
+TZ=Europe/Helsinki
+0 1,2 * * * . /work/env.sh && cd /work/repo && .venv/bin/lsa-night /work/queue.txt >> /work/logs/night-$(date +\%F).log 2>&1

@@ -28,3 +28,9 @@ outputs/
 
 # Local environment
 .env
+
+# Editor settings
+.vscode/
+
+# Test caches
+.hypothesis/

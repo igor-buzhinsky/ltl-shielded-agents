@@ -1,8 +1,9 @@
 """Nightly queue of training runs on the RTX 5090 machine (docs/PLAN.md, 3.3 and B3).
 
-Cron in the container starts `lsa-night` at the start of the GPU window. The queue file has one
-run per line: the `lsa-train` options of that run (`#` starts a comment). Every night the
-whole file is read again from the top:
+Cron in the container starts `lsa-night` at the start of the GPU window (and one hour
+earlier or later, see `scripts/remote/crontab`; a start outside the window stops at once).
+The queue file has one run per line: the `lsa-train` options of that run (`#` starts a
+comment). Every night the whole file is read again from the top:
 
 * a run whose `done.json` shows its step budget is skipped;
 * any other run is started (or resumed from its last checkpoint) with `--stop-at <stop>`, so
@@ -17,8 +18,9 @@ fails, or a queue line that does not parse, is logged and the queue goes on with
 Output of each run is appended to `<runs_root>/<run_name>.log`.
 
 The queue refuses to start if the clock is not on the expected UTC offset (a missing time zone
-database makes `TZ=Etc/GMT-3` fall back to UTC silently, which would shift the window by
-three hours), and it stops if the checked-out commit changes during the night.
+database makes `TZ=Europe/Helsinki` fall back to UTC silently, which would shift the window by
+two hours; from 28.03.2027 Helsinki is on summer time and the check fails on purpose, so that
+the window is checked again), and it stops if the checked-out commit changes during the night.
 """
 
 from __future__ import annotations
@@ -55,18 +57,19 @@ class QueueConfig:
     :ivar kill_minutes: Send SIGKILL this long after `stop`.
     :ivar lock: Lock file, so that only one queue runs at a time.
     :ivar allow_dirty: Run even if the git working tree has changes (tests only).
-    :ivar utc_offset_hours: Expected UTC offset of the local clock (UTC+3: 3); `None`: no check.
+    :ivar utc_offset_hours: Expected UTC offset of the local clock (Helsinki winter time: 2);
+        `None`: no check.
     """
 
     queue: Path
-    start: str = "02:00"
-    stop: str = "07:45"
+    start: str = "01:00"
+    stop: str = "06:45"
     min_minutes: float = 20.0
     term_minutes: float = 2.0
     kill_minutes: float = 12.0
     lock: Path = Path("/tmp/lsa-night.lock")
     allow_dirty: bool = False
-    utc_offset_hours: float | None = 3.0
+    utc_offset_hours: float | None = 2.0
 
 
 def read_queue(path: Path) -> list[list[str]]:

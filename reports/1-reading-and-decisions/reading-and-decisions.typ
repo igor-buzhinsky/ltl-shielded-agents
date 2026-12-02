@@ -50,7 +50,7 @@ Sources and reading level. Papers: the levels (full / partial with sections) are
   table.hline(),
 ))
 
-All claim changes in the prior-art report are listed in its section "Revisions of 10.11.2026" (commit `900e6a5`). The paper draft `docs/paper/main.tex` and `docs/PLAN.md` (sections 2.1, 2.3, 2.4) were corrected in the same commit. In short: the Carr and $tau^2$ numbers are now verified; the ContrAgent table uses v2; the claim "strong agents violate procedures to succeed" is qualified; SiLR and MENTOR are added; the novelty claim is narrowed (Part II).
+All claim changes in the prior-art report are listed in its section "Revisions of 10.11.2026" (commit `06d1201`). The paper draft `docs/paper/main.tex` and `docs/PLAN.md` (sections 2.1, 2.3, 2.4) were corrected in the same commit. In short: the Carr and $tau^2$ numbers are now verified; the ContrAgent table uses v2; the claim "strong agents violate procedures to succeed" is qualified; SiLR and MENTOR are added; the novelty claim is narrowed (Part II).
 
 == Pseudo-semantic loss and the S3 baseline <sec:s3>
 
@@ -66,7 +66,7 @@ All claim changes in the prior-art report are listed in its section "Revisions o
 
 #refs #link("https://arxiv.org/pdf/2312.03905")[Ahmed et al. 2023]
 
-#summary[The readings confirmed the two numbers that came from summaries (Carr Table 1, $tau^2$ Table 2) and changed four claims (ContrAgent v2 table, Claude 3.7 joint#super[4], Jansen threshold, novelty). All changes are in the prior-art report (commit `900e6a5`). S3 is feasible only in a restricted, event-level form.]
+#summary[The readings confirmed the two numbers that came from summaries (Carr Table 1, $tau^2$ Table 2) and changed four claims (ContrAgent v2 table, Claude 3.7 joint#super[4], Jansen threshold, novelty). All changes are in the prior-art report (commit `06d1201`). S3 is feasible only in a restricted, event-level form.]
 
 // =====================================================================
 = Novelty check

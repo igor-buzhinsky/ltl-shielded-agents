@@ -25,7 +25,7 @@ mkdir -p "$W/logs" "$W/cache" "$W/hf" "$W/tools"
 if [ ! -f "$W/env.sh" ]; then
     cat > "$W/env.sh" <<'ENV'
 # Environment for our jobs; sourced by ~/.bashrc and by the cron job. Not in git: keys go here.
-export TZ=Etc/GMT-3
+export TZ=Europe/Helsinki
 export HF_HOME=/work/hf
 export XDG_CACHE_HOME=/work/cache
 export POETRY_HOME=/work/tools/poetry

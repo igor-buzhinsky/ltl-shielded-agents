@@ -30,10 +30,10 @@ Template:
 * Goal: B1b go/no-go (docs/PLAN.md, B1b): does the zero-shot agent solve some E1 tasks and
   violate some rules without the shield? Also: thinking on vs off for Qwen3-0.6B; memory and
   time per episode with HF `generate` (for B2).
-* Commit (planned f02d2c2; actual): 0.6B no-think 0b82739 (clean); 1.7B 4-bit no-think and
-  0.6B think 2179517 (dirty: paper/literature files only, no code); 1.7B 4-bit think f8128d2
+* Commit (planned d826c60; actual): 0.6B no-think b0310cc (clean); 1.7B 4-bit no-think and
+  0.6B think e849595 (dirty: paper/literature files only, no code); 1.7B 4-bit think 922177d
   (clean). The first 1.7B no-think attempt (batch 6) ran out of GPU memory after 36 episodes
-  and was deleted; 2179517 added the half-batch retry, the rerun used batch 4. Config: `scripts/zero_shot_b1b.sh`
+  and was deleted; e849595 added the half-batch retry, the rerun used batch 4. Config: `scripts/zero_shot_b1b.sh`
   (4 runs: Qwen3-0.6B bf16 and Qwen3-1.7B 4-bit NF4, thinking off and on; validation split,
   first 100 tasks; shield modes off / block_warn, plus block_hint for thinking off).
 * Where: laptop (RTX 3050 Ti 4 GB), sequential, `systemd-inhibit --what=sleep`.
@@ -41,7 +41,7 @@ Template:
 * Tracking: run folders `runs/zs-qwen3-*/` (config.json with commit, episodes_<mode>.jsonl,
   summary.json); summaries copied to `reports/2-foundations/data/`.
 * Pilots before the runs (not reported as results): `runs/pilot-06-nothink` (32 tasks),
-  `runs/pilot-06-think` (12 tasks), at commits before f02d2c2; they were used only to choose
+  `runs/pilot-06-think` (12 tasks), at commits before d826c60; they were used only to choose
   batch sizes and token budgets.
 * Actual: EUR 0 / about 13 h on the laptop (wall per run: 0.6B no-think 10 min, 1.7B no-think
   2.5 h, 0.6B think 3.9 h, 1.7B think 5.7 h). No out-of-memory batch splits in the runs that
@@ -53,7 +53,7 @@ Template:
   format failures (turn ends inside unclosed <think>): 0.6B 44 of 83 early stops with the shield
   on. Details, tables and CIs: `reports/2-foundations/` Part III;
   `scripts/zero_shot_analysis.py` (recovery, McNemar tests).
-* GRPO smoke steps at f8128d2: `runs/grpo-smoke-{think,nothink-fp32,nothink-bf16}`; thinking
+* GRPO smoke steps at 922177d: `runs/grpo-smoke-{think,nothink-fp32,nothink-bf16}`; thinking
   bf16 103.5 s/step, peak 2250 MiB; masks correct (report Part IV).
 * Reviewed by subagent: yes (result review of report, data and analysis script). All table
   numbers recomputed and correct; applied: Typst semicolon bug, thinking-mode format failures
@@ -76,7 +76,7 @@ Template:
   below 50% until it is back at 60% (the charger does not keep up with GPU load); pauses are
   excluded from `wall_seconds` and reported as `battery_pause_seconds`.
 * Expected cost / time: EUR 0 / about 13 h of GPU time (as the first runs) plus battery pauses.
-* Commit: 79799df (clean). Actual: EUR 0 / about 7.0 h GPU time (0.6B no-think 0.2 h, 1.7B
+* Commit: a86c00c (clean). Actual: EUR 0 / about 7.0 h GPU time (0.6B no-think 0.2 h, 1.7B
   no-think 2.5 h, 0.6B think 2.6 h, 1.7B think 2.6 h); no battery pauses were needed.
 * Result (100 val tasks, one sample each; success / compliance / joint, shield off -> block_warn;
   old prompt `zs` in brackets):
@@ -104,7 +104,7 @@ Template:
 * Goal: check the new training pipeline (`lsa-train`, `arms.py`) on the laptop GPU before the
   overnight run: memory and step time, masks and rewards on training rollouts, resume after a
   kill (remote gate items 2 (masks part) and 3).
-* Commit: d388e5d plus the uncommitted B2 pipeline (dirty tree; the runs record this in
+* Commit: ff137b2 plus the uncommitted B2 pipeline (dirty tree; the runs record this in
   `config.json`); the pipeline is committed right after these runs (a last 2-step check,
   `b2-smoke-final`, ran after the review fixes). Qwen3-0.6B bf16, thinking
   off, LoRA r 16, groups of 8, rules in the prompt unless noted, 12 tool rounds, 2048 tokens,
@@ -150,7 +150,7 @@ Template:
 
 * Goal: B2 overnight run, A0 then A2 (`scripts/b2_overnight.sh`, 400 steps each), see
   "B2 pipeline smoke runs".
-* Commit: 2310aa6 (clean), then d28129d (Igor: `--report-to tensorboard,wandb`). W&B and
+* Commit: 37988a6 (clean), then 82f0ae6 (Igor: `--report-to tensorboard,wandb`). W&B and
   TensorBoard logged.
 * Where: laptop, started 15.11. 23:09 by Igor.
 * What happened: A0 ran steps 0-178 and crashed with CUDA OOM in step 179 (no episodes of that
@@ -192,12 +192,12 @@ Template:
   turns over 512 tokens, none of which is in A0's records.
 * Update 16.11.: Igor cleared both run folders and restarted A0 and A2 from scratch with the
   fix (next entry); the folder above no longer exists. Its W&B run (id `b2-0-6b-A0-s0`) was
-  deleted, and W&B refuses deleted ids, so run ids now get a random suffix (`0014b7d`).
+  deleted, and W&B refuses deleted ids, so run ids now get a random suffix (`1a9d4cf`).
 
 ## 2026-11-16 B2 overnight runs A0 vs A2 (b2-0.6b-A0-s0, b2-0.6b-A2-s0)
 
 * Goal: B2 deliverable (docs/PLAN.md, B2): go/no-go "reward rises in at least A0"; A2's curve.
-* Commit: 0014b7d (clean). Config: `scripts/b2_overnight.sh` (Qwen3-0.6B bf16, thinking off,
+* Commit: 1a9d4cf (clean). Config: `scripts/b2_overnight.sh` (Qwen3-0.6B bf16, thinking off,
   LoRA r16, lr 2e-5, 400 steps × 1 task × 8 rollouts, 512 tokens per turn, 12 tool rounds,
   rules in the prompt, seed 0).
 * Where: laptop, started by Igor 16.11. 09:27 (A0) and 11:51 (A2), ended 17:05. No crash,
@@ -219,8 +219,8 @@ Template:
   * The 512-token turn cap cut 13 A2 episodes (runaway lists of `get_order`/`send_message`
     calls in the first turn; reward 0); A0 none.
 * Evaluation of the step-400 adapters (`lsa-eval --adapter`, 100 val tasks, settings of
-  `zs2`; runs `b2-eval-A0-400`, `b2-eval-A2-400` at `e6a06db` clean, `b2-eval-A2-400-norules`
-  at `e6a06db` with uncommitted report/plot/dev-dependency changes only):
+  `zs2`; runs `b2-eval-A0-400`, `b2-eval-A2-400` at `3176727` clean, `b2-eval-A2-400-norules`
+  at `3176727` with uncommitted report/plot/dev-dependency changes only):
   * Shield off, joint success: zero-shot 0%, A0 0% (100% success, 0% compliant), A2 92%
     (100% success, 92% compliant: 7 miss the message rule, 2 execute a step violation).
     Shield on: A0 8% success (91% early stop), A2 92% joint, 0.01 blocks per episode.
@@ -229,7 +229,7 @@ Template:
     with or without the rule and with or without the rules in the prompt; `send_message` on
     tasks with the message rule: 50/57 with rules shown, 10/57 without.
 * Bug found and fixed: `lsa-eval` retried an OOM batch inside the `except` block, so every
-  smaller retry ran out of memory too (`e6a06db`). Earlier evaluations had 0 splits.
+  smaller retry ran out of memory too (`3176727`). Earlier evaluations had 0 splits.
 * Cost: EUR 0; laptop 7.6 h training, about 40 min evaluation.
 * Reviewed by subagent: yes (result review). Fixed: evaluation turn cap is 512 (not 1024 as
   first written); not all step rules are precedence rules; messaging rose in A2 training
@@ -268,7 +268,7 @@ Template:
 
 * Goal: check that the E1 change breaks the B2 routine. `lsa-eval --adapter
   runs/b2-0.6b-A2-s0/checkpoint-400`, 100 val tasks, shield off and `block_warn`, commit
-  2163892 (clean). About 10 min laptop.
+  074dd08 (clean). About 10 min laptop.
 * Shield off: success 100%, compliant 43% (was 92% on the old rules). Tasks with an absence
   rule: 8/65 compliant; tasks without: 35/35. Violated templates (episodes, by
   `scripts/plots/e1v2_absence.py`): `no_order_list` 27, `no_verify` 15, `no_approval` 14,
@@ -281,7 +281,7 @@ Template:
   dependence on the shield) is about. The
   B2 policy was trained on the old rules, so this is not a training result.
 
-## 2026-11-17 Code review of 9c730ae (A5/A6), 2163892 (E1 absence rules), b336fc8 (recovery)
+## 2026-11-17 Code review of c00f26b (A5/A6), 074dd08 (E1 absence rules), a550927 (recovery)
 
 * Reviewed by subagent. Fixed: (1) a rule-breaking call that also fails in the tool (e.g.
   cancelling a shipped order) was charged λ only with the shield on (blocked), not with it off
@@ -346,7 +346,7 @@ Template:
 ## 2026-11-23 First GCP smoke run via rrun (b3-smoke-1.7b-A2, rrun job j-4xngnp4ydy)
 
 * Goal: test the GCP path (rrun, spot L4, GCS run folder, resume) and measure time per step.
-* Config: commit `a96f2b3` (clean), `scripts/gcp/launch.sh b3-smoke-1.7b-A2 --model
+* Config: commit `7650a88` (clean), `scripts/gcp/launch.sh b3-smoke-1.7b-A2 --model
   Qwen/Qwen3-1.7B --arm A2 --max-steps 20 --report-to tensorboard,wandb`; defaults otherwise
   (2 tasks × 8 rollouts per step, micro-batch 8, HF generate, no vLLM, checkpoints every
   15 min, seed 0). `MAX_PRICE=0.6 TIMEOUT=2h DEADLINE=3h`.
@@ -382,7 +382,7 @@ Template:
 
 * Goal: time per step with vLLM generation (TRL colocate), against the HF-generate smoke run
   of 23.11.2026 (b3-smoke-1.7b-A2).
-* Config: commit `60453de` (clean): as b3-smoke-1.7b-A2 (Qwen3-1.7B, A2, 20 steps, 2 tasks × 8
+* Config: commit `4f5f36a` (clean): as b3-smoke-1.7b-A2 (Qwen3-1.7B, A2, 20 steps, 2 tasks × 8
   rollouts, micro-batch 8, seed 0; same task ids at every step) plus `--vllm` (vLLM 0.32.0 from
   pyproject, not recorded in config.json; 35% of GPU memory, max model length 8192, TRL's
   importance-sampling correction on, its metrics logged); checkpoints every 10 min (HF run: 15). Versions:
@@ -419,7 +419,7 @@ Template:
 ## 2026-11-24 B4 pilot, A2 (b4-1.7b-A2-s0, rrun job j-rqbr2bh6c5)
 
 * Goal: first main-config run; with A0 it decides between 300 and 400 steps (B3 report, IV.1).
-* Config: commit `8b80ba9` (clean), `scripts/gcp/launch.sh b4-1.7b-A2-s0 --model Qwen/Qwen3-1.7B
+* Config: commit `a41a0f3` (clean), `scripts/gcp/launch.sh b4-1.7b-A2-s0 --model Qwen/Qwen3-1.7B
   --arm A2 --seed 0 --max-steps 300 --vllm --report-to tensorboard,wandb` (2 tasks × 8 rollouts,
   checkpoints every 10 min), `MAX_PRICE=0.6 TIMEOUT=8h DEADLINE=24h`.
 * Where, time, cost: spot L4 in europe-west4, 14:37–21:31 UTC (6.9 h wall). VM time 4.63 h
@@ -434,7 +434,7 @@ Template:
 
 ## 2026-11-25 B4 pilot, A0 (b4-1.7b-A0-s0, rrun job j-8tj5ret5mm), and the pilot decision
 
-* Config: as the A2 pilot (commit `8b80ba9`, clean) with `--arm A0` (shield off);
+* Config: as the A2 pilot (commit `a41a0f3`, clean) with `--arm A0` (shield off);
   `MAX_PRICE=0.65`.
 * Where, time, cost: two attempts; wall 21:33–00:09 UTC (2.6 h), VM time
   2.49 h (86.8 and 62.7 min), ≈ $1.44 at the public g2-standard-8 spot prices (the machine
@@ -456,10 +456,10 @@ Template:
 
 ## 2026-11-25 B4 stage 2 launched; GCP evaluation job; key exposure
 
-* λ sweep queued on GCP (commit `69c95a4`, clean; as the pilot with `--arm A3 --block-penalty
+* λ sweep queued on GCP (commit `6b42e8b`, clean; as the pilot with `--arm A3 --block-penalty
   λ`, `MAX_PRICE=0.65 TIMEOUT=8h DEADLINE=48h`): b4-1.7b-A3-l0.1-s0 (j-dtxxzemg5u),
   b4-1.7b-A3-l0.3-s0 (j-3rh48m3rb3), b4-1.7b-A3-l1.0-s0 (j-mx4xw9dt4c).
-* New `scripts/gcp/eval_job.sh` (commit `21728c2`): evaluates a finished run's newest complete
+* New `scripts/gcp/eval_job.sh` (commit `6a553ea`): evaluates a finished run's newest complete
   checkpoint (`lsa-eval`, HF generate) and pushes `runs/<eval_run>/`. Laptop test (Qwen3-1.7B A0
   adapter, 2 tasks, 4-bit) passed; test folder deleted from the bucket. Queued: b4-eval-1.7b-A2-s0
   (j-8rwedegahb) and b4-eval-1.7b-A0-s0 (j-bq9rc82c9t), validation split, 100 tasks, shield off
@@ -474,11 +474,11 @@ Template:
 
 ## 2026-11-25 B4 stage 2 done (λ sweep trained); more runs queued
 
-* A3 runs (commit `69c95a4`): λ = 0.1 (j-dtxxzemg5u; 178 min of VM time), λ = 0.3
+* A3 runs (commit `6b42e8b`): λ = 0.1 (j-dtxxzemg5u; 178 min of VM time), λ = 0.3
   (j-3rh48m3rb3; 178 min), λ = 1.0 (j-mx4xw9dt4c; 205 min). With one GPU, a job that has to
   restart waits while the next queued job takes the GPU, so the queue kept the GPU busy from 00:11 to
   10:02 UTC. Evaluation b4-eval-1.7b-A2-s0 (j-8rwedegahb): 28 min of VM time including setup.
-* Queued (commit `cf18b61`, new bucket key): evaluations of the three A3 runs (validation, 100
+* Queued (commit `547f496`, new bucket key): evaluations of the three A3 runs (validation, 100
   tasks, shield off and on: j-xvzsxwjth3, j-4hc2d5dr3v, j-w99fjxgy8p), then the runs that do
   not need λ: b4-1.7b-A1-s0 (j-c9xsk8egfw), A0 s1, s2 (j-m89brm6hf9, j-bc3x4tgvjv), A2 s1, s2
   (j-w835muq4d6, j-dxzccft9t9), A1 s1, s2 (j-vf2vevq7y2, j-x8wdcm86jf); same config as the
@@ -489,7 +489,7 @@ Template:
 
 ## 2026-11-25 λ chosen: 1.0 (evaluations of the pilot and the λ sweep)
 
-* Evaluations (commit `21728c2`, clean; validation split, tasks val-0000…val-0099, shield off and
+* Evaluations (commit `6a553ea`, clean; validation split, tasks val-0000…val-0099, shield off and
   `block_warn`, final checkpoint-300 of each run, HF generate): b4-eval-1.7b-{A0-s0, A2-s0,
   A3-l0.1-s0, A3-l0.3-s0, A3-l1.0-s0}, all on GCP.
 * Joint success with the shield off (95% Wilson CI): A0 0.01, A2 0.40 (0.31–0.50), A3 λ 0.1
@@ -505,33 +505,33 @@ Template:
   and 0.3 learned to skip it (29–37 of 100 episodes, shield on or off; corrected 28.11.2026 from 34–37; in 8 of 37 at λ 0.1 the
   final text claims a message was sent); A2 13 (shield on), λ 1.0 5. λ 1.0's shield-off failures
   are step violations instead (28 episodes with step violations, 1 with an end violation).
-* Queued (commit `80a8d66`): b4-1.7b-A3-l1.0-s1, -s2, A4-l1.0-s0, A5-l1.0-s0 (`--anneal-step
+* Queued (commit `48a56cb`): b4-1.7b-A3-l1.0-s1, -s2, A4-l1.0-s0, A5-l1.0-s0 (`--anneal-step
   150`), A6-l1.0-s0, A4-l1.0-s1, -s2 (j-pdapwegcff, j-4fp3qfr94c, j-2nktmts85n, j-v8hh4n9am8,
   j-nehq73ngv3, j-yn36gn2ryy, j-gysn8f83u5). b4-1.7b-A3-l1.0-s0 is A3's seed 0.
 
 ## 2026-11-27 B4 training done; validation evaluations; test evaluations queued
 
-* All 19 B4 runs finished 300 steps on GCP (25.–27.11.; commits `8b80ba9`, `69c95a4`, `cf18b61`,
-  `80a8d66`, all clean, no change under `src` between them). Evaluated on the validation split
+* All 19 B4 runs finished 300 steps on GCP (25.–27.11.; commits `a41a0f3`, `6b42e8b`, `547f496`,
+  `48a56cb`, all clean, no change under `src` between them). Evaluated on the validation split
   (100 tasks, shield off and `block_warn`); numbers from `scripts/plots/b4_results.py`
-  (commit `53fa632`) in `reports/5-b4-results/b4_data.json`. Not reviewed yet; the test split
+  (commit `1ed8bb9`) in `reports/5-b4-results/b4_data.json`. Not reviewed yet; the test split
   gives the final numbers.
 * Validation joint success with the shield off, per seed (s0, s1, s2): A0 0.01, 0.44, 0.23; A1
   0.87, 0.87, 0.46; A2 0.40, 0.53, 0.51; A3 (λ 1.0) 0.69, 0.91, 0.75; A4 (λ 1.0) 0.76, 0.70, 0.68;
   A5 0.43; A6 0.73. Executed step violations during training: A2, A3, A4 0; A0 2932–6357; A1
   1567–2842; A6 1924; A5 836 (after the switch-off).
 * Queued: test evaluations of all 17 final adapters, 200 test tasks, shield off and on,
-  `b4-test-1.7b-<run>` (job ids in the session; commit `53fa632`).
+  `b4-test-1.7b-<run>` (job ids in the session; commit `1ed8bb9`).
 * Stage 5 (Igor, 27.11.2026, against my recommendation to skip it): A5 and A6 seeds 1 and 2
-  queued (commit `efea61a`): b4-1.7b-A5-l1.0-s1 (j-77yes34p4q), A6-l1.0-s1 (j-yjn2av38ru),
+  queued (commit `2d7f39e`): b4-1.7b-A5-l1.0-s1 (j-77yes34p4q), A6-l1.0-s1 (j-yjn2av38ru),
   A5-l1.0-s2 (j-qgyk73z2za), A6-l1.0-s2 (j-azf3abaf3f); validation and test evaluations start
   when each finishes.
 
 ## 2026-11-28 B4 test results (A0–A4 three seeds, A5/A6 seed 0), reviewed
 
-* Test evaluations (commit `53fa632`, clean; tasks test-0000…0199, shield off and `block_warn`,
+* Test evaluations (commit `1ed8bb9`, clean; tasks test-0000…0199, shield off and `block_warn`,
   checkpoint-300 of each run); numbers from `scripts/plots/b4_results.py --split test` (commit
-  `5dfce9e`) in `reports/5-b4-results/b4_data_test.json`. Result review by subagent: all numbers
+  `0a9dc33`) in `reports/5-b4-results/b4_data_test.json`. Result review by subagent: all numbers
   recomputed from the episode files and matching; configs and leakage checked (test used only
   now, after λ was chosen).
 * Joint success with the shield off, seeds 0/1/2 (mean): A0 0.01/0.46/0.23 (0.23); A1
@@ -552,7 +552,7 @@ Template:
 
 ## 2026-11-28 B4 complete; report
 
-* Stage 5 and extra evaluations done: A5/A6 seeds 1–2 trained (commit `efea61a`) and evaluated
+* Stage 5 and extra evaluations done: A5/A6 seeds 1–2 trained (commit `2d7f39e`) and evaluated
   on validation and test; A4 evaluated on test with its own shield mode `block_hint`
   (b4-testhint-1.7b-A4-l1.0-s0..2). Test joint success with the shield off: A5 0.44/0.29/0.66,
   A6 0.59/0.39/0.81; A4 with `block_hint` 0.81/0.64/0.79.
@@ -575,7 +575,7 @@ Template:
   (LoRA r 16 as B4, one pass over the data, lr 1e-4 SFT and 2e-5 DPO, cosine with 5% warmup,
   16 examples or pairs per step, β 0.1), checked on validation with seed 0 before seeds 1–2.
   Extra run (Igor): S1-splice from A3-s0's episodes, seed 0, as a check of the data source.
-* Code (commit `2ac5030`, reviewed by subagent: no correctness bugs; fixed: refuse source
+* Code (commit `9f4d794`, reviewed by subagent: no correctness bugs; fixed: refuse source
   episodes with a shield mode other than `block_warn`, job.sh passes `--source-run` from
   `LSA_SOURCE_RUN`, drop episodes whose agent text mentions a block or a rule number, docstrings):
   `offline_data.py` (parse `texts_train.txt`, replay every episode in E1 with the shield: the
@@ -595,7 +595,7 @@ Template:
 * Known data effects (review): in DPO a rejected turn that follows another blocked turn was
   written after a block message that is not in the pair's prompt (26 such turns in A3-s0); a
   spliced partial turn can keep a `send_message` that mentions the removed action (one seen).
-* Queued on GCP (commit `2ac5030`, `MAX_PRICE=0.65 TIMEOUT=4h DEADLINE=24h`, W&B on):
+* Queued on GCP (commit `9f4d794`, `MAX_PRICE=0.65 TIMEOUT=4h DEADLINE=24h`, W&B on):
   b5-1.7b-S1splice-s0 (j-cvtq8uszq9), b5-1.7b-S1keep-s0 (j-2kddnczcms), b5-1.7b-S2-s0
   (j-jc6t7hun52), all from b4-1.7b-A2-s0. Validation evaluations follow when they finish.
 * First speed measurement (b5-1.7b-S1splice-s0): environment ready after 133 s;
@@ -604,12 +604,12 @@ Template:
 
 ## 2026-11-29 B5 seed 0 pilot: validation; S2 fails; more runs queued
 
-* Training (commit `2ac5030`, one attempt each): b5-1.7b-S1splice-s0 52 min,
+* Training (commit `9f4d794`, one attempt each): b5-1.7b-S1splice-s0 52 min,
   S1keep-s0 54 min, S2-s0 55 min of job time (216, 216, 102 steps). S2 at step 83: pair
   accuracy 1.0, margin 8.0; log-probability of chosen turns −10.5 → −10.4, of rejected turns
   −7.2 → −83.1 (means of the first and last 10 logged steps).
 * Validation (100 tasks, shield off / `block_warn`, checkpoint of the last step; commit
-  `d8efbfb`; jobs j-7rh84pt8x2, j-hke2b2ay8k, j-8asnc8n5h6, 24–31 min each), joint success:
+  `72546b4`; jobs j-7rh84pt8x2, j-hke2b2ay8k, j-8asnc8n5h6, 24–31 min each), joint success:
   S1-splice 0.90 / 0.95 (success 0.98 / 0.96), S1-keep 0.58 / 0.93 (0.98 / 0.95), S2 0.01 / 0.02
   (0.01 / 0.02). For comparison, B4 seed 0 on the same tasks: A2 0.40 / 0.86, A3 0.69 / 0.89.
   One seed, validation only; not reviewed yet.
@@ -620,7 +620,7 @@ Template:
   precondition calls, and no pair shows an accepted action, so DPO lowers the actions
   everywhere (vacuous compliance, RQ5). By the agreed rule (one other setting after a clear
   failure): S2 with β = 0.5, seed 0 (b5-1.7b-S2-b0.5-s0, j-ax9vscx6a3).
-* Queued (commit `d8efbfb`): S1-splice and S1-keep seeds 1–2 from A2-s1 / A2-s2 (j-hff3d2e96r,
+* Queued (commit `72546b4`): S1-splice and S1-keep seeds 1–2 from A2-s1 / A2-s2 (j-hff3d2e96r,
   j-26m2mnrcfe, j-8ks4wqewuy, j-rpmefvjgjv); b5-1.7b-S1splice-A3src-s0 from A3-s0
   (j-qw8n34b9ub); test evaluations of S1-splice-s0 and S1-keep-s0 (200 tasks; j-69m3xtnk3x,
   j-8kwx45y9dx). Validation and test evaluations of the new runs are queued when each finishes
@@ -628,7 +628,7 @@ Template:
 
 ## 2026-11-30 B5: S2 with β = 0.5 also fails; all training runs done
 
-* All six runs queued on 29.11. trained in one attempt each (commit `2ac5030`):
+* All six runs queued on 29.11. trained in one attempt each (commit `9f4d794`):
   b5-1.7b-S2-b0.5-s0, S1splice-s1, S1keep-s1, S1splice-s2, S1keep-s2, S1splice-A3src-s0.
   Their validation and test evaluations are queued (one GPU).
 * b5-eval-1.7b-S2-b0.5-s0 (validation, 100 tasks; j-qpmuwhnbst): joint success 0.10 shield off,
@@ -640,7 +640,7 @@ Template:
 
 ## 2026-11-30 B5 complete: test results, result review, report
 
-* All evaluations done (commits `d8efbfb`, `823edb7`; same code as `2ac5030`; every evaluation
+* All evaluations done (commits `72546b4`, `e299422`; same code as `9f4d794`; every evaluation
   used the final checkpoint). Job time of all B5 jobs about 21.5 h on spot L4s, about
   $12–$14 at the public g2-standard-8 spot prices (the time is an upper bound: three
   evaluations include a restart).
@@ -677,15 +677,15 @@ Template:
   1 626 pairs; chosen turn of the 1 378 full pairs never acts; 228 of the 248 partial pairs act
   in the chosen turn, but with the same action as in the rejected turn. So no pair favors acting.
 * Test without training (`scripts/plots/b5_s2_logprobs.py`, laptop, 4-bit NF4, commit
-  `2c277a9`): 150 distinct clean spliced episodes of A2-s1 on tasks not in A2-s0; mean change of
+  `d68b387`): 150 distinct clean spliced episodes of A2-s1 on tasks not in A2-s0; mean change of
   turn log-probability against the base model, β 0.1 / β 0.5: action turns (238) −48.1 / −18.9,
   precondition turns (395) +0.1 / +3.3, messages (118) −10.3 / −1.2, final answers (150)
   −12.1 / −2.5. Output `reports/6-b5-baselines/s2_logprobs.json`.
-* Code (commit `2c277a9`, reviewed by subagent; fixed: resume of a DPO run with an init adapter
+* Code (commit `d68b387`, reviewed by subagent; fixed: resume of a DPO run with an init adapter
   reloaded only `ref/` and would have restarted from the init weights, now reloads the trained
   adapter (laptop stop/resume test: first resumed margin 0.30, not 0); resume of runs saved
   before the new fields; empty step ranges; init run must be finished; `lora_used` recorded).
-* Queued and trained (commit `2c277a9`, 30.11. 16:00 – 01.12. 00:48 UTC): b5-1.7b-S2-b0.5-s1/s2
+* Queued and trained (commit `d68b387`, 30.11. 16:00 – 01.12. 00:48 UTC): b5-1.7b-S2-b0.5-s1/s2
   (DPO β 0.5 from A2-s1/s2); b5-1.7b-S1splice-step-s0..2 (`--keep step`); S1splice-early-s0..2
   (`--source-steps 0-49`; 471 / 486 / 394 examples); S1splice-late-s0..2 (`--source-steps
   250-299 --max-examples` 471 / 486 / 394, the early count of the same seed); S1spliceDPO-s0..2
@@ -694,8 +694,8 @@ Template:
 
 ## 2026-12-01 B5 follow-ups: results, review, report updated
 
-* All 14 follow-up runs and 15 test evaluations done (training commit `2c277a9`; evaluations
-  from `2c277a9` and `7e24f71`, same code). Job time about 26.6 h, about $14–$17 at
+* All 14 follow-up runs and 15 test evaluations done (training commit `d68b387`; evaluations
+  from `d68b387` and `42c4a2b`, same code). Job time about 26.6 h, about $14–$17 at
   the public g2-standard-8 spot prices (the time is an upper bound: three evaluations
   restarted); B5 in total about $26–$30. Numbers from `scripts/plots/b5_results.py`
   (`b5_data.json`, "followups").
@@ -735,7 +735,7 @@ Template:
   type (S2 β 0.5 s1): refund 0.64, cancel 0.61, address 0.43. Training logs: s0 rejected
   −6.8 → −46.1 with chosen flat; s1 chosen −8.3 → −2.3, rejected −3.6 → −15.9; s2 both fall.
   Reading: the data set which actions are pushed down, not how far.
-* Three control runs (commit `b17497f`: `--sample-examples`) launched and then cancelled at
+* Three control runs (commit `620f3fa`: `--sample-examples`) launched and then cancelled at
   Igor's request (01.12., 15:46 UTC): b5-1.7b-S2-b0.5-d0t1 (j-w6q4ajsx48, ran 19 min, reached
   step 21, incomplete), -d1t0 (j-b8ed4a9dpu) and -d0cut-t0 (j-xsy5fvv8ej) never started.
   Listed as a follow-up in the report. The incomplete folder
@@ -822,7 +822,50 @@ Template:
   run per setting; the cut's p-value covers only test sampling and its effect is about the size
   of the training-seed difference), the distinct-pair count of the cut, the seed-2 counter-
   example to the reading, the cost estimate of the proposed test, dates and headings. Noted, not
-  fixed: the commits of the original S2 runs (`d8efbfb`, `2c277a9`, `7e24f71`) no longer exist
-  after the history rewrite; `b5_s2_logprobs.py` stores adapter names, not paths.
+  fixed then: the commits of the original S2 runs no longer existed after the history rewrite
+  (fixed 02.12.: all hashes in docs and reports now name the rewritten commits, here `72546b4`,
+  `d68b387`, `42c4a2b`); `b5_s2_logprobs.py` stores adapter names, not paths.
 * Report `reports/6-b5-baselines/` Part II.6 (new table), summaries, IV.1 and cost updated;
   paper RQ6 paragraph extended.
+
+## 2026-12-02 Preparing the public release
+
+* Igor: publish on GitHub with the MIT license.
+* Commit hashes: the history rewrite of 01.12. changed the commit hashes, so hashes cited in
+  `docs/` and `reports/` named commits that no longer existed. They were replaced by the
+  rewritten ones. `docs/commit-map.txt` maps old to new hashes, for run folders in GCS and W&B
+  configs that record old hashes; `scripts/plots/b4_results.py` and `b5_results.py` apply it
+  and still regenerate the committed data files exactly. The two hashes left unresolved are
+  upstream commits (TRL `44809ba`, τ²-bench `033bf08`).
+* README rewritten (results so far with the paper figure, setup, layout, how the project is
+  run); `scripts/plots/paper_e1.py` also writes `docs/paper/figures/e1_joint.png`. LICENSE
+  (MIT). CI: `.github/workflows/ci.yml` (black, ruff, pyrefly, pytest with MONA and the Qwen3
+  tokenizer, so no test is skipped); `.pre-commit-config.yaml`. `.vscode/` and `.hypothesis/`
+  ignored. `docs/PLAN.md` 1.2 is now instructions for presenting material.
+* Code review by subagent. Adopted: README claims made precise (S1-splice caveats from the B5
+  report, A1/A6 violation range 1,247–2,842, "the GRPO loss is unchanged"), CI cache key with
+  the exact Python version, the plot scripts' commit mapping, poetry-core ≥ 2.5.0 for the
+  license fields.
+* Igor: state the RTX 5090 window in Helsinki time: 01:00–07:00 (UTC+2), hard stop 06:45, backstop 07:05. Code
+  follows: `lsa-night` defaults 01:00 / 06:45 and UTC offset 2 (refuses from 28.03.2027, when
+  Helsinki is on summer time); our jobs run with `TZ=Europe/Helsinki` (`env.sh`, crontab). Cron
+  reads the schedule in the daemon's own zone, which the owner sets, so the crontab starts the
+  queue at 01:00 and 02:00 daemon time; the start outside the window stops at once (window
+  check), a start while a queue runs fails on the lock. Not tested on the machine (not set
+  up). Reviewed by subagent: no bugs; adopted the retry note, a tzdata check after rebuilds, a
+  decision row.
+
+## 2026-12-02 History rewrites before publication
+
+* Igor: before the repository is made public, old versions of files are cleaned of text not
+  meant for publication (`git-filter-repo`, several passes on 02.12. after the GCP pass of
+  01.12.; rules in a private file outside git; a full backup outside the repository). Earlier
+  idea documents were removed from every commit; other such text in old versions was reworded
+  or removed; a few old PDF versions were replaced by a one-page placeholder.
+* Checks after each pass: code under `src/`, `tests/`, `scripts/` keeps its behaviour (only
+  comments, documentation, settings in `scripts/remote/` and the masking patterns of
+  `scripts/history_scrub/` changed; compared commit by commit); `scripts/history_scrub/check.py`
+  and the private check clean; verification by subagent. All commit hashes changed;
+  `docs/commit-map.txt` maps every earlier hash to the current one, hashes in docs and
+  reports were replaced, reports rebuilt, and `b4_results.py` and `b5_results.py` still
+  regenerate the data files exactly. Bitbucket force-pushed by Igor after each pass.

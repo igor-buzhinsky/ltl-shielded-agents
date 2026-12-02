@@ -1,0 +1,70 @@
+# Format, lint, type and test checks (AGENTS.md, "Commands"). CPU only: the tests need no GPU.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        run: pipx install poetry==2.5.2
+
+      # The locked torch pulls the CUDA wheels (several GB), so the environment is cached. The
+      # key has the exact Python version: the venv links to the runner's Python, and a stale
+      # link would make Poetry rebuild the venv on every run without saving it.
+      - name: Cache the virtual environment
+        id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('poetry.lock') }}
+
+      - name: Install dependencies
+        run: |
+          poetry config virtualenvs.in-project true
+          poetry install --no-interaction
+
+      # MONA for the ltlf2dfa cross-check of the monitor (tests/test_monitor.py).
+      - name: Install MONA
+        run: sudo apt-get update && sudo apt-get install -y mona
+
+      # The Qwen3 tokenizer for tests/test_offline_data.py (public, a few MB; no model weights).
+      - name: Cache the Hugging Face tokenizer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-qwen3-0.6b-tokenizer
+
+      - name: Download the tokenizer
+        run: poetry run python -c "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('Qwen/Qwen3-0.6B')"
+
+      - name: black
+        run: poetry run black --check src tests
+
+      - name: ruff
+        run: poetry run ruff check src tests
+
+      - name: pyrefly
+        run: poetry run pyrefly check
+
+      - name: pytest
+        run: poetry run pytest -rs
