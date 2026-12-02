@@ -698,7 +698,7 @@
             "tasks": 473,
             "tokens": 5298690,
             "trained_tokens": 604826,
-            "git": "8b5c417"
+            "git": "5e17d92"
           }
         },
         "S1keep-s1": {
@@ -761,7 +761,7 @@
             "tasks": 491,
             "tokens": 5833451,
             "trained_tokens": 766896,
-            "git": "d2b0f23"
+            "git": "185ae93"
           }
         },
         "S1keep-s2": {
@@ -824,7 +824,7 @@
             "tasks": 425,
             "tokens": 4548338,
             "trained_tokens": 570362,
-            "git": "d2b0f23"
+            "git": "185ae93"
           }
         }
       },
@@ -937,7 +937,7 @@
             "tasks": 473,
             "tokens": 5141094,
             "trained_tokens": 619647,
-            "git": "8b5c417"
+            "git": "5e17d92"
           }
         },
         "S1splice-s1": {
@@ -1000,7 +1000,7 @@
             "tasks": 491,
             "tokens": 5726905,
             "trained_tokens": 770497,
-            "git": "d2b0f23"
+            "git": "185ae93"
           }
         },
         "S1splice-s2": {
@@ -1063,7 +1063,7 @@
             "tasks": 425,
             "tokens": 4449277,
             "trained_tokens": 626669,
-            "git": "d2b0f23"
+            "git": "185ae93"
           }
         }
       },
@@ -1176,7 +1176,7 @@
             "tasks": 481,
             "tokens": 5354494,
             "trained_tokens": 689622,
-            "git": "d2b0f23"
+            "git": "185ae93"
           }
         }
       },
@@ -1261,7 +1261,7 @@
         "examples": 1626,
         "unique_examples": 278,
         "tasks": 210,
-        "git": "8b5c417"
+        "git": "5e17d92"
       }
     },
     "S2, beta 0.5": {
@@ -1296,7 +1296,7 @@
         "examples": 1626,
         "unique_examples": 278,
         "tasks": 210,
-        "git": "d2b0f23"
+        "git": "185ae93"
       }
     }
   },
@@ -1769,7 +1769,7 @@
             "examples": 1626,
             "unique_examples": 278,
             "tasks": 210,
-            "git": "d2b0f23"
+            "git": "185ae93"
           }
         },
         "S2-b0.5-s1": {
@@ -1804,7 +1804,7 @@
             "examples": 1166,
             "unique_examples": 190,
             "tasks": 152,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         },
         "S2-b0.5-s2": {
@@ -1839,7 +1839,7 @@
             "examples": 1077,
             "unique_examples": 235,
             "tasks": 151,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         }
       },
@@ -1902,7 +1902,7 @@
             "examples": 1626,
             "unique_examples": 278,
             "tasks": 210,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         },
         "S1spliceDPO-s1": {
@@ -1937,7 +1937,7 @@
             "examples": 1166,
             "unique_examples": 190,
             "tasks": 152,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         },
         "S1spliceDPO-s2": {
@@ -1972,7 +1972,7 @@
             "examples": 1077,
             "unique_examples": 235,
             "tasks": 151,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         }
       },
@@ -2037,7 +2037,7 @@
             "tasks": 516,
             "tokens": 5765641,
             "trained_tokens": 695826,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         },
         "S1splice-step-s1": {
@@ -2074,7 +2074,7 @@
             "tasks": 526,
             "tokens": 6209413,
             "trained_tokens": 830491,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         },
         "S1splice-step-s2": {
@@ -2111,7 +2111,7 @@
             "tasks": 439,
             "tokens": 4671552,
             "trained_tokens": 659185,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         }
       },
@@ -2176,7 +2176,7 @@
             "tasks": 70,
             "tokens": 703574,
             "trained_tokens": 87934,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         },
         "S1splice-early-s1": {
@@ -2213,7 +2213,7 @@
             "tasks": 69,
             "tokens": 752675,
             "trained_tokens": 99597,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         },
         "S1splice-early-s2": {
@@ -2250,7 +2250,7 @@
             "tasks": 64,
             "tokens": 596229,
             "trained_tokens": 79044,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         }
       },
@@ -2316,7 +2316,7 @@
             "tasks": 84,
             "tokens": 909461,
             "trained_tokens": 101672,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         },
         "S1splice-late-s1": {
@@ -2354,7 +2354,7 @@
             "tasks": 93,
             "tokens": 1126493,
             "trained_tokens": 160207,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         },
         "S1splice-late-s2": {
@@ -2392,7 +2392,7 @@
             "tasks": 76,
             "tokens": 802714,
             "trained_tokens": 108913,
-            "git": "2e99d62"
+            "git": "1dd1e08"
           }
         }
       },
@@ -2458,7 +2458,7 @@
         "examples": 1626,
         "unique_examples": 278,
         "tasks": 210,
-        "git": "d2b0f23",
+        "git": "185ae93",
         "training_seed": 0
       },
       "steps": 102
@@ -2498,7 +2498,7 @@
         "examples": 1166,
         "unique_examples": 190,
         "tasks": 152,
-        "git": "2e99d62",
+        "git": "1dd1e08",
         "training_seed": 1
       },
       "steps": 73
@@ -2538,7 +2538,7 @@
         "examples": 1077,
         "unique_examples": 235,
         "tasks": 151,
-        "git": "2e99d62",
+        "git": "1dd1e08",
         "training_seed": 2
       },
       "steps": 68
@@ -2578,7 +2578,7 @@
         "examples": 1626,
         "unique_examples": 278,
         "tasks": 210,
-        "git": "86f3587",
+        "git": "3880aea",
         "training_seed": 1
       },
       "steps": 102
@@ -2618,7 +2618,7 @@
         "examples": 1166,
         "unique_examples": 190,
         "tasks": 152,
-        "git": "86f3587",
+        "git": "3880aea",
         "training_seed": 0
       },
       "steps": 73
@@ -2659,7 +2659,7 @@
         "used_examples": 1166,
         "unique_examples": 278,
         "tasks": 210,
-        "git": "86f3587",
+        "git": "3880aea",
         "training_seed": 0
       },
       "steps": 73

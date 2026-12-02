@@ -1,7 +1,7 @@
 {
   "run_name": "zs-qwen3-0.6b-nothink",
   "git": {
-    "commit": "3730fdf20344cb0af0a118921712423eaa54fd2b",
+    "commit": "443a66cc06aa1dc02da3e4728c790d99647fc8b5",
     "dirty": false
   },
   "modes": {

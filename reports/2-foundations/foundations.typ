@@ -102,7 +102,7 @@ Sources. All numbers in Parts III and IV come from runs on the laptop (RTX 3050 
 
 == Tests <sec:tests>
 
-`tests/test_monitor.py` and `tests/test_shield_env.py` (40 tests in the whole suite, all passing at commit fefd1af of Part III):
+`tests/test_monitor.py` and `tests/test_shield_env.py` (40 tests in the whole suite, all passing at commit 969b449 of Part III):
 
 - *Hand-written traces* for every pattern, $sans(Y)$ at the first step, $sans(S)$ and $sans(H)$, atoms with arguments.
 - *Cross-check against an independent tool.* Hypothesis generates random formulas (up to 6 leaves over three propositions, all operators) and random traces (length 1–8, any subset of propositions true at a step). For every non-empty prefix, the monitor's value must equal acceptance by the DFA that `ltlf2dfa` (via MONA) builds for the same pure-past formula. 300 formulas per run, plus 60 for the counting pattern. To check that the test can fail, I broke one line of the monitor ($sans(S)$ used its left child's previous value instead of its own): the cross-check failed at once.
