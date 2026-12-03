@@ -1,0 +1,78 @@
+{
+  "held_out": "b5-test-1.7b-S1splice-s0",
+  "episodes": 150,
+  "quantization": "4-bit NF4",
+  "baseline": "base=",
+  "types": {
+    "action": {
+      "turns": 202,
+      "base": -3.6069709727872112,
+      "S3, seed 0": -34.38486283753618,
+      "S3, seed 0: change": -30.777891864748973,
+      "S1-splice + S3, seed 0": -1.7841745067223513,
+      "S1-splice + S3, seed 0: change": 1.8227964660648597,
+      "S1-splice, seed 0": -0.9449354090095163,
+      "S1-splice, seed 0: change": 2.6620355637776947
+    },
+    "action:cancel_order": {
+      "turns": 27,
+      "base": -0.852154391795822,
+      "S3, seed 0": -20.960937963718923,
+      "S3, seed 0: change": -20.108783571923098,
+      "S1-splice + S3, seed 0": -0.07605044915116137,
+      "S1-splice + S3, seed 0: change": 0.7761039426446606,
+      "S1-splice, seed 0": -0.05743271763034657,
+      "S1-splice, seed 0: change": 0.7947216741654755
+    },
+    "action:refund_order": {
+      "turns": 128,
+      "base": -3.533543083792356,
+      "S3, seed 0": -35.68175670130001,
+      "S3, seed 0: change": -32.14821361750765,
+      "S1-splice + S3, seed 0": -2.068096928976128,
+      "S1-splice + S3, seed 0: change": 1.4654461548162279,
+      "S1-splice, seed 0": -0.896058981965635,
+      "S1-splice, seed 0: change": 2.637484101826721
+    },
+    "action:update_address": {
+      "turns": 31,
+      "base": -2.955978312101728,
+      "S3, seed 0": -26.04344734914327,
+      "S3, seed 0: change": -23.087469037041544,
+      "S1-splice + S3, seed 0": -0.7191766631366998,
+      "S1-splice + S3, seed 0: change": 2.236801648965028,
+      "S1-splice, seed 0": -0.7528268822967108,
+      "S1-splice, seed 0: change": 2.203151429805017
+    },
+    "final": {
+      "turns": 150,
+      "base": -21.286060926676516,
+      "S3, seed 0": -26.694368340450886,
+      "S3, seed 0: change": -5.40830741377437,
+      "S1-splice + S3, seed 0": -10.382572188439807,
+      "S1-splice + S3, seed 0: change": 10.903488738236708,
+      "S1-splice, seed 0": -12.10110112230834,
+      "S1-splice, seed 0: change": 9.184959804368175
+    },
+    "message": {
+      "turns": 91,
+      "base": -8.350474563067799,
+      "S3, seed 0": -16.38350317843403,
+      "S3, seed 0: change": -8.033028615366232,
+      "S1-splice + S3, seed 0": -5.41619038395561,
+      "S1-splice + S3, seed 0: change": 2.9342841791121885,
+      "S1-splice, seed 0": -5.624401629612988,
+      "S1-splice, seed 0: change": 2.7260729334548106
+    },
+    "precondition": {
+      "turns": 304,
+      "base": -3.766495598532477,
+      "S3, seed 0": -6.356227267993751,
+      "S3, seed 0: change": -2.589731669461275,
+      "S1-splice + S3, seed 0": -0.6019730638869587,
+      "S1-splice + S3, seed 0: change": 3.164522534645518,
+      "S1-splice, seed 0": -0.9298974476477829,
+      "S1-splice, seed 0: change": 2.8365981508846936
+    }
+  }
+}

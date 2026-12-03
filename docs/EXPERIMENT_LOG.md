@@ -869,3 +869,61 @@ Template:
   `docs/commit-map.txt` maps every earlier hash to the current one, hashes in docs and
   reports were replaced, reports rebuilt, and `b4_results.py` and `b5_results.py` still
   regenerate the data files exactly. Bitbucket force-pushed by Igor after each pass.
+
+## 2026-12-03 B5 follow-up: S3, the restricted pseudo-semantic loss
+
+* Plan approved by Igor (02.–03.12.; B5 report, Part I.4): candidates matched by the kind of id,
+  Eq. 7 conditionals with a fallback rule fixed in advance, λ = 1 (λ = 0.1 the only other
+  setting), step rules only. Ahmed et al. 2023 re-read in full (`docs/LITERATURE.md`).
+* Code (commit `eee7841`): `s3_data.py` (positions, candidate turns, graph of monitor states),
+  `s3_loss.py` (scores with the logged episode's keys and values, exact −log P(α) by a forward
+  pass over the states, two-pass step with the exact gradient, non-growing cache layers so that
+  non-reentrant gradient checkpointing works), `lsa-offline --method s3 [--s3-nll]`. Tests:
+  forward pass = brute force over a fresh shield; one-hot prefixes = shield; cached scores =
+  full recomputation; two-pass gradient = direct autograd (with and without checkpointing).
+  Reviewed by subagent: no correctness bug; adopted: default conditional `prefix`, refuse
+  dropout > 0 (the two passes must agree), skip pass 2 in S3 alone when all score gradients are
+  below 1e-9, docstrings. Not adopted: float32 key/value gradient leaves (dtype mix in
+  attention; plain autograd also sums in bf16).
+* Time-box check (`scripts/s3_replay_check.py`, A2 seeds 0–2, all 9 985 kept episodes, 3 506 with
+  blocks): with one-hot conditionals, P(α) of all 56 514 call prefixes equals the shield's
+  verdict (0 mismatches); every spliced episode gets 1.
+* Fallback rule (`scripts/s3_conditionals.py`, base Qwen3-1.7B in 4-bit NF4 on the laptop,
+  100 distinct S1-splice episodes of A2-s0, 543 positions): Eq. 7 puts on average 0.0054 on the
+  candidates that break a step rule after the logged calls (median ≈ 1e-34; 3 positions above
+  0.01) → below 0.01, so S3 uses the prefix-only conditional (decided by the rule, not by
+  results). The rule's premise "the loss is then close to 0" holds for most episodes only:
+  −log P(α) has median 0 but mean 0.88 (13 episodes above 1 nat), through combinations across
+  positions. Prefix-only on the same episodes: violating mass 0.067 (53 positions above 0.01),
+  −log P(α) mean 4.16. The rule was measured on the 4-bit model, not the bf16 one that trains.
+  Outputs `reports/6-b5-baselines/s3_conditionals_base_{full,prefix}.json`.
+* Laptop (Qwen3-0.6B, 48 episodes, 12 steps of 4): S1-splice + S3 loss 6.6 → 0.15–0.19, S3
+  term 6.3 → about 0.003 within 5 steps; S3 alone similar; SIGTERM stop at step 2 and resume to
+  step 12 work; the checkpoint is a normal PEFT adapter. Time: 187 s for S3 against 56 s for
+  SFT on the same data (×3.3), so about 2.6–3.3 h per 1.7B run on an L4 (estimate).
+* Queued on GCP (commit `eee7841`, `MAX_PRICE=0.65 TIMEOUT=6h DEADLINE=24h`, W&B on, from
+  b4-1.7b-A2-s0, seed 0, `--micro-batch 1 --s3-conditional prefix`): b5-1.7b-S3-s0
+  (j-36chqrtb9t), b5-1.7b-S1spliceS3-s0 (`--s3-nll`, j-z8fhdsugup). Validation first.
+* Seed 0 trained in one attempt each (commit `eee7841`, data hash `a1b361ac89ee`, 216 steps):
+  b5-1.7b-S3-s0 about 2.5 h, b5-1.7b-S1spliceS3-s0 about 3.1 h of training (start to
+  `done.json`). Training logs (means of first / last 10 steps): S3 alone: S3 2.85 → 2.4e-6,
+  violating mass 0.054 → 4e-7, NLL of the logged episodes per token 0.16 → 0.50 (rises: nothing
+  holds the model to the data); S1-splice + S3: S3 2.80 → 0.008, NLL 0.16 → 0.027.
+* Validation (100 tasks, shield off / `block_warn`, commit `eee7841`): S3 alone joint success
+  0.00 / 0.00, compliance 1.00 / 1.00; every episode ends at the round limit (64) or the token
+  limit (36); 17.3 calls per episode, all reads (`get_order` 1 116, `verify_customer` 82; 534
+  tool errors): a complete "do not act" collapse. S1-splice + S3 (λ = 1): joint success 0.79 /
+  0.81, success 0.81 / 0.83, early stops 13% / 11%; S1-splice seed 0 on the same tasks: 0.90 /
+  0.95, early stops 2% / 4%; refund calls 97 against 126. By the rule of Part I.4 (more than
+  0.10 below S1-splice seed 0): one run with λ = 0.1.
+* Log-probability test (`scripts/plots/b5_s2_logprobs.py`, laptop, 4-bit, 150 distinct
+  shield-off test episodes of S1-splice seed 0; `reports/6-b5-baselines/s3_logprobs_s0.json`),
+  change against the base model: S3 alone: actions −30.8 nats (refunds −32.1, cancellations
+  −20.1, address changes −23.1), preconditions −2.6, messages −8.0, final answers −5.4.
+  S1-splice + S3 against S1-splice: actions −0.8 (refunds −1.2), preconditions +0.3. My
+  reading (not tested): S3 lowers allowed actions through combinations of positions (an
+  earlier precondition replaced by another allowed call makes the later action break a rule),
+  the same "do not act" pattern as DPO.
+* Queued (commit `eee7841`): b5-1.7b-S1spliceS3-l0.1-s0 (λ = 0.1, j-cpm92t7eb6), b5-1.7b-S3-s1
+  and -s2 (j-fw8quyqp64, j-ktqh3t3egg); evaluations: test of S3 s0–s2, validation of the λ = 0.1
+  run, each when its training run is done.
