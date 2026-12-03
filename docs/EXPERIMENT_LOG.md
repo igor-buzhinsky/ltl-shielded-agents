@@ -927,3 +927,17 @@ Template:
 * Queued (commit `eee7841`): b5-1.7b-S1spliceS3-l0.1-s0 (λ = 0.1, j-cpm92t7eb6), b5-1.7b-S3-s1
   and -s2 (j-fw8quyqp64, j-ktqh3t3egg); evaluations: test of S3 s0–s2, validation of the λ = 0.1
   run, each when its training run is done.
+* Training (commit `eee7841`, all `done.json`): b5-1.7b-S3-s1 (230 steps, data `13975dab983a`)
+  and -s2 (179 steps, `4ffc53ab7f97`) in one attempt each; b5-1.7b-S1spliceS3-l0.1-s0 (216
+  steps) resumed twice from checkpoint-147 after preemptions (`resume_1.json`, `resume_2.json`).
+* Log-probability test, same common set (`s3_logprobs_s12_l0.1.json`; base-model scores equal
+  those of `s3_logprobs_s0.json`): S3 alone seeds 1 / 2: actions −32.4 / −30.1 nats,
+  preconditions −3.3 / −3.0 (seed 0: −30.8 / −2.6). S1-splice + S3 with λ = 0.1 against
+  S1-splice seed 0: actions −0.1, preconditions +0.2.
+* b5-eval-1.7b-S1spliceS3-l0.1-s0 (validation, commit `62a3289`, same code as `eee7841`):
+  joint success 0.88 / 0.90 (shield off / on), success 0.90 / 0.90, early stops 9% / 7%; within
+  0.10 of S1-splice seed 0 (0.90), so seeds 1–2 use λ = 0.1 (rule of Part I.4).
+* b5-test-1.7b-S3-s0 (200 test tasks): joint success 0.00 / 0.00, compliance 1.00; every
+  episode ends at the round limit (132) or the token limit (68).
+* Queued: b5-1.7b-S1spliceS3-l0.1-s1 and -s2 (j-2zg6us3xtw, j-96zz4ewe3s); test evaluations of
+  the three λ = 0.1 runs when done; tests of S3 s1–s2 already queued.
