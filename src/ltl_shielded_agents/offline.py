@@ -1,9 +1,11 @@
-"""SFT and DPO with LoRA on data from a B4 run: the non-RL baselines S1 and S2 (block B5).
+"""SFT, DPO and S3 with LoRA on data from a B4 run: the non-RL baselines of block B5.
 
 The data come from the training episodes of a source run (`offline_data`): S1 is SFT on the
 clean joint-success episodes (`--splice` removes the blocked calls), S2 is DPO on the block
-pairs, with the base model as the reference (the LoRA adapter turned off). The LoRA settings
-are those of the GRPO runs; training goes once over the data by default.
+pairs, with the base model as the reference (the LoRA adapter turned off). S3 is the restricted
+pseudo-semantic loss on the spliced episodes (`s3_data`, `s3_loss`), alone or added to the SFT
+loss of S1-splice (`--s3-nll`). The LoRA settings are those of the GRPO runs; training goes
+once over the data by default.
 
 Run folder `runs/<run_name>/`, as `lsa-train` writes it, so that `lsa-eval` and
 `scripts/gcp/eval_job.sh` work unchanged: `config.json` (configuration, data summary, git
@@ -30,18 +32,21 @@ import torch
 import transformers
 import trl
 from datasets import Dataset
-from peft import LoraConfig, PeftModel
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from peft import LoraConfig, PeftModel, get_peft_model
+from transformers import AutoModelForCausalLM, AutoTokenizer, TrainingArguments
 from trl import DPOConfig, DPOTrainer, SFTConfig, SFTTrainer
 
 from ltl_shielded_agents.evaluate import git_state
 from ltl_shielded_agents.offline_data import KEEP_RULES, build_dataset
 from ltl_shielded_agents.rollout import ChatFormat
+from ltl_shielded_agents.s3_data import build_s3_dataset
+from ltl_shielded_agents.s3_loss import CONDITIONALS, S3Trainer, list_collator
 from ltl_shielded_agents.train import CheckpointTimer, setup_trackers, wandb_run_id
 from ltl_shielded_agents.window import DONE_FILE, last_complete_checkpoint, set_aside_incomplete
 
-METHODS = ("sft", "dpo")
-DEFAULT_LR = {"sft": 1e-4, "dpo": 2e-5}  # B5 design, approved 29.11.2026
+METHODS = ("sft", "dpo", "s3")
+# B5 design, approved 29.11.2026; S3 as SFT (B5 report, Part I.4, approved 03.12.2026)
+DEFAULT_LR = {"sft": 1e-4, "dpo": 2e-5, "s3": 1e-4}
 
 
 @dataclass
@@ -51,7 +56,7 @@ class OfflineConfig:
     :ivar run_name: Name of the run; the run folder is `<runs_root>/<run_name>`.
     :ivar runs_root: Parent folder of run folders.
     :ivar model: Hugging Face model id of the policy.
-    :ivar method: `sft` (S1) or `dpo` (S2).
+    :ivar method: `sft` (S1), `dpo` (S2) or `s3` (S3, always on spliced episodes).
     :ivar source_run: Folder of the B4 training run whose episodes are the data.
     :ivar splice: SFT only: remove blocked calls and their messages (S1-splice) instead of
         keeping them in the context without loss (S1-keep).
@@ -71,6 +76,11 @@ class OfflineConfig:
     :ivar init_adapter: DPO only: start from this LoRA adapter (a checkpoint folder, or a run
         folder whose newest complete checkpoint is used) instead of a new one. The reference
         model is then the model with this adapter (TRL keeps a frozen copy of it).
+    :ivar s3_lambda: S3 only: weight of the S3 loss, `-log P(alpha)` (mean over episodes).
+    :ivar s3_nll: S3 only: add the SFT loss of S1-splice (mean over agent tokens).
+    :ivar s3_max_tokens: S3 only: token budget of one batch of perturbed episodes (memory).
+    :ivar s3_conditional: S3 only: `full` (Eq. 7 of Ahmed et al.) or `prefix` (the name given
+        the tokens before it; the fallback of the B5 report, Part I.4).
     :ivar max_examples: Use only the first examples (0: all); for tests.
     :ivar sample_examples: Use a random sample of this many examples, drawn with `seed` (0: all);
         applied before `max_examples`.
@@ -98,6 +108,11 @@ class OfflineConfig:
     keep: str = "joint"
     source_steps: str = ""
     init_adapter: str = ""
+    s3_lambda: float = 1.0
+    s3_nll: bool = False
+    s3_max_tokens: int = 2048
+    # `prefix`: the fallback rule of the B5 report, Part I.4, triggered (03.12.2026).
+    s3_conditional: str = "prefix"
     max_examples: int = 0
     sample_examples: int = 0
     checkpoint_minutes: float = 10.0
@@ -124,7 +139,7 @@ class OfflineConfig:
 
 
 # Fields that may change when a run is resumed: they control the process, not the training.
-RESUMABLE_FIELDS = ("checkpoint_minutes", "report_to", "dry_run")
+RESUMABLE_FIELDS = ("checkpoint_minutes", "report_to", "dry_run", "s3_max_tokens")
 
 
 def source_settings(source_run: Path) -> dict[str, Any]:
@@ -268,6 +283,8 @@ def make_trainer(
         # is the starting model (for example the S1-splice model), not the base model.
         model = PeftModel.from_pretrained(model, init_adapter_path(config), is_trainable=True)
         lora = None
+    if config.method == "s3":
+        return make_s3_trainer(config, examples, tokenizer, timer, model, lora)
     if config.method == "sft":
         keys: tuple[str, ...] = ("input_ids", "assistant_masks")
         args: Any = SFTConfig(packing=False, **trainer_args(config))
@@ -283,6 +300,45 @@ def make_trainer(
         train_dataset=dataset,
         processing_class=tokenizer,
         peft_config=lora,
+        callbacks=[timer],
+    )
+
+
+def make_s3_trainer(
+    config: OfflineConfig,
+    examples: list[dict[str, Any]],
+    tokenizer: Any,
+    timer: CheckpointTimer,
+    model: Any,
+    lora: LoraConfig | None,
+) -> S3Trainer:
+    """Builds the S3 trainer (B5 report, Part I.4).
+
+    Gradient checkpointing must be non-reentrant: S3 keeps the keys and values of the logged
+    episode's forward pass and passes gradients back through them (`s3_loss`).
+
+    :param config: Our configuration.
+    :param examples: The examples from `s3_data.build_s3_dataset`.
+    :param tokenizer: The policy's tokenizer.
+    :param timer: Checkpoint and stop callback.
+    :param model: The base model.
+    :param lora: The LoRA configuration.
+    :returns: The trainer.
+    """
+    args = {k: v for k, v in trainer_args(config).items() if k != "max_length"}
+    args.update(gradient_checkpointing_kwargs={"use_reentrant": False}, remove_unused_columns=False)
+    if lora is not None:
+        model = get_peft_model(model, lora)
+    return S3Trainer(
+        nll_weight=1.0 if config.s3_nll else 0.0,
+        s3_weight=config.s3_lambda,
+        max_tokens=config.s3_max_tokens,
+        conditional=config.s3_conditional,
+        model=model,
+        args=TrainingArguments(**args),
+        train_dataset=examples,
+        data_collator=list_collator,
+        processing_class=tokenizer,
         callbacks=[timer],
     )
 
@@ -328,15 +384,20 @@ def train_offline(config: OfflineConfig) -> dict[str, Any]:
         print(f"Note: the source run used {src['model']}, this run trains {config.model}.")
     tokenizer = AutoTokenizer.from_pretrained(config.model)
     fmt = ChatFormat(tokenizer, src["enable_thinking"])
-    examples, summary = build_dataset(
-        config.source_run,
-        fmt,
-        src["rules_in_prompt"],
-        config.method,
-        config.splice,
-        config.keep,
-        config.steps,
-    )
+    if config.method == "s3":
+        examples, summary = build_s3_dataset(
+            config.source_run, fmt, src["rules_in_prompt"], config.keep, config.steps
+        )
+    else:
+        examples, summary = build_dataset(
+            config.source_run,
+            fmt,
+            src["rules_in_prompt"],
+            config.method,
+            config.splice,
+            config.keep,
+            config.steps,
+        )
     if config.sample_examples:
         # Sorted back into file order, so only the choice of examples is random.
         chosen = sorted(
@@ -421,6 +482,10 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
     p.add_argument("--keep", choices=KEEP_RULES, default=d.keep)
     p.add_argument("--source-steps", default=d.source_steps, help="A-B: source steps to use.")
     p.add_argument("--init-adapter", default=d.init_adapter, help="DPO: start from this adapter.")
+    p.add_argument("--s3-lambda", type=float, default=d.s3_lambda, help="S3: loss weight.")
+    p.add_argument("--s3-nll", action="store_true", help="S3: add S1-splice's SFT loss.")
+    p.add_argument("--s3-max-tokens", type=int, default=d.s3_max_tokens)
+    p.add_argument("--s3-conditional", choices=CONDITIONALS, default=d.s3_conditional)
     p.add_argument("--max-examples", type=int, default=d.max_examples)
     p.add_argument("--sample-examples", type=int, default=d.sample_examples)
     p.add_argument("--checkpoint-minutes", type=float, default=d.checkpoint_minutes)
@@ -429,6 +494,8 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
     config = OfflineConfig(**vars(p.parse_args(argv)))
     if config.splice and config.method != "sft":
         p.error("--splice is for SFT only.")
+    if config.s3_nll and config.method != "s3":
+        p.error("--s3-nll is for S3 only.")
     if config.init_adapter and config.method != "dpo":
         p.error("--init-adapter is for DPO only.")
     try:

@@ -59,6 +59,8 @@ class Turn:
     :ivar calls: The parsed calls, in TRL's format.
     :ivar blocked: Per call: the shield blocked it.
     :ivar results: Per call: the tool result text.
+    :ivar failed: Per call: the call ran (or had wrong arguments) and raised an error, so it is
+        not in the shield's trace.
     """
 
     text: str
@@ -66,6 +68,7 @@ class Turn:
     calls: list[dict[str, Any]] = field(default_factory=list)
     blocked: list[bool] = field(default_factory=list)
     results: list[str] = field(default_factory=list)
+    failed: list[bool] = field(default_factory=list)
 
     @property
     def has_block(self) -> bool:
@@ -266,9 +269,13 @@ class EpisodeReader:
                 return self._drop("no_tool_results")
             for call in calls:
                 before = env.shield_stats.blocks
+                records = len(env.shield.records)
                 messages, _ = run_tool_calls(tools, [call])
                 turn.blocked.append(env.shield_stats.blocks > before)
                 turn.results.append(messages[0]["content"])
+                # Wrong arguments raise before the shield sees the call: no record at all.
+                new = env.shield.records[records:]
+                turn.failed.append(not new or new[-1].failed)
             messages = [
                 {"role": "tool", "name": c["function"]["name"], "content": r}
                 for c, r in zip(calls, turn.results, strict=True)
@@ -506,17 +513,34 @@ def build_dataset(
         sizes = {"pairs_partial": sum(1 for x in examples if x["kind"] == "partial")}
     else:
         raise ValueError(f"Unknown method {method!r}.")
+    settings = {"source_run": str(run_dir), "method": method, "splice": splice, "keep": keep}
+    return examples, summarize(examples, settings, steps, sizes, counts)
+
+
+def summarize(
+    examples: list[dict[str, Any]],
+    settings: dict[str, Any],
+    steps: tuple[int, int] | None,
+    sizes: dict[str, Any],
+    counts: dict[str, int],
+) -> dict[str, Any]:
+    """The data summary that a run saves and checks on resume.
+
+    :param examples: The examples (each has `task_id` and `step`).
+    :param settings: Source run, method and data settings, copied into the summary.
+    :param steps: The source step range (`None`: all steps).
+    :param sizes: Method-specific sizes (for example token counts).
+    :param counts: Counts of kept and left-out episodes.
+    :returns: The summary, with the number of distinct examples and a hash of all examples.
+    """
     # The 8 episodes of a task are often identical, so many examples repeat. They are kept,
     # once per logged episode, as GRPO saw them; the summary gives the number of distinct ones.
     unique = len(
         {json.dumps({k: v for k, v in x.items() if k != "step"}, sort_keys=True) for x in examples}
     )
     digest = hashlib.sha256(json.dumps(examples, sort_keys=True).encode()).hexdigest()
-    summary = {
-        "source_run": str(run_dir),
-        "method": method,
-        "splice": splice,
-        "keep": keep,
+    return {
+        **settings,
         "steps": list(steps) if steps else None,
         "examples": len(examples),
         "unique_examples": unique,
@@ -525,4 +549,3 @@ def build_dataset(
         "episodes": counts,
         "sha256": digest,
     }
-    return examples, summary

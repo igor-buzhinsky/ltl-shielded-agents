@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 
 import pytest
-from transformers import AutoTokenizer
 
 from ltl_shielded_agents.envs.e1 import E1Environment
 from ltl_shielded_agents.envs.e1_generator import build_prompt, load_split
@@ -41,15 +40,6 @@ TURNS = [
     + EOT,
     "Both refunds are done." + EOT,
 ]
-
-
-@pytest.fixture(scope="module")
-def fmt() -> ChatFormat:
-    try:
-        tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B", local_files_only=True)
-    except OSError:
-        pytest.skip("Qwen3 tokenizer not in the local cache")
-    return ChatFormat(tokenizer)
 
 
 def logged_text(fmt: ChatFormat, task: dict, turns: list[str], tamper: bool = False) -> str:

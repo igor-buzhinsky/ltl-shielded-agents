@@ -67,6 +67,7 @@ convention = "pep257"  # reST docstrings (AGENTS.md); pep257 has no section rule
 
 [tool.pyrefly]
 project-includes = ["src", "tests"]
+search-path = ["src", "tests"]  # tests import helpers from other test modules
 python-version = "3.12"
 
 [tool.pytest.ini_options]

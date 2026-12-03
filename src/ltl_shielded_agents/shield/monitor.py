@@ -92,6 +92,20 @@ class Monitor:
         self._prev = result.values
         self.steps += 1
 
+    @property
+    def state(self) -> tuple[bool, ...] | None:
+        """The values of all subformulas after the last committed event (`None`: no event)."""
+        return None if self._prev is None else tuple(self._prev)
+
+    def restore(self, state: tuple[bool, ...] | None) -> None:
+        """Sets the monitor to a state that `state` returned earlier.
+
+        S3 (`s3_data`) uses this to explore the states reached by different call sequences.
+
+        :param state: The state.
+        """
+        self._prev = None if state is None else list(state)
+
     def step(self, event: Event) -> list[str]:
         """Checks and commits one event.
 

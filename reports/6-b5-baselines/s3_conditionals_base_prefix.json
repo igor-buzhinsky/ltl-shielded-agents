@@ -1,0 +1,18 @@
+{
+  "source_run": "runs/b4-1.7b-A2-s0",
+  "model": "Qwen/Qwen3-1.7B",
+  "adapter": "",
+  "conditional": "prefix",
+  "episodes": 100,
+  "positions": 543,
+  "violating_mass_mean": 0.06717470096680446,
+  "violating_mass_median": 3.5110872542709615e-12,
+  "positions_with_violating_mass_above_0.01": 53,
+  "logged_above_0.99_share": 0.7882136279926335,
+  "s3_mean": 4.158596772094324,
+  "s3_median": 8.176136179827154e-05,
+  "s3_max": 30.178709030151367,
+  "episodes_with_s3_above_0.1": 37,
+  "episodes_with_s3_above_1": 32,
+  "data_sha256": "a1b361ac89ee55feea5453cc1073a53a564bdb82d95af3486b8d669d37083caa"
+}
