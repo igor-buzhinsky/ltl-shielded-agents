@@ -941,3 +941,39 @@ Template:
   episode ends at the round limit (132) or the token limit (68).
 * Queued: b5-1.7b-S1spliceS3-l0.1-s1 and -s2 (j-2zg6us3xtw, j-96zz4ewe3s); test evaluations of
   the three λ = 0.1 runs when done; tests of S3 s1–s2 already queued.
+
+## 2026-12-04 B5 S3: remaining runs, results, report Part II.7
+
+* Training (λ = 0.1, commit `62a3289`, same code as `eee7841`): b5-1.7b-S1spliceS3-l0.1-s1 (230
+  steps; resumed twice, from checkpoint-76 and checkpoint-120) and -s2 (179 steps, one attempt);
+  data hashes equal to S3 alone of the same seed.
+* Test evaluations (200 tasks, shield off / `block_warn`): S3 alone joint success 0.00 / 0.04 /
+  0.00 (seeds 0–2), no episode ends with a final answer, no refund in any seed (seed 1: 8
+  cancellations, 39 address changes; seed 2: 101 cancellations), seed 1 compliance 0.845 with
+  the shield off; S1-splice + S3 (λ = 0.1) 0.875 / 0.925 / 0.825 (S1-splice 0.855 / 0.91 /
+  0.785), paired against S1-splice 13 : 9, 9 : 6, 17 : 9 (p = 0.52, 0.61, 0.17), against A3
+  ahead in every seed (step rules only: ahead in seeds 0–1, level in seed 2, 20 : 19).
+  Evaluation commits: `eee7841` (val S3-s0, val λ1-s0, test S3-s0), `62a3289` (val and test
+  λ0.1-s0, test S3-s2), `82548d1` (test S3-s1, λ0.1-s1, λ0.1-s2); no code difference between
+  them. The first test job of S3-s1 failed while setting up its environment after a preemption
+  (j-taez3knbnc); relaunched as j-j8f9cyq7zh.
+* Log-probability test for λ = 0.1 seeds 1–2 against S1-splice of the same seed
+  (`s3_logprobs_l0.1_vs_s1splice_s12.json`): actions −0.15 / +0.39, preconditions +0.06 / −0.08.
+* `scripts/plots/b5_results.py` now also writes `s3` into `b5_data.json` (rates, action calls,
+  training curves from TensorBoard, paired tests) and `b5_s3_joint.svg`; all earlier keys
+  unchanged (checked by comparing the file).
+* Result review by subagent: numbers confirmed, no leakage, evaluation settings equal to the
+  S1/A3 ones. Adopted: S3 alone is not even compliant in seed 1; per-tool action changes
+  instead of one range; the simpler explanation (no term keeps S3 alone near the data, NLL
+  0.16 → 0.50) next to the cross-position reading; S1-splice + S3 is not an improvement; the
+  plan deviation (gradient checkpointing); evaluation commits; the seed-0 log-probability set
+  was written by S1-splice seed 0.
+* Job time (rrun start to end; upper bounds, three jobs include waits after preemptions): 7
+  training runs 30.0 h, 10 evaluation jobs 15.8 h, total about 46 h ≈ $25–$29 at Google's
+  public spot prices ($0.538–$0.632 per hour). The plan estimated 18–35 h.
+  Training jobs (h): S3 s0 2.58, s1 3.61, s2 2.41; λ = 1 s0 3.16; λ = 0.1 s0 7.42 and s1 7.40
+  (both with preemption waits), s2 3.44. Without preemption: 2.4–3.6 h per run.
+* Report review by subagent: adopted all points (the 0.6-nat bound, the λ = 1 aside, "no
+  significant difference" instead of "is S1-splice" with the untested tilt to early stops, the
+  Part III wording, the loss range, the success definition, table as a figure, λ in labels).
+* Report: Part II.7 added to `reports/6-b5-baselines/` (Part I.4 kept as the approved plan).

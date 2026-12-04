@@ -7,7 +7,9 @@ Reads the evaluation folders `runs/b5-eval-1.7b-<run>/` (validation) and
 
 * `b5_data.json`: per method and seed, the evaluation rates on validation and test, the data
   sizes, and paired exact McNemar tests on joint success with the shield off (test split);
-* `b5_joint_test.svg`: joint success on test with the shield off and on, one dot per seed.
+* `b5_joint_test.svg`: joint success on test with the shield off and on, one dot per seed;
+* under `s3` in `b5_data.json` and `b5_s3_joint.svg`: S3, the restricted pseudo-semantic loss
+  (report Part II.7): rates, action calls, training curves (from TensorBoard) and paired tests.
 
 The rates and the McNemar test are those of `b4_results.py`, so B4 and B5 numbers are computed
 the same way.
@@ -27,6 +29,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import matplotlib.pyplot as plt  # noqa: E402
+from tensorboard.backend.event_processing.event_accumulator import (  # noqa: E402
+    EventAccumulator,
+)
 from b4_results import (  # noqa: E402  (sets the backend)
     COLORS,
     MODES,
@@ -62,6 +67,22 @@ S2_CONTROLS = {
 }
 S2_RUNS = {f"S2 (beta 0.5), seed {s}": f"S2-b0.5-s{s}" for s in range(3)} | S2_CONTROLS
 ACTIONS = ("refund_order", "cancel_order", "update_address")
+# S3 (report Part I.4 plan, Part II.7 results): test split, three seeds.
+S3_METHODS = {
+    "S3": [f"S3-s{s}" for s in range(3)],
+    "S1-splice + S3 (lambda 0.1)": [f"S1spliceS3-l0.1-s{s}" for s in range(3)],
+}
+# Seed 0 on validation, which decided the setting (rule of Part I.4).
+S3_VAL = {
+    "S3": "S3-s0",
+    "S1-splice + S3 (lambda 1)": "S1spliceS3-s0",
+    "S1-splice + S3 (lambda 0.1)": "S1spliceS3-l0.1-s0",
+}
+S3_PAIRS = [
+    ("S3", "A2"),
+    ("S1-splice + S3 (lambda 0.1)", "S1-splice"),
+    ("S1-splice + S3 (lambda 0.1)", "A3"),
+]
 S2_VAL = {"S2, beta 0.1": "S2-s0", "S2, beta 0.5": "S2-b0.5-s0"}  # validation only
 KEEP = ("success", "compliant", "joint_success", "early_stop", "no_tool_call", "blocks", "calls")
 MEAN_KEYS = KEEP + ("step_joint",)
@@ -136,6 +157,28 @@ def action_calls(folder: Path, mode: str = "off") -> dict[str, int]:
     return counts
 
 
+def training_curve(run: Path) -> dict:
+    """Means of the first and last 10 logged steps of S3's training values.
+
+    :param run: The training run folder (TensorBoard files under `tb/`).
+    :returns: `{value: {"first": ..., "last": ...}}` for the S3 loss, the NLL per agent token of
+        the logged episodes, and the violating mass.
+    """
+    values: dict[str, list] = {}
+    for f in sorted(run.glob("tb/**/events*")):
+        ea = EventAccumulator(str(f))
+        ea.Reload()
+        for tag in ("train/s3", "train/nll_per_token", "train/violating_mass"):
+            if tag in ea.Tags()["scalars"]:
+                values.setdefault(tag[6:], []).extend((e.step, e.value) for e in ea.Scalars(tag))
+    out = {}
+    for k, v in values.items():
+        # A resumed run logs some steps twice: keep the last value per step.
+        vals = [x for _, x in sorted(dict(v).items())]
+        out[k] = {"first": statistics.mean(vals[:10]), "last": statistics.mean(vals[-10:])}
+    return out
+
+
 def data_summary(root: Path, stem: str) -> dict:
     """Data sizes of a B5 training run (from its `config.json`).
 
@@ -178,7 +221,10 @@ def plot(methods: dict, key: str, ylabel: str, path: Path) -> None:
             vals = [s["test"][mode][key] for s in seeds]
             ax.bar(x + dx, statistics.mean(vals), width=0.28, color=COLORS[mode], alpha=0.35)
             ax.scatter([x + dx] * len(vals), vals, color=COLORS[mode], s=14, zorder=3)
-    labels = [n.replace(" (", "\n(").replace(", ", ",\n").replace(" + ", "\n+ ") for n in names]
+    labels = [
+        n.replace("lambda ", "λ = ").replace(" (", "\n(").replace(", ", ",\n").replace(" + ", "\n+ ")
+        for n in names
+    ]
     ax.set_xticks(range(len(names)), labels, fontsize=7.5)
     ax.set_ylabel(ylabel)
     ax.set_ylim(0, 1)
@@ -188,6 +234,60 @@ def plot(methods: dict, key: str, ylabel: str, path: Path) -> None:
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
+
+
+def s3_results(root: Path, per_task: dict, per_task_step: dict) -> dict:
+    """Results of S3 (report Part II.7).
+
+    :param root: The runs folder.
+    :param per_task: `(method, stem)` -> shield-off joint success per test task (B4/B5 methods).
+    :param per_task_step: The same for success without a step violation.
+    :returns: `methods` (per seed: test rates, action calls, steps, data, training curve; and
+        means), `val` (seed 0 on validation), and paired `tests` / `tests_step`.
+    """
+    out: dict = {"methods": {}, "val": {}, "tests": {}, "tests_step": {}}
+    by_task: dict = {}
+    for method, stems in S3_METHODS.items():
+        seeds = {}
+        for stem in stems:
+            folder = root / f"b5-test-1.7b-{stem}"
+            if not (folder / "summary.json").exists():
+                print(f"skipped {stem}: no test evaluation yet")
+                continue
+            r = rates(folder)
+            by_task[(method, stem)] = (r.pop("joint_by_task_off"), r.pop("step_by_task_off"))
+            run = root / f"b5-1.7b-{stem}"
+            seeds[stem] = {
+                "test": r,
+                "actions_off": action_calls(folder),
+                "steps": json.loads((run / "done.json").read_text())["global_step"],
+                "data": data_summary(root, stem),
+                "training": training_curve(run),
+            }
+        if seeds:
+            mean = {
+                m: {k: statistics.mean(s["test"][m][k] for s in seeds.values()) for k in MEAN_KEYS}
+                for m in MODES
+            }
+            out["methods"][method] = {"seeds": seeds, "mean": {"test": mean}}
+    for name, stem in S3_VAL.items():
+        r = rates(root / f"b5-eval-1.7b-{stem}")
+        r.pop("joint_by_task_off")
+        r.pop("step_by_task_off")
+        out["val"][name] = r | {"actions_off": action_calls(root / f"b5-eval-1.7b-{stem}")}
+    out["val"]["S1-splice"] = {
+        "actions_off": action_calls(root / "b5-eval-1.7b-S1splice-s0"),
+    }
+    for first, second in S3_PAIRS:
+        for i in range(3):
+            s1, s2 = S3_METHODS[first][i], METHODS[second][0][i]
+            if (first, s1) not in by_task:
+                continue
+            joint, step = by_task[(first, s1)]
+            key = f"{first} vs {second}, seed {i}"
+            out["tests"][key] = mcnemar(joint, per_task[(second, s2)])
+            out["tests_step"][key] = mcnemar(step, per_task_step[(second, s2)])
+    return out
 
 
 def main() -> None:
@@ -279,6 +379,7 @@ def main() -> None:
     for other, stem in (("S1-splice", "S1splice-s0"), ("A3", "A3-l1.0-s0")):
         t = mcnemar(per_task[("S1-splice (A3 data)", a3src)], per_task[(other, stem)])
         data["tests"][f"S1-splice (A3 data) vs {other}, seed 0"] = t
+    data["s3"] = s3_results(a.runs, per_task, per_task_step)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "b5_data.json").write_text(json.dumps(data, indent=2))
 
@@ -291,6 +392,9 @@ def main() -> None:
     follow |= data["followups"]
     plot(follow, "joint_success", "joint success (test)", a.out / "b5_followups_joint.svg")
     plot(follow, "step_joint", "success, no step violation (test)", a.out / "b5_followups_step.svg")
+    s3 = {"A3": main_methods["A3"], "S1-splice": main_methods["S1-splice"]}
+    s3 |= data["s3"]["methods"]
+    plot(s3, "joint_success", "joint success (test)", a.out / "b5_s3_joint.svg")
 
 
 if __name__ == "__main__":

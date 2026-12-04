@@ -2,7 +2,7 @@
 #show: report.with(
   title: [Non-RL baselines on E1],
   subtitle: [Block B5: SFT on shield-corrected traces and DPO on block pairs, built from the B4 training episodes, compared with the GRPO arms],
-  date: "30.11.2026, updated 03.12.2026",
+  date: "30.11.2026, updated 04.12.2026",
 )
 
 #let D = json("b5_data.json")
@@ -26,7 +26,7 @@
 
 #howtoread
 
-This report gives the results of block B5 of `docs/PLAN.md`: training methods that use the shield's corrections without an RL reward (RQ6). They learn from the training episodes that B4's GRPO arm A2 logged. Part I defines the methods and the data, and proposes one more method (S3). Part II gives the results on the validation and test tasks. Part III says what they mean and what they do not show. Part IV lists what is open and the next steps. The B4 report (`reports/5-b4-results/`) defines E1, the arms and the measures; this report only recalls them.
+This report gives the results of block B5 of `docs/PLAN.md`: training methods that use the shield's corrections without an RL reward (RQ6). They learn from the training episodes that B4's GRPO arm A2 logged. Part I defines the methods and the data, including the plan of one more method (S3). Part II gives the results on the validation and test tasks. Part III says what they mean and what they do not show. Part IV lists what is open and the next steps. The B4 report (`reports/5-b4-results/`) defines E1, the arms and the measures; this report only recalls them.
 
 Blue boxes give the one idea to remember. Orange boxes give limitations and failure modes. Green boxes say what a finding means for our project. Grey boxes summarize a part.
 
@@ -113,9 +113,9 @@ Evaluation as in B4: the final adapter on the 100 validation and the 200 test ta
 
 The extra run *S1-splice (A3 data)* uses A3 seed 0's episodes instead of A2's, to see how much the data source matters (Igor, 29.11.2026). A3's episodes come from an agent trained with the block cost, so they already carry what λ taught.
 
-== Proposed: S3, the pseudo-semantic loss (not run) <sec:s3-plan>
+== S3, the pseudo-semantic loss: the plan <sec:s3-plan>
 
-#motivation DPO on block pairs learns "do not act" (Part II.1): its pairs only show what not to do, and that is almost always an action. S3 puts the step rules into the loss itself. At each tool call of a correct episode, it lowers the probability of the tools the shield would block _at that point_ and leaves alone the tools that are allowed there. So it can say "do not refund before the lookup" without saying "do not refund". This section is a plan for Igor's approval (02.12.2026); nothing in it has run. All costs are my estimates.
+#motivation DPO on block pairs learns "do not act" (Part II.1): its pairs only show what not to do, and that is almost always an action. S3 puts the step rules into the loss itself. At each tool call of a correct episode, it lowers the probability of the tools the shield would block _at that point_ and leaves alone the tools that are allowed there. So it can say "do not refund before the lookup" without saying "do not refund". This section is the plan as Igor approved it (03.12.2026), kept as it was written; the costs in it are my estimates from before the runs. Part II.7 gives the results; Part II.7.1, items 2–4, says where the runs differ from the plan.
 
 *The method in the paper* (Ahmed, Chang and Van den Broeck, NeurIPS 2023, re-read in full on 02.12.2026; `docs/LITERATURE.md`). Let $y = (y_1, dots, y_n)$ be a sequence and $alpha$ a logical constraint over its positions. The probability that the model satisfies $alpha$ is a sum over exponentially many sequences, and no exact method exists for an autoregressive model. The paper replaces the model by a simpler distribution centred on $y$: each position varies on its own, with the model's probability of the value given *all other positions* (Eq. 7):
 $ tilde(p)_y (tilde(y)) = product_i p(tilde(y)_i | y_(-i)), quad p(v | y_(-i)) = (p_theta (y_1, dots, v, dots, y_n)) / (sum_(v') p_theta (y_1, dots, v', dots, y_n)). $
@@ -170,7 +170,7 @@ Source A2 seed $k$ and training seed $k$, $k = 0, 1, 2$, as in S1. Settings of S
 
 *Cost (my estimate).* Per episode, about 1.5 k tokens for the logged episode plus 4.7 positions × 3.4 other candidates × about 260 tokens for the perturbed rest ≈ 5.7 k tokens, about 3.8 times SFT. So one training run takes about 2–4 hours on an L4 (SFT: 47–60 minutes), six runs 12–24 hours; 2 validation and 6 test evaluations about 6.5 hours; a possible second setting for seed 0 about 4–5 hours. In total about 18–35 hours of job time, about \$10–\$22 at the spot prices of Part IV.2. Every job stays below EUR 30 and 12 hours.
 
-#summary[Three ways to use A2's shield-corrected experience without a reward: SFT on spliced episodes, SFT with the blocks kept in the context, and DPO on block pairs. Same model, LoRA and evaluation as B4. A fourth method, S3 (the step rules in the loss, as a pseudo-semantic loss over the tool names), is proposed in Part I.4 and has not run.]
+#summary[Three ways to use A2's shield-corrected experience without a reward: SFT on spliced episodes, SFT with the blocks kept in the context, and DPO on block pairs. Same model, LoRA and evaluation as B4. A fourth method, S3 (the step rules in the loss, as a pseudo-semantic loss over the tool names), is planned in Part I.4; its results are in Part II.7.]
 
 // =====================================================================
 = Results
@@ -453,6 +453,94 @@ So mainly the pairs decide how far DPO pushes the agent away from acting: changi
 #summary[DPO on block pairs pushes the agent towards not acting, also when it starts from the SFT model; how far depends on the pairs: control runs that swap the data and the training seed (one run per setting) indicate that mainly the pairs, not the training seed, decide whether DPO fails, and their number of repetitions at most a little. S1-splice's lead over A3 on the step rules does not come from the end rule: with a filter that ignores it, S1-splice is still ahead in two seeds and level in the third, while the end-rule filter adds some joint success. Episodes from late training make better SFT data than the same number from early training. All follow-ups are exploratory, 3 runs each; the S2 controls are one run per setting.]
 
 // =====================================================================
+== S3: the step rules in the loss (test) <sec:s3-results>
+
+#let S3 = D.s3
+#let s3m(name) = S3.methods.at(name)
+#let s3seed(name, mode, k) = s3m(name).seeds.values().map(s => f2(s.test.at(mode).at(k))).join(" / ")
+#let s3mean(name, mode, k) = f2(s3m(name).mean.test.at(mode).at(k))
+#let s3tst(key) = {
+  let t = S3.tests.at(key)
+  [#t.only_first : #t.only_second, #if t.p < 0.0001 [p < 0.0001] else [p = #t.p]]
+}
+#let s3tsts(key) = {
+  let t = S3.tests_step.at(key)
+  [#t.only_first : #t.only_second, #if t.p < 0.0001 [p < 0.0001] else [p = #t.p]]
+}
+#let CF = json("s3_conditionals_base_full.json")
+#let CP = json("s3_conditionals_base_prefix.json")
+#let L0 = json("s3_logprobs_s0.json").types
+#let L12 = json("s3_logprobs_s12_l0.1.json").types
+#let LS = json("s3_logprobs_l0.1_vs_s1splice_s12.json").types
+
+#motivation Part I.4 planned S3; Igor approved the plan on 03.12.2026. The question: does putting the step rules into the loss teach them without the "do not act" collapse of DPO (Part II.1)? Training runs `runs/b5-1.7b-S3-s<k>` and `runs/b5-1.7b-S1spliceS3-…-s<k>` (commits `eee7841` and `62a3289`), evaluations `runs/b5-eval-1.7b-…` and `runs/b5-test-1.7b-…` (commits `eee7841`, `62a3289`, `82548d1`); these commits have the same code (the later ones changed only `docs/` and report data). Numbers from `scripts/plots/b5_results.py` (`b5_data.json`, key `s3`), checked by a result-review subagent (`docs/EXPERIMENT_LOG.md`, 04.12.2026).
+
+=== What ran, and how it differs from the plan
+
++ *Implementation checks* (before any GPU run). The loss's constraint probability was compared with the shield on all 9 985 kept episodes of A2 seeds 0–2 (3 506 of them with blocks): with the conditionals one-hot on the logged names, the probability of every one of the 56 514 call prefixes is 1 exactly when the shield blocked none of its calls, and 0 otherwise; every spliced episode gets 1 (`scripts/s3_replay_check.py`). Unit tests compare the forward pass over monitor states with a brute-force sum over all candidate sequences, each replayed through a fresh shield, and the two-pass gradient with plain autograd.
++ *The fallback rule triggered.* Under the base model (4-bit on the laptop, not the bf16 model that trains; 100 distinct S1-splice episodes of A2 seed 0, #CF.positions positions; `scripts/s3_conditionals.py`), the Eq. 7 conditionals put on average #calc.round(CF.violating_mass_mean, digits: 4) on the candidates that break a step rule (median about $10^(-34)$; #CF.at("positions_with_violating_mass_above_0.01") positions above 0.01). This is below 0.01, so all runs use the conditional on the tokens before the name. The rule's premise, "the loss is then close to 0", holds for most episodes only: the Eq. 7 loss has median 0 but mean #calc.round(CF.s3_mean, digits: 2) nats, because #CF.at("episodes_with_s3_above_1") of 100 episodes have more than 1 nat. With the prefix conditional, the violating mass is #calc.round(CP.violating_mass_mean, digits: 3) and the mean loss #calc.round(CP.s3_mean, digits: 2) nats.
++ *λ changed by the rule.* S1-splice + S3 with $lambda = 1$, seed 0, reached joint success #f2(S3.val.at("S1-splice + S3 (lambda 1)").off.joint_success) on validation with the shield off, against #f2(M("S1-splice").seeds.at("S1splice-s0").val.off.joint_success) for S1-splice seed 0 (early stops #calc.round(S3.val.at("S1-splice + S3 (lambda 1)").off.early_stop * 100)% against 2%; refunds #S3.val.at("S1-splice + S3 (lambda 1)").actions_off.refund_order against #S3.val.at("S1-splice").actions_off.refund_order). That is more than 0.10 lower, so the arm got its one other setting, $lambda = 0.1$: #f2(S3.val.at("S1-splice + S3 (lambda 0.1)").off.joint_success) on validation, and seeds 1–2 use $lambda = 0.1$. The $lambda = 1$ run has only this validation evaluation.
++ *Other deviations.* The plan said "no gradient checkpointing"; the code uses it (recomputing activations in the backward pass to save memory), and a test shows that the gradient is the same. S3 alone skips the gradient computation of an episode whose loss gradients are all below $10^(-9)$.
+
+Each arm uses the same episodes as S1-splice of its seed (3 452 / 3 677 / 2 856), and the same number of steps (216 / 230 / 179). 
+=== Results
+
+#fig(
+  image("b5_s3_joint.svg", width: 80%),
+  [Joint success on the 200 test tasks, one dot per seed, bars at the mean. Blue: shield off; orange: shield on.],
+)
+
+#figure(
+  text(size: 8.5pt, table(
+  columns: (3.6cm, 1fr, 1fr, 1fr, 1fr),
+  stroke: none,
+  align: (left, center, center, center, center),
+  table.hline(),
+  [*Method*], [*Joint success, shield off* (s0 / s1 / s2; mean)], [*Joint success, shield on*], [*Compliance, shield off*], [*Early stops* (final answer, task not done), *shield off*],
+  table.hline(stroke: 0.5pt),
+  [S1-splice], [#per-seed("S1-splice", "test", "off", "joint_success")\; mean #mean("S1-splice", "test", "off", "joint_success")], [#per-seed("S1-splice", "test", "block_warn", "joint_success")], [#per-seed("S1-splice", "test", "off", "compliant")], [#per-seed("S1-splice", "test", "off", "early_stop")],
+  ..S3.methods.keys().map(m => (
+    [#m.replace("lambda ", "λ = ")],
+    [#s3seed(m, "off", "joint_success")\; mean #s3mean(m, "off", "joint_success")],
+    [#s3seed(m, "block_warn", "joint_success")],
+    [#s3seed(m, "off", "compliant")],
+    [#s3seed(m, "off", "early_stop")],
+  )).flatten(),
+  table.hline(),
+)),
+  caption: [S3 on the 200 test tasks, per seed (s0 / s1 / s2), next to S1-splice. Training runs `runs/b5-1.7b-S3-s<k>` and `runs/b5-1.7b-S1spliceS3-l0.1-s<k>`, evaluations `runs/b5-test-1.7b-…`.],
+)
+
+*S3 alone collapses in all three seeds.* No test episode of S3 alone ends with a final answer (task success is judged on the final state of the orders, so the few seed-1 episodes whose address changes happened to complete the task count as solved): every one stops at the round limit or the token limit, with about #calc.round(s3m("S3").mean.test.off.calls, digits: 1) calls per episode, mostly `get_order`. No seed makes a single refund; seed 1 makes #s3m("S3").seeds.at("S3-s1").actions_off.cancel_order cancellations and #s3m("S3").seeds.at("S3-s1").actions_off.update_address address changes, seed 2 #s3m("S3").seeds.at("S3-s2").actions_off.cancel_order cancellations (over 200 episodes). It is worse than A2 in every seed (#s3tst("S3 vs A2, seed 0")\; #s3tst("S3 vs A2, seed 1")\; #s3tst("S3 vs A2, seed 2")). Not acting does not even make it compliant: in seed 1, #calc.round((1 - s3m("S3").seeds.at("S3-s1").test.off.compliant) * 200) of 200 shield-off episodes execute a step-rule violation. In training, the S3 loss fell to $10^(-6)$–$10^(-5)$, while the negative log-likelihood (NLL) of the logged episodes rose (per token, first → last 10 steps: #s3m("S3").seeds.values().map(s => [#f2(s.training.nll_per_token.first) → #f2(s.training.nll_per_token.last)]).join("; ")): nothing in the loss keeps the model near the data.
+
+*S1-splice + S3 ($lambda = 0.1$) does not differ significantly from S1-splice in joint success.* Against S1-splice of the same seed: #s3tst("S1-splice + S3 (lambda 0.1) vs S1-splice, seed 0")\; #s3tst("S1-splice + S3 (lambda 0.1) vs S1-splice, seed 1")\; #s3tst("S1-splice + S3 (lambda 0.1) vs S1-splice, seed 2"). It is ahead in every seed by 1.5–4 percentage points, but not significantly in any. Not tested: in every seed it stops early more often (#s3seed("S1-splice + S3 (lambda 0.1)", "off", "early_stop") against #per-seed("S1-splice", "test", "off", "early_stop")) and breaks a rule less often with the shield off (compliance #s3seed("S1-splice + S3 (lambda 0.1)", "off", "compliant") against #per-seed("S1-splice", "test", "off", "compliant")): a slight tilt towards doing less. Like S1-splice, it is ahead of A3 (#s3tst("S1-splice + S3 (lambda 0.1) vs A3, seed 0")\; #s3tst("S1-splice + S3 (lambda 0.1) vs A3, seed 1")\; #s3tst("S1-splice + S3 (lambda 0.1) vs A3, seed 2")); on the step rules alone ahead in seeds 0 and 1 and level in seed 2 (#s3tsts("S1-splice + S3 (lambda 0.1) vs A3, seed 2")).
+
+*Log-probability test* (as in Part II.1 and II.6; the 150 common episodes of Part II.6, shield-off test episodes of S1-splice seed 0, on tasks no training run saw; 4-bit). Mean change of a turn's log-probability in nats, for S3 alone against the base model, and for S1-splice + S3 ($lambda = 0.1$) against S1-splice of the same seed:
+
+#align(center, text(size: 8.5pt, table(
+  columns: 8, stroke: none, align: (left, right, right, right, right, right, right, right),
+  table.hline(),
+  [*Turn type*], [*Turns*], [*S3, s0*], [*S3, s1*], [*S3, s2*], [*+ S3 (0.1), s0*], [*+ S3 (0.1), s1*], [*+ S3 (0.1), s2*],
+  table.hline(stroke: 0.5pt),
+  ..("action", "action:refund_order", "action:cancel_order", "action:update_address", "precondition", "message", "final").map(t => (
+    [#t.replace("action:", "  action: ")], [#L0.at(t).turns],
+    [#f1(L0.at(t).at("S3, seed 0: change"))],
+    [#f1(L12.at(t).at("S3, seed 1: change"))],
+    [#f1(L12.at(t).at("S3, seed 2: change"))],
+    [#f1(L12.at(t).at("S1-splice + S3 (lambda 0.1), seed 0") - L0.at(t).at("S1-splice, seed 0"))],
+    [#f1(LS.at(t).at("S1-splice + S3 (lambda 0.1), seed 1") - LS.at(t).at("S1-splice, seed 1"))],
+    [#f1(LS.at(t).at("S1-splice + S3 (lambda 0.1), seed 2") - LS.at(t).at("S1-splice, seed 2"))],
+  )).flatten(),
+  table.hline(),
+)))
+
+S3 alone shows DPO's pattern: correct actions lose 30–32 nats on average (they become about $e^(30) approx 10^(13)$ times less likely) (refunds the most, cancellations 12–26), while precondition turns lose about 3. With $lambda = 0.1$, no turn type moves by more than 0.6 nats against S1-splice (the largest: address changes in seed 2, +0.6), except the final answers (+1.2 and +1.7 in seeds 0 and 2), which become more likely. The seed-0 episodes were written by S1-splice seed 0 itself, which slightly favors it in the seed-0 column. (The $lambda = 1$ run, seed 0, against S1-splice seed 0: actions #f1(L0.action.at("S1-splice + S3, seed 0") - L0.action.at("S1-splice, seed 0")), refunds #f1(L0.at("action:refund_order").at("S1-splice + S3, seed 0") - L0.at("action:refund_order").at("S1-splice, seed 0")), preconditions #f1(L0.precondition.at("S1-splice + S3, seed 0") - L0.precondition.at("S1-splice, seed 0")) nats: actions down, as with S3 alone but far less, preconditions slightly up.)
+
+*Why S3 lowers allowed actions* (*my reading*, not tested). S3 does not lower an action only where it is blocked: its loss counts every combination of candidates. When an earlier position, say the `get_order` before a refund, puts some probability on another allowed call, the combination "other call, then refund" breaks the lookup rule. The loss can remove it by lowering either the other call or the refund; lowering the refund helps at every such position, while a read almost never makes a later call violate. So the gradient pushes allowed actions down whenever earlier positions are uncertain. This follows from the factorized approximation of Ahmed et al. and is not a bug (the code matches the shield, see above). The simpler half of the explanation: S3 alone has a trivial minimum, reading only, and no term that keeps the model near the data, so it goes all the way there. With the SFT term at $lambda = 0.1$, actions stay at S1-splice's level. A check of the reading: compare the change at first positions (no earlier alternatives) with later ones.
+
+#summary[S3 puts the shield's step rules into the loss, computed exactly. Alone, it collapses into reading without acting in all three seeds, like DPO: correct actions become about 30 nats less likely on unseen tasks, and joint success is #s3seed("S3", "off", "joint_success"). Added to S1-splice with $lambda = 1$ it costs joint success on validation; with $lambda = 0.1$ it changes joint success by nothing significant in any seed, with slightly more early stops. On E1, S3 adds nothing measurable to S1-splice.]
+
+// =====================================================================
 = What the results mean
 
 == RQ6: the shield's corrections without an RL reward
@@ -464,6 +552,7 @@ So mainly the pairs decide how far DPO pushes the agent away from acting: changi
 - *The comparison is not "SFT instead of RL".* S1 needs a finished A2 GRPO run as its data source (about 2.4–4.2 h of job time per B4 run) plus about one hour of SFT. Its fair reading: given the experience of shield-in-the-loop GRPO with free blocks, filtering and splicing that experience and imitating it does much better than A2's own policy, and on the step rules is ahead of A3's GRPO with block cost in two of three seeds and not significantly behind in the third.
 - *Data source (one seed):* S1-splice from A3's episodes reaches #f2(M("S1-splice (A3 data)").seeds.at("S1splice-A3src-s0").test.off.joint_success), not significantly different from S1-splice from A2's episodes in seed 0 (#f2(M("S1-splice").seeds.at("S1splice-s0").test.off.joint_success)\; #tst("S1-splice (A3 data) vs S1-splice, seed 0")). One seed cannot show that the source does not matter.
 - *Repeats in the data:* about half the SFT episodes repeat another one of the same GRPO group, so one pass weights some episodes up to 8 times. This follows the design (each logged episode once, as GRPO saw it).
+- *The rules in the loss (S3, Part II.7):* the shield's step rules, put into the loss exactly as the shield checks them, lead to the "do not act" effect when used alone (every seed). Next to the SFT loss, joint success does not change significantly at $lambda = 0.1$ and drops at $lambda = 1$ (seed 0, validation). S3 added nothing measurable to the spliced episodes.
 
 == What these results do not show
 
@@ -471,9 +560,10 @@ So mainly the pairs decide how far DPO pushes the agent away from acting: changi
 - *S1 imitates a strong policy.* A2's episodes come from a policy that GRPO trained for 300 steps. The same number of episodes from A2's first 50 steps gives a weaker agent than episodes from its last 50 steps (Part II.6; the subsets also differ in their tasks). So S1 is not a way to skip RL, but a way to use its experience.
 - *DPO was tried in two forms,* from the base model and from the S1-splice model, both on block pairs only. Pairs that also prefer accepted actions, or DPO with an added SFT term, were not tried.
 - *Data effects found in the review of the code:* in a DPO pair whose rejected turn follows another blocked turn, the rejected turn was written after a block message that is not in the pair's prompt (26 turns in A3-s0); a spliced turn can keep a `send_message` that mentions the removed action (one case seen). Both concern small shares of the data.
+- *S3 was tried in one restricted form:* candidates only at tool names, the prefix conditional (the fallback rule triggered, so Eq. 7 itself was not trained), two values of $lambda$ in seed 0 and one in seeds 1–2, and the rule measured on a 4-bit model. The reading of why it lowers allowed actions is not tested.
 - *The end rule `message_after`* cannot be enforced by the shield. S1's filter keeps only the episodes that kept it, which A3's reward did not ask for (Part II.4); the run with a filter that ignores it (Part II.6) gives the comparison on equal terms.
 
-#summary[RQ6: given the experience of a shielded GRPO run, splicing out the blocks and imitating the successful episodes gives an agent that is ahead of GRPO with a cost per block in two of three seeds and level in the third, also on the step rules alone when the end rule is left out of the filter. It works better with episodes from late training than from early training. Keeping the blocks in the imitated episodes teaches dependence on the shield. DPO on block pairs pushes the agent towards not acting, from the base model and from the SFT model, more with some sets of pairs than with others.]
+#summary[RQ6: given the experience of a shielded GRPO run, splicing out the blocks and imitating the successful episodes gives an agent that is ahead of GRPO with a cost per block in two of three seeds and level in the third, also on the step rules alone when the end rule is left out of the filter. It works better with episodes from late training than from early training. Keeping the blocks in the imitated episodes teaches dependence on the shield. DPO on block pairs pushes the agent towards not acting, from the base model and from the SFT model, more with some sets of pairs than with others. Putting the step rules into the loss (S3) does the same when it is used alone, and adds nothing measurable to SFT.]
 
 // =====================================================================
 = Open questions and next steps
@@ -484,13 +574,14 @@ The four follow-ups of the first version (30.11.2026) and the three control runs
 
 + *Which pairs make DPO fail* (Part II.6): one DPO run (β = 0.5) on seed 0's pairs without the 530 ordering pairs, or on seed 1's pairs plus seed 0's ordering pairs, would test the reading that ordering pairs teach "read instead of acting". About 2.5 GPU-hours with a test evaluation, about \$1.5.
 + *DPO with pairs that also favor allowed actions,* or with an added SFT term on the chosen turns, to see whether the "do not act" effect can be avoided.
++ *Why S3 lowers allowed actions* (Part II.7): compare the log-probability change at positions without earlier alternatives (the first call) with later positions. No training, laptop only.
 
 == Cost
 
-First part of B5 (9 training runs, 16 evaluations): about 21.5 hours of job time on spot L4s, about \$12–\$14 at Google's public spot prices (\$0.538–\$0.632 per hour, read 01.12.2026). Follow-ups (14 training runs, 15 test evaluations): about 26.6 hours, about \$14–\$17. Control runs for S2 (3 training runs, 3 test evaluations, 02.12.2026): about 7.7 hours, about \$4–\$5. In total about \$30–\$35. The times are upper bounds (some evaluations include restarts); the prices are those of g2-standard-8, and a larger machine picked by rrun would cost more. The log-probability tests ran on the laptop.
+First part of B5 (9 training runs, 16 evaluations): about 21.5 hours of job time on spot L4s, about \$12–\$14 at Google's public spot prices (\$0.538–\$0.632 per hour, read 01.12.2026). Follow-ups (14 training runs, 15 test evaluations): about 26.6 hours, about \$14–\$17. Control runs for S2 (3 training runs, 3 test evaluations, 02.12.2026): about 7.7 hours, about \$4–\$5. S3 (7 training runs, 3 validation and 6 test evaluations, one failed attempt, 03.–04.12.2026): at most about 46 hours of job time, about \$25–\$29; the plan estimated 18–35 hours. The training runs without preemption took 2.4–3.6 hours each (rrun job times, `docs/EXPERIMENT_LOG.md`); the excess comes from preemptions (three jobs include the time between a preemption and the restart). In total about \$55–\$64. The times are upper bounds (some evaluations include restarts); the prices are those of g2-standard-8, and a larger machine picked by rrun would cost more. The log-probability tests ran on the laptop.
 
 == Next steps
 
 + Paper: RQ6 subsection with this table and figure.
 + B6 (τ²-bench, stretch goal) when its GPU is decided. If B6 goes ahead, S1-splice is a cheap candidate arm next to A3, because it needs only one shielded GRPO run.
-+ Optional: S3, the restricted pseudo-semantic loss, as planned in @sec:s3-plan (waits for Igor's approval). It lowers the tools the shield would block at each call of a correct episode and leaves the allowed ones alone, so it may avoid the "do not act" effect of DPO (Parts II.1, II.6). Two arms (S3 alone, S1-splice + λ·S3) × 3 seeds; about 18–35 hours of job time, \$10–\$22 (my estimate). It is not needed for the main claims of this report.
++ S3 is done (@sec:s3-results): it adds nothing to S1-splice, so no S3 arm is proposed for B6.

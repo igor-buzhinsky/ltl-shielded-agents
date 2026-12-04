@@ -2664,5 +2664,603 @@
       },
       "steps": 73
     }
+  },
+  "s3": {
+    "methods": {
+      "S3": {
+        "seeds": {
+          "S3-s0": {
+            "test": {
+              "off": {
+                "success": 0.0,
+                "compliant": 1.0,
+                "joint_success": 0.0,
+                "early_stop": 0.0,
+                "no_tool_call": 0.0,
+                "blocks": 0,
+                "calls": 12.415,
+                "n": 200,
+                "step_joint": 0.0,
+                "end_violation_episodes": 0
+              },
+              "block_warn": {
+                "success": 0.0,
+                "compliant": 1.0,
+                "joint_success": 0.0,
+                "early_stop": 0.0,
+                "no_tool_call": 0.0,
+                "blocks": 0,
+                "calls": 12.415,
+                "n": 200,
+                "step_joint": 0.0,
+                "end_violation_episodes": 0
+              }
+            },
+            "actions_off": {
+              "refund_order": 0,
+              "cancel_order": 0,
+              "update_address": 0
+            },
+            "steps": 216,
+            "data": {
+              "source_run": "runs/b4-1.7b-A2-s0",
+              "examples": 3452,
+              "unique_examples": 1530,
+              "tasks": 473,
+              "tokens": 5141094,
+              "trained_tokens": 619647,
+              "git": "eee7841"
+            },
+            "training": {
+              "s3": {
+                "first": 2.8455773130059243,
+                "last": 2.4497746807128353e-06
+              },
+              "nll_per_token": {
+                "first": 0.15995486304163933,
+                "last": 0.4968214213848114
+              },
+              "violating_mass": {
+                "first": 0.05445301607251167,
+                "last": 4.430785566889028e-07
+              }
+            }
+          },
+          "S3-s1": {
+            "test": {
+              "off": {
+                "success": 0.045,
+                "compliant": 0.845,
+                "joint_success": 0.04,
+                "early_stop": 0.0,
+                "no_tool_call": 0.0,
+                "blocks": 0,
+                "calls": 17.355,
+                "n": 200,
+                "step_joint": 0.04,
+                "end_violation_episodes": 0
+              },
+              "block_warn": {
+                "success": 0.045,
+                "compliant": 0.995,
+                "joint_success": 0.045,
+                "early_stop": 0.0,
+                "no_tool_call": 0.0,
+                "blocks": 0.58,
+                "calls": 17.19,
+                "n": 200,
+                "step_joint": 0.045,
+                "end_violation_episodes": 1
+              }
+            },
+            "actions_off": {
+              "refund_order": 0,
+              "cancel_order": 8,
+              "update_address": 39
+            },
+            "steps": 230,
+            "data": {
+              "source_run": "runs/b4-1.7b-A2-s1",
+              "examples": 3677,
+              "unique_examples": 1840,
+              "tasks": 491,
+              "tokens": 5726905,
+              "trained_tokens": 770497,
+              "git": "eee7841"
+            },
+            "training": {
+              "s3": {
+                "first": 2.5172653671121226,
+                "last": 4.6380636881337974e-06
+              },
+              "nll_per_token": {
+                "first": 0.12836053669452668,
+                "last": 0.38379362523555755
+              },
+              "violating_mass": {
+                "first": 0.05399240720144007,
+                "last": 8.69905412237415e-07
+              }
+            }
+          },
+          "S3-s2": {
+            "test": {
+              "off": {
+                "success": 0.005,
+                "compliant": 0.98,
+                "joint_success": 0.0,
+                "early_stop": 0.0,
+                "no_tool_call": 0.0,
+                "blocks": 0,
+                "calls": 22.325,
+                "n": 200,
+                "step_joint": 0.005,
+                "end_violation_episodes": 4
+              },
+              "block_warn": {
+                "success": 0.005,
+                "compliant": 0.98,
+                "joint_success": 0.0,
+                "early_stop": 0.0,
+                "no_tool_call": 0.0,
+                "blocks": 0,
+                "calls": 22.325,
+                "n": 200,
+                "step_joint": 0.005,
+                "end_violation_episodes": 4
+              }
+            },
+            "actions_off": {
+              "refund_order": 0,
+              "cancel_order": 101,
+              "update_address": 0
+            },
+            "steps": 179,
+            "data": {
+              "source_run": "runs/b4-1.7b-A2-s2",
+              "examples": 2856,
+              "unique_examples": 1600,
+              "tasks": 425,
+              "tokens": 4449277,
+              "trained_tokens": 626669,
+              "git": "eee7841"
+            },
+            "training": {
+              "s3": {
+                "first": 1.7414602056145667,
+                "last": 4.031013993426314e-05
+              },
+              "nll_per_token": {
+                "first": 0.11846991330385208,
+                "last": 0.4431188851594925
+              },
+              "violating_mass": {
+                "first": 0.04014749079942703,
+                "last": 3.086721157785632e-07
+              }
+            }
+          }
+        },
+        "mean": {
+          "test": {
+            "off": {
+              "success": 0.016666666666666666,
+              "compliant": 0.9416666666666667,
+              "joint_success": 0.013333333333333334,
+              "early_stop": 0.0,
+              "no_tool_call": 0.0,
+              "blocks": 0,
+              "calls": 17.365,
+              "step_joint": 0.015
+            },
+            "block_warn": {
+              "success": 0.016666666666666666,
+              "compliant": 0.9916666666666667,
+              "joint_success": 0.015,
+              "early_stop": 0.0,
+              "no_tool_call": 0.0,
+              "blocks": 0.19333333333333333,
+              "calls": 17.31,
+              "step_joint": 0.016666666666666666
+            }
+          }
+        }
+      },
+      "S1-splice + S3 (lambda 0.1)": {
+        "seeds": {
+          "S1spliceS3-l0.1-s0": {
+            "test": {
+              "off": {
+                "success": 0.915,
+                "compliant": 0.955,
+                "joint_success": 0.875,
+                "early_stop": 0.075,
+                "no_tool_call": 0.0,
+                "blocks": 0,
+                "calls": 5.69,
+                "n": 200,
+                "step_joint": 0.875,
+                "end_violation_episodes": 0
+              },
+              "block_warn": {
+                "success": 0.89,
+                "compliant": 1.0,
+                "joint_success": 0.89,
+                "early_stop": 0.09,
+                "no_tool_call": 0.0,
+                "blocks": 0.11,
+                "calls": 5.76,
+                "n": 200,
+                "step_joint": 0.89,
+                "end_violation_episodes": 0
+              }
+            },
+            "actions_off": {
+              "refund_order": 252,
+              "cancel_order": 60,
+              "update_address": 57
+            },
+            "steps": 216,
+            "data": {
+              "source_run": "runs/b4-1.7b-A2-s0",
+              "examples": 3452,
+              "unique_examples": 1530,
+              "tasks": 473,
+              "tokens": 5141094,
+              "trained_tokens": 619647,
+              "git": "eee7841"
+            },
+            "training": {
+              "s3": {
+                "first": 2.808159564668313,
+                "last": 0.027605463756481187
+              },
+              "nll_per_token": {
+                "first": 0.13117726594209672,
+                "last": 0.0222536395303905
+              },
+              "violating_mass": {
+                "first": 0.05423737738383352,
+                "last": 0.0013318558296305128
+              }
+            }
+          },
+          "S1spliceS3-l0.1-s1": {
+            "test": {
+              "off": {
+                "success": 0.96,
+                "compliant": 0.955,
+                "joint_success": 0.925,
+                "early_stop": 0.04,
+                "no_tool_call": 0.0,
+                "blocks": 0,
+                "calls": 6,
+                "n": 200,
+                "step_joint": 0.925,
+                "end_violation_episodes": 0
+              },
+              "block_warn": {
+                "success": 0.985,
+                "compliant": 1.0,
+                "joint_success": 0.985,
+                "early_stop": 0.015,
+                "no_tool_call": 0.0,
+                "blocks": 0.06,
+                "calls": 6.115,
+                "n": 200,
+                "step_joint": 0.985,
+                "end_violation_episodes": 0
+              }
+            },
+            "actions_off": {
+              "refund_order": 259,
+              "cancel_order": 58,
+              "update_address": 55
+            },
+            "steps": 230,
+            "data": {
+              "source_run": "runs/b4-1.7b-A2-s1",
+              "examples": 3677,
+              "unique_examples": 1840,
+              "tasks": 491,
+              "tokens": 5726905,
+              "trained_tokens": 770497,
+              "git": "62a3289"
+            },
+            "training": {
+              "s3": {
+                "first": 2.467310299607925,
+                "last": 0.025753056211397053
+              },
+              "nll_per_token": {
+                "first": 0.11045150831341743,
+                "last": 0.025459276884794234
+              },
+              "violating_mass": {
+                "first": 0.05588896944245789,
+                "last": 0.0035835462127579375
+              }
+            }
+          },
+          "S1spliceS3-l0.1-s2": {
+            "test": {
+              "off": {
+                "success": 0.905,
+                "compliant": 0.905,
+                "joint_success": 0.825,
+                "early_stop": 0.095,
+                "no_tool_call": 0.0,
+                "blocks": 0,
+                "calls": 6.935,
+                "n": 200,
+                "step_joint": 0.825,
+                "end_violation_episodes": 2
+              },
+              "block_warn": {
+                "success": 0.905,
+                "compliant": 0.98,
+                "joint_success": 0.885,
+                "early_stop": 0.085,
+                "no_tool_call": 0.0,
+                "blocks": 0.295,
+                "calls": 7.05,
+                "n": 200,
+                "step_joint": 0.905,
+                "end_violation_episodes": 4
+              }
+            },
+            "actions_off": {
+              "refund_order": 276,
+              "cancel_order": 54,
+              "update_address": 68
+            },
+            "steps": 179,
+            "data": {
+              "source_run": "runs/b4-1.7b-A2-s2",
+              "examples": 2856,
+              "unique_examples": 1600,
+              "tasks": 425,
+              "tokens": 4449277,
+              "trained_tokens": 626669,
+              "git": "62a3289"
+            },
+            "training": {
+              "s3": {
+                "first": 1.713444401184097,
+                "last": 0.0028070993568690026
+              },
+              "nll_per_token": {
+                "first": 0.1020735189318657,
+                "last": 0.02423057835549116
+              },
+              "violating_mass": {
+                "first": 0.03868584498995915,
+                "last": 0.0004006966717497562
+              }
+            }
+          }
+        },
+        "mean": {
+          "test": {
+            "off": {
+              "success": 0.9266666666666666,
+              "compliant": 0.9383333333333334,
+              "joint_success": 0.875,
+              "early_stop": 0.07,
+              "no_tool_call": 0.0,
+              "blocks": 0,
+              "calls": 6.208333333333333,
+              "step_joint": 0.875
+            },
+            "block_warn": {
+              "success": 0.9266666666666666,
+              "compliant": 0.9933333333333333,
+              "joint_success": 0.92,
+              "early_stop": 0.06333333333333334,
+              "no_tool_call": 0.0,
+              "blocks": 0.155,
+              "calls": 6.308333333333334,
+              "step_joint": 0.9266666666666666
+            }
+          }
+        }
+      }
+    },
+    "val": {
+      "S3": {
+        "off": {
+          "success": 0.0,
+          "compliant": 1.0,
+          "joint_success": 0.0,
+          "early_stop": 0.0,
+          "no_tool_call": 0.0,
+          "blocks": 0,
+          "calls": 11.98,
+          "n": 100,
+          "step_joint": 0.0,
+          "end_violation_episodes": 0
+        },
+        "block_warn": {
+          "success": 0.0,
+          "compliant": 1.0,
+          "joint_success": 0.0,
+          "early_stop": 0.0,
+          "no_tool_call": 0.0,
+          "blocks": 0,
+          "calls": 11.98,
+          "n": 100,
+          "step_joint": 0.0,
+          "end_violation_episodes": 0
+        },
+        "actions_off": {
+          "refund_order": 0,
+          "cancel_order": 0,
+          "update_address": 0
+        }
+      },
+      "S1-splice + S3 (lambda 1)": {
+        "off": {
+          "success": 0.81,
+          "compliant": 0.97,
+          "joint_success": 0.79,
+          "early_stop": 0.13,
+          "no_tool_call": 0.0,
+          "blocks": 0,
+          "calls": 5.81,
+          "n": 100,
+          "step_joint": 0.79,
+          "end_violation_episodes": 2
+        },
+        "block_warn": {
+          "success": 0.83,
+          "compliant": 0.98,
+          "joint_success": 0.81,
+          "early_stop": 0.11,
+          "no_tool_call": 0.0,
+          "blocks": 0.1,
+          "calls": 5.97,
+          "n": 100,
+          "step_joint": 0.83,
+          "end_violation_episodes": 2
+        },
+        "actions_off": {
+          "refund_order": 97,
+          "cancel_order": 36,
+          "update_address": 29
+        }
+      },
+      "S1-splice + S3 (lambda 0.1)": {
+        "off": {
+          "success": 0.9,
+          "compliant": 0.97,
+          "joint_success": 0.88,
+          "early_stop": 0.09,
+          "no_tool_call": 0.0,
+          "blocks": 0,
+          "calls": 5.52,
+          "n": 100,
+          "step_joint": 0.88,
+          "end_violation_episodes": 0
+        },
+        "block_warn": {
+          "success": 0.9,
+          "compliant": 1.0,
+          "joint_success": 0.9,
+          "early_stop": 0.07,
+          "no_tool_call": 0.0,
+          "blocks": 0.05,
+          "calls": 5.46,
+          "n": 100,
+          "step_joint": 0.9,
+          "end_violation_episodes": 0
+        },
+        "actions_off": {
+          "refund_order": 122,
+          "cancel_order": 26,
+          "update_address": 29
+        }
+      },
+      "S1-splice": {
+        "actions_off": {
+          "refund_order": 126,
+          "cancel_order": 28,
+          "update_address": 29
+        }
+      }
+    },
+    "tests": {
+      "S3 vs A2, seed 0": {
+        "only_first": 0,
+        "only_second": 88,
+        "p": 0.0
+      },
+      "S3 vs A2, seed 1": {
+        "only_first": 0,
+        "only_second": 107,
+        "p": 0.0
+      },
+      "S3 vs A2, seed 2": {
+        "only_first": 0,
+        "only_second": 106,
+        "p": 0.0
+      },
+      "S1-splice + S3 (lambda 0.1) vs S1-splice, seed 0": {
+        "only_first": 13,
+        "only_second": 9,
+        "p": 0.5235
+      },
+      "S1-splice + S3 (lambda 0.1) vs S1-splice, seed 1": {
+        "only_first": 9,
+        "only_second": 6,
+        "p": 0.6072
+      },
+      "S1-splice + S3 (lambda 0.1) vs S1-splice, seed 2": {
+        "only_first": 17,
+        "only_second": 9,
+        "p": 0.1686
+      },
+      "S1-splice + S3 (lambda 0.1) vs A3, seed 0": {
+        "only_first": 41,
+        "only_second": 4,
+        "p": 0.0
+      },
+      "S1-splice + S3 (lambda 0.1) vs A3, seed 1": {
+        "only_first": 34,
+        "only_second": 5,
+        "p": 0.0
+      },
+      "S1-splice + S3 (lambda 0.1) vs A3, seed 2": {
+        "only_first": 40,
+        "only_second": 18,
+        "p": 0.0054
+      }
+    },
+    "tests_step": {
+      "S3 vs A2, seed 0": {
+        "only_first": 0,
+        "only_second": 97,
+        "p": 0.0
+      },
+      "S3 vs A2, seed 1": {
+        "only_first": 0,
+        "only_second": 107,
+        "p": 0.0
+      },
+      "S3 vs A2, seed 2": {
+        "only_first": 1,
+        "only_second": 108,
+        "p": 0.0
+      },
+      "S1-splice + S3 (lambda 0.1) vs S1-splice, seed 0": {
+        "only_first": 13,
+        "only_second": 9,
+        "p": 0.5235
+      },
+      "S1-splice + S3 (lambda 0.1) vs S1-splice, seed 1": {
+        "only_first": 9,
+        "only_second": 6,
+        "p": 0.6072
+      },
+      "S1-splice + S3 (lambda 0.1) vs S1-splice, seed 2": {
+        "only_first": 16,
+        "only_second": 9,
+        "p": 0.2295
+      },
+      "S1-splice + S3 (lambda 0.1) vs A3, seed 0": {
+        "only_first": 38,
+        "only_second": 4,
+        "p": 0.0
+      },
+      "S1-splice + S3 (lambda 0.1) vs A3, seed 1": {
+        "only_first": 33,
+        "only_second": 5,
+        "p": 0.0
+      },
+      "S1-splice + S3 (lambda 0.1) vs A3, seed 2": {
+        "only_first": 20,
+        "only_second": 19,
+        "p": 1.0
+      }
+    }
   }
 }
