@@ -977,3 +977,9 @@ Template:
   significant difference" instead of "is S1-splice" with the untested tilt to early stops, the
   Part III wording, the loss range, the success definition, table as a figure, λ in labels).
 * Report: Part II.7 added to `reports/6-b5-baselines/` (Part I.4 kept as the approved plan).
+* Paper (`docs/paper/main.tex`): S3 added to RQ6, related work, contributions, the abstract
+  `\todo`, Method (S3 bullet; weight κ, since λ and μ are the GRPO penalties) and Results (paragraph
+  "The rules in the loss also push towards not acting"); the S1-splice claim "highest mean of all
+  methods" narrowed to the main methods. No table rows added. Reviewed by subagent: numbers
+  confirmed; adopted all wording points (variant of the pseudo-semantic loss, the exact λ rule,
+  "like S2 with β = 0.1", early stops, the seed-0 bias, data-source comment, caption pointer).

@@ -43,7 +43,7 @@ the violations executed during training. \todo{rewrite in the past tense once th
 are done; until then this paragraph describes the planned study.}
 \todo{main findings on internalization vs.\ dependence, training-time violations, and the role
 of the penalty, with numbers; results on $\tau^2$-bench; comparison with non-RL baselines
-(SFT on shield-corrected traces, DPO on block pairs)}.
+(SFT on shield-corrected traces, DPO on block pairs, a loss on the rules)}.
 Code, specifications and trained adapters are available at \todo{URL}.
 \end{abstract}
 
@@ -111,7 +111,7 @@ Secondary questions:
   \item \textbf{RQ5.} Does training lead to \emph{vacuous} compliance, where the agent breaks no
         rule only because it refuses or stops early?
   \item \textbf{RQ6.} How do methods without RL rewards that use the same shield (supervised
-        fine-tuning, preference optimization) compare with RL?
+        fine-tuning, preference optimization, a loss on the rules) compare with RL?
 \end{itemize}
 
 \paragraph{Contributions.} \todo{revise after experiments; planned:}
@@ -125,7 +125,8 @@ Secondary questions:
         measurements that we did not find in prior work on LLM agents: compliance with the shield removed, and
         violations executed during training.
   \item A comparison with non-RL baselines that use the same shield: supervised fine-tuning on
-        shield-corrected traces and DPO on blocked-versus-allowed call pairs.
+        shield-corrected traces, DPO on blocked-versus-allowed call pairs, and a loss on the
+        shield's rules.
   \item Open-source code, specifications and trained adapters.
 \end{enumerate}
 
@@ -187,7 +188,7 @@ sample, which makes it tractable for autoregressive models~\citep{ahmed2023pseud
 LLMs~\citep{calanzone2025loco}. Yang et al.~\citep{yang2023formal} fine-tune language models on
 automaton-based controllers ranked by a formal checker. Step-level preference optimization on expert agent trajectories, with the corrected step as
 the preferred one~\citep{chen2026agenticdpo}, uses no shield, but its step-level format fits
-blocked-versus-allowed call pairs. We use SFT and DPO on shield-generated data as baselines for shield-in-the-loop RL.
+blocked-versus-allowed call pairs. We use SFT and DPO on shield-generated data, and a variant of the pseudo-semantic loss on the shield's rules, as baselines for shield-in-the-loop RL.
 
 \paragraph{Training tool-using agents with RL.}
 GRPO~\citep{shao2024deepseekmath} estimates advantages by comparing a group of rollouts for the
@@ -354,14 +355,27 @@ and check that it reproduces the logged tool results, has no block and reaches j
         chosen answer is the next turn of the spliced episode (the turn without its blocked
         calls, or the next accepted turn). DPO starts from the base model, which is also the
         reference.
+  \item \textbf{S3}: a variant of the pseudo-semantic loss~\citep{ahmed2023pseudo} on the
+        spliced episodes. At each executed call, the name may be replaced by any tool that takes
+        the same kind of id (order or customer), with the logged id kept. The loss is the
+        negative logarithm of the probability, under a factorized distribution over these
+        names, that no call breaks a step rule, computed exactly by a forward pass over the
+        monitor's states; it is used alone (S3) or added to the S1-splice loss with weight
+        $\kappa$. Unlike the original, which conditions each name on the whole rest of the
+        sequence, our conditionals use only the tokens before the name. A rule fixed in advance
+        chose this, because under the base model (4-bit, 100 episodes of A2 seed 0) the
+        whole-sequence conditionals put on average only 0.5\% of their mass on names that break
+        a rule, below the threshold of 1\%.
 \end{itemize}
 Episodes whose text mentions a block or a rule number are left out. Seed $k$ of a baseline
 learns from the episodes of A2 seed $k$ and uses training seed $k$. All baselines use the LoRA
 setup of the GRPO arms and one pass over the data with 16 examples or pairs per step and a
-cosine learning rate with 5\% warmup (peak $10^{-4}$ for SFT, $2 \cdot 10^{-5}$ for DPO). These
+cosine learning rate with 5\% warmup (peak $10^{-4}$ for SFT and S3, $2 \cdot 10^{-5}$ for DPO). These
 settings were fixed in advance, with one rule: a method that clearly fails on validation with
 seed 0 gets one other setting. S2 failed with $\beta = 0.1$, so the reported S2 runs use
-$\beta = 0.5$. SFT and DPO run no tool, so they execute no violation themselves; they need a
+$\beta = 0.5$. For S3 the rule was fixed as a drop of more than 0.10 in validation joint success without the
+shield (seed 0); with $\kappa = 1$ it reached 0.79 against 0.90 for S1-splice, so the reported runs
+use $\kappa = 0.1$ (0.88 on validation). SFT, DPO and S3 run no tool, so they execute no violation themselves; they need a
 finished shielded GRPO run as their data source.
 
 % =====================================================================
@@ -374,8 +388,10 @@ finished shielded GRPO run as their data source.
 % =====================================================================
 % All numbers in this section come from reports/5-b4-results/b4_data_test.json (B4, GRPO arms),
 % reports/5-b4-results/b4_data_val.json (lambda sweep only), reports/6-b5-baselines/b5_data.json
-% (B5, non-RL baselines) and the log-probability files s2_logprobs_common.json and
-% sftdpo_logprobs_s*.json in reports/6-b5-baselines/. The tables and the figure are
+% (B5, non-RL baselines; key "s3" for S3) and the log-probability files s2_logprobs_common.json,
+% sftdpo_logprobs_s*.json, s3_logprobs_s0.json, s3_logprobs_s12_l0.1.json and
+% s3_logprobs_l0.1_vs_s1splice_s12.json in reports/6-b5-baselines/; S3's conditional
+% measurement in s3_conditionals_base_full.json. The tables and the figure are
 % generated from these files by scripts/plots/paper_e1.py; numbers in the text are copied from
 % the same files. Runs and commits: the Sources paragraphs of the two reports.
 \section{Results on the synthetic environment}
@@ -556,7 +572,7 @@ Method & s0 / s1 / s2 & mean & shield on & s0 / s1 / s2 & shield off \\
 \end{table}
 
 \paragraph{SFT on spliced episodes beats A3.} S1-splice reaches joint success 0.86 / 0.91 /
-0.79 without the shield (Table~\ref{tab:baselines}), the highest mean of all methods, against 0.69 /
+0.79 without the shield (Table~\ref{tab:baselines}), the highest mean of the main methods (the S1-splice + S3 follow-up, 0.875, does not differ significantly from it, see below), against 0.69 /
 0.78 / 0.72 for A3: ahead in every seed, significantly in seeds 0 and 1 ($p = 0.087$ in seed 2;
 Table~\ref{tab:tests}). It is also ahead of A1, the other method that uses a signal for the
 end rule, in every seed. With the shield on it reaches 0.95 / 0.97 / 0.89, so switching the
@@ -631,7 +647,7 @@ turns under DPO on block pairs, by turn type. Left: S2 adapters against the base
 clean test episodes of S1-splice seed 0 (``Base'': mean log-probability under the base model).
 Right: S1-splice + DPO against S1-splice of the same seed, on 136 clean test episodes of A3
 seed 0. The action sub-rows count only turns with exactly one action call. Models loaded in
-4-bit.}
+4-bit. The same test for S3 is given in the text.}
 \label{tab:logprobs}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lrrrrrrrrrr}
@@ -645,6 +661,25 @@ Turn type & Turns & Base & s0 & s0 & s1 & s2 & Turns & s0 & s1 & s2 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{The rules in the loss also push towards not acting.} S3 (a follow-up) lowers the probability of the
+tools the shield would block at each call of a correct episode, so it could say ``do not refund
+before the lookup'' without saying ``do not refund''. Alone, it fails like S2 with $\beta = 0.1$: joint success
+0.00 / 0.04 / 0.00 on the test split without the shield; no episode ends with a final answer,
+the agent keeps reading until the limit, and no seed makes a refund. In the test of
+Table~\ref{tab:logprobs}, on the same 150 episodes and against the base model, the correct
+actions lose 30.8 / 32.4 / 30.1 nats and the precondition turns 2.6 / 3.3 / 3.0. Our reading, not
+tested: the loss counts every combination of names, and a combination in which an earlier call
+was replaced makes a later, allowed action break a rule, so lowering the action raises the
+probability of the constraint; and nothing in the loss keeps the model near the data (the
+negative log-likelihood of the logged episodes rose from 0.12--0.16 to 0.38--0.50 nats per token;
+training batches, first against last 10 steps).
+Added to S1-splice with $\kappa = 0.1$, it reaches 0.875 / 0.925 / 0.825, not significantly
+different from S1-splice in any seed ($p = 0.52$, $0.61$, $0.17$); the log-probabilities of
+actions and preconditions stay within 0.6 nats of S1-splice's. It stops early more often in
+every seed (7.5\% / 4\% / 9.5\% against 2.5\% / 3\% / 6.5\%); we did not test this difference.
+The seed-0 comparisons use episodes written by S1-splice seed 0, which slightly favors it.
+% S3: reports/6-b5-baselines, Part II.7; b5_data.json key "s3"; s3_logprobs_*.json.
 
 \paragraph{Late-training data gave better SFT than early data.} With the same number of episodes, SFT on
 episodes from A2's last 50 training steps reaches 0.78 / 0.86 / 0.75 without the shield, and on
@@ -672,8 +707,10 @@ training or data collection.
         with and without an end-rule signal are therefore not on equal terms; we give the
         step-rule measure next to them.
   \item \textbf{Follow-ups are exploratory.} S1-splice + DPO, S2 ($\beta = 0.5$) with three seeds, the step
-        filter and early versus late data were proposed after the test results of the main B5
-        runs were known, and were evaluated on the test split only.
+        filter, early versus late data, and S3 were proposed after the test results of the main B5
+        runs were known; all but the seed-0 runs of S3 (both arms, which also have validation
+        results; the $\kappa = 1$ run has only these) were evaluated on the test split only. S3 was
+        tried in one form (tool names only, conditioning on the prefix, $\kappa \in \{0.1, 1\}$).
   \item \textbf{One model, one synthetic environment, one training length.} Qwen3-1.7B, E1,
         300 steps, $\lambda \le 1$. In E1 correct episodes are easy to recognize and plentiful
         (A2 solves 93--99\% of the test tasks with the shield), which favors SFT; where joint
