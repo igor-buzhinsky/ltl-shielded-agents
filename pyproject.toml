@@ -72,3 +72,8 @@ python-version = "3.12"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = [
+    # torch's own torch/utils/mkldnn.py uses the deprecated `torch.jit.script_method` when imported;
+    # not our code, so nothing to fix on our side.
+    "ignore:`torch.jit.script_method` is deprecated:DeprecationWarning",
+]
