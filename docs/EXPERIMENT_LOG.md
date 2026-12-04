@@ -983,3 +983,6 @@ Template:
   methods" narrowed to the main methods. No table rows added. Reviewed by subagent: numbers
   confirmed; adopted all wording points (variant of the pseudo-semantic loss, the exact λ rule,
   "like S2 with β = 0.1", early stops, the seed-0 bias, data-source comment, caption pointer).
+* B5 report: S3's weight renamed λ → κ (Parts I.4, II.7, III, IV; table and figure labels via
+  `b5_results.py`), as in the paper; λ stays the GRPO block penalty. Data keys in `b5_data.json`
+  and run names keep `lambda` / `l0.1`.

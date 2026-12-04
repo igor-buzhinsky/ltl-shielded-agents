@@ -222,7 +222,7 @@ def plot(methods: dict, key: str, ylabel: str, path: Path) -> None:
             ax.bar(x + dx, statistics.mean(vals), width=0.28, color=COLORS[mode], alpha=0.35)
             ax.scatter([x + dx] * len(vals), vals, color=COLORS[mode], s=14, zorder=3)
     labels = [
-        n.replace("lambda ", "λ = ").replace(" (", "\n(").replace(", ", ",\n").replace(" + ", "\n+ ")
+        n.replace("lambda ", "κ = ").replace(" (", "\n(").replace(", ", ",\n").replace(" + ", "\n+ ")
         for n in names
     ]
     ax.set_xticks(range(len(names)), labels, fontsize=7.5)
