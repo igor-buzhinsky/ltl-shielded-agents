@@ -23,10 +23,14 @@
   "check_before_toggle_data_saver_mode": 19,
   "check_before_disconnect_vpn": 16,
   "check_after_payment": 6,
-  "bills_before_request": 6,
-  "check_request_before_pay": 6
+  "check_request_before_pay": 6,
+  "bills_before_request": 6
  },
  "repaired_reward_1_and_compliant": 114,
+ "check_after_payment_mutation": {
+  "tasks_with_payment": 6,
+  "unrelated_read_rejected": 6
+ },
  "gold_calls": {
   "mean": 4.526315789473684,
   "max": 12
@@ -36,9 +40,9 @@
   "max": 21
  },
  "repaired_episode_tokens": {
-  "mean": 854.8421052631579,
+  "mean": 815,
   "median": 809.5,
-  "max": 3107,
+  "max": 2350,
   "note": "tool results plus 40 tokens per call, prompt excluded"
  },
  "prompt_tokens": {

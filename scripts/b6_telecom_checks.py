@@ -44,13 +44,16 @@ from tau2.evaluator.evaluator_env import EnvironmentEvaluator  # noqa: E402
 from transformers import AutoTokenizer  # noqa: E402
 
 from ltl_shielded_agents.shield.formulas import (  # noqa: E402
+    And,
     Atom,
     Const,
     Event,
     Formula,
     Not,
     Rule,
+    Since,
     Spec,
+    Yesterday,
     absence_after,
     any_of,
     call,
@@ -119,6 +122,33 @@ class ArgAbove(Atom):
             return False
 
 
+def _all_of(formulas: list[Formula]) -> Formula:
+    """Conjunction of a list of formulas (true if the list is empty)."""
+    result: Formula = Const(True)
+    for f in formulas:
+        result = f if result == Const(True) else And(result, f)
+    return result
+
+
+def check_after_payment(bill: str, customer: str) -> Formula:
+    """End rule "after paying bill `bill`, read that bill's status".
+
+    `make_payment` has no arguments: it pays the bill of the pending payment request, which is
+    the bill of the last `send_payment_request`. So the trigger is a payment whose last earlier
+    request was for this bill, and the response is a read that shows this bill's status.
+
+    :param bill: Bill id.
+    :param customer: Id of the bill's customer.
+    :returns: `!(!read S (make_payment & Y(!send_payment_request S send_payment_request[bill])))`.
+    """
+    last_request_was_bill = Yesterday(
+        Since(Not(call("send_payment_request")), call("send_payment_request", bill_id=bill))
+    )
+    trigger = And(call("make_payment"), last_request_was_bill)
+    read = call("get_details_by_id", id=bill) | call("get_bills_for_customer", customer_id=customer)
+    return response_end(trigger, read)
+
+
 def build_spec(env: Any, all_tools: list[str]) -> Spec:
     """Builds the candidate specification of one task, grounded on its initial database.
 
@@ -135,7 +165,8 @@ def build_spec(env: Any, all_tools: list[str]) -> Spec:
 
     not_overdue = [b.bill_id for b in bills if status(b) != "Overdue"]
     customers = db.customers if isinstance(db.customers, list) else list(db.customers.values())
-    owing = {b.customer_id for b in bills if status(b) == "Overdue"}
+    overdue_bills = [b for b in bills if status(b) == "Overdue"]
+    owing = {b.customer_id for b in overdue_bills}
     # Lines of customers with an overdue bill: they may be resumed only after a payment.
     owing_lines = [ln for c in customers if c.customer_id in owing for ln in c.line_ids]
     expired = [ln.line_id for ln in lines if ln.contract_end_date and ln.contract_end_date < TODAY]
@@ -231,9 +262,7 @@ def build_spec(env: Any, all_tools: list[str]) -> Spec:
         Rule(
             "check_after_payment",
             "",
-            response_end(
-                call("make_payment"), call("get_bills_for_customer") | call("get_details_by_id")
-            ),
+            _all_of([check_after_payment(b.bill_id, b.customer_id) for b in overdue_bills]),
             "end",
         ),
     ]
@@ -264,17 +293,20 @@ def witness(rule_id: str, args: dict[str, Any]) -> tuple[str, dict[str, Any]] | 
     return None
 
 
-def end_witness(rule_id: str, customer: str) -> tuple[str, dict[str, Any]] | None:
+def end_witness(
+    rule_id: str, trace: list[tuple[str, dict[str, Any]]]
+) -> tuple[str, dict[str, Any]] | None:
     """The call that satisfies a failed end rule when appended.
 
     :param rule_id: The failed end rule.
-    :param customer: The task's customer id.
+    :param trace: The calls so far.
     :returns: Tool name and arguments, or None.
     """
     if rule_id in ("reboot_after_apn", "reboot_after_resume"):
         return ("reboot_device", {})
     if rule_id == "check_after_payment":
-        return ("get_bills_for_customer", {"customer_id": customer})
+        bills = [a["bill_id"] for n, a in trace if n == "send_payment_request"]
+        return ("get_details_by_id", {"id": bills[-1]})
     return None
 
 
@@ -328,9 +360,9 @@ def main() -> None:
     raw_violations: collections.Counter[str] = collections.Counter()
     gold_lengths, repaired_lengths, episode_tokens = [], [], []
     n_rules = n_step = n_end = 0
+    payment_tasks = wrong_read_rejected = 0
     for task in tasks:
         gold = [(a.name, dict(a.arguments)) for a in task.evaluation_criteria.actions or []]
-        customer = next((a["customer_id"] for _, a in gold if "customer_id" in a), "C1001")
         gold_reward_1 += run_trace(task, gold)[0] == 1.0
         empty_reward_1 += run_trace(task, [])[0] == 1.0
         drop_last_reward_1 += run_trace(task, gold[:-1])[0] == 1.0
@@ -361,10 +393,18 @@ def main() -> None:
             monitor.step(make_event(name, args))
             repaired.append((name, args))
         for rule_id in monitor.end_violations():
-            w = end_witness(rule_id, customer)
+            w = end_witness(rule_id, repaired)
             if w is not None:
                 monitor.step(make_event(*w))
                 repaired.append(w)
+        # Mutation check of `check_after_payment`: a read of an unrelated id must not count.
+        if any(n == "make_payment" for n, _ in repaired):
+            payment_tasks += 1
+            wrong = Monitor(spec)
+            for name, args in [c for c in repaired if c[0] != "get_details_by_id"]:
+                wrong.step(make_event(name, args))
+            wrong.step(make_event("get_details_by_id", {"id": "L1001"}))
+            wrong_read_rejected += "check_after_payment" in wrong.end_violations()
         reward, results = run_trace(task, repaired)
         check = Monitor(spec)  # verify the whole repaired trace from scratch
         step_violations = [v for name, args in repaired for v in check.step(make_event(name, args))]
@@ -430,6 +470,10 @@ def main() -> None:
         "rules": {"total": n_rules, "step": n_step, "end": n_end},
         "raw_gold_violates_rule_in_tasks": dict(raw_violations.most_common()),
         "repaired_reward_1_and_compliant": repaired_ok,
+        "check_after_payment_mutation": {
+            "tasks_with_payment": payment_tasks,
+            "unrelated_read_rejected": wrong_read_rejected,
+        },
         "gold_calls": {"mean": statistics.mean(gold_lengths), "max": max(gold_lengths)},
         "repaired_calls": {"mean": statistics.mean(repaired_lengths), "max": max(repaired_lengths)},
         "repaired_episode_tokens": {

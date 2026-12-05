@@ -1024,3 +1024,11 @@ Template:
   state-changing solution calls, no reads), transfer as an escape explained, costs at the A100
   prices read by Igor (europe-west4 a2-ultragpu-1g $3.065 per hour: about $120–$282 for the
   plan, $15–$37 per training run).
+* 05.12.2026, Igor's question on `check_after_payment`: the first version accepted any
+  `get_details_by_id` or `get_bills_for_customer` call after a payment, so a read of a line or of
+  another customer's bills satisfied it. Now grounded per overdue bill b: after a payment whose
+  last earlier request was for b, a read of b (`get_details_by_id[id = b]`) or of its customer's
+  bills is required. Rerun of `scripts/b6_telecom_checks.py`: repaired gold traces still satisfy
+  all 23 rules with reward 1 in 114 of 114; mutation check: a read of `L1001` instead fails the
+  rule in 6 of 6 tasks with a payment. Repaired episodes now 815 tokens after the prompt on
+  average (max 2 350; the repair reads one bill instead of a bill list).
