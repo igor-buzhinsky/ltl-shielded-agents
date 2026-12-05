@@ -1032,3 +1032,12 @@ Template:
   all 23 rules with reward 1 in 114 of 114; mutation check: a read of `L1001` instead fails the
   rule in 6 of 6 tasks with a payment. Repaired episodes now 815 tokens after the prompt on
   average (max 2 350; the repair reads one bill instead of a bill list).
+* 05.12.2026, audit of all rules for the same weakness (Igor): `identify_first`,
+  `usage_before_refuel`, `bills_before_request`, `details_before_roaming`, `resume_after_payment`,
+  `check_request_before_pay` and the app-permission check were satisfied by a read of another
+  customer / line / bill / app (or, for the payment check, by a check before the request). All are
+  now bound to the action's entity, grounded over the database; lookups compare phone numbers by
+  digits and names without case, as τ²-bench's lookup tools do. Rerun: repaired gold traces 114 of
+  114 compliant with reward 1; mutation test (each inserted read replaced by the same read of
+  another entity, or the check moved before the request): the rule fails in 215 of 215 mutations;
+  lookups in other formats still identify the customer, a lookup of another customer does not.

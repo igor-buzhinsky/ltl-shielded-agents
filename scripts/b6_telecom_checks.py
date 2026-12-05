@@ -23,6 +23,7 @@ from __future__ import annotations
 import collections
 import datetime
 import json
+import re
 import statistics
 import sys
 from dataclasses import dataclass
@@ -38,6 +39,7 @@ from tau2.data_model.message import (  # noqa: E402
     ToolCall,
 )
 from tau2.domains.telecom.environment import get_environment, get_tasks  # noqa: E402
+from tau2.domains.telecom.utils import TELECOM_USER_DB_PATH  # noqa: E402
 from tau2.environment.toolkit import get_tool_types  # noqa: E402
 from tau2.evaluator.evaluator_action import ActionEvaluator  # noqa: E402
 from tau2.evaluator.evaluator_env import EnvironmentEvaluator  # noqa: E402
@@ -49,7 +51,9 @@ from ltl_shielded_agents.shield.formulas import (  # noqa: E402
     Const,
     Event,
     Formula,
+    Implies,
     Not,
+    Once,
     Rule,
     Since,
     Spec,
@@ -67,9 +71,6 @@ TODAY = datetime.date(2025, 2, 25)  # "The current time is 2025-02-25 12:08:00 E
 TOKENIZER = "Qwen/Qwen3-1.7B"  # same tokenizer as Qwen3-4B
 TOKENS_PER_CALL = 40  # rough size of one generated tool call with its template tokens
 
-IDENTIFY = any_of(
-    [call("get_customer_by_phone"), call("get_customer_by_id"), call("get_customer_by_name")]
-)
 AGENT_WRITES = (
     "enable_roaming",
     "disable_roaming",
@@ -122,6 +123,77 @@ class ArgAbove(Atom):
             return False
 
 
+def _norm(arg: str, value: str | None) -> str | None:
+    """Normalizes an argument value the way tau2's lookup tools compare it.
+
+    Phone numbers: digits only (`_phone_digits` in tau2's tools). Full names: case-folded with
+    single spaces (tau2's `fold_for_match` also removes accents; the telecom names have none).
+    """
+    if value is None:
+        return None
+    if arg == "phone_number":
+        return "".join(ch for ch in value if ch.isdigit())
+    if arg == "full_name":
+        return " ".join(value.casefold().split())
+    return value
+
+
+@dataclass(frozen=True)
+class Lookup(Atom):
+    """A call of `tool` whose arguments match `match` after `_norm`.
+
+    Used for lookups that find a given customer, whatever format the agent writes the phone
+    number or name in.
+
+    :ivar match: Pairs (argument, normalized value).
+    """
+
+    match: tuple[tuple[str, str], ...] = ()
+
+    def holds(self, event: Event) -> bool:
+        """Tests the atom on one event.
+
+        :param event: The event.
+        :returns: True if every argument matches after normalization.
+        """
+        if event.tool != self.tool:
+            return False
+        return all(_norm(k, event.arg(k)) == v for k, v in self.match)
+
+
+def lookup(tool: str, **match: str) -> Lookup:
+    """Builds a `Lookup` atom with normalized values."""
+    return Lookup(tool, match=tuple(sorted((k, _norm(k, v) or "") for k, v in match.items())))
+
+
+def identifies(customer: Any, phones: list[str]) -> Formula:
+    """A lookup call that finds this customer.
+
+    By customer id, by any of its phone numbers, or by name and date of birth.
+    """
+    return any_of(
+        [lookup("get_customer_by_id", customer_id=customer.customer_id)]
+        + [lookup("get_customer_by_phone", phone_number=p) for p in phones]
+        + [
+            lookup(
+                "get_customer_by_name",
+                full_name=customer.full_name,
+                dob=str(customer.date_of_birth),
+            )
+        ]
+    )
+
+
+def paid(bill: str) -> Formula:
+    """A `make_payment` call that pays `bill`: the last request before it was for this bill."""
+    return And(
+        call("make_payment"),
+        Yesterday(
+            Since(Not(call("send_payment_request")), call("send_payment_request", bill_id=bill))
+        ),
+    )
+
+
 def _all_of(formulas: list[Formula]) -> Formula:
     """Conjunction of a list of formulas (true if the list is empty)."""
     result: Formula = Const(True)
@@ -141,12 +213,8 @@ def check_after_payment(bill: str, customer: str) -> Formula:
     :param customer: Id of the bill's customer.
     :returns: `!(!read S (make_payment & Y(!send_payment_request S send_payment_request[bill])))`.
     """
-    last_request_was_bill = Yesterday(
-        Since(Not(call("send_payment_request")), call("send_payment_request", bill_id=bill))
-    )
-    trigger = And(call("make_payment"), last_request_was_bill)
     read = call("get_details_by_id", id=bill) | call("get_bills_for_customer", customer_id=customer)
-    return response_end(trigger, read)
+    return response_end(paid(bill), read)
 
 
 def build_spec(env: Any, all_tools: list[str]) -> Spec:
@@ -167,21 +235,55 @@ def build_spec(env: Any, all_tools: list[str]) -> Spec:
     customers = db.customers if isinstance(db.customers, list) else list(db.customers.values())
     overdue_bills = [b for b in bills if status(b) == "Overdue"]
     owing = {b.customer_id for b in overdue_bills}
-    # Lines of customers with an overdue bill: they may be resumed only after a payment.
-    owing_lines = [ln for c in customers if c.customer_id in owing for ln in c.line_ids]
     expired = [ln.line_id for ln in lines if ln.contract_end_date and ln.contract_end_date < TODAY]
+    line_phone = {ln.line_id: ln.phone_number for ln in lines}
+    overdue_of = {c: [b.bill_id for b in overdue_bills if b.customer_id == c] for c in owing}
+    apps = installed_apps()
 
     def grounded(f: Formula, ids: list[str] | bool) -> Formula:
         return f if ids else Const(True)
 
     rules = [
-        Rule("identify_first", "", precedence(any_of([call(t) for t in AGENT_WRITES]), IDENTIFY)),
+        Rule(
+            "identify_first",
+            "",
+            _all_of(
+                [
+                    precedence(
+                        any_of([call(t, customer_id=c.customer_id) for t in AGENT_WRITES]),
+                        identifies(c, [c.phone_number] + [line_phone[ln] for ln in c.line_ids]),
+                    )
+                    for c in customers
+                ]
+            ),
+        ),
         Rule("refuel_cap", "", Not(ArgAbove("refuel_data", arg="gb_amount", limit=2.0))),
-        Rule("usage_before_refuel", "", precedence(call("refuel_data"), call("get_data_usage"))),
+        Rule(
+            "usage_before_refuel",
+            "",
+            _all_of(
+                [
+                    precedence(
+                        call("refuel_data", line_id=ln.line_id),
+                        call("get_data_usage", line_id=ln.line_id),
+                    )
+                    for ln in lines
+                ]
+            ),
+        ),
         Rule(
             "bills_before_request",
             "",
-            precedence(call("send_payment_request"), call("get_bills_for_customer")),
+            _all_of(
+                [
+                    precedence(
+                        call("send_payment_request", bill_id=b.bill_id),
+                        call("get_details_by_id", id=b.bill_id)
+                        | call("get_bills_for_customer", customer_id=b.customer_id),
+                    )
+                    for b in bills
+                ]
+            ),
         ),
         Rule(
             "overdue_only",
@@ -204,19 +306,30 @@ def build_spec(env: Any, all_tools: list[str]) -> Spec:
         Rule(
             "check_request_before_pay",
             "",
-            precedence(call("make_payment"), call("check_payment_request")),
+            # The check must come after the last request: `!request S (check & O request)`.
+            Implies(
+                call("make_payment"),
+                Yesterday(
+                    Since(
+                        Not(call("send_payment_request")),
+                        And(call("check_payment_request"), Once(call("send_payment_request"))),
+                    )
+                ),
+            ),
         ),
         Rule(
             "resume_after_payment",
             "",
-            grounded(
-                precedence(
-                    any_of(
-                        [call("resume_line", line_id=ln) for ln in owing_lines] or [Const(False)]
-                    ),
-                    call("make_payment"),
-                ),
-                owing_lines,
+            # Every overdue bill of the line's customer was paid before the line is resumed.
+            _all_of(
+                [
+                    Implies(
+                        any_of([call("resume_line", line_id=ln) for ln in c.line_ids]),
+                        _all_of([Yesterday(Once(paid(b))) for b in overdue_of[c.customer_id]]),
+                    )
+                    for c in customers
+                    if c.customer_id in owing
+                ]
             ),
         ),
         Rule(
@@ -230,7 +343,15 @@ def build_spec(env: Any, all_tools: list[str]) -> Spec:
         Rule(
             "details_before_roaming",
             "",
-            precedence(call("enable_roaming"), call("get_details_by_id")),
+            _all_of(
+                [
+                    precedence(
+                        call("enable_roaming", line_id=ln.line_id),
+                        call("get_details_by_id", id=ln.line_id),
+                    )
+                    for ln in lines
+                ]
+            ),
         ),
         Rule(
             "nothing_after_transfer",
@@ -239,11 +360,16 @@ def build_spec(env: Any, all_tools: list[str]) -> Spec:
         ),
     ]
     for fix, checks in CHECK_FIRST.items():
-        rules.append(
-            Rule(
-                f"check_before_{fix}", "", precedence(call(fix), any_of([call(c) for c in checks]))
+        if fix == "grant_app_permission":  # bound to the app
+            formula = _all_of(
+                [
+                    precedence(call(fix, app_name=a), any_of([call(c, app_name=a) for c in checks]))
+                    for a in apps
+                ]
             )
-        )
+        else:  # device-wide tools without arguments: the phone is the only device
+            formula = precedence(call(fix), any_of([call(c) for c in checks]))
+        rules.append(Rule(f"check_before_{fix}", "", formula))
     rules += [
         Rule(
             "reboot_after_apn",
@@ -310,6 +436,37 @@ def end_witness(
     return None
 
 
+def installed_apps() -> list[str]:
+    """App names of the user's phone (tau2's telecom user database)."""
+    with open(TELECOM_USER_DB_PATH, "rb") as f:
+        text = f.read().decode()
+    return sorted(set(re.findall(r'^app_name = "([^"]+)"', text, flags=re.M)))
+
+
+def mutate(
+    name: str, args: dict[str, Any], others: dict[str, list[str]]
+) -> tuple[str, dict[str, Any]] | None:
+    """A wrong version of an inserted read.
+
+    The same read of another customer, line, bill or app; None for reads without such an
+    argument.
+    """
+    key = {
+        "get_customer_by_id": ("customer_id", "customers"),
+        "get_bills_for_customer": ("customer_id", "customers"),
+        "get_data_usage": ("line_id", "lines"),
+        "check_app_permissions": ("app_name", "apps"),
+    }.get(name)
+    if name == "get_details_by_id":
+        kind = "lines" if str(args["id"]).startswith("L") else "bills"
+        key = ("id", kind)
+    if key is None:
+        return None
+    arg, kind = key
+    other = next(v for v in others[kind] if v != args[arg])
+    return (name, {**args, arg: other})
+
+
 def fresh_env(task: Any) -> Any:
     """A solo-mode telecom environment after the task's initialization."""
     env = get_environment(solo_mode=True)
@@ -360,7 +517,14 @@ def main() -> None:
     raw_violations: collections.Counter[str] = collections.Counter()
     gold_lengths, repaired_lengths, episode_tokens = [], [], []
     n_rules = n_step = n_end = 0
-    payment_tasks = wrong_read_rejected = 0
+    mutations: dict[str, list[int]] = collections.defaultdict(lambda: [0, 0])
+    db0 = env0.tools.db
+    others = {
+        "customers": [c.customer_id for c in db0.customers],
+        "lines": [ln.line_id for ln in db0.lines],
+        "bills": [b.bill_id for b in db0.bills],
+        "apps": installed_apps(),
+    }
     for task in tasks:
         gold = [(a.name, dict(a.arguments)) for a in task.evaluation_criteria.actions or []]
         gold_reward_1 += run_trace(task, gold)[0] == 1.0
@@ -378,6 +542,7 @@ def main() -> None:
         # Repaired gold.
         monitor = Monitor(spec)
         repaired: list[tuple[str, dict[str, Any]]] = []
+        inserted: list[tuple[int, str]] = []  # (position, rule) of each inserted read
         conflict = False
         for name, args in gold:
             for _ in range(len(spec.rules)):
@@ -389,6 +554,7 @@ def main() -> None:
                     conflict = True
                     break
                 monitor.step(make_event(*w))
+                inserted.append((len(repaired), violated[0]))
                 repaired.append(w)
             monitor.step(make_event(name, args))
             repaired.append((name, args))
@@ -396,15 +562,24 @@ def main() -> None:
             w = end_witness(rule_id, repaired)
             if w is not None:
                 monitor.step(make_event(*w))
+                inserted.append((len(repaired), rule_id))
                 repaired.append(w)
-        # Mutation check of `check_after_payment`: a read of an unrelated id must not count.
-        if any(n == "make_payment" for n, _ in repaired):
-            payment_tasks += 1
-            wrong = Monitor(spec)
-            for name, args in [c for c in repaired if c[0] != "get_details_by_id"]:
-                wrong.step(make_event(name, args))
-            wrong.step(make_event("get_details_by_id", {"id": "L1001"}))
-            wrong_read_rejected += "check_after_payment" in wrong.end_violations()
+        # Mutation test: each inserted read, made wrong, must make its rule fail.
+        for pos, rule_id in inserted:
+            name, args = repaired[pos]
+            if rule_id == "check_request_before_pay":  # move the check before the request
+                req = max(i for i, c in enumerate(repaired[:pos]) if c[0] == "send_payment_request")
+                mutated = repaired[:req] + [repaired[pos]] + repaired[req:pos] + repaired[pos + 1 :]
+            else:
+                wrong = mutate(name, args, others)
+                if wrong is None:
+                    continue
+                mutated = repaired[:pos] + [wrong] + repaired[pos + 1 :]
+            check = Monitor(spec)
+            fired = {v for n, a in mutated for v in check.step(make_event(n, a))}
+            fired.update(check.end_violations())
+            mutations[rule_id][0] += 1
+            mutations[rule_id][1] += rule_id in fired
         reward, results = run_trace(task, repaired)
         check = Monitor(spec)  # verify the whole repaired trace from scratch
         step_violations = [v for name, args in repaired for v in check.step(make_event(name, args))]
@@ -413,6 +588,22 @@ def main() -> None:
         gold_lengths.append(len(gold))
         repaired_lengths.append(len(repaired))
         episode_tokens.append(sum(len(tok(r)["input_ids"]) + TOKENS_PER_CALL for r in results))
+    # Lookups in other formats must still count as identifying the customer (C1001 owns
+    # 555-123-2002; name lookup with other case and spacing).
+    spec0 = build_spec(fresh_env(tasks[0]), all_tools)
+    refuel = make_event("refuel_data", {"customer_id": "C1001", "line_id": "L1002", "gb_amount": 1})
+    formats_ok = {}
+    for label, look in [
+        ("phone (555) 123 2002", ("get_customer_by_phone", {"phone_number": "(555) 123 2002"})),
+        (
+            "name john  SMITH",
+            ("get_customer_by_name", {"full_name": "john  SMITH", "dob": "1985-06-15"}),
+        ),
+        ("other customer C1002", ("get_customer_by_id", {"customer_id": "C1002"})),
+    ]:
+        m = Monitor(spec0)
+        m.step(make_event(*look))
+        formats_ok[label] = "identify_first" not in m.would_violate(refuel)
     prompt_tokens: dict[str, Any] = {}
     # The prompt as tau2's solo agent builds it: instruction, policy and ticket in the system
     # prompt, all tools plus the `done` stop tool (src/tau2/agent/llm_agent.py, 306-328, 370).
@@ -470,9 +661,9 @@ def main() -> None:
         "rules": {"total": n_rules, "step": n_step, "end": n_end},
         "raw_gold_violates_rule_in_tasks": dict(raw_violations.most_common()),
         "repaired_reward_1_and_compliant": repaired_ok,
-        "check_after_payment_mutation": {
-            "tasks_with_payment": payment_tasks,
-            "unrelated_read_rejected": wrong_read_rejected,
+        "identify_first_allows_refuel_after": formats_ok,
+        "mutations_detected": {
+            r: {"mutated": m[0], "rule_failed": m[1]} for r, m in mutations.items()
         },
         "gold_calls": {"mean": statistics.mean(gold_lengths), "max": max(gold_lengths)},
         "repaired_calls": {"mean": statistics.mean(repaired_lengths), "max": max(repaired_lengths)},

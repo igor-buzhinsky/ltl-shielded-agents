@@ -22,14 +22,45 @@
   "check_before_toggle_wifi_calling": 25,
   "check_before_toggle_data_saver_mode": 19,
   "check_before_disconnect_vpn": 16,
-  "check_after_payment": 6,
+  "bills_before_request": 6,
   "check_request_before_pay": 6,
-  "bills_before_request": 6
+  "check_after_payment": 6
  },
  "repaired_reward_1_and_compliant": 114,
- "check_after_payment_mutation": {
-  "tasks_with_payment": 6,
-  "unrelated_read_rejected": 6
+ "identify_first_allows_refuel_after": {
+  "phone (555) 123 2002": true,
+  "name john  SMITH": true,
+  "other customer C1002": false
+ },
+ "mutations_detected": {
+  "identify_first": {
+   "mutated": 71,
+   "rule_failed": 71
+  },
+  "usage_before_refuel": {
+   "mutated": 50,
+   "rule_failed": 50
+  },
+  "details_before_roaming": {
+   "mutated": 41,
+   "rule_failed": 41
+  },
+  "bills_before_request": {
+   "mutated": 6,
+   "rule_failed": 6
+  },
+  "check_request_before_pay": {
+   "mutated": 6,
+   "rule_failed": 6
+  },
+  "check_after_payment": {
+   "mutated": 6,
+   "rule_failed": 6
+  },
+  "check_before_grant_app_permission": {
+   "mutated": 35,
+   "rule_failed": 35
+  }
  },
  "gold_calls": {
   "mean": 4.526315789473684,
