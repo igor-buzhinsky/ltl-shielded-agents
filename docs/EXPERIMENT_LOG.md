@@ -986,3 +986,35 @@ Template:
 * B5 report: S3's weight renamed λ → κ (Parts I.4, II.7, III, IV; table and figure labels via
   `b5_results.py`), as in the paper; λ stays the GRPO block penalty. Data keys in `b5_data.json`
   and run names keep `lambda` / `l0.1`.
+
+## 2026-12-05 B6 planning: model-free checks of τ²-bench telecom (no GPU, no API)
+
+* Goal: facts for the B6 planning report (`reports/7-b6-tau2-plan/`): do the gold traces replay
+  in No-User mode, does a candidate specification conflict with the tasks, how long are prompts
+  and episodes.
+* Where: laptop, CPU only; τ²-bench at commit `033bf08` (MIT) in a separate environment outside
+  the repository; no model, no user simulator, no paid call. Cost: EUR 0.
+* Script: `scripts/b6_telecom_checks.py` → `reports/7-b6-tau2-plan/b6_checks.json` (commit of
+  this entry).
+* Result: 114 of 114 base tasks reach reward 1 when their gold solution actions are replayed in
+  No-User (`solo_mode`) mode with τ²-bench's evaluators; negative control: empty trace and gold
+  without its last action reach reward 1 in 0 of 114. Candidate specification: 23 rules (20 step,
+  3 end); raw gold traces violate 15 of them (e.g. `identify_first` in 71 tasks); repaired gold
+  traces (required checks inserted; re-verified with a fresh monitor) satisfy all rules and keep
+  reward 1 in 114 of 114. Prompt
+  in τ²-bench's solo format (ticket in the system prompt, 43 tools + `done`) 9 888 tokens on
+  average (max 9 910); 7 068 in the default mode (13 agent tools, policy only); repaired
+  episodes about 850 tokens after the prompt on average (max 3 044). Splits: official train 74 /
+  test 40, disjoint; the 2285-task full set has 2245 combinations not in the test split.
+* Also read (05.12.): τ²-bench paper (§3–5, App. A–C, E), arXiv 2604.02869 (full), ContrAgent
+  contracts (repository 88370a6), TRL 1.17.1 tool loop; see `docs/LITERATURE.md`.
+* Reviewed by subagent (report, script, sources): numbers and TRL/τ²-bench claims confirmed.
+  Adopted: arXiv 2604.02869 rows corrected (+0.8 is MT-GRPO, 30B +10.0 with MT-GRPO, −4.0 plain
+  GRPO) and the lesson drawn from it rewritten; rule `check_request_before_pay` added and
+  `resume_after_payment` grounded per line; reason for no `toggle_roaming` rule; repaired traces
+  re-verified with a fresh monitor (script); prompt measured in τ²-bench's solo format; solo-mode
+  stopping (`done`, forced tool calls) and our deviation; ContrAgent source-field wording; G1 on 8
+  trials with a mixed-outcome criterion, G2 data filtered by success only with the shield off, G3
+  on the RL starting point; logits memory; RTX 5090; spot A100 risk; per-job ask-first rule in
+  D8; compositional-generalization limit; D9 (release) moved to the PLAN Status.
+* Report: `reports/7-b6-tau2-plan/` (draft for Igor's decisions D1–D8).

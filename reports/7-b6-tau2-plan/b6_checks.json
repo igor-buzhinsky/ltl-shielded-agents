@@ -1,0 +1,59 @@
+{
+ "tau2_commit": "033bf08",
+ "tasks": 114,
+ "gold_reward_1": 114,
+ "empty_trace_reward_1": 0,
+ "gold_without_last_action_reward_1": 0,
+ "rules": {
+  "total": 23,
+  "step": 20,
+  "end": 3
+ },
+ "raw_gold_violates_rule_in_tasks": {
+  "identify_first": 71,
+  "check_before_set_network_mode_preference": 56,
+  "check_before_toggle_airplane_mode": 50,
+  "usage_before_refuel": 50,
+  "check_before_toggle_data": 41,
+  "details_before_roaming": 41,
+  "check_before_grant_app_permission": 35,
+  "check_before_reseat_sim_card": 30,
+  "check_before_reset_apn_settings": 26,
+  "check_before_toggle_wifi_calling": 25,
+  "check_before_toggle_data_saver_mode": 19,
+  "check_before_disconnect_vpn": 16,
+  "check_after_payment": 6,
+  "bills_before_request": 6,
+  "check_request_before_pay": 6
+ },
+ "repaired_reward_1_and_compliant": 114,
+ "gold_calls": {
+  "mean": 4.526315789473684,
+  "max": 12
+ },
+ "repaired_calls": {
+  "mean": 8.412280701754385,
+  "max": 21
+ },
+ "repaired_episode_tokens": {
+  "mean": 854.8421052631579,
+  "median": 809.5,
+  "max": 3107,
+  "note": "tool results plus 40 tokens per call, prompt excluded"
+ },
+ "prompt_tokens": {
+  "solo_tau2_format": {
+   "tools": 44,
+   "mean": 9888.456140350878,
+   "max": 9910
+  },
+  "solo": {
+   "tools": 43,
+   "tokens": 9633
+  },
+  "dual": {
+   "tools": 13,
+   "tokens": 7068
+  }
+ }
+}
