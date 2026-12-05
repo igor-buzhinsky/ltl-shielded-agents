@@ -26,7 +26,7 @@ active, and measuring what the agent learns about the rules. The owner is Igor B
 ## Commands
 
 ```sh
-poetry install                      # Python 3.12 environment in .venv
+poetry install --with tau2          # Python 3.12 environment in .venv; tau2: τ²-bench (E2)
 poetry run black src tests          # format
 poetry run ruff check src tests     # lint (add --fix for safe fixes)
 poetry run pyrefly check            # type check

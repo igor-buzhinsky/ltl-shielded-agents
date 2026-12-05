@@ -112,6 +112,41 @@ class Atom(Formula):
         return f"{self.tool}[{inner}]"
 
 
+@dataclass(frozen=True)
+class ArgAbove(Atom):
+    """True at a call of `tool` whose numeric argument `arg` is above `limit`.
+
+    `Atom` tests argument equality only; a limit on an amount (E2: refuel at most 2 GB) needs
+    a comparison. A value that is not a number does not satisfy the atom; `NaN` (which JSON
+    parsers accept) counts as above the limit, so that it cannot slip past it.
+
+    :ivar arg: Argument name.
+    :ivar limit: The atom holds when the value is above this.
+    """
+
+    arg: str = ""
+    limit: float = 0.0
+
+    def holds(self, event: Event) -> bool:
+        """Tests the atom on one event.
+
+        :param event: The event.
+        :returns: True for a call of the tool whose argument is a number above the limit.
+        """
+        if event.tool != self.tool:
+            return False
+        value = event.arg(self.arg)
+        if value is None:
+            return False
+        try:
+            return not float(value) <= self.limit
+        except ValueError:
+            return False
+
+    def __str__(self) -> str:
+        return f"{self.tool}[{self.arg}>{self.limit:g}]"
+
+
 def call(tool: str, **where: object) -> Atom:
     """Builds an atom, for example `call("refund_order", order_id="O3")`.
 

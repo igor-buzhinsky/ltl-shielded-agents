@@ -1,6 +1,6 @@
 # Local hooks: they use the tool versions locked in poetry.lock, as CI does.
 # Setup: install pre-commit (for example `pipx install pre-commit`), then `pre-commit install`.
-# pytest is left to CI and to the manual check before a commit (AGENTS.md), since it takes ~30 s.
+# pytest is left to CI and to the manual check before a commit (AGENTS.md), since it takes a few minutes.
 repos:
   - repo: local
     hooks:

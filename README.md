@@ -69,7 +69,7 @@ and the [paper draft](docs/paper/main.pdf). Next: a realistic environment (τ²-
 Requires Python 3.12 and [Poetry](https://python-poetry.org/) 2.x.
 
 ```sh
-poetry install
+poetry install --with tau2   # tau2: τ²-bench for E2 (optional, about 1.6 GB with its data)
 poetry run pytest
 poetry run lsa-train --arm A3 --block-penalty 1.0 --dry-run   # check a config without training
 ```
@@ -87,7 +87,7 @@ The tests that check the monitor against [ltlf2dfa](https://github.com/whitemech
 | Path | Content |
 |---|---|
 | `src/ltl_shielded_agents/shield/` | Past-time LTL formulas, the monitor, the shield and the tool wrapper |
-| `src/ltl_shielded_agents/envs/` | E1: a synthetic order-support desk with generated rules |
+| `src/ltl_shielded_agents/envs/` | E1: a synthetic order-support desk with generated rules; E2: τ²-bench telecom in No-User mode with 23 rules (`e2_*.py`, needs the `tau2` group) |
 | `src/ltl_shielded_agents/` | Training, evaluation, rollouts, offline baselines, run sync |
 | `tests/` | pytest tests (including property-based tests of the monitor) |
 | `data/e1/` | E1 task splits |

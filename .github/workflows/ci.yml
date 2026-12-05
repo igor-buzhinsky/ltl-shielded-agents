@@ -43,10 +43,12 @@ jobs:
           path: .venv
           key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('poetry.lock') }}
 
+      # The tau2 group (τ²-bench, a git dependency in editable mode with its data, about 1.6 GB)
+      # is needed by the E2 code, its tests and the type check.
       - name: Install dependencies
         run: |
           poetry config virtualenvs.in-project true
-          poetry install --no-interaction
+          poetry install --with tau2 --no-interaction
 
       # MONA for the ltlf2dfa cross-check of the monitor (tests/test_monitor.py).
       - name: Install MONA

@@ -29,6 +29,15 @@ optional = true
 [tool.poetry.group.vllm.dependencies]
 vllm = "0.32.0"
 
+# tau2-bench for the E2 environment (B6), pinned to a commit (MIT). Optional, like vLLM.
+# Installed in editable mode (`develop`), so that tau2 finds its `data/` folder next to its
+# source (`tau2.utils.utils.DATA_DIR`) without the TAU2_DATA_DIR variable.
+[tool.poetry.group.tau2]
+optional = true
+
+[tool.poetry.group.tau2.dependencies]
+tau2 = { git = "https://github.com/sierra-research/tau2-bench.git", rev = "033bf082f48e4a3c6a1256208e93cf2ce9c3bb6f", develop = true }
+
 [tool.poetry.group.dev.dependencies]
 black = "^25.0"
 ruff = "^0.14"
@@ -76,4 +85,6 @@ filterwarnings = [
     # torch's own torch/utils/mkldnn.py uses the deprecated `torch.jit.script_method` when imported;
     # not our code, so nothing to fix on our side.
     "ignore:`torch.jit.script_method` is deprecated:DeprecationWarning",
+    # tau2-bench imports the standard module `audioop` (its voice code); not our code either.
+    "ignore:'audioop' is deprecated:DeprecationWarning",
 ]

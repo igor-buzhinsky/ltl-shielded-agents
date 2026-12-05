@@ -1041,3 +1041,64 @@ Template:
   114 compliant with reward 1; mutation test (each inserted read replaced by the same read of
   another entity, or the check moved before the request): the rule fails in 215 of 215 mutations;
   lookups in other formats still identify the customer, a lookup of another customer does not.
+
+## 2026-12-05 B6 stage 0: E2 environment, specification, splits and tests (laptop, no GPU, no API)
+
+* Goal: stage 0 of the accepted B6 plan (`reports/7-b6-tau2-plan/`, D2, D3, D5): τ²-bench
+  telecom in No-User mode as a TRL `environment_factory` environment with the shield, the 23
+  rules in the package, the fixed splits, tests. Cost: EUR 0.
+* Dependency: τ²-bench as the optional Poetry group `tau2`, git dependency pinned to `033bf08`,
+  installed in editable mode (`develop = true`) so that it finds its `data/` folder without
+  `TAU2_DATA_DIR`. `poetry lock` resolves it together with the torch 2.13 / vLLM 0.32.0 pins, so
+  nothing is vendored. Costs about 1.6 GB per environment (the repository with its data). CI
+  installs the group. τ²-bench's import patches `asyncio.BaseEventLoop.__del__` globally
+  (`tau2/runner/batch.py`; only an exit-time traceback seen so far); its DEBUG logs are disabled
+  (`logger.disable("tau2")`). Not yet in the GCP setup script (needed from G1 on).
+* Code: `envs/e2_telecom.py` (environment; the 43 tools generated from τ²-bench's schemas, no
+  `done` tool, reward from τ²-bench's evaluators, prompt), `envs/e2_rules.py` (23 rules, R1–R23,
+  texts for the prompt), `envs/e2_gold.py` (gold traces, repair, mutation test, moved from the
+  planning script), `envs/e2_splits.py` + `data/e2/splits.json`, atom `ArgAbove` in
+  `shield/formulas.py`, `add_tools` in `shield/wrapper.py`; `scripts/b6_telecom_checks.py` now
+  runs on the package.
+* Deviations from τ²-bench, by design (tested in `tests/test_e2_telecom.py`): the tool schemas
+  TRL renders have no titles or `$defs`; an enumeration is an `enum`; the nested APN object of
+  `set_apn_settings` is a plain object with its fields listed in the description; a default
+  value (`limit` of `get_bills_for_customer`) is stated in the description; four parameters
+  without a description in τ²-bench get one (`get_json_schema` requires it). A tool error is
+  returned as TRL's `{"error": ...}` with τ²-bench's message. The instruction's stop sentence says
+  "send a message without a tool call" instead of calling `done`. The rules list goes in a
+  `<rules>` block between policy and ticket. An episode cut by the round or token limit is not a
+  success (`score_episode(truncated=True)`), as τ²-bench gives such simulations reward 0.
+* Prompt with the Qwen3 tokenizer (our tools, thinking off, 114 base tasks): mean 9 681 tokens
+  with the rules list (max 9 703), 9 179 without (τ²-bench's own solo format: 9 888).
+* Splits (`data/e2/splits.json`): test = official 40; validation = 20 of the 74 official train
+  tasks, stratified by intent (mms 9, mobile data 7, service 4; seed 2001); training = the other
+  54 + 250 full-set tasks outside the base set (seed 2002). The full set has only 18 service
+  tasks outside the base set, so the 250 are 18 service + 98 mobile data + 134 mms (the base
+  mix 29 : 36 : 49 cannot be matched for service). Leakage check: ids disjoint, no training task
+  has the intent and sub-task set of a test or validation task (persona ignored).
+* Rerun of the planning checks on the package (output in the scratchpad, not committed; the report
+  keeps its file): every number in `reports/7-b6-tau2-plan/b6_checks.json` is reproduced (114 of
+  114 gold traces reward 1; negative controls 0 and 0; the 15 raw-violation counts; 114 of 114
+  repaired traces compliant with reward 1; 215 of 215 mutations detected).
+* Correction to report 7, Part II.2/II.3: τ²-bench's `get_customer_by_name` folds case and
+  accents but keeps inner spaces (`fold_for_match`), and the planning script collapsed spaces.
+  So the report's example "a name lookup `john  SMITH` identifies customer C1001" is wrong: the
+  tool finds nobody for it. The package now uses τ²-bench's own `fold_for_match`; a test checks
+  for seven lookups that the shield counts a lookup as identifying C1001 exactly when τ²-bench's
+  tool returns C1001. No other number changes.
+* Tests: `tests/test_e2_telecom.py` (27 tests, about 45 s): the 43 tools as TRL sees them, schema
+  comparison with τ²-bench, gold replay of all 114 base tasks (reward 1; empty and truncated
+  traces 0), raw-violation counts, repaired traces compliant with reward 1 *with the shield on*
+  (no block), the mutation test (215 of 215), lookup agreement, shield wrapper on E2 (block
+  without effect, executed and harmful counts, failed calls, end rules, reset), prompt, splits
+  and leakage check. All checks pass (black, ruff, pyrefly, pytest: 146 tests).
+* Reviewed by subagent (diff): no correctness bug found; formulas equal to the report table and
+  the old script; `task_reward` equals τ²-bench's own `evaluate_simulation` (solo mode) on 200
+  traces (gold, truncated, shuffled, with a repeated call), 0 mismatches. Adopted: `ArgAbove`
+  counts `NaN` as above the limit (JSON allows `NaN`, and τ²-bench would refuel it); nullable APN
+  fields named as such; docstrings. Noted, not changed: TRL lists the tools alphabetically, so
+  their order in the prompt differs from τ²-bench's (agent tools first); 230 of the 250 extra
+  training tasks have a sub-task set that is a strict subset or superset of a held-out task's
+  (D2 excludes only exact combinations); E2 is not yet wired into `train.py` / `lsa-eval`, which
+  must pass the round/token truncation to `score_episode`.

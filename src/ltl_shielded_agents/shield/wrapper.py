@@ -120,6 +120,24 @@ class ShieldedEnvironment:
         return self._shield.stats
 
 
+def add_tools(cls: type[ShieldedEnvironment], functions: Sequence[Callable[..., Any]]) -> None:
+    """Adds tool methods to a subclass after its definition, each wrapped by the shield.
+
+    For tools generated at import time (E2 builds its tools from τ²-bench's schemas), which
+    cannot be written in the class body.
+
+    :param cls: The environment class.
+    :param functions: Functions with first parameter `self`; each is added under its
+        `__name__`.
+    :raises ValueError: If a function would not be a tool or a member of that name exists.
+    """
+    for fn in functions:
+        name = fn.__name__
+        if not _is_tool(name, fn) or hasattr(cls, name):
+            raise ValueError(f"cannot add tool {name!r} to {cls.__name__}")
+        setattr(cls, name, _shield_method(fn))
+
+
 def tool_methods(env: object) -> list[Callable[..., Any]]:
     """Returns the bound tool methods of an environment, by TRL's rule.
 

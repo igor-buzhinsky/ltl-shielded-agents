@@ -10,6 +10,7 @@ from hypothesis import strategies as st
 
 from ltl_shielded_agents.shield.formulas import (
     And,
+    ArgAbove,
     Atom,
     Const,
     Event,
@@ -43,6 +44,17 @@ def test_atom_matches_tool_and_args() -> None:
     assert not a.holds(ev("refund", order_id="O2"))
     assert not a.holds(ev("cancel", order_id="O1"))
     assert call("refund").holds(ev("refund", order_id="O9"))
+
+
+def test_arg_above_compares_numbers() -> None:
+    a = ArgAbove("refuel", arg="gb", limit=2.0)
+    assert a.holds(ev("refuel", gb=2.5)) and a.holds(ev("refuel", gb="3"))
+    assert not a.holds(ev("refuel", gb=2)) and not a.holds(ev("refuel", gb=2.0))
+    assert not a.holds(ev("refuel", gb="a lot")) and not a.holds(ev("refuel"))
+    assert a.holds(ev("refuel", gb=float("nan")))  # JSON allows NaN; it must not pass
+    assert not a.holds(ev("other", gb=5))
+    assert str(a) == "refuel[gb>2]"
+    assert evaluate_trace(Not(a), [ev("refuel", gb=1), ev("refuel", gb=9)]) == [True, False]
 
 
 def test_args_are_compared_as_strings() -> None:
