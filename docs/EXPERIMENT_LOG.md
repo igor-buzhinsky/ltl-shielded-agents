@@ -1018,3 +1018,9 @@ Template:
   on the RL starting point; logits memory; RTX 5090; spot A100 risk; per-job ask-first rule in
   D8; compositional-generalization limit; D9 (release) moved to the PLAN Status.
 * Report: `reports/7-b6-tau2-plan/` (draft for Igor's decisions D1–D8).
+* 05.12.2026, later: Igor accepted D1–D8 (PLAN decision log; D3 keeps all 23 rules, D4 a possible
+  follow-up only, D8 keeps the per-job ask-first rule). Report updated: natural-language text for
+  every rule, why the solution lists of the tasks "violate" policy rules (they hold only the
+  state-changing solution calls, no reads), transfer as an escape explained, costs at the A100
+  prices read by Igor (europe-west4 a2-ultragpu-1g $3.065 per hour: about $120–$282 for the
+  plan, $15–$37 per training run).
