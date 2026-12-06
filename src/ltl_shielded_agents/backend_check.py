@@ -5,7 +5,8 @@ the HF run `g1-qwen3-4b` and the vLLM run `smoke-vllm-qwen3-4b` more than sampli
 This module tells model differences from sampling differences. For a few validation tasks:
 
 1. Per-token probabilities of each candidate first call (`<tool_call>`, a newline,
-   `{"name": "<tool>"`), from an HF forward pass (one sequence, no padding) and from vLLM's
+   `{"name": "<tool>`, without the closing quote: the model writes `",` as one token), from
+   an HF forward pass (one sequence, no padding) and from vLLM's
    prompt logprobs, both turned into sampling probabilities with the run's temperature,
    top-k and top-p.
 2. `samples` first turns from each backend through our own `RolloutRunner.generate` and
@@ -14,8 +15,11 @@ This module tells model differences from sampling differences. For a few validat
 If (1) agrees between the backends, the model is the same and the difference is in sampling;
 (2) then shows which backend samples from the distribution (1) predicts.
 
+   Also the whole next-token distribution where the tool name starts, from both backends.
+
 Run as an rrun job: `LSA_MODULE=ltl_shielded_agents.backend_check scripts/gcp/launch.sh <run>`.
-Writes `runs/<run>/backend_check.json` and `done.json`.
+Writes `runs/<run>/backend_check.json` and `done.json` and prints the results; `job.sh` pushes
+only runs with a checkpoint, so the results are read from the job log.
 """
 
 from __future__ import annotations
@@ -133,9 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         prompt = hf.prompt_ids(task_prompt(task, True), tools)
         cands = []
         for name in sorted(t.__name__ for t in tools):
-            cont = hf.tokenizer.encode(
-                '<tool_call>\n{"name": "' + name + '"', add_special_tokens=False
-            )
+            cont = hf.tokenizer.encode('<tool_call>\n{"name": "' + name, add_special_tokens=False)
             ids = prompt + cont
             h = hf_logprobs(hf.model, ids, len(cont), 20)
             v = vllm_logprobs(vl, ids, len(cont), 20)  # vLLM's maximum
@@ -146,6 +148,22 @@ def main(argv: list[str] | None = None) -> int:
                     sampling_probability(lp, t, rollout) for lp, t in zip(lps, cont, strict=True)
                 )
             cands.append(row)
+        # The next-token distribution where the name starts, from both backends.
+        head = hf.tokenizer.encode('<tool_call>\n{"name": "', add_special_tokens=False)
+        ids = prompt + head + [0]  # a dummy last token: its logprob is not used
+        decision = {}
+        for label, lps in (
+            ("hf", hf_logprobs(hf.model, ids, 1, 20)),
+            ("vllm", vllm_logprobs(vl, ids, 1, 20)),
+        ):
+            top = {t: lp for t, lp in lps[0].items() if t != 0}
+            decision[label] = {
+                hf.tokenizer.decode([t]): [
+                    round(lp, 4),
+                    round(sampling_probability(top, t, rollout), 4),
+                ]
+                for t, lp in sorted(top.items(), key=lambda kv: -kv[1])[:8]
+            }
         counts: dict[str, dict[str, int]] = {}
         for label, runner in (("hf", hf), ("vllm", vl)):
             c: Counter[str] = Counter()
@@ -155,7 +173,13 @@ def main(argv: list[str] | None = None) -> int:
             counts[label] = dict(c.most_common())
         cands.sort(key=lambda r: -r["hf_sampling_p"])
         result.append(
-            {"task": k, "task_id": task["task_id"], "candidates": cands[:8], "samples": counts}
+            {
+                "task": k,
+                "task_id": task["task_id"],
+                "decision": decision,
+                "candidates": cands[:8],
+                "samples": counts,
+            }
         )
         print(json.dumps(result[-1], indent=1), flush=True)
     (out_dir / "backend_check.json").write_text(json.dumps(result, indent=2))
