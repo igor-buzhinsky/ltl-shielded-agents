@@ -1198,5 +1198,13 @@ Template:
   colocate, as in B4); keep bf16.
 * 06.12.2026, Igor's decision: vLLM both in training and in evaluations; keep bf16 (PLAN
   decision log).
+* 06.12.2026, report 8 (Igor): dated notes "added after the switch to the vLLM backend" in II.1,
+  II.2 (replaces the first note), II.3, the Part II summary and Part III item 2, with the vLLM
+  numbers wherever they differ from HF. Numbers from `scripts/b6_g1_summary.py` on
+  `runs/smoke-vllm-qwen3-4b` (`reports/8-b6-g1/g1_qwen3_4b_vllm.json`; the same script still
+  reproduces the HF file exactly), plus counts from the episode files: all 17 account-tool episodes
+  look up the customer by phone, 7 refuel L1001 (5 where gold refuels L1002, 2 where gold has no
+  refuel); 23 tool errors (16 `check_data_usage`), 1 malformed turn; step rules R16 × 5, R19 × 1.
+  The indicator 59/112 was not recomputed. G1 verdict unchanged.
 * Cost: five jobs (406 s failed attempt, 672 s smoke run, 1 217 + 1 237 + 811 s diagnostics)
   = 4 343 s ≈ 1.21 A100-hours ≈ $3.70 at the reference price $3.065 per hour (PLAN 3.3).
