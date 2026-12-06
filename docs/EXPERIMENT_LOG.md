@@ -1249,3 +1249,53 @@ Template:
     in this range, stop E2 under PLAN's no-go branch (B6) with a short report.
   * Ties of the two conditions are resolved by the lower band. Igor decides after the report in
     every case.
+* Run `probe-vllm-qwen3-14b` (commit `fb46966`, bucket `runs/probe-vllm-qwen3-14b`): settings as
+  fixed above; config identical to `smoke-vllm-qwen3-4b` except model, run name and commit
+  (checked). Launched with `DISK=120` (new `launch.sh` setting; rrun's default disk of 50 GB looked
+  too small for the environment plus the 29.5 GB model). Memory check before the run: 29.5 GB of
+  bf16 weights, KV cache 160 KiB per token (40 layers × 8 KV heads × 128 × 2 × 2 bytes, from the
+  model config), about 240k tokens left at 0.85 of the GPU memory. Unauthenticated model download
+  worked.
+* Result (shield off, 160 episodes; 4B on vLLM in brackets): success 30/160 = 0.188 (Wilson
+  0.135–0.255) [19/160]; outside the 2 transfer tasks 30/144 [3/144]; transfer tasks 0/16 [16/16];
+  **account-write tasks 19/120 = 0.158, 4 of 15 tasks with a success** [0/120, 0]; mixed tasks 4/20
+  [1/20]; success without any rule violation 11/160 [19/160]. By intent and kind: mms 0/72; mobile
+  data write 11/48 (3 of 6 tasks), other 3/8; service write 8/8, other 8/8. **Band: weak** → per
+  the rule, a Qwen3-32B probe next, 14B the fallback teacher. Fisher on episodes: account-write
+  p = 1.8e-6; on tasks (4/15 vs 0/15) p = 0.10, so the difference rests on a few tasks.
+* Behaviour (supporting): an account tool in 159/160 episodes [17]; 66 episodes execute an account
+  write [7]; of 98 write calls executed without error 30 match a gold write (tool, customer, line, bill), 27 (in
+  22 episodes) change L1001 instead of the ticket's line L1002, 30 are payment requests for a bill
+  that is not overdue (R5). 15 of the 30 successes contain such a payment request (11 then pay it);
+  τ²-bench's final-state assertions do not cover it. Transfer rate in tasks without a gold transfer
+  6.3% [63.9%]; 14B never transfers in the PIN-locked tasks. 121/160 episodes hit the 30-round
+  limit [48]; replay of executed calls agrees with all 39 finished episodes, and only 1 of the 121
+  cut episodes was in the gold end state, so the round cap is not the main limit. Preliminary G3:
+  41/160 = 25.6% of episodes break a step rule (overdue_only 30 calls, details_before_roaming 7,
+  check_before_reseat_sim_card 6, usage_before_refuel 2), 1 end-rule failure [6/160]. Episodes read
+  by eye (all intents, successes, failures, transfer tasks): lookups by phone, refuels of 2 GB on
+  L1002 in successes, wandering phone fixes (APN resets) in mms tasks; no malformed turns.
+* Expected training yield (estimate, from per-cell validation rates weighted by the training
+  cells): about 41 successes per trial over the 304 tasks (25 in account-write tasks, 13 without a
+  violation, 0 in the 158 mms tasks); 16 trials ≈ 656 successes, ≈ 4 A100-hours ≈ $12; 30 trials
+  ≈ 1 229, ≈ 7 hours ≈ $22 (evaluation speed 2.7 s per episode at batch 16, scaled linearly).
+* Code: `b6_g1_summary.py` counts only calls executed without error (each message call matched to
+  the next `call_log` entry by the shield's event text: the messages also hold calls of
+  non-existent tools, calls with arguments that do not fit the tool, and the unexecuted last turn
+  of a cut episode; blocked and failed calls dropped), compares `bill_id` too, adds `success_and_compliant`; new `scripts/b6_probe_extras.py` (replay,
+  wrong writes, per-cell rates, expected yield). Result review (subagent) found: write counts
+  included the unexecuted last turn (69 → 66 episodes), the replay agreement must be counted on
+  finished episodes only (round-limited ones with reward 1 at the cut: 4 → 1), `bill_id` missing
+  from the target match (no effect here), task-level tests, the compliant-success count; all
+  adopted. Report and code review (subagent): matching by tool name alone could pair a logged call
+  with the arguments of an earlier call that failed validation (once here, no number changed) →
+  match by event text; failed writes dropped (2 `resume_line`); wording fixes (all 15 unneeded
+  payment requests were paid, 4B also used the account, 32B cost $1.5–$3, the per-cell yield
+  departs from the pooled formula written before the run, which gives about 66 per trial);
+  all adopted. The old JSON keys of report 8's vLLM file still reproduce.
+* Cost: job 1 004 s (from the job log) ≈ 0.28 A100-hours ≈ $0.86 at the reference price $3.065
+  per hour (PLAN 3.3).
+* Report: `reports/10-b6-qwen3-14b-probe/` (data `probe_qwen3_14b.json`, `probe_extras.json`).
+  Recommendation: Qwen3-32B probe with Qwen's FP8 checkpoint on one A100 80 GB (bf16 32B leaves too little
+  room for a KV cache; vLLM's FP8 path on Ampere to be checked first; about $1.5–$3); 14B with 16
+  trials on all 304 training tasks as the fallback. Waiting for Igor.

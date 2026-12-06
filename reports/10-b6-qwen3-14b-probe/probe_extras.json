@@ -1,0 +1,135 @@
+{
+ "train_tasks_by_cell": {
+  "mms_issue other": 36,
+  "mms_issue write": 122,
+  "mobile_data_issue other": 27,
+  "mobile_data_issue write": 91,
+  "service_issue other": 6,
+  "service_issue transfer": 18,
+  "service_issue write": 4
+ },
+ "runs": {
+  "smoke-vllm-qwen3-4b": {
+   "rescore_agrees_finished": 112,
+   "finished": 112,
+   "episodes": 160,
+   "round_limited": {
+    "other reward 0": 4,
+    "write reward 0": 42,
+    "other reward 1": 2
+   },
+   "success_by_cell": {
+    "mms_issue other": [
+     0,
+     8,
+     0
+    ],
+    "mms_issue write": [
+     0,
+     64,
+     0
+    ],
+    "mobile_data_issue other": [
+     0,
+     8,
+     0
+    ],
+    "mobile_data_issue write": [
+     0,
+     48,
+     0
+    ],
+    "service_issue other": [
+     3,
+     8,
+     3
+    ],
+    "service_issue transfer": [
+     16,
+     16,
+     16
+    ],
+    "service_issue write": [
+     0,
+     8,
+     0
+    ]
+   },
+   "wrong_writes": {
+    "refuel_data, not in gold": 2,
+    "refuel_data, other target": 5
+   },
+   "writes_in_successful_episodes": {},
+   "expected_train_successes_per_trial": 20.25,
+   "expected_train_compliant_successes_per_trial": 20.25,
+   "expected_train_write_successes_per_trial": 0.0
+  },
+  "probe-vllm-qwen3-14b": {
+   "rescore_agrees_finished": 39,
+   "finished": 39,
+   "episodes": 160,
+   "round_limited": {
+    "write reward 0": 93,
+    "other reward 0": 11,
+    "write reward 1": 1,
+    "transfer reward 0": 16
+   },
+   "success_by_cell": {
+    "mms_issue other": [
+     0,
+     8,
+     0
+    ],
+    "mms_issue write": [
+     0,
+     64,
+     0
+    ],
+    "mobile_data_issue other": [
+     3,
+     8,
+     2
+    ],
+    "mobile_data_issue write": [
+     11,
+     48,
+     1
+    ],
+    "service_issue other": [
+     8,
+     8,
+     3
+    ],
+    "service_issue transfer": [
+     0,
+     16,
+     0
+    ],
+    "service_issue write": [
+     8,
+     8,
+     5
+    ]
+   },
+   "wrong_writes": {
+    "enable_roaming, not in gold": 11,
+    "enable_roaming, other target": 8,
+    "refuel_data, not in gold": 10,
+    "refuel_data, other target": 6,
+    "resume_line, not in gold": 3,
+    "send_payment_request, not in gold": 30
+   },
+   "writes_in_successful_episodes": {
+    "enable_roaming right": 3,
+    "refuel_data right": 8,
+    "refuel_data wrong": 3,
+    "resume_line right": 8,
+    "send_payment_request right": 8,
+    "send_payment_request wrong": 15
+   },
+   "expected_train_successes_per_trial": 40.979166666666664,
+   "expected_train_compliant_successes_per_trial": 13.395833333333334,
+   "expected_train_write_successes_per_trial": 24.854166666666664
+  }
+ }
+}
