@@ -4,7 +4,8 @@ For each shield mode, the script runs the model on the same tasks of one split (
 `trials` times in a row) and writes:
 
 * `<run>/config.json`: the full configuration, git commit and dirty flag, library versions;
-* `<run>/episodes_<mode>.jsonl`: one record per episode (scores, loop statistics, messages);
+* `<run>/episodes_<mode>.jsonl`: one record per episode (scores, loop statistics, messages),
+  written batch by batch;
 * `<run>/texts_<mode>.txt`: every episode's full token text (see `rollout_text`), for reading
   rollouts by eye; written batch by batch, so an interrupted run keeps the finished batches;
 * `<run>/summary.json`: per-mode means with 95% Wilson intervals for rates, and with several
@@ -413,29 +414,33 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
         peak = 0
         start = time.perf_counter()
         text_path = out_dir / f"texts_{mode}.txt"
-        with open(text_path, "w", encoding="utf-8") as text_out:
+        episodes_path = out_dir / f"episodes_{mode}.jsonl"
+        # Both files grow batch by batch, so an interrupted run keeps its finished batches.
+        with (
+            open(text_path, "w", encoding="utf-8") as text_out,
+            open(episodes_path, "w", encoding="utf-8") as episodes_out,
+        ):
             for b in range(0, len(tasks), config.batch_size):
                 batch = tasks[b : b + config.batch_size]
                 torch.cuda.reset_peak_memory_stats()
-                records.extend(
-                    run_batch(
-                        runner,
-                        batch,
-                        mode,
-                        config.rules_in_prompt,
-                        oom,
-                        config.print_text,
-                        text_out,
-                    )
+                new = run_batch(
+                    runner,
+                    batch,
+                    mode,
+                    config.rules_in_prompt,
+                    oom,
+                    config.print_text,
+                    text_out,
                 )
+                for r in new:
+                    episodes_out.write(json.dumps(r) + "\n")
+                episodes_out.flush()
+                records.extend(new)
                 peak = max(peak, torch.cuda.max_memory_allocated())
                 done = len(records)
                 ok = sum(r["success"] for r in records)
                 print(f"[{mode}] {done}/{len(tasks)} episodes, success {ok}/{done}", flush=True)
         wall = time.perf_counter() - start
-        with open(out_dir / f"episodes_{mode}.jsonl", "w", encoding="utf-8") as f:
-            for r in records:
-                f.write(json.dumps(r) + "\n")
         mode_summary = summarize(records)
         mode_summary["wall_seconds"] = round(wall, 1)
         mode_summary["peak_gpu_mib"] = round(peak / 2**20)

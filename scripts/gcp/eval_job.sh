@@ -22,7 +22,13 @@ SYNC=(-m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET")
 if [ "$TRAIN_RUN" = none ]; then
     case " $* " in *" --model "*) ;; *) stamp "train run none needs --model"; exit 2 ;; esac
     stamp "evaluating the base model (zero-shot)"
+    # Long runs (E2): push the finished batches every 5 minutes, so a timeout or a preemption
+    # keeps them (a restart still evaluates from the start).
+    mkdir -p "runs/$EVAL_RUN"
+    $PY "${SYNC[@]}" watch --no-checkpoints --every 300 --run-dir "runs/$EVAL_RUN" &
+    WATCH=$!
     $PY -m ltl_shielded_agents.evaluate --run-name "$EVAL_RUN" "$@"
+    kill "$WATCH"; wait "$WATCH" || true
     $PY "${SYNC[@]}" push --no-checkpoints --run-dir "runs/$EVAL_RUN"
     stamp "done after $(( $(date +%s) - T0 )) s in total"
     exit 0
