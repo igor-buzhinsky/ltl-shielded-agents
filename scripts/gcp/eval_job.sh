@@ -4,9 +4,11 @@
 # [lsa-eval options]`, not by hand. Copies the training run folder from the bucket, runs
 # `lsa-eval` on its newest complete checkpoint, and copies the evaluation folder
 # (`runs/<eval_run>/`) back. After a preemption rrun starts it again and the evaluation runs
-# again from the start (it takes well under an hour).
+# again from the start (E1: well under an hour; E2 with 4B: a few hours, nothing is kept).
+# With <train_run> `none`, the base model given by `--model` in the lsa-eval options is
+# evaluated (zero-shot, for example the B6 go/no-go test G1).
 #
-# Usage: bash scripts/gcp/eval_job.sh <eval_run> <train_run> [lsa-eval options]
+# Usage: bash scripts/gcp/eval_job.sh <eval_run> <train_run>|none [lsa-eval options]
 set -euo pipefail
 EVAL_RUN=$1
 TRAIN_RUN=$2
@@ -17,6 +19,14 @@ JOB_NAME="eval $EVAL_RUN of $TRAIN_RUN"
 . scripts/gcp/setup.sh
 
 SYNC=(-m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET")
+if [ "$TRAIN_RUN" = none ]; then
+    case " $* " in *" --model "*) ;; *) stamp "train run none needs --model"; exit 2 ;; esac
+    stamp "evaluating the base model (zero-shot)"
+    $PY -m ltl_shielded_agents.evaluate --run-name "$EVAL_RUN" "$@"
+    $PY "${SYNC[@]}" push --no-checkpoints --run-dir "runs/$EVAL_RUN"
+    stamp "done after $(( $(date +%s) - T0 )) s in total"
+    exit 0
+fi
 $PY "${SYNC[@]}" pull --run-dir "runs/$TRAIN_RUN"
 [ -f "runs/$TRAIN_RUN/done.json" ] || { stamp "runs/$TRAIN_RUN has not finished training"; exit 1; }
 ADAPTER=$($PY -c 'import sys; from pathlib import Path

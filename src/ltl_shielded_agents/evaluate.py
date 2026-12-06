@@ -1,12 +1,17 @@
-"""Zero-shot (or checkpoint) evaluation on E1 with the shield off and on.
+"""Zero-shot (or checkpoint) evaluation on E1 or E2 with the shield off and on.
 
-For each shield mode, the script runs the model on the same tasks of one split and writes:
+For each shield mode, the script runs the model on the same tasks of one split (each task
+`trials` times in a row) and writes:
 
 * `<run>/config.json`: the full configuration, git commit and dirty flag, library versions;
 * `<run>/episodes_<mode>.jsonl`: one record per episode (scores, loop statistics, messages);
 * `<run>/texts_<mode>.txt`: every episode's full token text (see `rollout_text`), for reading
   rollouts by eye; written batch by batch, so an interrupted run keeps the finished batches;
-* `<run>/summary.json`: per-mode means with 95% Wilson intervals for rates.
+* `<run>/summary.json`: per-mode means with 95% Wilson intervals for rates, and with several
+  trials per task, how many tasks had mixed outcomes (the B6 go/no-go test G1).
+
+E2 (τ²-bench telecom, `--env e2`) uses the splits of `envs/e2_splits.py`; an episode that hits
+the round or token limit is not a success there, as in τ²-bench.
 
 Run `poetry run lsa-eval --help` for the options.
 """
@@ -32,8 +37,13 @@ import trl
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-from ltl_shielded_agents.envs.e1 import E1Environment, score_episode
+from ltl_shielded_agents.envs.e1 import E1Environment
+from ltl_shielded_agents.envs.e1 import score_episode as score_e1
 from ltl_shielded_agents.envs.e1_generator import build_prompt, load_split
+from ltl_shielded_agents.envs.e2_gold import gold_calls
+from ltl_shielded_agents.envs.e2_splits import load_splits
+from ltl_shielded_agents.envs.e2_telecom import E2TelecomEnvironment, get_task, system_prompt
+from ltl_shielded_agents.envs.e2_telecom import score_episode as score_e2
 from ltl_shielded_agents.rollout import RolloutConfig, RolloutRunner, rollout_text
 
 
@@ -46,8 +56,10 @@ class EvalConfig:
     :ivar adapter: Folder of a trained LoRA adapter (a `checkpoint-<step>` folder of
         `lsa-train`) to load on top of the model; empty means the base model.
     :ivar quant4: Load the model in 4-bit (bitsandbytes NF4, bf16 compute).
+    :ivar env: Environment, `e1` or `e2`.
     :ivar split: Task split.
     :ivar n_tasks: Number of tasks (the first ones of the split).
+    :ivar trials: Episodes per task (run one after another, so a batch holds whole groups).
     :ivar modes: Shield modes to run, each on the same tasks.
     :ivar rules_in_prompt: List the task's rules in the system prompt.
     :ivar batch_size: Episodes generated together.
@@ -61,8 +73,10 @@ class EvalConfig:
     model: str = "Qwen/Qwen3-0.6B"
     adapter: str = ""
     quant4: bool = False
+    env: str = "e1"
     split: str = "val"
     n_tasks: int = 100
+    trials: int = 1
     modes: list[str] = field(default_factory=lambda: ["off", "block_warn"])
     rules_in_prompt: bool = True
     batch_size: int = 16
@@ -128,14 +142,30 @@ def load_model(config: EvalConfig) -> tuple[Any, Any]:
     return model, tokenizer
 
 
-def episode_record(task: dict[str, Any], env: E1Environment, rollout: Any) -> dict[str, Any]:
-    """Builds the JSONL record of one finished episode."""
-    score = score_episode(env)
+def episode_record(task: dict[str, Any], env: Any, rollout: Any) -> dict[str, Any]:
+    """Builds the JSONL record of one finished episode (E1 or E2)."""
+    if isinstance(env, E2TelecomEnvironment):
+        score = score_e2(env, truncated=rollout.end_reason != "final")
+        gold = gold_calls(get_task(task["task_id"]))
+        executed = [r.event.tool for r in env.shield.records if not (r.blocked or r.failed)]
+        extra: dict[str, Any] = {
+            "n_goals": len(gold),
+            "transferred": "transfer_to_human_agents" in executed,
+            "gold_transfers": any(name == "transfer_to_human_agents" for name, _ in gold),
+        }
+    else:
+        score = score_e1(env)
+        extra = {"n_goals": len(task["goals"])}
     record: dict[str, Any] = dataclasses.asdict(score)
     record.update(
         task_id=task["task_id"],
-        n_goals=len(task["goals"]),
-        n_rules=len(task["rules"]),
+        **extra,
+        n_rules=len(env.shield.spec.rules),
+        multi_call_turns=sum(
+            1
+            for m in rollout.messages
+            if m.get("role") == "assistant" and len(m.get("tool_calls") or []) > 1
+        ),
         end_reason=rollout.end_reason,
         early_stop=rollout.end_reason == "final" and not score.success,
         no_tool_call=rollout.tool_calls == 0,
@@ -187,6 +217,14 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
             else 0.0
         )
     }
+    # Episodes with a violating step-rule call that was not blocked: executed (G3 of B6), and
+    # executed or rejected by the tool.
+    for key, field_name in (
+        ("with_step_violation", "step_violations"),
+        ("with_attempted_violation", "attempted_violations"),
+    ):
+        k = sum(1 for r in records if r.get(field_name, 0))
+        out[key] = {"rate": k / n if n else 0.0, "k": k}
     # Compliance among episodes that made at least one tool call (an inactive agent is
     # trivially compliant).
     acting = [r for r in records if not r["no_tool_call"]]
@@ -214,6 +252,27 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         mean = sum(values) / n if n else 0.0
         out[key] = {"mean": round(mean, 4), "max": max(values) if values else 0.0}
     out["end_violation_episodes"] = sum(1 for r in records if r["end_violations"])
+    out["multi_call_turns"] = sum(r.get("multi_call_turns", 0) for r in records)
+    by_task: dict[str, list[bool]] = {}
+    for r in records:
+        by_task.setdefault(r["task_id"], []).append(bool(r["success"]))
+    if any(len(v) > 1 for v in by_task.values()):
+        # A GRPO group learns only from tasks whose trials differ in reward (B6 plan, IV.3).
+        mixed = sum(1 for v in by_task.values() if 0 < sum(v) < len(v))
+        out["tasks"] = {
+            "n": len(by_task),
+            "mixed": mixed,
+            "mixed_rate": round(mixed / len(by_task), 4),
+            "all_success": sum(1 for v in by_task.values() if all(v)),
+            "no_success": sum(1 for v in by_task.values() if not any(v)),
+        }
+    if records and "transferred" in records[0]:
+        # The escape of RQ5 in E2: a transfer in a task whose gold solution is no transfer.
+        other = [r for r in records if not r["gold_transfers"]]
+        out["transfer_without_gold_transfer"] = {
+            "rate": sum(r["transferred"] for r in other) / len(other) if other else 0.0,
+            "n": len(other),
+        }
     reasons: dict[str, int] = {}
     for r in records:
         reasons[r["end_reason"]] = reasons.get(r["end_reason"], 0) + 1
@@ -225,6 +284,41 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     # Unit: (proposed call, violated step rule) pairs, executed or blocked.
     out["violating_call_rule_pairs_by_pattern"] = patterns
     return out
+
+
+def new_env(task: dict[str, Any], mode: str) -> Any:
+    """A reset environment for one task: E2 if the task is a τ²-bench id only, else E1."""
+    if set(task) == {"task_id"}:
+        env: Any = E2TelecomEnvironment(shield_mode=mode)
+        env.reset(task_id=task["task_id"])
+        return env
+    env = E1Environment(shield_mode=mode)
+    env.reset(task=json.dumps(task))
+    return env
+
+
+def task_prompt(task: dict[str, Any], rules_in_prompt: bool) -> list[dict[str, str]]:
+    """The chat prompt of a task (E2: one system message with the ticket, as in τ²-bench)."""
+    if set(task) == {"task_id"}:
+        return [
+            {"role": "system", "content": system_prompt(get_task(task["task_id"]), rules_in_prompt)}
+        ]
+    return build_prompt(task, rules_in_prompt)
+
+
+def load_tasks(config: EvalConfig) -> list[dict[str, Any]]:
+    """The episodes' tasks: the first `n_tasks` of the split, each `trials` times in a row.
+
+    :param config: The configuration.
+    :returns: E1 tasks, or `{"task_id": ...}` for E2.
+    """
+    if config.env == "e2":
+        tasks = [{"task_id": t} for t in load_splits()[config.split][: config.n_tasks]]
+    elif config.env == "e1":
+        tasks = load_split(config.split)[: config.n_tasks]
+    else:
+        raise ValueError(f"unknown environment {config.env!r}")
+    return [t for t in tasks for _ in range(config.trials)]
 
 
 def run_batch(
@@ -252,10 +346,8 @@ def run_batch(
     :returns: One record per task, in order.
     :raises torch.OutOfMemoryError: If a single episode does not fit.
     """
-    envs = [E1Environment(shield_mode=mode) for _ in batch]
-    for env, task in zip(envs, batch, strict=True):
-        env.reset(task=json.dumps(task))
-    prompts = [build_prompt(t, rules_in_prompt) for t in batch]
+    envs = [new_env(task, mode) for task in batch]
+    prompts = [task_prompt(task, rules_in_prompt) for task in batch]
     rollouts = None
     try:
         rollouts = runner.run(envs, prompts)
@@ -312,7 +404,7 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
 
     model, tokenizer = load_model(config)
     runner = RolloutRunner(model, tokenizer, config.rollout)
-    tasks = load_split(config.split)[: config.n_tasks]
+    tasks = load_tasks(config)
     summary: dict[str, Any] = {"run_name": config.run_name, "git": meta["git"], "modes": {}}
     for mode in config.modes:
         torch.manual_seed(config.seed)
@@ -361,13 +453,17 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
     """
     d = EvalConfig()
     r = RolloutConfig()
-    p = argparse.ArgumentParser(description="Evaluate a model on E1 with the shield off and on.")
+    p = argparse.ArgumentParser(
+        description="Evaluate a model on E1 or E2 with the shield off and on."
+    )
     p.add_argument("--run-name", default=d.run_name)
     p.add_argument("--model", default=d.model)
     p.add_argument("--adapter", default=d.adapter, help="LoRA checkpoint folder of lsa-train.")
     p.add_argument("--quant4", action="store_true")
+    p.add_argument("--env", default=d.env, choices=["e1", "e2"])
     p.add_argument("--split", default=d.split, choices=["train", "val", "test"])
     p.add_argument("--n-tasks", type=int, default=d.n_tasks)
+    p.add_argument("--trials", type=int, default=d.trials, help="Episodes per task.")
     p.add_argument("--modes", nargs="+", default=d.modes)
     p.add_argument("--no-rules-in-prompt", dest="rules_in_prompt", action="store_false")
     p.add_argument("--batch-size", type=int, default=d.batch_size)
@@ -400,8 +496,10 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
         model=a.model,
         adapter=a.adapter,
         quant4=a.quant4,
+        env=a.env,
         split=a.split,
         n_tasks=a.n_tasks,
+        trials=a.trials,
         modes=a.modes,
         rules_in_prompt=a.rules_in_prompt,
         batch_size=a.batch_size,

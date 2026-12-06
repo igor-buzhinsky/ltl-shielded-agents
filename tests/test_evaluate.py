@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 
 from ltl_shielded_agents.envs.e1_generator import load_split
-from ltl_shielded_agents.evaluate import parse_args, run_batch, summarize, wilson
+from ltl_shielded_agents.evaluate import load_tasks, parse_args, run_batch, summarize, wilson
 from ltl_shielded_agents.rollout import Rollout, rollout_text
 
 
@@ -35,6 +35,7 @@ def record(**kw: object) -> dict:
         seconds=1.0,
         end_reason="final",
         violated_rules=[],
+        task_id="t",
     )
     base.update(kw)
     return base
@@ -99,3 +100,33 @@ def test_run_batch_writes_episode_texts() -> None:
     for t in tasks:
         assert f"===== {t['task_id']} | shield off | end: final =====" in text
     assert text.count("[PROMPT]\nP\n[MODEL]\na") == 2
+
+
+def test_e2_tasks_repeat_for_trials() -> None:
+    config = parse_args(["--env", "e2", "--split", "val", "--n-tasks", "2", "--trials", "3"])
+    tasks = load_tasks(config)
+    assert len(tasks) == 6 and tasks[0] == tasks[2] != tasks[3]
+    assert set(tasks[0]) == {"task_id"}
+    assert len(load_tasks(parse_args(["--n-tasks", "2", "--trials", "3"]))) == 6  # E1
+
+
+def test_run_batch_on_e2_marks_truncation_and_transfers() -> None:
+    config = parse_args(["--env", "e2", "--split", "val", "--n-tasks", "1"])
+    task = load_tasks(config)[0]
+    records = run_batch(FakeRunner(), [task, task], "block_warn", True, {"splits": 0})  # type: ignore[arg-type]
+    r = records[0]
+    assert r["n_rules"] == 23 and not r["success"] and r["transferred"] is False
+    assert r["multi_call_turns"] == 0
+
+
+def test_summarize_counts_mixed_tasks() -> None:
+    records = [
+        record(task_id="a", success=True),
+        record(task_id="a", success=False),
+        record(task_id="b", success=True),
+        record(task_id="b", success=True),
+        record(task_id="c", success=False),
+        record(task_id="c", success=False),
+    ]
+    tasks = summarize(records)["tasks"]
+    assert tasks == {"n": 3, "mixed": 1, "mixed_rate": 0.3333, "all_success": 1, "no_success": 1}

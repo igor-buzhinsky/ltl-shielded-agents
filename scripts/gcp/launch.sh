@@ -8,8 +8,10 @@
 #        LSA_MODULE=ltl_shielded_agents.offline LSA_SOURCE_RUN=<b4_run> \
 #            scripts/gcp/launch.sh <run_name> [lsa-offline options]   (B5 baselines;
 #            LSA_INIT_RUN=<b5_run> also: DPO starts from that run's final adapter)
-#        JOB=eval_job scripts/gcp/launch.sh <eval_run> <train_run> [lsa-eval options]
-# Settings (environment): GPU (default L4), RAM in GB (32), MAX_PRICE in USD/h (0.6),
+#        JOB=eval_job scripts/gcp/launch.sh <eval_run> <train_run>|none [lsa-eval options]
+#            (none: the base model of --model, zero-shot)
+# Settings (environment): GPU (default L4), VRAM in GB per GPU (0: any), RAM in GB (32),
+# MAX_PRICE in USD/h (0.6; B6 on an A100 80 GB: GPU=A100 VRAM=80 MAX_PRICE=3.5),
 # JOB (job: training; eval_job: evaluation of a training run's final adapter),
 # DEADLINE (12h: no new machine after it), TIMEOUT (0: none; kills the command after it),
 # LSA_BUCKET (lsa-runs-16212e), LSA_GCS_KEY_FILE (~/.config/lsa/lsa-bucket-writer.json).
@@ -19,7 +21,7 @@ cd "$(dirname "$0")/../.."
 JOB=${JOB:-job}
 [ -f "scripts/gcp/$JOB.sh" ] || { echo "no scripts/gcp/$JOB.sh" >&2; exit 2; }
 if [ "$JOB" = eval_job ]; then
-    [ $# -ge 2 ] || { echo "usage: JOB=eval_job $0 <eval_run> <train_run> [lsa-eval options]" >&2; exit 2; }
+    [ $# -ge 2 ] || { echo "usage: JOB=eval_job $0 <eval_run> <train_run>|none [lsa-eval options]" >&2; exit 2; }
 else
     [ $# -ge 1 ] || { echo "usage: $0 <run_name> [lsa-train options]" >&2; exit 2; }
 fi
@@ -43,6 +45,7 @@ EXTRA_ENV=""
 [ -n "${LSA_MODULE:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_MODULE=$LSA_MODULE"
 [ -n "${LSA_SOURCE_RUN:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_SOURCE_RUN=$LSA_SOURCE_RUN"
 [ -n "${LSA_INIT_RUN:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_INIT_RUN=$LSA_INIT_RUN"
+[ "${VRAM:-0}" != 0 ] && EXTRA_ENV="$EXTRA_ENV --vram $VRAM"
 SECRETS="--secret LSA_GCS_KEY"
 [ -n "${WANDB_API_KEY:-}" ] && SECRETS="$SECRETS --secret WANDB_API_KEY"
 # shellcheck disable=SC2086

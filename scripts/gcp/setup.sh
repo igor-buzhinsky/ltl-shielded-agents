@@ -1,8 +1,8 @@
 # Sourced by job.sh and eval_job.sh on an rrun VM (rrun's fixed image: Ubuntu 22.04, no
-# Python 3.12): installs uv, Python 3.12 and the locked environment with vLLM, and sets the
+# Python 3.12): installs uv, Python 3.12 and the locked environment with vLLM and τ²-bench, and sets the
 # environment. Needs JOB_NAME, LSA_GIT_COMMIT; defines `stamp`, PY and T0.
-UV_VERSION=0.12.21      # same as on the laptop
-POETRY_VERSION=2.4.1    # same as on the laptop
+UV_VERSION=0.12.21      # laptop had this version at B3
+POETRY_VERSION=2.4.1    # reads the lock of Poetry 2.5.2 (lock-version 2.1), checked 06.12.2026
 
 stamp() { echo "[job $(date -u +%H:%M:%S)] $*"; }
 stamp "$JOB_NAME, attempt ${RRUN_ATTEMPT:-?}, spot ${RRUN_SPOT:-?}, commit $LSA_GIT_COMMIT"
@@ -17,7 +17,7 @@ if [ -z "${LSA_LOCAL_TEST:-}" ]; then
     uv tool install "poetry==$POETRY_VERSION" >/dev/null
     export POETRY_VIRTUALENVS_IN_PROJECT=true
     poetry env use "$(uv python find 3.12)" >/dev/null
-    poetry install --without dev --with vllm --no-interaction >/dev/null
+    poetry install --without dev --with vllm,tau2 --no-interaction >/dev/null
 fi
 stamp "environment ready after $(( $(date +%s) - T0 )) s"
 

@@ -59,7 +59,7 @@ if [ ! -f "$W/repo/pyproject.toml" ]; then
 fi
 cd "$W/repo"
 poetry env use python3.12
-poetry install
+poetry install --with tau2
 cp scripts/remote/crontab "$W/crontab"
 crontab "$W/crontab"
 echo "Done. Checks: nvidia-smi; date; poetry run pytest -q"
