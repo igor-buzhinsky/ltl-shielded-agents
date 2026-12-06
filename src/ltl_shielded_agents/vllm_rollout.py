@@ -172,6 +172,16 @@ def load_vllm_runner(
         enable_prefix_caching=True,
         **lora_kwargs,
     )
+    # The job log should show what the engine got: the quantization of the checkpoint (FP8
+    # checkpoints run weight-only on GPUs without FP8 arithmetic) and the KV cache size.
+    vllm_config = engine.llm_engine.vllm_config
+    cache = vllm_config.cache_config
+    print(
+        f"vLLM engine: quantization {vllm_config.model_config.quantization}, KV cache "
+        f"{cache.num_gpu_blocks} blocks × {cache.block_size} = "
+        f"{(cache.num_gpu_blocks or 0) * (cache.block_size or 0)} tokens",
+        flush=True,
+    )
     eos_ids = stop_token_ids(GenerationConfig.from_pretrained(model), tokenizer)
     return VllmRunner(
         engine, tokenizer, config, eos_ids, SamplingParams, max_model_len, lora_request

@@ -28,4 +28,7 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRL_EXPERIMENTAL_SILENCE
 # vLLM's own top-k/top-p code (Triton on CUDA) draws from the same distribution and needs no
 # separate build.
 export VLLM_USE_FLASHINFER_SAMPLER=0
+# vLLM's engine runs in a child process whose output goes to a pipe; without this its log lines
+# (kernel choice, KV cache size) can be lost from the job log when the process is stopped.
+export PYTHONUNBUFFERED=1
 PY=.venv/bin/python
