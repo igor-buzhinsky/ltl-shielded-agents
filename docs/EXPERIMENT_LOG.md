@@ -1102,3 +1102,36 @@ Template:
   training tasks have a sub-task set that is a strict subset or superset of a held-out task's
   (D2 excludes only exact combinations); E2 is not yet wired into `train.py` / `lsa-eval`, which
   must pass the round/token truncation to `score_episode`.
+
+## 2026-12-06 B6 G1: Qwen3-4B zero-shot on E2 validation (GCP spot A100 80 GB)
+
+* Goal: go/no-go test G1 of the B6 plan (report 7, IV.3), fixed in advance: success (shield off)
+  ≥ 0.15 and ≥ 30% of the 20 validation tasks with mixed outcomes over 8 trials.
+* Code: `lsa-eval --env e2 --trials` (`e5318f6`), batch-by-batch episode files and 5-minute pushes
+  (`ea99635`); `scripts/gcp/eval_job.sh` with train run `none` evaluates a base model. rrun names the
+  80 GB A100 `A100-80GB` (its `A100` is the 40 GB card); the first job (`A100` + 80 GB filter)
+  never started and was cancelled.
+* Run `g1-qwen3-4b` (commit `ea99635`, bucket `runs/g1-qwen3-4b`): Qwen3-4B, val 20 × 8,
+  temperature 0.7, top-p 0.8, top-k 20, thinking off, rules in prompt, 30 rounds, 512 tokens per
+  turn, 6 144 after the prompt, HF `generate`, batch 16, **shield off only** (both modes would have
+  passed the 6 h timeout; G1 and G3 use shield-off episodes). An earlier attempt with both modes was
+  cancelled after its first batch (about 24 min per batch of 16).
+* Result: success 21/160 = 0.131 (Wilson 95% CI 0.088–0.192); mixed-outcome tasks 1/20 (5%);
+  2 tasks 8/8, 17 tasks 0/8 → **G1 no-go**. 16 of the 21 successes are the two tasks whose gold is a
+  transfer (an always-transfer agent would score 0.10); 5 come from one service task. 0 successes in
+  the 15 tasks whose gold needs an account write. Only 3/160 episodes call an account tool (all three
+  refuel the wrong line); 61% of episodes in non-transfer tasks end with a transfer; 48/160 hit the
+  round limit; no malformed calls; 62 of 67 tool errors are an invented tool `check_data_usage`.
+* Preliminary G3 (on the zero-shot model; the plan defines G3 on the RL starting point): 5/160 =
+  3.1% of episodes break a step rule (all R16), 0 end-rule failures. Low partly because R1–R10 concern
+  account tools the model never calls.
+* Reviewed by subagent (result review): all 160 episodes re-scored from their executed calls with
+  τ²-bench's evaluator, 160/160 agree; no round-limited episode had reward 1; prompt and tools
+  rendered correctly; no pipeline error found. Adopted: G3 labelled preliminary; always-transfer
+  baseline; wording on account tools; counterfactual indicator (gold account writes applied first:
+  59 of 112 episodes of 14 account-write tasks reach reward 1).
+* Cost: job 6 778 s (evaluation 6 474 s, peak GPU memory 48 GB) plus about 30 min of the cancelled
+  attempt: about 2.4 A100-hours ≈ $7 at the reference price $3.065 per hour (PLAN 3.3).
+* Report: `reports/8-b6-g1/` (data `g1_qwen3_4b.json` from `scripts/b6_g1_summary.py`). Proposal:
+  vLLM backend for `lsa-eval`, then a zero-shot Qwen3-14B probe on validation before G2; skip
+  Qwen3-1.7B. Waiting for Igor.
