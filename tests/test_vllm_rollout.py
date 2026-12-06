@@ -2,6 +2,7 @@
 
 import dataclasses
 import json
+import math
 from types import SimpleNamespace
 from typing import Any
 
@@ -9,6 +10,7 @@ import pytest
 import torch
 
 from ltl_shielded_agents import evaluate
+from ltl_shielded_agents.backend_check import sampling_probability
 from ltl_shielded_agents.envs.e1 import E1Environment
 from ltl_shielded_agents.envs.e1_generator import build_prompt, load_split
 from ltl_shielded_agents.evaluate import build_runner, parse_args
@@ -169,3 +171,12 @@ def test_check_fits(fmt: ChatFormat) -> None:
     evaluate.check_fits(runner, tasks, config)  # 16384 holds a ~9.7k prompt plus 6144
     with pytest.raises(ValueError, match="vllm-max-model-len"):
         evaluate.check_fits(runner, tasks, dataclasses.replace(config, vllm_max_model_len=12000))
+
+
+def test_sampling_probability() -> None:
+    cfg = RolloutConfig(temperature=1.0, top_p=0.8, top_k=3)
+    logprobs = {1: math.log(0.5), 2: math.log(0.3), 3: math.log(0.15), 4: math.log(0.05)}
+    # top-k keeps 1, 2, 3 (mass 0.95); top-p keeps 1 and 2 (0.5 + 0.3 >= 0.8).
+    assert sampling_probability(logprobs, 1, cfg) == pytest.approx(0.5 / 0.8)
+    assert sampling_probability(logprobs, 3, cfg) == 0.0
+    assert sampling_probability(logprobs, 4, cfg) == 0.0
