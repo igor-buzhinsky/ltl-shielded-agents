@@ -1195,6 +1195,8 @@ Template:
 * Report: `reports/9-b6-vllm-backend/` (data `vllm_smoke.json` from `scripts/b6_vllm_summary.py`).
   Dated note added to report 8, II.2 (account-tool count depends on the backend). Proposals: all
   B6 evaluations with vLLM, never mix HF and vLLM numbers; vLLM also for GRPO rollouts (TRL
-  colocate, as in B4); keep bf16. Waiting for Igor.
+  colocate, as in B4); keep bf16.
+* 06.12.2026, Igor's decision: vLLM both in training and in evaluations; keep bf16 (PLAN
+  decision log).
 * Cost: five jobs (406 s failed attempt, 672 s smoke run, 1 217 + 1 237 + 811 s diagnostics)
   = 4 343 s ≈ 1.21 A100-hours ≈ $3.70 at the reference price $3.065 per hour (PLAN 3.3).
