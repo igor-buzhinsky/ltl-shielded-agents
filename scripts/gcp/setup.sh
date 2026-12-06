@@ -23,4 +23,8 @@ stamp "environment ready after $(( $(date +%s) - T0 )) s"
 
 [ -n "${LSA_LOCAL_TEST:-}" ] || export HF_HOME=$PWD/hf  # a laptop test keeps its model cache
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRL_EXPERIMENTAL_SILENCE=1
+# vLLM's default FlashInfer top-k/top-p sampler compiles a kernel at first use, which needs
+# ninja and the CUDA compiler (not on the VM; job j-ac5sdhcdju failed on it, 06.12.2026).
+# vLLM's own PyTorch sampler draws from the same distribution and needs no compiling.
+export VLLM_USE_FLASHINFER_SAMPLER=0
 PY=.venv/bin/python
