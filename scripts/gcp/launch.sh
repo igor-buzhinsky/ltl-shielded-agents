@@ -11,7 +11,8 @@
 #        JOB=eval_job scripts/gcp/launch.sh <eval_run> <train_run>|none [lsa-eval options]
 #            (none: the base model of --model, zero-shot)
 # Settings (environment): GPU (default L4), VRAM in GB per GPU (0: any), RAM in GB (32),
-# MAX_PRICE in USD/h (0.6; B6 on an A100 80 GB: GPU=A100 VRAM=80 MAX_PRICE=3.5),
+# MAX_PRICE in USD/h (0.6; B6 on an A100 80 GB: GPU=A100-80GB MAX_PRICE=3.5; rrun's "A100" is
+# the 40 GB model),
 # JOB (job: training; eval_job: evaluation of a training run's final adapter),
 # DEADLINE (12h: no new machine after it), TIMEOUT (0: none; kills the command after it),
 # LSA_BUCKET (lsa-runs-16212e), LSA_GCS_KEY_FILE (~/.config/lsa/lsa-bucket-writer.json).
