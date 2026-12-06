@@ -29,14 +29,17 @@ import dataclasses
 import json
 import math
 import re
+import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from ltl_shielded_agents.evaluate import EvalConfig, build_runner, load_tasks, new_env, task_prompt
-from ltl_shielded_agents.rollout import RolloutConfig, RolloutRunner
+from ltl_shielded_agents.rollout import ChatFormat, RolloutConfig, RolloutRunner
 from ltl_shielded_agents.shield.wrapper import tool_methods
 from ltl_shielded_agents.vllm_rollout import VllmRunner
 
@@ -108,6 +111,68 @@ def first_tool(tokenizer: Any, ids: list[int]) -> str:
     return m.group(1) if m else "-"
 
 
+# Forward-pass variants for `--forward`: (backend, dtype, option).
+FORWARD_VARIANTS = {
+    "hf-bf16-sdpa": ("hf", "bfloat16", "sdpa"),
+    "hf-bf16-eager": ("hf", "bfloat16", "eager"),
+    "hf-fp32-sdpa": ("hf", "float32", "sdpa"),
+    "vllm-bf16": ("vllm", "bfloat16", ""),
+    "vllm-bf16-eager": ("vllm", "bfloat16", "eager"),
+    "vllm-fp32": ("vllm", "float32", ""),
+}
+
+
+def name_start_ids(model: str, task_indices: list[int]) -> list[list[int]]:
+    """Prompt ids of E2 validation tasks plus `<tool_call>`, a newline and `{"name": "`."""
+    fmt = ChatFormat(AutoTokenizer.from_pretrained(model))
+    tasks = load_tasks(EvalConfig(env="e2", split="val", n_tasks=20))
+    head = fmt.tokenizer.encode('<tool_call>\n{"name": "', add_special_tokens=False)
+    return [
+        fmt.prompt_ids(task_prompt(tasks[k], True), tool_methods(new_env(tasks[k], "off"))) + head
+        for k in task_indices
+    ]
+
+
+def forward_variant(model: str, variant: str, task_indices: list[int]) -> list[dict[str, float]]:
+    """Top-10 next-token log probabilities where the first tool name starts, for one variant.
+
+    :param model: Hugging Face model id.
+    :param variant: A key of `FORWARD_VARIANTS`.
+    :param task_indices: Validation task indices.
+    :returns: One `{token text: logprob}` per task.
+    """
+    backend, dtype, option = FORWARD_VARIANTS[variant]
+    seqs = name_start_ids(model, task_indices)
+    tok: Any = AutoTokenizer.from_pretrained(model)
+    rows = []
+    if backend == "hf":
+        m = AutoModelForCausalLM.from_pretrained(
+            model, dtype=getattr(torch, dtype), attn_implementation=option, device_map="cuda"
+        ).eval()
+        for ids in seqs:
+            with torch.no_grad():
+                logits = m(torch.tensor([ids], device="cuda"), logits_to_keep=1).logits[0, -1]
+            top = torch.topk(torch.log_softmax(logits.float(), -1), 10)
+            rows.append(dict(zip(top.indices.tolist(), top.values.tolist(), strict=True)))
+    else:
+        # vLLM is installed only on the GCP VMs (optional Poetry group `vllm`).
+        from vllm import LLM, SamplingParams  # noqa: PLC0415
+
+        llm = LLM(
+            model=model,
+            dtype=dtype,
+            max_model_len=16384,
+            gpu_memory_utilization=0.5,
+            enable_prefix_caching=False,
+            enforce_eager=option == "eager",
+        )
+        params = SamplingParams(max_tokens=1, logprobs=10, temperature=1.0)
+        for ids in seqs:
+            out = llm.generate([{"prompt_token_ids": ids}], params, use_tqdm=False)[0]
+            rows.append({t: lp.logprob for t, lp in out.outputs[0].logprobs[0].items()})
+    return [{tok.decode([t]): round(lp, 4) for t, lp in r.items()} for r in rows]
+
+
 def main(argv: list[str] | None = None) -> int:
     """Runs the comparison and writes `runs/<run>/backend_check.json`.
 
@@ -120,9 +185,35 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--model", default="Qwen/Qwen3-4B")
     p.add_argument("--tasks", type=int, nargs="+", default=[0, 1, 16, 18])
     p.add_argument("--samples", type=int, default=64)
+    p.add_argument(
+        "--forward",
+        nargs="+",
+        default=[],
+        help="Only compare the next-token distribution under these forward variants "
+        f"({', '.join(FORWARD_VARIANTS)}), each in its own process.",
+    )
+    p.add_argument("--one-variant", default="", help="Internal: run one forward variant.")
     a = p.parse_args(argv)
     out_dir = Path("runs") / a.run_name
     out_dir.mkdir(parents=True, exist_ok=True)
+    if a.one_variant:
+        print("RESULT " + json.dumps(forward_variant(a.model, a.one_variant, a.tasks)))
+        return 0
+    if a.forward:
+        results = {}
+        for variant in a.forward:
+            cmd = [sys.executable, "-m", "ltl_shielded_agents.backend_check"]
+            cmd += ["--run-name", a.run_name, "--model", a.model, "--one-variant", variant]
+            cmd += ["--tasks", *map(str, a.tasks)]
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+            lines = [x for x in proc.stdout.splitlines() if x.startswith("RESULT ")]
+            results[variant] = (
+                json.loads(lines[-1][7:]) if lines else {"error": proc.stderr[-2000:]}
+            )
+            print(json.dumps({"forward_variant": variant, "result": results[variant]}), flush=True)
+        (out_dir / "forward_check.json").write_text(json.dumps(results, indent=2))
+        (out_dir / "done.json").write_text("{}")
+        return 0
     rollout = RolloutConfig(max_new_tokens_per_turn=24, temperature=0.7, top_p=0.8, top_k=20)
     base = EvalConfig(model=a.model, env="e2", split="val", n_tasks=20, rollout=rollout)
     # vLLM first (its engine process takes 35% of the GPU), then the HF model next to it.
