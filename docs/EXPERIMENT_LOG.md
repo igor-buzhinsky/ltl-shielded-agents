@@ -1323,3 +1323,40 @@ Template:
 * Code (`04441eb`): the vLLM runner prints the checkpoint's quantization and the KV cache size;
   `setup.sh` sets `PYTHONUNBUFFERED=1`, because the earlier job logs had none of vLLM's own log
   lines (assumed: buffered output of the engine process).
+* Run 1 `probe-vllm-qwen3-14b-fp8` (commit `f618604`; code as `04441eb`): engine reports
+  quantization fp8, KV cache 323 952 tokens. Success 39/160 = 0.244 (bf16 30/160, Fisher p = 0.28);
+  account-write tasks 24/120 = 0.200 in 6 of 15 tasks (bf16 19/120 in 4, p = 0.50) → band
+  "teacher", exactly at the threshold; mms 0/72 and transfer tasks 0/16 as in bf16; the same 6
+  tasks have successes, plus 1/8 in two more mobile-data tasks. Behaviour rates differ: episodes
+  with an account write 95 vs 66 (p = 0.002), with a step-rule violation 61 vs 41 (p = 0.022);
+  success without a violation 8 vs 11. Evaluation 363.6 s vs 432.1 s. Reading by the rule written
+  before the run: the band differs, so FP8 is *not* a fair stand-in. The rule did not foresee a
+  model on the threshold (24 vs 19 of 120, p = 0.50); the report proposes a departure: FP8 as a
+  stand-in for outcome rates only, not for behaviour rates, and 14B borderline (Igor decides).
+* Run 2 `fp8check-qwen3-32b` (same commit): `Qwen/Qwen3-32B-FP8` loads and runs on one A100 80 GB,
+  KV cache 131 664 tokens; two non-fatal allocator warnings at engine start; one batch of 16
+  episodes in 67.6 s (4.2 s per episode of wall time; generation time 3.8 s per episode, 14B bf16 /
+  FP8 on the same 16 episodes 2.6 / 2.2 s; two mms tasks only);
+  job 703 s, about 7 min of it model download and engine start. Outcomes not used.
+* vLLM's own log lines (kernel choice) still missing from the job logs with `PYTHONUNBUFFERED=1`;
+  cause not found. Kernel on the A100 is Marlin (weight-only FP8, bf16 activations) by the source,
+  not observed.
+* Thinking mode for 14B (assessment, no run): 14B writes about 21 tokens per turn (625 per
+  episode); thinking needs about 2k tokens per turn and 16k–24k per episode (sequences up to about
+  32k), else turns end inside `<think>` (E1, report 2); probe estimate 1–2 A100-hours, $3–$6. Usable
+  for G2 only with the thinking stripped from the SFT data (the student stays thinking-off).
+  Earlier `<think>` blocks stay in the context (token-id loop); vLLM's max sequence length must be
+  raised; Qwen's recommended sampling for thinking (T 0.6, top-p 0.95) would be a second change.
+  Proposed: after the 32B-FP8 probe, only if 32B is not clearly better.
+* Report: `reports/10-b6-qwen3-14b-probe/`, Part IV (data `probe_qwen3_14b_fp8.json`,
+  `probe_extras.json` now with the FP8 run). Updated recommendation: Qwen3-32B-FP8 full probe
+  next (about 20–25 min, $1–$1.5, estimate); 14B-FP8 as the faster fallback teacher (16 trials ≈
+  3 A100-hours ≈ $10); a 32B collection at 4.2 s per episode with 16 trials ≈ 6 h ≈ $18, 30 trials
+  ≈ 11 h ≈ $33 (ask first). If Igor does not accept FP8 as a stand-in: 32B in bf16 needs two
+  A100 80 GB.
+* Result review (subagent): all numbers, Fisher tests, the kernel order and the configs
+  confirmed; adopted: the rule's own reading stated first and the stand-in presented as a
+  proposed departure, limited to outcome rates; 32B wall time 4.2 s per episode instead of the
+  generation time 3.8 s in the cost estimates; thinking caveats (context growth, max length,
+  sampling settings); wording of the per-task comparison; dated note in III.3.
+* Cost: 869 s + 703 s = 1 572 s ≈ 0.44 A100-hours ≈ $1.34 at the reference price $3.065 per hour.

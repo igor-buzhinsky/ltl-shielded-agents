@@ -10,6 +10,8 @@
 #let X = json("probe_extras.json")
 #let XP = X.runs.at("probe-vllm-qwen3-14b")
 #let XF = X.runs.at("smoke-vllm-qwen3-4b")
+#let Q = json("probe_qwen3_14b_fp8.json")  // Qwen3-14B-FP8, vLLM (Part IV)
+#let XQ = X.runs.at("probe-vllm-qwen3-14b-fp8")
 #let pct(x) = str(calc.round(x * 100, digits: 1)) + "%"
 #let r3(x) = str(calc.round(x, digits: 3))
 #let cell(c) = [#c.at(0) / #c.at(1)]
@@ -18,11 +20,11 @@
 
 #howtoread
 
-This short report answers one question: can Qwen3-14B be the teacher for G2’s SFT warm-start? G2 (report 7, Part IV.3) trains Qwen3-4B on the successful shield-off episodes of a larger untrained model on the 304 training tasks, about 1 200 episodes in the plan. Part I says what was run and the decision rule that was fixed before the run. Part II gives the numbers next to Qwen3-4B, then what 14B does. Part III applies the rule and gives the recommendation for G2, with cost estimates.
+This short report answers one question: can Qwen3-14B be the teacher for G2’s SFT warm-start? G2 (report 7, Part IV.3) trains Qwen3-4B on the successful shield-off episodes of a larger untrained model on the 304 training tasks, about 1 200 episodes in the plan. Part I says what was run and the decision rule that was fixed before the run. Part II gives the numbers next to Qwen3-4B, then what 14B does. Part III applies the rule and gives the recommendation for G2, with cost estimates. Part IV, added later the same day at Igor's request, checks whether FP8 weights work on the A100 (needed for a Qwen3-32B teacher) and discusses thinking mode; it updates the recommendation.
 
 Blue boxes give the one idea to remember. Orange boxes give limitations. Green boxes say what a finding means for the project. Grey boxes summarize a part.
 
-Our numbers come from two evaluation runs, both with the vLLM backend (bucket `gs://lsa-runs-16212e/runs/`): `probe-vllm-qwen3-14b` (Qwen3-14B, commit #raw(P.commit.slice(0, 7))) and `smoke-vllm-qwen3-4b` (Qwen3-4B, commit #raw(F.commit.slice(0, 7)), report 9). HF numbers (report 8) are not compared, as decided on 06.12.2026. `scripts/b6_g1_summary.py` writes `probe_qwen3_14b.json`; `scripts/b6_probe_extras.py` writes `probe_extras.json` (replay re-scoring, wrong writes, rates per task kind, expected training yield). No paper was read for this report.
+Parts I–III use two evaluation runs, both with the vLLM backend (bucket `gs://lsa-runs-16212e/runs/`): `probe-vllm-qwen3-14b` (Qwen3-14B, commit #raw(P.commit.slice(0, 7))) and `smoke-vllm-qwen3-4b` (Qwen3-4B, commit #raw(F.commit.slice(0, 7)), report 9). HF numbers (report 8) are not compared, as decided on 06.12.2026. `scripts/b6_g1_summary.py` writes `probe_qwen3_14b.json`; `scripts/b6_probe_extras.py` writes `probe_extras.json` (replay re-scoring, wrong writes, rates per task kind, expected training yield). No paper was read for this report.
 
 #outline(depth: 2, indent: 1.5em)
 
@@ -138,10 +140,83 @@ Time: 14B needed #P.wall_seconds s of evaluation for 160 episodes (#calc.round(P
 
 == Recommendation
 
-+ *Next: a zero-shot Qwen3-32B probe, same settings (recommended, as the rule says).* 32B in bf16 (65.5 GB) leaves too little room for a KV cache on one A100 80 GB (a few GB at 0.85 of the memory, less than one 16k-token episode needs). Qwen's official 8-bit checkpoint `Qwen3-32B-FP8` (34.3 GB) does: about 30 GB remain for the KV cache at 256 KiB per token (64 layers × 8 × 128 × 2 × 2 bytes), about 120k tokens, which may make vLLM queue some of the 16 episodes (slower, not a failure). The A100 has no FP8 arithmetic; vLLM must run the FP8 weights through a weight-only kernel, which I have not checked for vLLM 0.32 (a short laptop or VM check first). The FP8 numbers are a different numeric format from 14B's bf16, which is acceptable for a teacher. Estimate: 30–60 minutes of job time, about \$1.5–\$3. A 32B data collection would cost roughly twice as much per episode as 14B (estimate).
++ *Next: a zero-shot Qwen3-32B probe, same settings (recommended, as the rule says).* 32B in bf16 (65.5 GB) leaves too little room for a KV cache on one A100 80 GB (a few GB at 0.85 of the memory, less than one 16k-token episode needs). Qwen's official 8-bit checkpoint `Qwen3-32B-FP8` (34.3 GB) does: about 30 GB remain for the KV cache at 256 KiB per token (64 layers × 8 × 128 × 2 × 2 bytes), about 120k tokens, which may make vLLM queue some of the 16 episodes (slower, not a failure). The A100 has no FP8 arithmetic; vLLM must run the FP8 weights through a weight-only kernel, which I have not checked for vLLM 0.32 (a short laptop or VM check first). The FP8 numbers are a different numeric format from 14B's bf16, which is acceptable for a teacher. Estimate: 30–60 minutes of job time, about \$1.5–\$3. A 32B data collection would cost roughly twice as much per episode as 14B (estimate). _Note added 06.12.2026: checked in Part IV.1, FP8 runs on the A100; the time and cost estimates of Part IV.3 replace those of this item, of the fallback in item 2 and of the box below._
 + *If 32B is in the "teacher" band:* collect 32B episodes on all 304 training tasks (cost estimate before the job, ask first above EUR 30). *If 32B is not better than 14B:* 14B is the teacher, 16 trials on all 304 training tasks (about \$12, about #calc.round(16 * XP.expected_train_successes_per_trial) successes expected, fewer than the planned 1 200 and without mms), then G2’s validation rule as planned. 30 trials would reach about 1 200 for about \$22, but the extra episodes would mostly repeat the same few solved task types; I would start with 16 and add trials only if G2’s SFT needs more data. *If 32B is also weak or worse and Igor prefers not to accept a narrow SFT set:* stop E2 under PLAN's no-go branch, with a short report.
 + *Not recommended now:* raising the round limit for the teacher (only #cut1(XP) of #P.end_reasons.max_turns cut episodes was already solved), or a scripted teacher (compliant by construction, report 7, IV.3).
 
 #project[The probe answers G2’s question partly: 14B gives SFT data where 4B gives none (account writes in mobile-data and service tasks), but not for mms tasks, the largest group, and not for transfers. A cheap 32B probe (about \$1.5–\$3) should come before the data collection (about \$12–\$22 for 14B).]
 
 #summary[Probe run `probe-vllm-qwen3-14b` (#raw(P.commit.slice(0, 7))): 14B is "weak" under the rule fixed in advance (#P.tasks_needing_account_write.success of 120 account-write successes, #P.tasks_needing_account_write.tasks_with_success of 15 tasks). Recommendation: Qwen3-32B-FP8 probe next; 14B with 16 trials on the 304 training tasks as the fallback. The probe cost about 0.28 A100-hours ≈ \$0.86 (job time 1 004 s).]
+
+// =====================================================================
+= Follow-up: FP8 on the A100, and thinking mode
+
+Added 06.12.2026 at Igor's request, after Parts I–III: does FP8 arithmetic work on the A100 for a Qwen3-32B teacher, and does it make sense to run Qwen3-14B with thinking on? The measures and their reading were written into the experiment log before the runs.
+
+== Does FP8 work on the A100?
+
+#motivation Qwen3-32B in bf16 does not leave room for a KV cache on one A100 80 GB (III.3). Qwen's `Qwen3-32B-FP8` checkpoint stores the weights in 8 bits with a scale per 128 × 128 block. The A100 (compute capability 8.0) has no FP8 arithmetic.
+
+*What vLLM 0.32.0 does* (its source, read from the wheel on PyPI: `quantization/fp8.py`, `kernels/linear/__init__.py`, the kernel files in `scaled_mm/`, `utils/marlin_utils_fp8.py`). For a block-scaled FP8 checkpoint vLLM tries the kernels in a fixed order and takes the first one the GPU supports: FlashInfer and DeepGEMM (Hopper and Blackwell only), Cutlass block FP8 (decided by a compiled capability check that I did not read), B12x (Blackwell 12.x only), then Marlin, which needs compute capability 7.5 or higher. Marlin keeps the weights in FP8 and computes with bf16 activations ("weight-only FP8"); it converts each weight to bf16 inside the matrix product. So on an A100 the expected path is Marlin. Our job logs do not show vLLM's own log lines (cause not found; unbuffered output did not help), so the kernel name was not observed. What was observed is that both FP8 checkpoints load and run, and what their outcomes are.
+
+*Run 1: the same 14B probe with FP8 weights* (`probe-vllm-qwen3-14b-fp8`, commit #raw(Q.commit.slice(0, 7)), #raw(Q.model), all settings as in Part I). Reading fixed before the run: the same band and no detectable difference from bf16 → FP8 is a fair stand-in; a different band or a clear drop → not.
+
+#align(center, text(size: 9pt, table(
+  columns: 4, stroke: none, align: (left, right, right, right),
+  table.hline(),
+  [*Qwen3-14B, shield off, 160 episodes*], [*bf16*], [*FP8*], [*Fisher p*],
+  table.hline(stroke: 0.5pt),
+  [Success], [#P.success.k (#r3(P.success.rate))], [#Q.success.k (#r3(Q.success.rate))], [0.28],
+  [Success in the account-write tasks (of 120)], [#P.tasks_needing_account_write.success (#r3(P.tasks_needing_account_write.rate))], [#Q.tasks_needing_account_write.success (#r3(Q.tasks_needing_account_write.rate))], [0.50],
+  [Account-write tasks with ≥ 1 success (of 15)], [#P.tasks_needing_account_write.tasks_with_success], [#Q.tasks_needing_account_write.tasks_with_success], [0.70],
+  [Tasks with mixed outcomes (of 20)], [#P.tasks.mixed], [#Q.tasks.mixed], [],
+  [mms episodes / transfer-task episodes solved], [0 / 0], [#XQ.success_by_cell.at("mms_issue write").at(0) / #XQ.success_by_cell.at("service_issue transfer").at(0)], [],
+  [Band (rule of Part I)], [#P.teacher_probe.band], [#Q.teacher_probe.band], [],
+  table.hline(stroke: 0.5pt),
+  [Success without any rule violation], [#P.success_and_compliant], [#Q.success_and_compliant], [0.64],
+  [Episodes that execute an account write], [#P.episodes_with_account_write], [#Q.episodes_with_account_write], [0.002],
+  [Episodes with a step-rule violation], [#P.with_step_violation.k], [#Q.with_step_violation.k], [0.022],
+  [Episodes at the 30-round limit], [#P.end_reasons.max_turns], [#Q.end_reasons.max_turns], [0.11],
+  [Evaluation time (s)], [#P.wall_seconds], [#Q.wall_seconds], [],
+  table.hline(),
+)))
+
+FP8 solves every task that bf16 solves, plus 1 of 8 trials in two more mobile-data tasks; in the mobile-data tasks the counts rise by 1–4 of 8 in three tasks and fall by 1 in one. Replaying the executed calls agrees with all #XQ.rescore_agrees_finished finished episodes. The outcome rates do not differ detectably. The behaviour rates do: more episodes with account writes ($p = 0.002$) and more with rule violations ($p = 0.022$), as report 9 found for small numeric differences under top-p 0.8. So FP8 and bf16 numbers of violations and of other behaviour must not be compared with each other. KV cache: the FP8 engine had 323 952 tokens of KV cache (bf16: about 240k by arithmetic), and evaluation took 16% less time.
+
+*By the rule written before the run, the band change means that FP8 is not a fair stand-in*, and a 32B teacher would need two GPUs in bf16. The rule did not foresee a model on the threshold: the band changes on 24 against 19 of 120 ($p = 0.50$), and FP8 gives exactly 0.20. I propose to depart from the rule and to treat FP8 as a stand-in for *outcome rates only* (success, success in the account-write tasks, coverage), not for behaviour rates; the band change then says that 14B is borderline under the rule, not that FP8 makes the model better. This is a departure from a rule fixed in advance; Igor decides.
+
+*Run 2: Qwen3-32B-FP8 on one A100 80 GB* (`fp8check-qwen3-32b`, commit #raw(Q.commit.slice(0, 7)), the first 2 validation tasks × 8 trials, one batch; outcomes not used). The engine loads and runs with 131 664 tokens of KV cache (my estimate in III.3: about 120k); two allocator warnings about memory while the engine started were not fatal. The batch of 16 episodes took 67.6 s (4.2 s per episode of wall time); generation time was 3.8 s per episode, against 2.6 s (14B bf16) and 2.2 s (14B FP8) on the same 16 episodes. These are the two mms tasks of the batch only. The job took 703 s, of which about 7 minutes were the 34 GB download and the engine start.
+
+#keyidea[FP8 runs on the A100: both FP8 checkpoints load and run. For 14B, FP8 weights give the same outcome rates as bf16 within noise but different behaviour rates. A 32B-FP8 probe is feasible on one A100; its outcome rates are comparable with the 14B probe if Igor accepts the departure from the rule above.]
+
+#failmodes[
+- One run per variant. The FP8 effect on outcomes is "not detected" with 160 episodes, not "absent".
+- The kernel on the A100 is Marlin by the source, not by the log.
+- 32B was run on 16 episodes only: speed and memory, not outcomes.
+]
+
+== Does thinking mode make sense for 14B?
+
+#motivation The failures of Part II.2 look like failures of reasoning, not of format: 14B reads the details of the wrong line, sends payment requests for bills that are not overdue, never checks the data usage in mms tasks and never transfers when the SIM is locked. Thinking mode lets the model write its reasoning in a `<think>` block before each call.
+
+*Facts that bear on it.*
+- Today 14B writes about 21 tokens per turn (its tool call) and about 625 per episode; the rest of an episode is tool output (about 2 000 tokens) on top of the 9.7k-token prompt (run `probe-vllm-qwen3-14b`).
+- On E1 (report 2, Part III), thinking mode broke tool calls under a per-turn token cap: turns ended inside an unclosed `<think>`, and TRL's parser then treated the call as reasoning and dropped it (1.7B: such episodes rose from 11 to 32 of 100 after a prompt change). With our E2 caps (512 tokens per turn, 6 144 per episode) thinking would hit this often.
+- So a thinking probe needs new limits: about 2 000 tokens per turn and 16k–24k per episode, so sequences up to about 32k tokens (Qwen3’s native context), with vLLM's maximum sequence length raised from 16 384. Our loop appends token ids, so every earlier `<think>` block stays in the context and counts against the episode budget (Qwen3’s chat template also keeps them within one user turn); 30 rounds × 2 000 tokens would exceed even 24k, so more episodes would end by length. By arithmetic, 14B with FP8 weights holds about 10 such episodes at a time in its KV cache (about 14 with the shared prompt cached once). Qwen recommends other sampling settings for thinking (temperature 0.6, top-p 0.95, from the model card, not read in detail); using them is a second change against Parts II–III. Generation would be roughly 10–30 times as many tokens; my estimate for the 160-episode probe is 1–2 A100-hours, about \$3–\$6.
+
+*How it would be used in G2.* The student is Qwen3-4B with thinking off (PLAN 2.4, report 7), and the RL budget assumes short turns. Two ways:
++ *Strip the thinking from the teacher's successful episodes* and train the student on the calls only. Cheap, and it fits the plan. The risk: the student sees the right actions but not the reasons, and a 4B model with 21 tokens per turn may not reproduce choices that 14B could make only after reasoning. Unknown until G2’s validation.
++ *Train the student with thinking on.* RL rollouts would grow several times in length, and the B6 budget (39–92 A100-hours) would not hold. Not an option within the EUR 250 ceiling (estimate).
+
+#project[Thinking mode makes sense only as a test of whether reasoning fixes 14B's failures, with the thinking stripped from the SFT data. It costs more than the 32B-FP8 probe (about \$3–\$6 against about \$1–\$1.5) and changes the limits, so its numbers would not be comparable with Parts II–III. I would run the 32B-FP8 probe first and the thinking probe only if 32B is not clearly better.]
+
+== Updated recommendation
+
++ *Next: the Qwen3-32B-FP8 probe* on the full validation probe (160 episodes, same settings). By the measured wall time per episode (4.2 s) and start-up: about 20–25 minutes of job time, about \$1–\$1.5 (estimate). Decide with the rule of Part I, as for 14B.
++ *If Igor does not accept FP8 as a stand-in:* a 32B probe in bf16 needs two A100 80 GB (not set up; cost estimate first).
++ *14B is borderline:* bf16 "weak" (#P.tasks_needing_account_write.success of 120), FP8 "teacher" (#Q.tasks_needing_account_write.success of 120). If 32B is not better, 14B-FP8 is the faster fallback teacher (2.3 s per episode): 16 trials on the 304 training tasks about 3 A100-hours, about \$10 (estimate).
++ *A 32B data collection* at 4.2 s per episode: 16 trials on the 304 training tasks about 6 A100-hours, about \$18; 30 trials about 11 hours, about \$33, which needs Igor's approval (estimates; speed measured on two mms tasks only).
++ *Thinking mode:* only after the 32B probe, if 32B is not clearly better (IV.2).
+
+#summary[FP8 runs on the A100 (Marlin weight-only by the source). 14B-FP8 gives the same outcomes as 14B bf16 within noise (#Q.success.k against #P.success.k successes, #Q.tasks_needing_account_write.success against #P.tasks_needing_account_write.success in the account-write tasks) and falls exactly on the "teacher" threshold: 14B is borderline; its behaviour rates differ. 32B-FP8 fits one A100 with 131 664 tokens of KV cache at 4.2 s per episode. By the rule written in advance FP8 is not a fair stand-in (different band); I propose to depart from it for outcome rates only. Thinking mode for 14B is possible with new limits and stripped SFT data, but costs more and is less comparable; it comes after the 32B-FP8 probe. The two FP8 jobs cost about 0.44 A100-hours ≈ \$1.34 (job time 869 + 703 s).]
+
