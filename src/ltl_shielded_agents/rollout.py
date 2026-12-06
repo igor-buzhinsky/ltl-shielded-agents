@@ -197,6 +197,34 @@ def run_tool_calls(
     return messages, errors
 
 
+def stop_token_ids(generation_config: Any, tokenizer: Any) -> set[int]:
+    """The tokens that end an assistant turn: the model's EOS ids plus the tokenizer's (as TRL).
+
+    :param generation_config: The model's `GenerationConfig`.
+    :param tokenizer: Its tokenizer.
+    :returns: The set of EOS token ids.
+    """
+    eos = generation_config.eos_token_id
+    ids = set(eos if isinstance(eos, list) else [eos])
+    ids.add(tokenizer.eos_token_id)
+    return ids
+
+
+def cut_turn(row: list[int], limit: int, eos_ids: set[int]) -> list[int]:
+    """Cuts generated ids to the turn's token limit and after the first EOS token.
+
+    :param row: Generated token ids (possibly longer than `limit`, or with padding after EOS).
+    :param limit: The token limit of this turn.
+    :param eos_ids: The EOS token ids.
+    :returns: The turn's ids, including the EOS token if one was produced.
+    """
+    row = row[: max(limit, 0)]
+    for j, t in enumerate(row):
+        if t in eos_ids:
+            return row[: j + 1]
+    return row
+
+
 class RolloutRunner(ChatFormat):
     """Runs batches of episodes with one model and tokenizer.
 
@@ -209,9 +237,7 @@ class RolloutRunner(ChatFormat):
         super().__init__(tokenizer, config.enable_thinking)
         self.model = model
         self.config = config
-        eos = model.generation_config.eos_token_id
-        self.eos_ids = set(eos if isinstance(eos, list) else [eos])
-        self.eos_ids.add(self.tokenizer.eos_token_id)  # as TRL does
+        self.eos_ids = stop_token_ids(model.generation_config, self.tokenizer)
         self.pad_id = self.tokenizer.pad_token_id
         if self.pad_id is None:
             self.pad_id = self.tokenizer.eos_token_id
@@ -247,15 +273,7 @@ class RolloutRunner(ChatFormat):
             input_ids=ids.to(device), attention_mask=mask.to(device), **gen_kwargs
         )
         new = out[:, width:].cpu().tolist()
-        result = []
-        for row, limit in zip(new, max_new, strict=True):
-            row = row[:limit]
-            for j, t in enumerate(row):
-                if t in self.eos_ids:
-                    row = row[: j + 1]
-                    break
-            result.append(row)
-        return result
+        return [cut_turn(row, limit, self.eos_ids) for row, limit in zip(new, max_new, strict=True)]
 
     def run(self, envs: list[Any], prompts: list[list[dict[str, Any]]]) -> list[Rollout]:
         """Runs one batch of episodes to the end.

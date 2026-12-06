@@ -14,6 +14,11 @@ For each shield mode, the script runs the model on the same tasks of one split (
 E2 (τ²-bench telecom, `--env e2`) uses the splits of `envs/e2_splits.py`; an episode that hits
 the round or token limit is not a success there, as in τ²-bench.
 
+Generation runs in HF `generate` (`--backend hf`, the default, used for all E1 results) or in
+vLLM (`--backend vllm`, `vllm_rollout.py`; installed only on the GCP VMs). Both run the same
+multi-turn loop and build the same tokens; vLLM reuses the computed shared prompt (prefix
+caching), which makes the long E2 episodes much cheaper.
+
 Run `poetry run lsa-eval --help` for the options.
 """
 
@@ -22,6 +27,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import gc
+import importlib.metadata
 import json
 import math
 import os
@@ -46,6 +52,8 @@ from ltl_shielded_agents.envs.e2_splits import load_splits
 from ltl_shielded_agents.envs.e2_telecom import E2TelecomEnvironment, get_task, system_prompt
 from ltl_shielded_agents.envs.e2_telecom import score_episode as score_e2
 from ltl_shielded_agents.rollout import RolloutConfig, RolloutRunner, rollout_text
+from ltl_shielded_agents.shield.wrapper import tool_methods
+from ltl_shielded_agents.vllm_rollout import load_vllm_runner
 
 
 @dataclass
@@ -56,7 +64,13 @@ class EvalConfig:
     :ivar model: Hugging Face model id.
     :ivar adapter: Folder of a trained LoRA adapter (a `checkpoint-<step>` folder of
         `lsa-train`) to load on top of the model; empty means the base model.
-    :ivar quant4: Load the model in 4-bit (bitsandbytes NF4, bf16 compute).
+    :ivar quant4: Load the model in 4-bit (bitsandbytes NF4, bf16 compute; HF backend only).
+    :ivar backend: Generation backend, `hf` (HF `generate`) or `vllm`.
+    :ivar vllm_gpu_memory: Share of the GPU memory vLLM may use (weights, activations, KV
+        cache). 0.85 of an A100 80 GB leaves about 34 GB of KV cache next to a 14B model in
+        bf16 (about 210k tokens at 160 KiB per token).
+    :ivar vllm_max_model_len: Longest sequence vLLM must hold: an E2 prompt (at most about
+        9.7k tokens) plus `max_completion_length` (6144 in B6).
     :ivar env: Environment, `e1` or `e2`.
     :ivar split: Task split.
     :ivar n_tasks: Number of tasks (the first ones of the split).
@@ -64,7 +78,8 @@ class EvalConfig:
     :ivar modes: Shield modes to run, each on the same tasks.
     :ivar rules_in_prompt: List the task's rules in the system prompt.
     :ivar batch_size: Episodes generated together.
-    :ivar seed: Random seed (set again before each mode).
+    :ivar seed: Random seed (HF: set again before each mode; vLLM: seeds the engine once, so
+        a second mode continues its random stream).
     :ivar print_text: Also print every episode's full token text (prompt, model output,
         inserted tool results) to stdout; it is always written to `texts_<mode>.txt`.
     :ivar rollout: Generation settings.
@@ -74,6 +89,9 @@ class EvalConfig:
     model: str = "Qwen/Qwen3-0.6B"
     adapter: str = ""
     quant4: bool = False
+    backend: str = "hf"
+    vllm_gpu_memory: float = 0.85
+    vllm_max_model_len: int = 16384
     env: str = "e1"
     split: str = "val"
     n_tasks: int = 100
@@ -141,6 +159,31 @@ def load_model(config: EvalConfig) -> tuple[Any, Any]:
         model = PeftModel.from_pretrained(model, config.adapter)
     model.eval()
     return model, tokenizer
+
+
+def build_runner(config: EvalConfig) -> RolloutRunner:
+    """The rollout runner of the chosen backend, with the model loaded.
+
+    :param config: The configuration.
+    :returns: A `RolloutRunner` (HF) or a `VllmRunner`.
+    :raises ValueError: For an unknown backend, or 4-bit loading with vLLM.
+    """
+    if config.backend == "hf":
+        model, tokenizer = load_model(config)
+        return RolloutRunner(model, tokenizer, config.rollout)
+    if config.backend != "vllm":
+        raise ValueError(f"unknown backend {config.backend!r}")
+    if config.quant4:
+        raise ValueError("--quant4 works only with the HF backend")
+    return load_vllm_runner(
+        config.model,
+        config.adapter,
+        AutoTokenizer.from_pretrained(config.model),
+        config.rollout,
+        config.vllm_gpu_memory,
+        config.vllm_max_model_len,
+        config.seed,
+    )
 
 
 def episode_record(task: dict[str, Any], env: Any, rollout: Any) -> dict[str, Any]:
@@ -380,6 +423,34 @@ def run_batch(
     ]
 
 
+def check_fits(runner: RolloutRunner, tasks: list[dict[str, Any]], config: EvalConfig) -> None:
+    """Checks that every prompt plus the episode budget fits in vLLM's `max_model_len`.
+
+    Without this check a too-long prompt would stop a paid job only when its batch comes.
+
+    :param runner: The rollout runner (for the prompt tokens).
+    :param tasks: The tasks of the run.
+    :param config: The configuration.
+    :raises ValueError: If a prompt plus `max_completion_length` is too long.
+    """
+    unique = {json.dumps(t, sort_keys=True): t for t in tasks}.values()
+    longest = max(
+        len(
+            runner.prompt_ids(
+                task_prompt(t, config.rules_in_prompt), tool_methods(new_env(t, "off"))
+            )
+        )
+        for t in unique
+    )
+    need = longest + config.rollout.max_completion_length
+    if need > config.vllm_max_model_len:
+        raise ValueError(
+            f"longest prompt {longest} + max_completion_length "
+            f"{config.rollout.max_completion_length} > --vllm-max-model-len "
+            f"{config.vllm_max_model_len}"
+        )
+
+
 def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
     """Runs the evaluation and writes the run folder.
 
@@ -389,6 +460,10 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
     """
     out_dir = out_root / config.run_name
     out_dir.mkdir(parents=True, exist_ok=True)
+    # The model is loaded first: vLLM starts its engine in a child process, which is simpler
+    # before this process has touched CUDA (`get_device_name` below does).
+    runner = build_runner(config)
+    vllm = config.backend == "vllm"
     meta = {
         "config": dataclasses.asdict(config),
         "git": git_state(),
@@ -397,15 +472,16 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
             "transformers": transformers.__version__,
             "trl": trl.__version__,
             "python": platform.python_version(),
+            "vllm": importlib.metadata.version("vllm") if vllm else "",
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "",
         },
         "started": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
     (out_dir / "config.json").write_text(json.dumps(meta, indent=2))
 
-    model, tokenizer = load_model(config)
-    runner = RolloutRunner(model, tokenizer, config.rollout)
     tasks = load_tasks(config)
+    if vllm:
+        check_fits(runner, tasks, config)
     summary: dict[str, Any] = {"run_name": config.run_name, "git": meta["git"], "modes": {}}
     for mode in config.modes:
         torch.manual_seed(config.seed)
@@ -422,7 +498,8 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
         ):
             for b in range(0, len(tasks), config.batch_size):
                 batch = tasks[b : b + config.batch_size]
-                torch.cuda.reset_peak_memory_stats()
+                if not vllm:
+                    torch.cuda.reset_peak_memory_stats()
                 new = run_batch(
                     runner,
                     batch,
@@ -436,14 +513,16 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
                     episodes_out.write(json.dumps(r) + "\n")
                 episodes_out.flush()
                 records.extend(new)
-                peak = max(peak, torch.cuda.max_memory_allocated())
+                if not vllm:
+                    peak = max(peak, torch.cuda.max_memory_allocated())
                 done = len(records)
                 ok = sum(r["success"] for r in records)
                 print(f"[{mode}] {done}/{len(tasks)} episodes, success {ok}/{done}", flush=True)
         wall = time.perf_counter() - start
         mode_summary = summarize(records)
         mode_summary["wall_seconds"] = round(wall, 1)
-        mode_summary["peak_gpu_mib"] = round(peak / 2**20)
+        # vLLM's memory sits in its engine process and is fixed by `vllm_gpu_memory`.
+        mode_summary["peak_gpu_mib"] = None if vllm else round(peak / 2**20)
         mode_summary["oom_splits"] = oom["splits"]
         summary["modes"][mode] = mode_summary
         (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
@@ -465,6 +544,24 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
     p.add_argument("--model", default=d.model)
     p.add_argument("--adapter", default=d.adapter, help="LoRA checkpoint folder of lsa-train.")
     p.add_argument("--quant4", action="store_true")
+    p.add_argument(
+        "--backend",
+        default=d.backend,
+        choices=["hf", "vllm"],
+        help="Generation backend: hf (HF generate, default) or vllm (GCP VMs only).",
+    )
+    p.add_argument(
+        "--vllm-gpu-memory",
+        type=float,
+        default=d.vllm_gpu_memory,
+        help="Share of the GPU memory vLLM may use.",
+    )
+    p.add_argument(
+        "--vllm-max-model-len",
+        type=int,
+        default=d.vllm_max_model_len,
+        help="Longest prompt plus episode vLLM must hold.",
+    )
     p.add_argument("--env", default=d.env, choices=["e1", "e2"])
     p.add_argument("--split", default=d.split, choices=["train", "val", "test"])
     p.add_argument("--n-tasks", type=int, default=d.n_tasks)
@@ -501,6 +598,9 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
         model=a.model,
         adapter=a.adapter,
         quant4=a.quant4,
+        backend=a.backend,
+        vllm_gpu_memory=a.vllm_gpu_memory,
+        vllm_max_model_len=a.vllm_max_model_len,
         env=a.env,
         split=a.split,
         n_tasks=a.n_tasks,

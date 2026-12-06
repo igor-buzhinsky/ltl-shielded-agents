@@ -77,6 +77,8 @@ convention = "pep257"  # reST docstrings (AGENTS.md); pep257 has no section rule
 [tool.pyrefly]
 project-includes = ["src", "tests"]
 search-path = ["src", "tests"]  # tests import helpers from other test modules
+# vLLM is an optional group installed only on the GCP VMs (imported inside one function).
+ignore-missing-imports = ["vllm", "vllm.*"]
 python-version = "3.12"
 
 [tool.pytest.ini_options]
