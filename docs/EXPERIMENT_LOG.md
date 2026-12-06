@@ -1360,3 +1360,24 @@ Template:
   generation time 3.8 s in the cost estimates; thinking caveats (context growth, max length,
   sampling settings); wording of the per-task comparison; dated note in III.3.
 * Cost: 869 s + 703 s = 1 572 s ≈ 0.44 A100-hours ≈ $1.34 at the reference price $3.065 per hour.
+* 06.12.2026, Igor's decision: FP8 accepted as a stand-in for outcome rates (decision log); run the
+  Qwen3-32B-FP8 probe.
+
+## 2026-12-06 B6: Qwen3-32B-FP8 zero-shot probe on E2 validation (GCP spot A100 80 GB)
+
+* Goal: the teacher question of report 10 for Qwen3-32B (FP8 weights, accepted as a stand-in for
+  outcome rates on 06.12.).
+* Written before the run. Settings: those of `probe-vllm-qwen3-14b` except the model
+  (`Qwen/Qwen3-32B-FP8`). Measures: as in the 14B probe (`b6_g1_summary.py`,
+  `b6_probe_extras.py`). Band by the rule of the 14B probe entry (teacher: account-write success
+  ≥ 0.20 and ≥ 5 of 15 tasks; weak: ≥ 0.05 and ≥ 2; else no-go). Choice of teacher:
+  * 32B is the teacher if it is in the "teacher" band *and* both its account-write success and
+    its coverage are at least those of 14B-FP8 (24/120, 6 tasks; outcome rates of the same numeric
+    format).
+  * Otherwise 14B-FP8 is the teacher (borderline "teacher" in FP8, faster per episode), unless 32B
+    is clearly better on account-write success (two-sided Fisher p < 0.05 against 24/120), in
+    which case 32B.
+  * Behaviour rates (account writes, violations, wrong lines) are compared only between FP8 runs,
+    as supporting evidence.
+* Estimate: about 20–25 min of job time, about $1–$1.5 (4.2 s per episode from
+  `fp8check-qwen3-32b`, plus about 11 min of setup and start-up).
