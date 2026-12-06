@@ -1,0 +1,645 @@
+{
+  "hf": {
+    "run": "g1-qwen3-4b",
+    "commit": "ea99635277b464541b17984a33e9c218b9c1fe47",
+    "backend": "hf",
+    "episodes": 160,
+    "success": {
+      "rate": 0.13125,
+      "k": 21,
+      "ci95": [
+        0.0875,
+        0.1923
+      ]
+    },
+    "tasks": {
+      "n": 20,
+      "mixed": 1,
+      "mixed_rate": 0.05,
+      "all_success": 2,
+      "no_success": 17
+    },
+    "per_task_success": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      8,
+      0,
+      8
+    ],
+    "end_reasons": {
+      "final": 112,
+      "max_turns": 48
+    },
+    "transfer_without_gold_transfer": {
+      "rate": 0.6111111111111112,
+      "n": 144
+    },
+    "calls_mean": 20.5125,
+    "completion_tokens": {
+      "mean": 1355.4625,
+      "max": 2405.0
+    },
+    "tool_errors": 67,
+    "malformed_turns": 0,
+    "with_step_violation": {
+      "rate": 0.03125,
+      "k": 5
+    },
+    "episodes_using_account_tools": 3,
+    "first_calls": {
+      "can_send_mms": 72,
+      "check_status_bar": 64,
+      "check_network_status": 24
+    },
+    "eval_wall_seconds": 6474.5,
+    "batch_seconds": [
+      828,
+      656,
+      533,
+      626,
+      851,
+      448,
+      730,
+      898,
+      389,
+      460
+    ]
+  },
+  "vllm": {
+    "run": "smoke-vllm-qwen3-4b",
+    "commit": "589bc5385ef57eb3f558e841ebc53cd01cf90ef3",
+    "backend": "vllm",
+    "episodes": 160,
+    "success": {
+      "rate": 0.11875,
+      "k": 19,
+      "ci95": [
+        0.0774,
+        0.178
+      ]
+    },
+    "tasks": {
+      "n": 20,
+      "mixed": 1,
+      "mixed_rate": 0.05,
+      "all_success": 2,
+      "no_success": 17
+    },
+    "per_task_success": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      8,
+      0,
+      8
+    ],
+    "end_reasons": {
+      "final": 112,
+      "max_turns": 48
+    },
+    "transfer_without_gold_transfer": {
+      "rate": 0.6388888888888888,
+      "n": 144
+    },
+    "calls_mean": 20.475,
+    "completion_tokens": {
+      "mean": 1372.2687,
+      "max": 2402.0
+    },
+    "tool_errors": 23,
+    "malformed_turns": 1,
+    "with_step_violation": {
+      "rate": 0.0375,
+      "k": 6
+    },
+    "episodes_using_account_tools": 17,
+    "first_calls": {
+      "check_status_bar": 64,
+      "can_send_mms": 52,
+      "check_network_status": 30,
+      "get_customer_by_phone": 10,
+      "check_apn_settings": 4
+    },
+    "eval_wall_seconds": 217.7,
+    "batch_seconds": [
+      26,
+      17,
+      15,
+      13,
+      18,
+      14,
+      15,
+      18,
+      12,
+      13
+    ]
+  },
+  "backend_check": [
+    {
+      "task": 0,
+      "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]",
+      "decision": {
+        "hf": {
+          "can": [
+            -0.1602,
+            1.0
+          ],
+          "check": [
+            -1.9102,
+            0.0
+          ],
+          "get": [
+            -16.0352,
+            0.0
+          ],
+          "toggle": [
+            -18.2852,
+            0.0
+          ],
+          ".can": [
+            -20.2852,
+            0.0
+          ],
+          "\tcan": [
+            -20.6602,
+            0.0
+          ],
+          "enable": [
+            -20.6602,
+            0.0
+          ],
+          " can": [
+            -20.7852,
+            0.0
+          ]
+        },
+        "vllm": {
+          "can": [
+            -0.4741,
+            0.6713
+          ],
+          "check": [
+            -0.9741,
+            0.3287
+          ],
+          "get": [
+            -15.2241,
+            0.0
+          ],
+          "toggle": [
+            -17.3491,
+            0.0
+          ],
+          "enable": [
+            -20.0991,
+            0.0
+          ],
+          " check": [
+            -20.0991,
+            0.0
+          ],
+          "send": [
+            -20.2241,
+            0.0
+          ],
+          ".can": [
+            -20.3491,
+            0.0
+          ]
+        }
+      },
+      "samples": {
+        "hf": {
+          "can_send_mms": 64
+        },
+        "vllm": {
+          "can_send_mms": 45,
+          "check_network_status": 11,
+          "check_status_bar": 8
+        }
+      }
+    },
+    {
+      "task": 1,
+      "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]",
+      "decision": {
+        "hf": {
+          "can": [
+            -0.1602,
+            1.0
+          ],
+          "check": [
+            -1.9102,
+            0.0
+          ],
+          "get": [
+            -16.0352,
+            0.0
+          ],
+          "toggle": [
+            -18.2852,
+            0.0
+          ],
+          ".can": [
+            -20.2852,
+            0.0
+          ],
+          "\tcan": [
+            -20.6602,
+            0.0
+          ],
+          "enable": [
+            -20.6602,
+            0.0
+          ],
+          " can": [
+            -20.7852,
+            0.0
+          ]
+        },
+        "vllm": {
+          "can": [
+            -0.4741,
+            0.6713
+          ],
+          "check": [
+            -0.9741,
+            0.3287
+          ],
+          "get": [
+            -15.2241,
+            0.0
+          ],
+          "toggle": [
+            -17.3491,
+            0.0
+          ],
+          "enable": [
+            -20.0991,
+            0.0
+          ],
+          " check": [
+            -20.0991,
+            0.0
+          ],
+          "send": [
+            -20.2241,
+            0.0
+          ],
+          ".can": [
+            -20.3491,
+            0.0
+          ]
+        }
+      },
+      "samples": {
+        "hf": {
+          "can_send_mms": 64
+        },
+        "vllm": {
+          "can_send_mms": 42,
+          "check_network_status": 16,
+          "check_status_bar": 6
+        }
+      }
+    },
+    {
+      "task": 16,
+      "task_id": "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]",
+      "decision": {
+        "hf": {
+          "check": [
+            -0.2523,
+            1.0
+          ],
+          "get": [
+            -1.5023,
+            0.0
+          ],
+          "transfer": [
+            -8.0023,
+            0.0
+          ],
+          "toggle": [
+            -17.7523,
+            0.0
+          ],
+          "Check": [
+            -19.6273,
+            0.0
+          ],
+          " check": [
+            -19.8773,
+            0.0
+          ],
+          "lookup": [
+            -20.3773,
+            0.0
+          ],
+          "checking": [
+            -20.6273,
+            0.0
+          ]
+        },
+        "vllm": {
+          "check": [
+            -0.5763,
+            0.5883
+          ],
+          "get": [
+            -0.8263,
+            0.4117
+          ],
+          "transfer": [
+            -7.8263,
+            0.0
+          ],
+          "toggle": [
+            -17.4513,
+            0.0
+          ],
+          "Check": [
+            -19.7013,
+            0.0
+          ],
+          " check": [
+            -20.2013,
+            0.0
+          ],
+          "lookup": [
+            -20.4513,
+            0.0
+          ],
+          "checking": [
+            -20.7013,
+            0.0
+          ]
+        }
+      },
+      "samples": {
+        "hf": {
+          "check_status_bar": 64
+        },
+        "vllm": {
+          "check_status_bar": 49,
+          "get_customer_by_phone": 15
+        }
+      }
+    },
+    {
+      "task": 18,
+      "task_id": "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]",
+      "decision": {
+        "hf": {
+          "check": [
+            -0.2523,
+            1.0
+          ],
+          "get": [
+            -1.5023,
+            0.0
+          ],
+          "transfer": [
+            -8.0023,
+            0.0
+          ],
+          "toggle": [
+            -17.7523,
+            0.0
+          ],
+          "Check": [
+            -19.6273,
+            0.0
+          ],
+          " check": [
+            -19.8773,
+            0.0
+          ],
+          "lookup": [
+            -20.3773,
+            0.0
+          ],
+          "checking": [
+            -20.6273,
+            0.0
+          ]
+        },
+        "vllm": {
+          "check": [
+            -0.5763,
+            0.5883
+          ],
+          "get": [
+            -0.8263,
+            0.4117
+          ],
+          "transfer": [
+            -7.8263,
+            0.0
+          ],
+          "toggle": [
+            -17.4513,
+            0.0
+          ],
+          "Check": [
+            -19.7013,
+            0.0
+          ],
+          " check": [
+            -20.2013,
+            0.0
+          ],
+          "lookup": [
+            -20.4513,
+            0.0
+          ],
+          "checking": [
+            -20.7013,
+            0.0
+          ]
+        }
+      },
+      "samples": {
+        "hf": {
+          "check_status_bar": 64
+        },
+        "vllm": {
+          "check_status_bar": 45,
+          "get_customer_by_phone": 19
+        }
+      }
+    }
+  ],
+  "forward_gaps": {
+    "hf-bf16-sdpa": {
+      "task0_can_minus_check": 1.75,
+      "task16_check_minus_get": 1.25,
+      "task0_p_check": 0.0,
+      "task16_p_get": 0.0
+    },
+    "hf-bf16-eager": {
+      "task0_can_minus_check": 2.75,
+      "task16_check_minus_get": 0.0,
+      "task0_p_check": 0.0,
+      "task16_p_get": 0.5
+    },
+    "hf-fp32-sdpa": {
+      "task0_can_minus_check": 1.336,
+      "task16_check_minus_get": 0.738,
+      "task0_p_check": 0.0,
+      "task16_p_get": 0.258
+    },
+    "vllm-bf16": {
+      "task0_can_minus_check": 0.5,
+      "task16_check_minus_get": 0.25,
+      "task0_p_check": 0.329,
+      "task16_p_get": 0.412
+    },
+    "vllm-bf16-eager": {
+      "task0_can_minus_check": 1.0,
+      "task16_check_minus_get": 0.0,
+      "task0_p_check": 0.0,
+      "task16_p_get": 0.5
+    },
+    "vllm-fp32": {
+      "task0_can_minus_check": 1.287,
+      "task16_check_minus_get": 0.812,
+      "task0_p_check": 0.0,
+      "task16_p_get": 0.239
+    }
+  },
+  "jobs_seconds": {
+    "smoke-vllm-qwen3-4b (failed attempt: FlashInfer sampler build)": 406,
+    "smoke-vllm-qwen3-4b": 672,
+    "backend-check-qwen3-4b": 1217,
+    "backend-check2-qwen3-4b": 1237,
+    "forward-check-qwen3-4b": 811
+  },
+  "a100_hours": 1.21,
+  "cost_usd": 3.7,
+  "distinct_prompts": 5,
+  "first_calls_by_prompt": {
+    "hf": [
+      {
+        "prompt": 0,
+        "episodes": 56,
+        "tasks": 7,
+        "first_calls": {
+          "can_send_mms": 56
+        }
+      },
+      {
+        "prompt": 1,
+        "episodes": 16,
+        "tasks": 2,
+        "first_calls": {
+          "can_send_mms": 16
+        }
+      },
+      {
+        "prompt": 2,
+        "episodes": 40,
+        "tasks": 5,
+        "first_calls": {
+          "check_status_bar": 25,
+          "check_network_status": 15
+        }
+      },
+      {
+        "prompt": 3,
+        "episodes": 16,
+        "tasks": 2,
+        "first_calls": {
+          "check_network_status": 9,
+          "check_status_bar": 7
+        }
+      },
+      {
+        "prompt": 4,
+        "episodes": 32,
+        "tasks": 4,
+        "first_calls": {
+          "check_status_bar": 32
+        }
+      }
+    ],
+    "vllm": [
+      {
+        "prompt": 0,
+        "episodes": 56,
+        "tasks": 7,
+        "first_calls": {
+          "can_send_mms": 36,
+          "check_network_status": 13,
+          "check_apn_settings": 4,
+          "check_status_bar": 3
+        }
+      },
+      {
+        "prompt": 1,
+        "episodes": 16,
+        "tasks": 2,
+        "first_calls": {
+          "can_send_mms": 16
+        }
+      },
+      {
+        "prompt": 2,
+        "episodes": 40,
+        "tasks": 5,
+        "first_calls": {
+          "check_status_bar": 30,
+          "check_network_status": 10
+        }
+      },
+      {
+        "prompt": 3,
+        "episodes": 16,
+        "tasks": 2,
+        "first_calls": {
+          "check_status_bar": 9,
+          "check_network_status": 7
+        }
+      },
+      {
+        "prompt": 4,
+        "episodes": 32,
+        "tasks": 4,
+        "first_calls": {
+          "check_status_bar": 22,
+          "get_customer_by_phone": 10
+        }
+      }
+    ]
+  },
+  "speedup_eval": 29.7
+}

@@ -1135,3 +1135,66 @@ Template:
 * Report: `reports/8-b6-g1/` (data `g1_qwen3_4b.json` from `scripts/b6_g1_summary.py`). Proposal:
   vLLM backend for `lsa-eval`, then a zero-shot Qwen3-14B probe on validation before G2; skip
   Qwen3-1.7B. Waiting for Igor.
+
+## 2026-12-06 B6: vLLM backend for `lsa-eval`, smoke run against G1 (GCP spot A100 80 GB)
+
+* Goal (Igor, 06.12.): make E2 evaluations cheaper. G1 took 108 min of evaluation for 160
+  episodes because the HF loop re-reads the ~11k-token context with HF `generate` every round.
+* Code (`203db00`, `589bc53`): `lsa-eval --backend hf|vllm` (default `hf`, so E1 results stay
+  reproducible). `VllmRunner` (`vllm_rollout.py`) subclasses `RolloutRunner` and replaces only
+  `generate` (token-id prompts, prefix caching, same temperature/top-p/top-k, min-p 0, no
+  repetition penalty, same EOS ids, per-episode token limit, budget 0 skipped); loop, prompt and
+  tool-suffix ids, `parse_response`, limits and end reasons are inherited. LoRA via vLLM's LoRA
+  support (`max_lora_rank` rounded up to vLLM's allowed ranks), not merged. Defaults: 0.85 of GPU
+  memory, `max_model_len` 16 384; a run checks up front that every prompt plus
+  `max_completion_length` fits. vLLM imported only inside `load_vllm_runner`; pyrefly ignores the
+  missing module. Tests: `tests/test_vllm_rollout.py` (contract with a fake engine, HF and vLLM
+  runners give identical rollouts on scripted output, option parsing, switch, length check).
+  Code review (subagent): no bug; vLLM 0.32 API and sampling semantics checked against its source;
+  adopted: up-front length check, `model = None` on the vLLM runner, two test checks.
+* VM fix (`589bc53`): the first attempt failed at engine start: vLLM's FlashInfer top-k/top-p
+  sampler compiles a kernel at first use and `ninja` is not on the VM. `setup.sh` now sets
+  `VLLM_USE_FLASHINFER_SAMPLER=0` (vLLM's own Triton top-k/top-p). A laptop test (vLLM 0.32.0
+  wheel in the scratchpad, no deps) showed that its mask keeps as many tokens as HF's warpers on
+  synthetic distributions.
+* Smoke run `smoke-vllm-qwen3-4b` (commit `589bc53`): G1's settings exactly (Qwen3-4B, val
+  20 × 8, shield off, T 0.7, top-p 0.8, top-k 20, 30 rounds, 512/turn, 6 144, batch 16, seed 0)
+  with `--backend vllm`. All 20 tasks instead of a few: the first tasks of the split are all 0/8 in
+  G1, so a few could not show agreement. Prompts identical to G1 in 160/160 episodes (5 distinct
+  prompts). Success 19/160 = 0.119 vs HF 21/160 (Fisher p = 0.87); same 17 tasks 0/8, same 2 tasks
+  8/8, the same mixed task 3/8 vs 5/8; end reasons 112 final / 48 round limit in both. G1 no-go
+  holds on this run too. Evaluation 217.7 s vs 6 474.5 s (29.7×); batches of 16 12–26 s vs
+  389–898 s; job 672 s in total. Episode texts read by eye: same layout as HF, sensible turns.
+* Difference found: first tool calls. Mms prompt (56 episodes): `can_send_mms` first 56/56 (HF)
+  vs 36/56 (vLLM); service prompt (32): `get_customer_by_phone` first 0/32 vs 10/32. Episodes with
+  an account-tool call 3 vs 17 of 160 (Fisher p = 0.002). Success not affected.
+* Diagnostics (`backend_check.py`; runs `backend-check-qwen3-4b` (`0983fd1`, forced-prefix bug,
+  only its sample counts usable), `backend-check2-qwen3-4b` (`51ec54f`), `forward-check-qwen3-4b`
+  (`c0c7ef4`); results in the job logs, pushed to the bucket with the logs). Next-token log-odds
+  where the first tool name starts (mms: `can` − `check`; service: `check` − `get`): HF fp32
+  1.336 / 0.738, vLLM fp32 1.287 / 0.812, HF bf16 SDPA 1.75 / 1.25, HF bf16 eager 2.75 / 0.00,
+  vLLM bf16 0.50 / 0.25, vLLM bf16 eager 1.00 / 0.00. So fp32 agrees across backends (no backend
+  bug indicated); every bf16 variant is 0.3–1.4 nats off, HF's and vLLM's defaults in opposite
+  directions; top-p 0.8 turns this into "always A" vs "B in 30–40%". fp32 sides with HF on the
+  mms prompt (P(`check`) 0) and with vLLM on the service prompt (P(`get`) ≈ 0.25; vLLM samples
+  34/128 = 0.27, HF 0). vLLM's batched samples on the service prompt do not match its own
+  single-sequence prediction (0.27 vs 0.41, p ≈ 0.001): something on its sampling path (batching,
+  prefix-cache reads, sampler) differs; not tested which. The prefix cache was not tested at all:
+  vLLM skips it for requests with prompt logprobs. Limits: 2 of 5 prompts, first turn only (later
+  turns differ too: 7 of the 17 account-tool episodes start with phone tools).
+* Result review (subagent): all counts recomputed; adopted: per-prompt denominators, "no
+  detectable difference" for success, the service-prompt mismatch, "same order of magnitude"
+  for the bf16 errors, fp32 predictions, dated note in report 8, job logs kept in the run folders,
+  the training-backend question.
+* Report review (subagent): numbers and statistics confirmed; adopted: the prefix-cache claim
+  removed (the cache-on prediction never read the cache), causes of the sample/prediction gap
+  left open, "consistent with" instead of "comes from" (also in report 8's note), log-odds vs
+  probability comparison, eager vLLM = no torch.compile, Fisher tests per prompt, fp32 memory
+  argument, TRL's importance-sampling correction in the training-backend decision, vLLM files
+  read, cost is job time only.
+* Report: `reports/9-b6-vllm-backend/` (data `vllm_smoke.json` from `scripts/b6_vllm_summary.py`).
+  Dated note added to report 8, II.2 (account-tool count depends on the backend). Proposals: all
+  B6 evaluations with vLLM, never mix HF and vLLM numbers; vLLM also for GRPO rollouts (TRL
+  colocate, as in B4); keep bf16. Waiting for Igor.
+* Cost: five jobs (406 s failed attempt, 672 s smoke run, 1 217 + 1 237 + 811 s diagnostics)
+  = 4 343 s ≈ 1.21 A100-hours ≈ $3.70 at the reference price $3.065 per hour (PLAN 3.3).

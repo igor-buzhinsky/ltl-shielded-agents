@@ -68,6 +68,8 @@ Where the #D.success.k successes come from (per-task table in the JSON file):
 
 A review subagent re-scored all 160 episodes from their executed calls with $tau^2$-bench's evaluator (160 of 160 agree), checked that none of the 48 episodes cut by the round limit had reached reward 1, and read the rendered prompt (instruction, policy, 23 rules, ticket, all 43 tools). It found no pipeline error.
 
+*Note added 06.12.2026 (report 9):* these behaviour counts hold for the HF backend that G1 used. A rerun with the new vLLM backend on the same tasks and settings gives the same outcomes within noise (success 19 of 160, the same per-task pattern), but 17 of 160 episodes call an account tool (mostly a customer lookup by phone as the first call). The difference is consistent with bf16 forward-pass error, which top-p 0.8 amplifies; no backend bug is indicated (report 9, Part III). The G1 verdict and the reading below do not change: no episode succeeds in a task that needs an account write.
+
 #keyidea[Qwen3-4B fails E2 for one reason above all: it treats the problem as a phone problem and never acts on the customer's account, which 15 of the 20 validation tasks need. When it cannot fix the phone, it transfers.]
 
 == A preliminary G3

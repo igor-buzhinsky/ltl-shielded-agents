@@ -25,6 +25,7 @@ stamp "environment ready after $(( $(date +%s) - T0 )) s"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True TRL_EXPERIMENTAL_SILENCE=1
 # vLLM's default FlashInfer top-k/top-p sampler compiles a kernel at first use, which needs
 # ninja and the CUDA compiler (not on the VM; job j-ac5sdhcdju failed on it, 06.12.2026).
-# vLLM's own PyTorch sampler draws from the same distribution and needs no compiling.
+# vLLM's own top-k/top-p code (Triton on CUDA) draws from the same distribution and needs no
+# separate build.
 export VLLM_USE_FLASHINFER_SAMPLER=0
 PY=.venv/bin/python
