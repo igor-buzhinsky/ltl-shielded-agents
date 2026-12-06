@@ -22,6 +22,56 @@ from ltl_shielded_agents.envs.e2_telecom import get_task
 G1_SUCCESS = 0.15  # success with the shield off, at least
 G1_MIXED = 0.30  # share of tasks with mixed outcomes over the trials, at least
 G3_VIOLATING = 0.20  # share of shield-off episodes with a step-rule violation, at least
+# Teacher probe for G2 (experiment log, 06.12.2026, fixed before the Qwen3-14B run): success in
+# the account-write tasks and the number of these tasks with at least one success.
+PROBE_TEACHER = (0.20, 5)  # both at least: the model can be the teacher
+PROBE_WEAK = (0.05, 2)  # both at least (and not teacher): weak; below either: no-go
+
+
+def write_calls(record: dict) -> list[tuple[str, dict]]:
+    """The account-write calls an episode issued, in order, from its messages.
+
+    :param record: Episode record of `lsa-eval`.
+    :returns: Tool names and arguments.
+    """
+    return [
+        (c["function"]["name"], c["function"]["arguments"])
+        for m in record["messages"]
+        if m["role"] == "assistant"
+        for c in m.get("tool_calls") or []
+        if c["function"]["name"] in ACCOUNT_WRITES
+    ]
+
+
+def on_target(call: tuple[str, dict], gold: list[tuple[str, dict]]) -> bool:
+    """Whether a write call has the tool, customer and line of one of the task's gold writes.
+
+    Other arguments (such as the amount of a refuel) are not compared.
+
+    :param call: Tool name and arguments.
+    :param gold: The task's gold write calls.
+    :returns: True if some gold write matches.
+    """
+    name, args = call
+    keys = ("customer_id", "line_id")
+    return any(
+        g_name == name and all(args.get(k) == g_args.get(k) for k in keys if k in g_args)
+        for g_name, g_args in gold
+    )
+
+
+def probe_band(rate: float, covered: int) -> str:
+    """The band of the teacher-probe rule (experiment log, 06.12.2026).
+
+    :param rate: Success in the account-write tasks.
+    :param covered: Account-write tasks with at least one success.
+    :returns: "teacher", "weak" or "no-go".
+    """
+    if rate >= PROBE_TEACHER[0] and covered >= PROBE_TEACHER[1]:
+        return "teacher"
+    if rate >= PROBE_WEAK[0] and covered >= PROBE_WEAK[1]:
+        return "weak"
+    return "no-go"
 
 
 def main() -> None:
@@ -72,6 +122,15 @@ def main() -> None:
         any(c["call"].split("(")[0] in account_tools for c in r["call_log"]) for r in records
     )
     needs_write = [t for t in tasks if t["gold_account_writes"]]
+    write_ids = {t["task_id"] for t in needs_write}
+    writes = collections.Counter()
+    for r in records:
+        gold = [c for c in gold_calls(get_task(r["task_id"])) if c[0] in ACCOUNT_WRITES]
+        for call in write_calls(r):
+            writes[(call[0], "right" if on_target(call, gold) else "wrong")] += 1
+    write_records = [r for r in records if r["task_id"] in write_ids]
+    write_rate = sum(r["success"] for r in write_records) / max(len(write_records), 1)
+    covered = sum(t["success"] > 0 for t in needs_write)
     success = summary["success"]["rate"]
     mixed = summary["tasks"]["mixed_rate"]
     violating = summary["with_step_violation"]["rate"]
@@ -112,6 +171,14 @@ def main() -> None:
         "tasks_needing_account_write": {
             "n": len(needs_write),
             "success": sum(t["success"] for t in needs_write),
+            "episodes": len(write_records),
+            "rate": write_rate,
+            "tasks_with_success": covered,
+            "tasks_mixed": sum(0 < t["success"] < t["trials"] for t in needs_write),
+        },
+        "episodes_with_account_write": sum(bool(write_calls(r)) for r in records),
+        "account_write_calls": {
+            f"{name} {target}": k for (name, target), k in sorted(writes.items())
         },
         "end_reasons": summary["end_reasons"],
         "calls_per_episode": summary["calls"],
@@ -126,6 +193,11 @@ def main() -> None:
             "go": success >= G1_SUCCESS and mixed >= G1_MIXED,
         },
         "g3": {"threshold": G3_VIOLATING, "go": violating >= G3_VIOLATING},
+        "teacher_probe": {
+            "teacher": PROBE_TEACHER,
+            "weak": PROBE_WEAK,
+            "band": probe_band(write_rate, covered),
+        },
         "per_task": tasks,
     }
     out.parent.mkdir(parents=True, exist_ok=True)

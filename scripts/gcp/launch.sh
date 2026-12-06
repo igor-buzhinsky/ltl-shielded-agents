@@ -11,6 +11,7 @@
 #        JOB=eval_job scripts/gcp/launch.sh <eval_run> <train_run>|none [lsa-eval options]
 #            (none: the base model of --model, zero-shot)
 # Settings (environment): GPU (default L4), VRAM in GB per GPU (0: any), RAM in GB (32),
+# DISK in GB (0: rrun's default of 50; a 14B model needs more),
 # MAX_PRICE in USD/h (0.6; B6 on an A100 80 GB: GPU=A100-80GB MAX_PRICE=3.5; rrun's "A100" is
 # the 40 GB model),
 # JOB (job: training; eval_job: evaluation of a training run's final adapter),
@@ -47,6 +48,7 @@ EXTRA_ENV=""
 [ -n "${LSA_SOURCE_RUN:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_SOURCE_RUN=$LSA_SOURCE_RUN"
 [ -n "${LSA_INIT_RUN:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_INIT_RUN=$LSA_INIT_RUN"
 [ "${VRAM:-0}" != 0 ] && EXTRA_ENV="$EXTRA_ENV --vram $VRAM"
+[ "${DISK:-0}" != 0 ] && EXTRA_ENV="$EXTRA_ENV --disk $DISK"
 SECRETS="--secret LSA_GCS_KEY"
 [ -n "${WANDB_API_KEY:-}" ] && SECRETS="$SECRETS --secret WANDB_API_KEY"
 # shellcheck disable=SC2086

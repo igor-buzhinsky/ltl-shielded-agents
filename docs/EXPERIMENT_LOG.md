@@ -1208,3 +1208,44 @@ Template:
   The indicator 59/112 was not recomputed. G1 verdict unchanged.
 * Cost: five jobs (406 s failed attempt, 672 s smoke run, 1 217 + 1 237 + 811 s diagnostics)
   = 4 343 s ≈ 1.21 A100-hours ≈ $3.70 at the reference price $3.065 per hour (PLAN 3.3).
+
+## 2026-12-06 B6: Qwen3-14B zero-shot probe on E2 validation, teacher for G2 (GCP spot A100 80 GB)
+
+* Goal (Igor, 06.12.): decide whether Qwen3-14B can be the teacher for G2's SFT warm-start
+  (report 7, IV.3: SFT on the teacher's successful shield-off episodes on the 304 training tasks,
+  about 1 200 episodes). Reference: Qwen3-4B on vLLM, run `smoke-vllm-qwen3-4b` (success 19/160;
+  3/144 outside the two transfer tasks; 0/120 in the 15 account-write tasks). HF numbers (report 8)
+  are not compared.
+* Written before the run (fixed in advance). Settings: exactly those of `smoke-vllm-qwen3-4b`
+  except the model (`--env e2 --backend vllm --model Qwen/Qwen3-14B --split val --n-tasks 20
+  --trials 8 --modes off --max-turns 30 --max-new-tokens-per-turn 512 --max-completion-length
+  6144 --temperature 0.7 --top-p 0.8 --top-k 20 --batch-size 16 --seed 0`, thinking off, rules in
+  the prompt, vLLM defaults 0.85 / 16 384, bf16).
+* Task mix (from the gold traces): validation 20 = 15 account-write, 3 other, 2 transfer;
+  training 304 = 217 account-write (71%), 69 other, 18 transfer.
+* Measures: success (shield off), with Wilson 95% CI; success outside the 2 transfer tasks
+  (144 episodes); success in the 15 account-write tasks (120 episodes) and the number of these
+  tasks with at least one success ("coverage"); tasks with mixed outcomes; episodes that call an
+  account tool; account-write calls on the right target (same tool and the same customer and line
+  as a gold write of the task) vs. wrong; transfer rate in tasks without a gold transfer; share of
+  episodes with a step-rule violation (preliminary G3).
+* Why the rule uses the account-write tasks: they are 71% of the training tasks, and an SFT set
+  made of transfers and the few tasks without writes would teach the student what 4B already does.
+  Expected successes with K trials per training task ≈ K × (217 p_w + 69 p_o + 18 p_t). With
+  K = 16 (4 864 episodes) and a teacher that solves account-write tasks at p_w = 0.20, this is
+  about 690 account-write successes and, with the others, about 1 200 in total.
+* Decision rule, on outcome rates only (behaviour rates such as first calls and account-tool use
+  shift with small numeric differences under top-p 0.8, report 9; they are supporting evidence):
+  * **Teacher: 14B** if success in the account-write tasks ≥ 0.20 (≥ 24/120) *and* coverage
+    ≥ 5 of 15. Then G2 collects 14B episodes on all 304 training tasks, up to 16 trials per task,
+    and keeps the successes.
+  * **Weak** if success in the account-write tasks is 0.05–0.20 (6–23/120) or coverage is 2–4
+    (and not "14B"): 14B could give about 1 200 successes only with 32+ trials per task or from few
+    task types. Next: a Qwen3-32B probe with the same settings (cost estimate first; 32B in bf16,
+    about 65 GB, does not leave room for a KV cache on one A100 80 GB, so it needs an 8-bit
+    checkpoint or a larger GPU). 14B stays the fallback teacher if 32B is not better.
+  * **No-go for 14B** if success in the account-write tasks < 0.05 (≤ 5/120) or coverage ≤ 1:
+    14B does not solve account writes. Next: the 32B probe as the last candidate; if 32B is also
+    in this range, stop E2 under PLAN's no-go branch (B6) with a short report.
+  * Ties of the two conditions are resolved by the lower band. Igor decides after the report in
+    every case.
