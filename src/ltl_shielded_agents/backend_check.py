@@ -6,7 +6,8 @@ This module tells model differences from sampling differences. For a few validat
 
 1. Per-token probabilities of each candidate first call (`<tool_call>`, a newline,
    `{"name": "<tool>"`), from an HF forward pass (one sequence, no padding) and from vLLM's
-   prompt logprobs, both turned into sampling probabilities with the run's temperature, top-k and top-p.
+   prompt logprobs, both turned into sampling probabilities with the run's temperature,
+   top-k and top-p.
 2. `samples` first turns from each backend through our own `RolloutRunner.generate` and
    `VllmRunner.generate`, counted by tool name.
 
