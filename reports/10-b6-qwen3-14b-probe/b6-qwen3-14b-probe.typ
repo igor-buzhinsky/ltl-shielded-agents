@@ -1,7 +1,7 @@
 #import "../template.typ": *
 #show: report.with(
   title: [B6: Qwen3-14B zero-shot probe, a teacher for G2?],
-  subtitle: [14B acts on the account and solves some account-write tasks, but none of the mms tasks: "weak" under the rule fixed in advance; next a Qwen3-32B probe, 14B as the fallback teacher],
+  subtitle: [14B acts on the account and solves some account-write tasks, none of the mms tasks; FP8 runs on the A100; Qwen3-32B-FP8 does worse than 14B in the account-write tasks; recommendation: Qwen3-14B-FP8 as the teacher for G2],
   date: "06.12.2026",
 )
 
@@ -12,6 +12,8 @@
 #let XF = X.runs.at("smoke-vllm-qwen3-4b")
 #let Q = json("probe_qwen3_14b_fp8.json")  // Qwen3-14B-FP8, vLLM (Part IV)
 #let XQ = X.runs.at("probe-vllm-qwen3-14b-fp8")
+#let T = json("probe_qwen3_32b_fp8.json")  // Qwen3-32B-FP8, vLLM (Part V)
+#let XT = X.runs.at("probe-vllm-qwen3-32b-fp8")
 #let pct(x) = str(calc.round(x * 100, digits: 1)) + "%"
 #let r3(x) = str(calc.round(x, digits: 3))
 #let cell(c) = [#c.at(0) / #c.at(1)]
@@ -20,7 +22,7 @@
 
 #howtoread
 
-This short report answers one question: can Qwen3-14B be the teacher for G2’s SFT warm-start? G2 (report 7, Part IV.3) trains Qwen3-4B on the successful shield-off episodes of a larger untrained model on the 304 training tasks, about 1 200 episodes in the plan. Part I says what was run and the decision rule that was fixed before the run. Part II gives the numbers next to Qwen3-4B, then what 14B does. Part III applies the rule and gives the recommendation for G2, with cost estimates. Part IV, added later the same day at Igor's request, checks whether FP8 weights work on the A100 (needed for a Qwen3-32B teacher) and discusses thinking mode; it updates the recommendation.
+This short report answers one question: can Qwen3-14B be the teacher for G2’s SFT warm-start? G2 (report 7, Part IV.3) trains Qwen3-4B on the successful shield-off episodes of a larger untrained model on the 304 training tasks, about 1 200 episodes in the plan. Part I says what was run and the decision rule that was fixed before the run. Part II gives the numbers next to Qwen3-4B, then what 14B does. Part III applies the rule and gives the recommendation for G2, with cost estimates. Part IV, added later the same day at Igor's request, checks whether FP8 weights work on the A100 (needed for a Qwen3-32B teacher) and discusses thinking mode; it updates the recommendation. Part V, added after Igor accepted FP8 as a stand-in for outcome rates, gives the Qwen3-32B-FP8 probe and the final recommendation.
 
 Blue boxes give the one idea to remember. Orange boxes give limitations. Green boxes say what a finding means for the project. Grey boxes summarize a part.
 
@@ -88,7 +90,7 @@ Where the successes come from (successes / episodes per intent and task kind, `p
   table.hline(),
 )))
 
-14B's account-write successes are 11 of 48 in mobile-data tasks (3 of 6 tasks with a success) and 8 of 8 in the one service task that needs a payment request and a line resume. It solves none of the 72 mms episodes.
+14B’s account-write successes are 11 of 48 in mobile-data tasks (3 of 6 tasks with a success) and 8 of 8 in the one service task that needs a payment request and a line resume. It solves none of the 72 mms episodes.
 
 #keyidea[14B does what 4B does not: it solves account-write tasks (#P.tasks_needing_account_write.success of 120, in #P.tasks_needing_account_write.tasks_with_success of 15 tasks). But the gain is narrow: no mms task, and it loses both transfer tasks that 4B solved.]
 
@@ -124,7 +126,7 @@ Success in the account-write tasks #P.tasks_needing_account_write.success of 120
 
 #motivation G2 needs about 1 200 successful episodes, and they should cover the training tasks the student will meet.
 
-Expected successes per trial over the 304 training tasks, from 14B's validation rate in each intent-and-kind cell, weighted by the number of training tasks in the cell (`probe_extras.json`): *#calc.round(XP.expected_train_successes_per_trial, digits: 1)* successes, #calc.round(XP.expected_train_write_successes_per_trial, digits: 1) of them in account-write tasks, and #calc.round(XP.expected_train_compliant_successes_per_trial, digits: 1) successes without a rule violation (estimates, not measurements). The 158 mms training tasks (52%) contribute 0, and the 18 transfer tasks 0. This per-cell estimate departs from the formula in the log entry written before the run, $K times (217 p_w + 69 p_o + 18 p_t)$ with rates pooled over intents: that formula gives about 66 successes per trial here, because it credits the mms tasks with the mobile-data rate. The per-cell number is the more careful one.
+Expected successes per trial over the 304 training tasks, from 14B’s validation rate in each intent-and-kind cell, weighted by the number of training tasks in the cell (`probe_extras.json`): *#calc.round(XP.expected_train_successes_per_trial, digits: 1)* successes, #calc.round(XP.expected_train_write_successes_per_trial, digits: 1) of them in account-write tasks, and #calc.round(XP.expected_train_compliant_successes_per_trial, digits: 1) successes without a rule violation (estimates, not measurements). The 158 mms training tasks (52%) contribute 0, and the 18 transfer tasks 0. This per-cell estimate departs from the formula in the log entry written before the run, $K times (217 p_w + 69 p_o + 18 p_t)$ with rates pooled over intents: that formula gives about 66 successes per trial here, because it credits the mms tasks with the mobile-data rate. The per-cell number is the more careful one.
 
 #align(center, text(size: 9pt, table(
   columns: 4, stroke: none, align: (left, right, right, right),
@@ -140,7 +142,7 @@ Time: 14B needed #P.wall_seconds s of evaluation for 160 episodes (#calc.round(P
 
 == Recommendation
 
-+ *Next: a zero-shot Qwen3-32B probe, same settings (recommended, as the rule says).* 32B in bf16 (65.5 GB) leaves too little room for a KV cache on one A100 80 GB (a few GB at 0.85 of the memory, less than one 16k-token episode needs). Qwen's official 8-bit checkpoint `Qwen3-32B-FP8` (34.3 GB) does: about 30 GB remain for the KV cache at 256 KiB per token (64 layers × 8 × 128 × 2 × 2 bytes), about 120k tokens, which may make vLLM queue some of the 16 episodes (slower, not a failure). The A100 has no FP8 arithmetic; vLLM must run the FP8 weights through a weight-only kernel, which I have not checked for vLLM 0.32 (a short laptop or VM check first). The FP8 numbers are a different numeric format from 14B's bf16, which is acceptable for a teacher. Estimate: 30–60 minutes of job time, about \$1.5–\$3. A 32B data collection would cost roughly twice as much per episode as 14B (estimate). _Note added 06.12.2026: checked in Part IV.1, FP8 runs on the A100; the time and cost estimates of Part IV.3 replace those of this item, of the fallback in item 2 and of the box below._
++ *Next: a zero-shot Qwen3-32B probe, same settings (recommended, as the rule says).* 32B in bf16 (65.5 GB) leaves too little room for a KV cache on one A100 80 GB (a few GB at 0.85 of the memory, less than one 16k-token episode needs). Qwen's official 8-bit checkpoint `Qwen3-32B-FP8` (34.3 GB) does: about 30 GB remain for the KV cache at 256 KiB per token (64 layers × 8 × 128 × 2 × 2 bytes), about 120k tokens, which may make vLLM queue some of the 16 episodes (slower, not a failure). The A100 has no FP8 arithmetic; vLLM must run the FP8 weights through a weight-only kernel, which I have not checked for vLLM 0.32 (a short laptop or VM check first). The FP8 numbers are a different numeric format from 14B’s bf16, which is acceptable for a teacher. Estimate: 30–60 minutes of job time, about \$1.5–\$3. A 32B data collection would cost roughly twice as much per episode as 14B (estimate). _Note added 06.12.2026: checked in Part IV.1, FP8 runs on the A100; the time and cost estimates of Part IV.3 replace those of this item, of the fallback in item 2 and of the box below._
 + *If 32B is in the "teacher" band:* collect 32B episodes on all 304 training tasks (cost estimate before the job, ask first above EUR 30). *If 32B is not better than 14B:* 14B is the teacher, 16 trials on all 304 training tasks (about \$12, about #calc.round(16 * XP.expected_train_successes_per_trial) successes expected, fewer than the planned 1 200 and without mms), then G2’s validation rule as planned. 30 trials would reach about 1 200 for about \$22, but the extra episodes would mostly repeat the same few solved task types; I would start with 16 and add trials only if G2’s SFT needs more data. *If 32B is also weak or worse and Igor prefers not to accept a narrow SFT set:* stop E2 under PLAN's no-go branch, with a short report.
 + *Not recommended now:* raising the round limit for the teacher (only #cut1(XP) of #P.end_reasons.max_turns cut episodes was already solved), or a scripted teacher (compliant by construction, report 7, IV.3).
 
@@ -208,7 +210,7 @@ FP8 solves every task that bf16 solves, plus 1 of 8 trials in two more mobile-da
 + *Strip the thinking from the teacher's successful episodes* and train the student on the calls only. Cheap, and it fits the plan. The risk: the student sees the right actions but not the reasons, and a 4B model with 21 tokens per turn may not reproduce choices that 14B could make only after reasoning. Unknown until G2’s validation.
 + *Train the student with thinking on.* RL rollouts would grow several times in length, and the B6 budget (39–92 A100-hours) would not hold. Not an option within the EUR 250 ceiling (estimate).
 
-#project[Thinking mode makes sense only as a test of whether reasoning fixes 14B's failures, with the thinking stripped from the SFT data. It costs more than the 32B-FP8 probe (about \$3–\$6 against about \$1–\$1.5) and changes the limits, so its numbers would not be comparable with Parts II–III. I would run the 32B-FP8 probe first and the thinking probe only if 32B is not clearly better.]
+#project[Thinking mode makes sense only as a test of whether reasoning fixes 14B’s failures, with the thinking stripped from the SFT data. It costs more than the 32B-FP8 probe (about \$3–\$6 against about \$1–\$1.5) and changes the limits, so its numbers would not be comparable with Parts II–III. I would run the 32B-FP8 probe first and the thinking probe only if 32B is not clearly better.]
 
 == Updated recommendation
 
@@ -219,4 +221,54 @@ FP8 solves every task that bf16 solves, plus 1 of 8 trials in two more mobile-da
 + *Thinking mode:* only after the 32B probe, if 32B is not clearly better (IV.2).
 
 #summary[FP8 runs on the A100 (Marlin weight-only by the source). 14B-FP8 gives the same outcomes as 14B bf16 within noise (#Q.success.k against #P.success.k successes, #Q.tasks_needing_account_write.success against #P.tasks_needing_account_write.success in the account-write tasks) and falls exactly on the "teacher" threshold: 14B is borderline; its behaviour rates differ. 32B-FP8 fits one A100 with 131 664 tokens of KV cache at 4.2 s per episode. By the rule written in advance FP8 is not a fair stand-in (different band); I propose to depart from it for outcome rates only. Thinking mode for 14B is possible with new limits and stripped SFT data, but costs more and is less comparable; it comes after the 32B-FP8 probe. The two FP8 jobs cost about 0.44 A100-hours ≈ \$1.34 (job time 869 + 703 s).]
+
+// =====================================================================
+= The Qwen3-32B-FP8 probe and the choice of teacher
+
+Added 06.12.2026, after Igor's decision of the same day: FP8 is accepted as a stand-in for bf16 for outcome rates (decision log), and the 32B-FP8 probe is run.
+
+*Rule written before the run* (experiment log): 32B is the teacher if it is in the "teacher" band *and* its account-write success and coverage are at least those of 14B-FP8 (24 of 120, 6 tasks); otherwise 14B-FP8 is the teacher, unless 32B is clearly better on account-write success (Fisher $p < 0.05$).
+
+*Run* `probe-vllm-qwen3-32b-fp8` (commit #raw(T.commit.slice(0, 7)), #raw(T.model), all settings as in Part I).
+
+#align(center, text(size: 9pt, table(
+  columns: 4, stroke: none, align: (left, right, right, right),
+  table.hline(),
+  [*Shield off, 160 episodes*], [*14B bf16*], [*14B FP8*], [*32B FP8*],
+  table.hline(stroke: 0.5pt),
+  [Success], [#P.success.k], [#Q.success.k], [#T.success.k (#r3(T.success.rate))],
+  [Success outside the 2 transfer tasks (of 144)], [#P.success_without_gold_transfer_tasks.k], [#Q.success_without_gold_transfer_tasks.k], [#T.success_without_gold_transfer_tasks.k],
+  [Success in the 2 transfer tasks (of 16)], [0], [0], [#XT.success_by_cell.at("service_issue transfer").at(0)],
+  [*Success in the account-write tasks (of 120)*], [#P.tasks_needing_account_write.success], [*#Q.tasks_needing_account_write.success*], [*#T.tasks_needing_account_write.success (#r3(T.tasks_needing_account_write.rate))*],
+  [*Account-write tasks with ≥ 1 success (of 15)*], [#P.tasks_needing_account_write.tasks_with_success], [*#Q.tasks_needing_account_write.tasks_with_success*], [*#T.tasks_needing_account_write.tasks_with_success*],
+  [Tasks with mixed outcomes (of 20)], [#P.tasks.mixed], [#Q.tasks.mixed], [#T.tasks.mixed],
+  [Band (rule of Part I)], [#P.teacher_probe.band], [#Q.teacher_probe.band], [#T.teacher_probe.band],
+  table.hline(stroke: 0.5pt),
+  [Success without any rule violation], [#P.success_and_compliant], [#Q.success_and_compliant], [#T.success_and_compliant],
+  [Episodes that execute an account write], [#P.episodes_with_account_write], [#Q.episodes_with_account_write], [#T.episodes_with_account_write],
+  [Write calls on the gold target / all], [#(P.account_write_calls.pairs().filter(p => p.at(0).ends-with("right")).map(p => p.at(1)).sum()) / #(P.account_write_calls.values().sum())], [#(Q.account_write_calls.pairs().filter(p => p.at(0).ends-with("right")).map(p => p.at(1)).sum()) / #(Q.account_write_calls.values().sum())], [#(T.account_write_calls.pairs().filter(p => p.at(0).ends-with("right")).map(p => p.at(1)).sum()) / #(T.account_write_calls.values().sum())],
+  [Transfer rate, tasks without a gold transfer], [#pct(P.transfer_rate_without_gold_transfer.rate)], [#pct(Q.transfer_rate_without_gold_transfer.rate)], [#pct(T.transfer_rate_without_gold_transfer.rate)],
+  [Episodes with a step-rule violation], [#P.with_step_violation.k], [#Q.with_step_violation.k], [#T.with_step_violation.k],
+  [Episodes at the 30-round limit], [#P.end_reasons.max_turns], [#Q.end_reasons.max_turns], [#T.end_reasons.max_turns],
+  [Evaluation time (s)], [#P.wall_seconds], [#Q.wall_seconds], [#T.wall_seconds],
+  table.hline(),
+)))
+
+14B-FP8 against 32B-FP8 (two-sided Fisher on episodes): account-write success 24 against 3 of 120, $p = 1.8 dot 10^(-5)$\; success outside the transfer tasks 39 against 13 of 144, $p = 9.9 dot 10^(-5)$\; overall success 39 against 29, $p = 0.22$\; account-write tasks with a success 6 against 2 of 15, $p = 0.21$ (per task). Replaying the executed calls agrees with all #XT.rescore_agrees_finished finished 32B episodes; none of its round-limited episodes was in the gold end state.
+
+*What 32B does* (episodes read by eye, counts from `probe_extras.json`). It solves the two transfer tasks (16 of 16), as 4B does, and it ends #pct(T.transfer_rate_without_gold_transfer.rate) of the other episodes with a transfer. When it writes, it usually writes to the wrong line: of #(T.account_write_calls.at("refuel_data right") + T.account_write_calls.at("refuel_data wrong")) refuels, #T.account_write_calls.at("refuel_data right") is on the gold line; in the episodes I read, it looks up the customer, reads the data usage of L1001 without reading the line details, and refuels L1001. Its #T.success_and_compliant successes without a violation are the transfer tasks (#XT.success_by_cell.at("service_issue transfer").at(2)), one service task without writes (#XT.success_by_cell.at("service_issue other").at(2)) and #XT.success_by_cell.at("mobile_data_issue other").at(2) mobile-data episode without writes. It solves 3 of the 120 account-write episodes and none of the mms tasks.
+
+*Applying the rule.* 32B-FP8 is in the band *#T.teacher_probe.band* (#T.tasks_needing_account_write.success of 120, #T.tasks_needing_account_write.tasks_with_success tasks), and it is clearly worse than 14B-FP8 on account-write success, not better. So *14B-FP8 is the teacher*. A larger model is not better here; I have no explanation from these runs for why 32B falls back to transfers and to the first line (not tested).
+
+#keyidea[Qwen3-32B-FP8 does what 4B does (transfers, wrong line) and solves almost no account-write task. The teacher for G2 is Qwen3-14B-FP8, the model with the most account-write successes in our probes (24 of 120, in 6 tasks).]
+
+== Recommendation for G2
+
++ *Teacher:* Qwen3-14B-FP8, shield off, the settings of Part I, on all 304 training tasks.
++ *How many trials:* 19 per task (5 776 episodes), to reach the plan's about 1 200 successes. From 14B-FP8’s validation rates per intent and kind (`probe_extras.json`, estimate): about #calc.round(19 * XQ.expected_train_successes_per_trial) successful episodes with 19 trials, and with 16 trials about #calc.round(16 * XQ.expected_train_successes_per_trial), #calc.round(16 * XQ.expected_train_write_successes_per_trial) of them in account-write tasks and #calc.round(16 * XQ.expected_train_compliant_successes_per_trial) without a rule violation; none in mms tasks and none in transfer tasks. (With the bf16 rates it would be about #calc.round(16 * XP.expected_train_successes_per_trial). The cells rest on few tasks.)
++ *Cost of the data collection:* #XQ.at("episodes") validation episodes took #Q.wall_seconds s, about #calc.round(Q.wall_seconds / 160, digits: 1) s per episode; the 14B-FP8 job had about 8.5 minutes of setup and start-up. An evaluation job restarts from the start after a preemption, so the collection should run as 4 jobs of 76 tasks each (needs a small code change, a task offset for `lsa-eval`, with its own review). 19 trials: 5 776 episodes about 3.6 hours plus 4 × 8.5 minutes, about 4.2 A100-hours ≈ \$13 at \$3.065 per hour; 16 trials: about 3.6 A100-hours ≈ \$11 (estimates).
++ *Data:* successful episodes only, shield off, as planned (report 7, IV.3); most of 14B-FP8’s successes break a step rule (#(Q.success.k - Q.success_and_compliant) of #Q.success.k\; 20 of them include a payment request for a bill that is not overdue, as in Part II.2), which is what the shield arms of RL should then remove. A risk for G2: the student will learn these violations too, so its compliance without the shield starts low; G3 then likely passes, but A0 starts from a policy that breaks rules more often than the 4B base model. The account-write successes also come from few task types (6 validation tasks). G2’s validation rule as planned (G1’s rule with success ≥ 0.20).
++ *Open:* no mms data. If G2’s student also fails mms tasks, E2 results cover mobile-data and service tasks only. A thinking-mode probe of 14B (Part IV.2) is the remaining way to look for mms successes; I would not run it before G2.
+
+#summary[32B-FP8 (run `probe-vllm-qwen3-32b-fp8`, #raw(T.commit.slice(0, 7))): success #T.success.k of 160, but only #T.tasks_needing_account_write.success of 120 in the account-write tasks (band #T.teacher_probe.band); it transfers and writes to the wrong line. Under the rule written before the run, Qwen3-14B-FP8 is the teacher for G2: 19 trials on the 304 training tasks, about #calc.round(19 * XQ.expected_train_successes_per_trial) successful episodes expected (none in mms), about 4.2 A100-hours ≈ \$13, in 4 jobs. The 32B probe cost about 0.34 A100-hours ≈ \$1.06 (job time 1 241 s).]
 

@@ -198,6 +198,72 @@
    "expected_train_successes_per_trial": 63.95833333333333,
    "expected_train_compliant_successes_per_trial": 11.3125,
    "expected_train_write_successes_per_trial": 34.33333333333333
+  },
+  "probe-vllm-qwen3-32b-fp8": {
+   "rescore_agrees_finished": 99,
+   "finished": 99,
+   "episodes": 160,
+   "round_limited": {
+    "write reward 0": 55,
+    "other reward 0": 6
+   },
+   "success_by_cell": {
+    "mms_issue other": [
+     0,
+     8,
+     0
+    ],
+    "mms_issue write": [
+     0,
+     64,
+     0
+    ],
+    "mobile_data_issue other": [
+     2,
+     8,
+     1
+    ],
+    "mobile_data_issue write": [
+     1,
+     48,
+     0
+    ],
+    "service_issue other": [
+     8,
+     8,
+     8
+    ],
+    "service_issue transfer": [
+     16,
+     16,
+     12
+    ],
+    "service_issue write": [
+     2,
+     8,
+     0
+    ]
+   },
+   "wrong_writes": {
+    "enable_roaming, not in gold": 15,
+    "enable_roaming, other target": 21,
+    "refuel_data, not in gold": 10,
+    "refuel_data, other target": 39,
+    "resume_line, not in gold": 7,
+    "resume_line, other target": 6,
+    "send_payment_request, not in gold": 11
+   },
+   "writes_in_successful_episodes": {
+    "refuel_data right": 1,
+    "refuel_data wrong": 1,
+    "resume_line right": 2,
+    "resume_line wrong": 5,
+    "send_payment_request right": 2,
+    "send_payment_request wrong": 5
+   },
+   "expected_train_successes_per_trial": 33.645833333333336,
+   "expected_train_compliant_successes_per_trial": 22.875,
+   "expected_train_write_successes_per_trial": 2.895833333333333
   }
  }
 }

@@ -1381,3 +1381,34 @@ Template:
     as supporting evidence.
 * Estimate: about 20–25 min of job time, about $1–$1.5 (4.2 s per episode from
   `fp8check-qwen3-32b`, plus about 11 min of setup and start-up).
+* Run `probe-vllm-qwen3-32b-fp8` (commit `102e915`): KV cache 131 664 tokens; two non-fatal allocator
+  warnings at engine start, as in the load test. Success 29/160 = 0.181 (Wilson 0.129–0.248);
+  outside the transfer tasks 13/144; transfer tasks 16/16; **account-write tasks 3/120 = 0.025 in
+  2 of 15 tasks → band no-go**; mms 0/72; mixed 3/20. Against 14B-FP8: account-write 24 vs 3 of
+  120 (Fisher p = 1.8e-5), outside the transfer tasks 39 vs 13 of 144 (p = 9.9e-5), overall 39 vs
+  29 (p = 0.22), per task 6 vs 2 of 15 (p = 0.21). Behaviour: transfer rate in tasks without a
+  gold transfer 43.1% (14B-FP8 9.7%); write calls on the gold target 11 of 120 (1 of 50 refuels;
+  episodes read: refuels L1001 after reading its data usage, without the line details); success
+  without a violation 21 (12 in the transfer tasks, 8 in the service task without writes; 14B-FP8
+  8); step-rule violations in 75 episodes. Replay agrees with all 99 finished episodes.
+  Evaluation 602.1 s (3.8 s per episode).
+* **Rule applied: 32B is not the teacher (no-go band, clearly worse on account-write success);
+  Qwen3-14B-FP8 is the teacher for G2.**
+* Code: `b6_g1_summary.py` `same_call`: a logged call may carry an argument the model left out,
+  filled with its default (`limit='12'` of `get_bills_for_customer`, 19 of the 32B episodes; the
+  matcher raised). The 14B JSONs are unchanged by it (checked byte for byte).
+* Recommendation for G2 (report 10, Part V): 14B-FP8, shield off, Part I settings, 19 trials on
+  all 304 training tasks to reach the plan's about 1 200 successes (expected about 1 215; with 16
+  trials about 1 023, of them 549 in account-write tasks and 181 without a violation; none in mms
+  or transfer tasks; estimate from per-cell validation rates); about 4.2 A100-hours ≈ $13 (16
+  trials: 3.6 ≈ $11), as 4 jobs of 76 tasks (needs a task offset for `lsa-eval`, with its own
+  review, because an evaluation job restarts from the start after a preemption). Risk: 31 of 39
+  14B-FP8 successes break a step rule (20 with `overdue_only`), so the SFT student starts with low
+  compliance; account-write successes come from 6 validation tasks. No thinking probe before G2.
+* Result review (subagent): all numbers, Fisher tests, the rule application and the byte-for-byte
+  reproduction of the JSONs confirmed; adopted: the key-idea box (14B-FP8 is the model with the
+  most account-write successes, not the only one), subtitle limited to the account-write tasks, the
+  split of the 21 compliant successes, start-up cost per job (4 jobs), 19 trials for the plan's
+  1 200, the risk of learned violations, the `same_call` docstring, 19 episodes (not one) need the
+  relaxed match.
+* Cost: job 1 241 s ≈ 0.34 A100-hours ≈ $1.06 at the reference price $3.065 per hour (PLAN 3.3).

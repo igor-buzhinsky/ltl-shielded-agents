@@ -29,14 +29,35 @@ PROBE_TEACHER = (0.20, 5)  # both at least: the model can be the teacher
 PROBE_WEAK = (0.05, 2)  # both at least (and not teacher): weak; below either: no-go
 
 
+def same_call(name: str, args: dict, logged: str) -> bool:
+    """Whether a call from the messages is the call the shield logged.
+
+    The logged event can carry arguments the model left out (the environment fills defaults,
+    such as `limit` of `get_bills_for_customer`), so the logged event may have extra arguments;
+    every argument the model gave must appear in it with the same value.
+
+    :param name: Tool name from the messages.
+    :param args: Arguments from the messages.
+    :param logged: The shield's event text in the call log.
+    :returns: True if they match.
+    """
+    event = str(make_event(name, args))
+    if logged == event:
+        return True
+    if not logged.startswith(name + "("):
+        return False
+    inner = event[len(name) + 1 : -1]
+    return all(part in logged for part in inner.split(", ") if part)
+
+
 def executed_calls(record: dict) -> list[tuple[str, dict]]:
     """The tool calls an episode executed without error, in order, with their arguments.
 
     The messages also hold calls that never reached the shield (a tool that does not exist,
     arguments that do not fit the tool) and the unexecuted last turn of an episode cut by the
     round limit. The call log has one entry per call the shield saw, written as the shield's
-    event text, so each message call is matched to the next log entry by that text. Blocked and
-    failed calls changed nothing and are left out.
+    event text, so each message call is matched to the next log entry (`same_call`). Blocked
+    and failed calls changed nothing and are left out.
 
     :param record: Episode record of `lsa-eval`.
     :returns: Tool names and arguments.
@@ -50,7 +71,7 @@ def executed_calls(record: dict) -> list[tuple[str, dict]]:
             continue
         for c in m.get("tool_calls") or []:
             name, args = c["function"]["name"], c["function"]["arguments"]
-            if i < len(log) and str(make_event(name, args)) == log[i]["call"]:
+            if i < len(log) and same_call(name, args, log[i]["call"]):
                 if not (log[i]["blocked"] or log[i]["failed"]):
                     out.append((name, args))
                 i += 1
