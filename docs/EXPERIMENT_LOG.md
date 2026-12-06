@@ -1299,3 +1299,27 @@ Template:
   Recommendation: Qwen3-32B probe with Qwen's FP8 checkpoint on one A100 80 GB (bf16 32B leaves too little
   room for a KV cache; vLLM's FP8 path on Ampere to be checked first; about $1.5–$3); 14B with 16
   trials on all 304 training tasks as the fallback. Waiting for Igor.
+
+## 2026-12-06 B6: FP8 check on the A100 for a Qwen3-32B teacher (GCP spot A100 80 GB)
+
+* Goal (Igor, 06.12.): check whether FP8 works on the A100 before a Qwen3-32B-FP8 probe
+  (report 10, III.3). The A100 has no FP8 arithmetic. vLLM 0.32.0's source (wheel from PyPI,
+  read in the scratchpad: `quantization/fp8.py`, `kernels/linear/__init__.py`,
+  `scaled_mm/{marlin,cutlass,deep_gemm,b12x}.py`, `utils/marlin_utils_fp8.py`): for a
+  block-quantized FP8 checkpoint (Qwen's `-FP8` models, 128 × 128 blocks) vLLM tries in order
+  FlashInfer/DeepGEMM (Hopper and Blackwell only), Cutlass block FP8 (a compiled capability
+  check), B12x (Blackwell 12.x only), then Marlin, which needs compute capability ≥ 7.5 (A100:
+  8.0) and runs FP8 weights with bf16 activations ("weight-only FP8", with a warning in the log).
+* Written before the runs. Two jobs, both `--backend vllm`, otherwise the probe settings:
+  1. `probe-vllm-qwen3-14b-fp8`: `Qwen/Qwen3-14B-FP8`, the full 20 × 8 validation probe. Measures
+     whether FP8 weights change the outcomes of the same model: success, success in the
+     account-write tasks, coverage and band, compared with the bf16 run `probe-vllm-qwen3-14b`
+     (Fisher test on episodes and per task). Reading: the same band and no detectable difference →
+     a 32B-FP8 probe is comparable with the 14B bf16 probe; a different band or a clear drop → FP8
+     is not a fair stand-in, and 32B would need two GPUs in bf16.
+  2. `fp8check-qwen3-32b`: `Qwen/Qwen3-32B-FP8`, 2 tasks × 8 (one batch). Measures that it loads
+     and runs on one A100 80 GB, the kernel chosen, the KV cache size in tokens and the time per
+     episode. Its outcomes are not used.
+* Code (`04441eb`): the vLLM runner prints the checkpoint's quantization and the KV cache size;
+  `setup.sh` sets `PYTHONUNBUFFERED=1`, because the earlier job logs had none of vLLM's own log
+  lines (assumed: buffered output of the engine process).
