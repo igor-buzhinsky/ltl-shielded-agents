@@ -4,6 +4,7 @@ from typing import Any
 import pytest
 
 from ltl_shielded_agents.envs.e1_generator import load_split
+from ltl_shielded_agents.envs.e2_splits import load_splits
 from ltl_shielded_agents.evaluate import load_tasks, parse_args, run_batch, summarize, wilson
 from ltl_shielded_agents.rollout import Rollout, rollout_text
 
@@ -110,6 +111,18 @@ def test_e2_tasks_repeat_for_trials() -> None:
     assert len(load_tasks(parse_args(["--n-tasks", "2", "--trials", "3"]))) == 6  # E1
 
 
+def test_task_offset_slices_cover_the_split_once() -> None:
+    def ids(offset: int) -> list[str]:
+        args = ["--env", "e2", "--split", "train", "--n-tasks", "76", "--trials", "2"]
+        tasks = load_tasks(parse_args(args + ["--task-offset", str(offset)]))
+        assert len(tasks) == 152 and tasks[0] == tasks[1] != tasks[2]
+        return [t["task_id"] for t in tasks[::2]]
+
+    chunks = [ids(offset) for offset in (0, 76, 152, 228)]
+    assert sum(chunks, []) == load_splits()["train"]  # 4 × 76 = 304, in order, no overlap
+    assert load_tasks(parse_args(["--env", "e2", "--split", "train", "--task-offset", "304"])) == []
+
+
 def test_run_batch_on_e2_marks_truncation_and_transfers() -> None:
     config = parse_args(["--env", "e2", "--split", "val", "--n-tasks", "1"])
     task = load_tasks(config)[0]
@@ -130,3 +143,18 @@ def test_summarize_counts_mixed_tasks() -> None:
     ]
     tasks = summarize(records)["tasks"]
     assert tasks == {"n": 3, "mixed": 1, "mixed_rate": 0.3333, "all_success": 1, "no_success": 1}
+
+
+def test_token_ids_only_on_request() -> None:
+    tasks = load_split("val")[:1]
+    plain = run_batch(FakeRunner(), tasks, "off", True, {"splits": 0})  # type: ignore[arg-type]
+    assert "completion_ids" not in plain[0]
+    (r,) = run_batch(FakeRunner(), tasks, "off", True, {"splits": 0}, save_token_ids=True)  # type: ignore[arg-type]
+    assert len(r["completion_ids"]) == len(r["tool_mask"]) == r["completion_tokens"]
+    assert sum(r["tool_mask"]) == r["generated_tokens"]
+    assert parse_args(["--save-token-ids"]).save_token_ids
+
+
+def test_negative_task_offset_is_refused() -> None:
+    with pytest.raises(ValueError):
+        load_tasks(parse_args(["--env", "e2", "--task-offset", "-1"]))

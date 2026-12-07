@@ -1412,3 +1412,25 @@ Template:
   1 200, the risk of learned violations, the `same_call` docstring, 19 episodes (not one) need the
   relaxed match.
 * Cost: job 1 241 s ≈ 0.34 A100-hours ≈ $1.06 at the reference price $3.065 per hour (PLAN 3.3).
+* 06.12.2026, Igor's decision: start G2's data collection as recommended.
+
+## 2026-12-07 B6 G2: teacher data collection with Qwen3-14B-FP8 (GCP spot A100 80 GB)
+
+* Goal: the SFT data of G2 (report 7, IV.3; teacher chosen in report 10, Part V): successful
+  shield-off episodes of `Qwen/Qwen3-14B-FP8` on the 304 training tasks.
+* Written before the runs. Settings: those of the probes (`--env e2 --backend vllm --modes off`,
+  thinking off, rules in the prompt, T 0.7, top-p 0.8, top-k 20, 30 rounds, 512 tokens per turn,
+  6 144 after the prompt, batch 16, vLLM 0.85 / 16 384) with `--split train --trials 19`, as four
+  jobs `g2-collect-14b-fp8-{0,1,2,3}` with `--n-tasks 76 --task-offset 0/76/152/228`, seeds 0–3
+  (one per job, so the jobs do not share a random stream), run one after another.
+* Expected (estimate from the validation rates per intent and kind, report 10): about 1 215
+  successes of 5 776 episodes, none in mms or transfer tasks; about 4.2 A100-hours ≈ $13. The
+  SFT data are the successful episodes, no other filter (report 7, IV.3). What is measured on the
+  collection: successes per intent and kind (against the estimate), tasks with at least one
+  success, step-rule violations in the successes.
+* Settings add `--save-token-ids`: each record also holds the token ids after the prompt and the
+  tool mask, so the SFT data use the exact tokens (the prompt is rebuilt from the task).
+* Code: `lsa-eval --task-offset` (a slice of the split from the offset on; negative values
+  refused) and `--save-token-ids`; tests. Review (subagent): slicing and the saved config right;
+  adopted: the input check, help texts, the token ids (the records held only the parsed messages;
+  B5 rebuilt SFT tokens from the text file).

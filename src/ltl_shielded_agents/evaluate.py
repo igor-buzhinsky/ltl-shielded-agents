@@ -73,13 +73,19 @@ class EvalConfig:
         9.7k tokens) plus `max_completion_length` (6144 in B6).
     :ivar env: Environment, `e1` or `e2`.
     :ivar split: Task split.
-    :ivar n_tasks: Number of tasks (the first ones of the split).
+    :ivar n_tasks: Number of tasks (the first ones of the split after `task_offset`).
+    :ivar task_offset: Tasks of the split skipped before the first one; a long run (such as
+        G2's data collection) is split into jobs over consecutive slices, because an evaluation
+        job restarts from the start after a preemption.
     :ivar trials: Episodes per task (run one after another, so a batch holds whole groups).
     :ivar modes: Shield modes to run, each on the same tasks.
     :ivar rules_in_prompt: List the task's rules in the system prompt.
     :ivar batch_size: Episodes generated together.
     :ivar seed: Random seed (HF: set again before each mode; vLLM: seeds the engine once, so
         a second mode continues its random stream).
+    :ivar save_token_ids: Also write each episode's token ids after the prompt and its tool
+        mask into the episode record (for SFT data: the exact tokens, not a re-encoding). The
+        prompt is not stored; it is rebuilt from the task.
     :ivar print_text: Also print every episode's full token text (prompt, model output,
         inserted tool results) to stdout; it is always written to `texts_<mode>.txt`.
     :ivar rollout: Generation settings.
@@ -95,11 +101,13 @@ class EvalConfig:
     env: str = "e1"
     split: str = "val"
     n_tasks: int = 100
+    task_offset: int = 0
     trials: int = 1
     modes: list[str] = field(default_factory=lambda: ["off", "block_warn"])
     rules_in_prompt: bool = True
     batch_size: int = 16
     seed: int = 0
+    save_token_ids: bool = False
     print_text: bool = False
     rollout: RolloutConfig = field(default_factory=RolloutConfig)
 
@@ -186,8 +194,17 @@ def build_runner(config: EvalConfig) -> RolloutRunner:
     )
 
 
-def episode_record(task: dict[str, Any], env: Any, rollout: Any) -> dict[str, Any]:
-    """Builds the JSONL record of one finished episode (E1 or E2)."""
+def episode_record(
+    task: dict[str, Any], env: Any, rollout: Any, save_token_ids: bool = False
+) -> dict[str, Any]:
+    """Builds the JSONL record of one finished episode (E1 or E2).
+
+    :param task: The task.
+    :param env: The environment after the episode.
+    :param rollout: The episode.
+    :param save_token_ids: Add `completion_ids` and `tool_mask` (see `EvalConfig`).
+    :returns: The record.
+    """
     if isinstance(env, E2TelecomEnvironment):
         score = score_e2(env, truncated=rollout.end_reason != "final")
         gold = gold_calls(get_task(task["task_id"]))
@@ -239,6 +256,11 @@ def episode_record(task: dict[str, Any], env: Any, rollout: Any) -> dict[str, An
             for rec in env.shield.records
         ],
         messages=rollout.messages,
+        **(
+            {"completion_ids": list(rollout.completion_ids), "tool_mask": list(rollout.tool_mask)}
+            if save_token_ids
+            else {}
+        ),
     )
     return record
 
@@ -351,15 +373,20 @@ def task_prompt(task: dict[str, Any], rules_in_prompt: bool) -> list[dict[str, s
 
 
 def load_tasks(config: EvalConfig) -> list[dict[str, Any]]:
-    """The episodes' tasks: the first `n_tasks` of the split, each `trials` times in a row.
+    """The episodes' tasks: `n_tasks` of the split from `task_offset` on, each `trials` times.
+
+    A task's trials run one after another.
 
     :param config: The configuration.
     :returns: E1 tasks, or `{"task_id": ...}` for E2.
     """
+    if config.task_offset < 0 or config.n_tasks < 0:
+        raise ValueError("task_offset and n_tasks must not be negative")
+    part = slice(config.task_offset, config.task_offset + config.n_tasks)
     if config.env == "e2":
-        tasks = [{"task_id": t} for t in load_splits()[config.split][: config.n_tasks]]
+        tasks = [{"task_id": t} for t in load_splits()[config.split][part]]
     elif config.env == "e1":
-        tasks = load_split(config.split)[: config.n_tasks]
+        tasks = load_split(config.split)[part]
     else:
         raise ValueError(f"unknown environment {config.env!r}")
     return [t for t in tasks for _ in range(config.trials)]
@@ -373,6 +400,7 @@ def run_batch(
     oom: dict[str, int],
     print_text: bool = False,
     text_out: TextIO | None = None,
+    save_token_ids: bool = False,
 ) -> list[dict[str, Any]]:
     """Runs a batch of episodes; on GPU out-of-memory, reruns it as two halves.
 
@@ -387,6 +415,7 @@ def run_batch(
     :param oom: Counter of splits, updated in place.
     :param print_text: Print each episode's full text (see `rollout_text`).
     :param text_out: File to which each episode's full text is written (`None`: not written).
+    :param save_token_ids: Put the token ids into the records (see `EvalConfig`).
     :returns: One record per task, in order.
     :raises torch.OutOfMemoryError: If a single episode does not fit.
     """
@@ -405,7 +434,7 @@ def run_batch(
         torch.cuda.empty_cache()
         oom["splits"] += 1
         half = len(batch) // 2
-        args = (mode, rules_in_prompt, oom, print_text, text_out)
+        args = (mode, rules_in_prompt, oom, print_text, text_out, save_token_ids)
         first = run_batch(runner, batch[:half], *args)
         return first + run_batch(runner, batch[half:], *args)
     for task, rollout in zip(batch, rollouts, strict=True):
@@ -418,7 +447,7 @@ def run_batch(
     if text_out is not None:
         text_out.flush()
     return [
-        episode_record(task, env, rollout)
+        episode_record(task, env, rollout, save_token_ids)
         for task, env, rollout in zip(batch, envs, rollouts, strict=True)
     ]
 
@@ -508,6 +537,7 @@ def run(config: EvalConfig, out_root: Path = Path("runs")) -> dict[str, Any]:
                     oom,
                     config.print_text,
                     text_out,
+                    config.save_token_ids,
                 )
                 for r in new:
                     episodes_out.write(json.dumps(r) + "\n")
@@ -565,6 +595,12 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
     p.add_argument("--env", default=d.env, choices=["e1", "e2"])
     p.add_argument("--split", default=d.split, choices=["train", "val", "test"])
     p.add_argument("--n-tasks", type=int, default=d.n_tasks)
+    p.add_argument(
+        "--task-offset",
+        type=int,
+        default=d.task_offset,
+        help="Tasks of the split skipped before the first one (to split a long run into jobs).",
+    )
     p.add_argument("--trials", type=int, default=d.trials, help="Episodes per task.")
     p.add_argument("--modes", nargs="+", default=d.modes)
     p.add_argument("--no-rules-in-prompt", dest="rules_in_prompt", action="store_false")
@@ -575,6 +611,11 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
         action="store_true",
         help="Also print each episode's full text (prompt, model output, inserted tool results) "
         "to stdout; it is always saved to <run>/texts_<mode>.txt.",
+    )
+    p.add_argument(
+        "--save-token-ids",
+        action="store_true",
+        help="Write each episode's token ids after the prompt and its tool mask into the record.",
     )
     p.add_argument("--thinking", action="store_true")
     p.add_argument("--max-completion-length", type=int, default=r.max_completion_length)
@@ -604,12 +645,14 @@ def parse_args(argv: list[str] | None = None) -> EvalConfig:
         env=a.env,
         split=a.split,
         n_tasks=a.n_tasks,
+        task_offset=a.task_offset,
         trials=a.trials,
         modes=a.modes,
         rules_in_prompt=a.rules_in_prompt,
         batch_size=a.batch_size,
         seed=a.seed,
         print_text=a.print_text,
+        save_token_ids=a.save_token_ids,
         rollout=rollout,
     )
 
