@@ -8,6 +8,8 @@
 #        LSA_MODULE=ltl_shielded_agents.offline LSA_SOURCE_RUN=<b4_run> \
 #            scripts/gcp/launch.sh <run_name> [lsa-offline options]   (B5 baselines;
 #            LSA_INIT_RUN=<b5_run> also: DPO starts from that run's final adapter)
+#        LSA_MODULE=ltl_shielded_agents.offline LSA_E2_SOURCE_RUNS=<run>,<run>,... \
+#            scripts/gcp/launch.sh <run_name> [lsa-offline options]   (B6 G2: E2 SFT)
 #        JOB=eval_job scripts/gcp/launch.sh <eval_run> <train_run>|none [lsa-eval options]
 #            (none: the base model of --model, zero-shot)
 # Settings (environment): GPU (default L4), VRAM in GB per GPU (0: any), RAM in GB (32),
@@ -47,6 +49,7 @@ EXTRA_ENV=""
 [ -n "${LSA_MODULE:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_MODULE=$LSA_MODULE"
 [ -n "${LSA_SOURCE_RUN:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_SOURCE_RUN=$LSA_SOURCE_RUN"
 [ -n "${LSA_INIT_RUN:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_INIT_RUN=$LSA_INIT_RUN"
+[ -n "${LSA_E2_SOURCE_RUNS:-}" ] && EXTRA_ENV="$EXTRA_ENV --env LSA_E2_SOURCE_RUNS=$LSA_E2_SOURCE_RUNS"
 [ "${VRAM:-0}" != 0 ] && EXTRA_ENV="$EXTRA_ENV --vram $VRAM"
 [ "${DISK:-0}" != 0 ] && EXTRA_ENV="$EXTRA_ENV --disk $DISK"
 SECRETS="--secret LSA_GCS_KEY"

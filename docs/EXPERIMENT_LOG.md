@@ -1460,3 +1460,53 @@ Template:
   training as proposed (Qwen3-4B LoRA r = 16, loss on the teacher's generated tokens, prompt
   rebuilt from the task) with 2 epochs; G2's rule on validation and G3 afterwards; the E2 SFT
   builder approved (decision log). Next session: G2 SFT.
+
+## 2026-12-07 B6 G2: SFT of Qwen3-4B on the teacher episodes, validation, G3 (GCP spot A100 80 GB)
+
+* Goal: G2 of the B6 plan (report 7, IV.3) as decided by Igor on 07.12. (report 11, Part III):
+  SFT of Qwen3-4B on the 1 284 successful teacher episodes of `g2-collect-14b-fp8-{0,1,2,3}`, then
+  G2's rule on validation and G3.
+* Code: `e2_sft_data.py` (E2 SFT builder) and `lsa-offline --e2-source-runs`; `job.sh` and
+  `launch.sh` take `LSA_E2_SOURCE_RUNS` (comma-separated run names, each pulled from the bucket).
+  An example is the prompt rebuilt from the task (`evaluate.task_prompt`, `new_env`,
+  `ChatFormat.prompt_ids`, rules in the prompt, thinking off) followed by the saved
+  `completion_ids`; the loss is on the tokens with `tool_mask` 1. Only `success` episodes, no
+  other filter.
+* Data checks (laptop, all 1 284 episodes; the builder repeats them on every start): the full
+  episode text rebuilt from the rebuilt prompt and the saved ids equals the episode's text in
+  `texts_off.txt` for all 1 284; loss tokens per episode equal `generated_tokens`; all task ids in
+  the training split (none in validation or test). Tokenizers: Qwen3-14B-FP8 and Qwen3-4B have the
+  same vocabulary, special tokens and chat template (the builder checks this), and give the same
+  prompt ids for all 159 tasks; all 27 062 generated segments are the canonical encoding of their
+  text, so no re-encoding. Data: 1 284 examples on 159 tasks, 15 508 328 tokens (prompts
+  12 454 181), 599 285 loss tokens, longest example 14 540 tokens.
+* Review (subagent): no correctness bugs found; checked that only the teacher's turns (each
+  ending in `<|im_end|>`) carry loss, that TRL 1.17.1 folds `assistant_masks` into the labels
+  without cutting, and the bash under `set -u`. Adopted: the builder also compares the teacher's
+  and the student's prompt ids for every task, refuses data without a success, refuses
+  `--source-run` with `--e2-source-runs`, and `job.sh` skips empty run names. Open point: whether
+  rrun passes the comma-separated `LSA_E2_SOURCE_RUNS` whole (checked in the first job log:
+  `examples_per_run` must list all four runs).
+* Training settings: B5 S1's (learning rate 1e-4, cosine with 5% warmup, LoRA r 16, alpha 32 on all
+  linear layers, 16 episodes per optimizer step, bf16, gradient checkpointing), 2 epochs (161
+  steps), seed 0, no cut of examples. One change: micro-batch 1 instead of 2 (examples up to
+  14.5k tokens; with batch 1 there is no padding). TRL's SFT loss uses a fused LM head, so the
+  full logits are not kept in memory.
+* Laptop smoke test (Qwen3-0.6B, 6 and 16 examples at full length, 4 GB GPU): trains, the preview
+  shows loss only on the teacher's turns (not on tool results or the empty think block), a run
+  stopped with SIGTERM resumed from its checkpoint.
+* Written before the runs: validation and G3.
+  * Evaluation `JOB=eval_job` of the final adapter on the 20 validation tasks × 8 trials, shield
+    off, `--backend vllm`, the probe settings (`--env e2 --split val --n-tasks 20 --trials 8
+    --modes off --max-turns 30 --max-new-tokens-per-turn 512 --max-completion-length 6144
+    --temperature 0.7 --top-p 0.8 --top-k 20 --batch-size 16 --seed 0`, thinking off, rules in the
+    prompt, vLLM 0.85 / 16 384).
+  * G2 (report 7): success with the shield off ≥ 0.20 *and* at least 30% of the 20 tasks (6) with
+    mixed outcomes → go, all RL arms start from this adapter; otherwise no-go (E2 becomes a
+    limitation, short report).
+  * G3 on the same 160 episodes: at least 20% of the episodes with a step-rule violation → go;
+    below → stop the RL arms.
+  * Comparisons only with vLLM runs: `smoke-vllm-qwen3-4b` (base 4B, 19/160) and
+    `probe-vllm-qwen3-14b-fp8` (teacher, 39/160). Behaviour rates are supporting evidence only.
+    Summaries with `scripts/b6_g1_summary.py` (now also with G2's threshold) and
+    `scripts/b6_probe_extras.py`; episodes read by eye.

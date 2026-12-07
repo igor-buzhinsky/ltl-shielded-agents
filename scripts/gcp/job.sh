@@ -10,7 +10,8 @@
 #
 # LSA_MODULE (default ltl_shielded_agents.train) selects the trainer; for the B5 baselines it is
 # ltl_shielded_agents.offline, and LSA_SOURCE_RUN names the B4 run whose folder is copied from
-# the bucket first (its episodes are the data).
+# the bucket first (its episodes are the data). For E2's SFT (B6, G2), LSA_E2_SOURCE_RUNS names
+# the teacher's collection runs, comma-separated; each is copied and passed as --e2-source-runs.
 #
 # Usage: bash scripts/gcp/job.sh <run_name> [lsa-train or lsa-offline options]
 set -euo pipefail
@@ -26,6 +27,13 @@ $PY "${GCS[@]}" pull
 if [ -n "${LSA_SOURCE_RUN:-}" ]; then
     $PY -m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$LSA_SOURCE_RUN" pull
 fi
+E2_RUNS=()
+IFS=, read -r -a E2_NAMES <<< "${LSA_E2_SOURCE_RUNS:-}"
+for name in "${E2_NAMES[@]}"; do
+    [ -n "$name" ] || continue  # "a,,b": no empty run name, which would pull all of runs/
+    $PY -m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$name" pull
+    E2_RUNS+=("runs/$name")
+done
 # LSA_INIT_RUN: a B5 run whose final adapter DPO starts from (lsa-offline --init-adapter).
 if [ -n "${LSA_INIT_RUN:-}" ]; then
     $PY -m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$LSA_INIT_RUN" pull
@@ -44,6 +52,9 @@ set +e
 SOURCE=()
 [ -n "${LSA_SOURCE_RUN:-}" ] && SOURCE=(--source-run "runs/$LSA_SOURCE_RUN")
 [ -n "${LSA_INIT_RUN:-}" ] && SOURCE+=(--init-adapter "runs/$LSA_INIT_RUN")
+if [ "${#E2_RUNS[@]}" -gt 0 ]; then
+    SOURCE+=(--e2-source-runs "$(IFS=,; echo "${E2_RUNS[*]}")")
+fi
 $PY -m "${LSA_MODULE:-ltl_shielded_agents.train}" --run-name "$RUN_NAME" --checkpoint-minutes 10 \
     "${SOURCE[@]}" "$@" &
 TRAIN=$!

@@ -7,6 +7,9 @@ pseudo-semantic loss on the spliced episodes (`s3_data`, `s3_loss`), alone or ad
 loss of S1-splice (`--s3-nll`). The LoRA settings are those of the GRPO runs; training goes
 once over the data by default.
 
+E2 (block B6, G2): `--e2-source-runs` names the teacher's collection runs (`e2_sft_data`);
+the method is SFT on their successful episodes, with the loss on the teacher's tokens.
+
 Run folder `runs/<run_name>/`, as `lsa-train` writes it, so that `lsa-eval` and
 `scripts/gcp/eval_job.sh` work unchanged: `config.json` (configuration, data summary, git
 commit, versions; `resume_<k>.json` for restarts), `checkpoint-<step>/`, `tb/`, `done.json`
@@ -36,6 +39,8 @@ from peft import LoraConfig, PeftModel, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer, TrainingArguments
 from trl import DPOConfig, DPOTrainer, SFTConfig, SFTTrainer
 
+from ltl_shielded_agents.e2_sft_data import build_e2_dataset
+from ltl_shielded_agents.e2_sft_data import source_settings as e2_source_settings
 from ltl_shielded_agents.evaluate import git_state
 from ltl_shielded_agents.offline_data import KEEP_RULES, build_dataset
 from ltl_shielded_agents.rollout import ChatFormat
@@ -81,6 +86,10 @@ class OfflineConfig:
     :ivar s3_max_tokens: S3 only: token budget of one batch of perturbed episodes (memory).
     :ivar s3_conditional: S3 only: `full` (Eq. 7 of Ahmed et al.) or `prefix` (the name given
         the tokens before it; the fallback of the B5 report, Part I.4).
+    :ivar e2_source_runs: E2 SFT (G2): comma-separated run folders of the teacher's
+        collection (`e2_sft_data`); then `source_run` is not used, and the method must be SFT
+        without splicing.
+    :ivar max_length: Cut examples to this many tokens (0: no cut); only for smoke tests.
     :ivar max_examples: Use only the first examples (0: all); for tests.
     :ivar sample_examples: Use a random sample of this many examples, drawn with `seed` (0: all);
         applied before `max_examples`.
@@ -113,6 +122,8 @@ class OfflineConfig:
     s3_max_tokens: int = 2048
     # `prefix`: the fallback rule of the B5 report, Part I.4, triggered (03.12.2026).
     s3_conditional: str = "prefix"
+    e2_source_runs: str = ""
+    max_length: int = 0
     max_examples: int = 0
     sample_examples: int = 0
     checkpoint_minutes: float = 10.0
@@ -133,6 +144,11 @@ class OfflineConfig:
         return int(first), int(last)
 
     @property
+    def e2_runs(self) -> list[Path]:
+        """The E2 source run folders (empty for E1)."""
+        return [Path(p) for p in self.e2_source_runs.split(",") if p]
+
+    @property
     def lr(self) -> float:
         """The learning rate actually used."""
         return self.learning_rate or DEFAULT_LR[self.method]
@@ -140,6 +156,17 @@ class OfflineConfig:
 
 # Fields that may change when a run is resumed: they control the process, not the training.
 RESUMABLE_FIELDS = ("checkpoint_minutes", "report_to", "dry_run", "s3_max_tokens")
+
+
+def data_source(config: OfflineConfig) -> dict[str, Any]:
+    """Model and prompt settings of the data's source runs (E1 or E2).
+
+    :param config: Our configuration.
+    :returns: At least `model`, `rules_in_prompt` and `enable_thinking`.
+    """
+    if config.e2_runs:
+        return e2_source_settings(config.e2_runs)
+    return source_settings(config.source_run)
 
 
 def source_settings(source_run: Path) -> dict[str, Any]:
@@ -165,7 +192,8 @@ def write_preview(path: Path, tokenizer: Any, examples: list[dict[str, Any]], n:
     """
     with open(path, "w", encoding="utf-8") as f:
         for x in examples[:n]:
-            f.write(f"\n===== {x['task_id']} | step {x['step']} =====\n")
+            where = x["source"] if "source" in x else f"step {x['step']}"
+            f.write(f"\n===== {x['task_id']} | {where} =====\n")
             if "input_ids" in x:
                 runs: list[tuple[int, list[int]]] = []
                 for t, m in zip(x["input_ids"], x["assistant_masks"], strict=True):
@@ -226,7 +254,8 @@ def trainer_args(config: OfflineConfig) -> dict[str, Any]:
         save_strategy="no",  # `CheckpointTimer` decides when to save
         save_total_limit=2,
         seed=config.seed,
-        max_length=None,  # the longest examples have about 2 300 tokens; nothing is cut
+        # E1's longest examples have about 2 300 tokens, E2's about 14 500; nothing is cut.
+        max_length=config.max_length or None,
     )
 
 
@@ -355,7 +384,7 @@ def run_metadata(config: OfflineConfig, summary: dict[str, Any]) -> dict[str, An
         "learning_rate_used": config.lr,
         "init_adapter_used": init_adapter_path(config) if config.init_adapter else "",
         "lora_used": lora_used(config),
-        "source": source_settings(config.source_run),
+        "source": data_source(config),
         "data": summary,
         "git": git_state(),
         "versions": {
@@ -379,12 +408,14 @@ def train_offline(config: OfflineConfig) -> dict[str, Any]:
     if (run_dir / DONE_FILE).exists():
         print(f"{config.run_name} is already done.", flush=True)
         return {"already_done": True}
-    src = source_settings(config.source_run)
+    src = data_source(config)
     if src["model"] != config.model:
         print(f"Note: the source run used {src['model']}, this run trains {config.model}.")
     tokenizer = AutoTokenizer.from_pretrained(config.model)
     fmt = ChatFormat(tokenizer, src["enable_thinking"])
-    if config.method == "s3":
+    if config.e2_runs:
+        examples, summary = build_e2_dataset(config.e2_runs, tokenizer)
+    elif config.method == "s3":
         examples, summary = build_s3_dataset(
             config.source_run, fmt, src["rules_in_prompt"], config.keep, config.steps
         )
@@ -486,6 +517,10 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
     p.add_argument("--s3-nll", action="store_true", help="S3: add S1-splice's SFT loss.")
     p.add_argument("--s3-max-tokens", type=int, default=d.s3_max_tokens)
     p.add_argument("--s3-conditional", choices=CONDITIONALS, default=d.s3_conditional)
+    p.add_argument(
+        "--e2-source-runs", default=d.e2_source_runs, help="E2 SFT: teacher runs, a,b,..."
+    )
+    p.add_argument("--max-length", type=int, default=d.max_length, help="Cut examples (tests).")
     p.add_argument("--max-examples", type=int, default=d.max_examples)
     p.add_argument("--sample-examples", type=int, default=d.sample_examples)
     p.add_argument("--checkpoint-minutes", type=float, default=d.checkpoint_minutes)
@@ -498,6 +533,12 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
         p.error("--s3-nll is for S3 only.")
     if config.init_adapter and config.method != "dpo":
         p.error("--init-adapter is for DPO only.")
+    if config.e2_source_runs and (config.method != "sft" or config.splice):
+        p.error("--e2-source-runs is for SFT without --splice.")
+    if config.e2_source_runs and (
+        config.keep != d.keep or config.source_steps or config.source_run != d.source_run
+    ):
+        p.error("--keep, --source-run and --source-steps are for E1 source runs.")
     try:
         steps = config.steps
     except ValueError:
