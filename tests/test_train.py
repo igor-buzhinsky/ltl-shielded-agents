@@ -6,13 +6,21 @@ import os
 import pytest
 import torch
 import transformers.training_args
+from transformers import AutoTokenizer
 
 from ltl_shielded_agents.arms import arm_settings, episode_reward, shield_mode_at
 from ltl_shielded_agents.envs.e1 import E1Environment, EpisodeScore, score_episode
 from ltl_shielded_agents.envs.e1_generator import load_split
+from ltl_shielded_agents.envs.e2_gold import gold_calls
+from ltl_shielded_agents.envs.e2_splits import load_splits
+from ltl_shielded_agents.envs.e2_telecom import E2TelecomEnvironment, get_task
+from ltl_shielded_agents.evaluate import task_prompt
+from ltl_shielded_agents.rollout import ChatFormat
 from ltl_shielded_agents.shield.wrapper import tool_methods
 from ltl_shielded_agents.train import (
+    PromptCheck,
     TrainConfig,
+    adapter_info,
     check_resume,
     end_reason,
     generate_in_halves,
@@ -20,8 +28,10 @@ from ltl_shielded_agents.train import (
     main,
     next_attempt,
     parse_args,
+    score_any,
     setup_trackers,
     train,
+    train_rows,
     wandb_run_id,
 )
 
@@ -324,3 +334,102 @@ def test_resume_treats_new_fields_as_defaults() -> None:
     check_resume(TrainConfig(), saved)
     with pytest.raises(ValueError, match="use_vllm"):
         check_resume(TrainConfig(use_vllm=True), saved)
+
+
+# --- E2 and the starting adapter ----------------------------------------------------------------
+
+E2_TASK = "[mobile_data_issue]airplane_mode_on|user_abroad_roaming_enabled_off[PERSONA:None]"
+
+
+def test_e2_options_are_parsed() -> None:
+    config = parse_args(["--env", "e2", "--init-adapter", "runs/x/checkpoint-3", "--arm", "A2"])
+    assert (config.env, config.init_adapter) == ("e2", "runs/x/checkpoint-3")
+    with pytest.raises(SystemExit):
+        parse_args(["--env", "e3"])
+
+
+def test_e2_rows_are_the_training_split_with_the_evaluation_prompt() -> None:
+    rows = train_rows(TrainConfig(env="e2"))
+    ids = [r["task_id"] for r in rows]
+    assert ids == load_splits()["train"] and len(ids) == 304
+    assert rows[0]["prompt"] == task_prompt({"task_id": ids[0]}, True)
+    assert train_rows(TrainConfig(env="e2", rules_in_prompt=False))[0]["prompt"] == task_prompt(
+        {"task_id": ids[0]}, False
+    )
+
+
+def test_e2_episode_at_a_limit_is_not_a_success() -> None:
+    env = E2TelecomEnvironment("off")
+    env.reset(task_id=E2_TASK)
+    for name, args in gold_calls(get_task(E2_TASK)):
+        getattr(env, name)(**args)
+    assert score_any(env, "final").success
+    assert not score_any(env, "max_turns").success
+    assert not score_any(env, "length").success
+
+
+def write_adapter(folder, r: int = 16, alpha: int = 32) -> None:
+    folder.mkdir(parents=True)
+    (folder / "adapter_config.json").write_text(json.dumps({"r": r, "lora_alpha": alpha}))
+    (folder / "adapter_model.safetensors").write_bytes(b"weights")
+
+
+def test_adapter_info_resolves_runs_and_checks_rank(tmp_path) -> None:
+    assert adapter_info(TrainConfig()) == {}
+    run = tmp_path / "sft"
+    write_adapter(run / "checkpoint-5")
+    (run / "checkpoint-5" / "trainer_state.json").write_text("{}")
+    with pytest.raises(ValueError, match="not finished"):
+        adapter_info(TrainConfig(init_adapter=str(run)))
+    (run / "done.json").write_text("{}")
+    info = adapter_info(TrainConfig(init_adapter=str(run)))
+    assert info["folder"] == str(run / "checkpoint-5") and (info["r"], info["lora_alpha"]) == (
+        16,
+        32,
+    )
+    assert len(info["sha256"]) == 64
+    assert adapter_info(TrainConfig(init_adapter=str(run / "checkpoint-5"))) == info
+    with pytest.raises(ValueError, match="differ"):
+        adapter_info(TrainConfig(init_adapter=str(run), lora_r=8))
+
+
+def test_resume_refuses_a_changed_starting_adapter(tmp_path) -> None:
+    write_adapter(tmp_path / "a")
+    config = TrainConfig(run_name="r", runs_root=tmp_path, init_adapter=str(tmp_path / "a"))
+    run_dir = config.run_dir
+    (run_dir / "checkpoint-1").mkdir(parents=True)
+    (run_dir / "checkpoint-1" / "trainer_state.json").write_text("{}")
+    saved = {
+        "config": json.loads(json.dumps(dataclasses.asdict(config), default=str)),
+        "init_adapter_used": {"sha256": "other"},
+        "wandb_run_id": "x",
+    }
+    (run_dir / "config.json").write_text(json.dumps(saved))
+    with pytest.raises(ValueError, match="starting adapter changed"):
+        train(config)
+
+
+@pytest.fixture(scope="module")
+def qwen_model() -> str:
+    try:
+        AutoTokenizer.from_pretrained("Qwen/Qwen3-0.6B", local_files_only=True)
+    except OSError:
+        pytest.skip("Qwen3 tokenizer not in the local cache")
+    return "Qwen/Qwen3-0.6B"
+
+
+def test_prompt_check_compares_with_the_evaluation_prompt(qwen_model: str) -> None:
+    check = PromptCheck(qwen_model, rules_in_prompt=True, enable_thinking=False)
+    chat = ChatFormat(AutoTokenizer.from_pretrained(qwen_model))
+    ids = chat.prompt_ids(
+        task_prompt({"task_id": E2_TASK}, True), tool_methods(E2TelecomEnvironment())
+    )
+    # TRL pads prompts on the left.
+    batch = {
+        "prompt_ids": torch.tensor([[0, 0] + ids, [0] + ids[:1] + ids]),
+        "prompt_mask": torch.tensor([[0, 0] + [1] * len(ids), [0] + [1] * (len(ids) + 1)]),
+    }
+    check([E2_TASK], {k: v[:1] for k, v in batch.items()})
+    assert check.checked == 1
+    with pytest.raises(RuntimeError, match="differs"):
+        check([E2_TASK, E2_TASK], batch)

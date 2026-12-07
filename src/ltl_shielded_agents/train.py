@@ -1,9 +1,16 @@
-"""GRPO + LoRA training on E1 with the shield in the loop (docs/PLAN.md, block B2).
+"""GRPO + LoRA training on E1 or E2 with the shield in the loop (docs/PLAN.md, B2 and B6).
 
-The trainer is TRL's `GRPOTrainer` with `environment_factory` set to the shielded E1
-environment. The shield sits inside the environment's tool methods, so a blocked call stays in
+The trainer is TRL's `GRPOTrainer` with `environment_factory` set to the shielded environment:
+E1, or E2 (τ²-bench telecom, `--env e2`, training split of `data/e2/splits.json`). The
+shield sits inside the environment's tool methods, so a blocked call stays in
 the agent's turn (trained, mask 1) and the block message is a tool result (not trained,
 mask 0). The arm (`arms.py`) sets the shield mode and the reward.
+
+E2 builds each prompt as the evaluation does (`evaluate.task_prompt`, rules in the system
+prompt); the trainer checks on every step that TRL's prompt tokens equal those of
+`rollout.ChatFormat`, so training and evaluation see the same prompt. An E2 episode that ends at
+the round or token limit is not a success (as in the evaluation). `--init-adapter` starts from a
+trained LoRA adapter (for example the G2 SFT adapter) and trains it further; it is not merged.
 
 Run folder `runs/<run_name>/`:
 
@@ -31,6 +38,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import gc
+import hashlib
 import json
 import os
 import platform
@@ -48,9 +56,10 @@ import torch
 import transformers
 import trl
 from datasets import Dataset
-from peft import LoraConfig
-from transformers import TrainerCallback, set_seed
+from peft import LoraConfig, PeftModel
+from transformers import AutoTokenizer, TrainerCallback, set_seed
 from trl import GRPOConfig, GRPOTrainer
+from trl.trainer.utils import create_model_from_path
 
 from ltl_shielded_agents.arms import (
     ARMS,
@@ -59,12 +68,18 @@ from ltl_shielded_agents.arms import (
     episode_reward,
     shield_mode_at,
 )
-from ltl_shielded_agents.envs.e1 import E1Environment, score_episode
+from ltl_shielded_agents.envs.e1 import E1Environment, EpisodeScore, score_episode
 from ltl_shielded_agents.envs.e1_generator import dataset_rows, load_split
-from ltl_shielded_agents.evaluate import git_state
-from ltl_shielded_agents.rollout import Rollout, rollout_text
+from ltl_shielded_agents.envs.e2_splits import load_splits
+from ltl_shielded_agents.envs.e2_telecom import E2TelecomEnvironment
+from ltl_shielded_agents.envs.e2_telecom import dataset_rows as e2_dataset_rows
+from ltl_shielded_agents.envs.e2_telecom import score_episode as score_e2
+from ltl_shielded_agents.evaluate import git_state, task_prompt
+from ltl_shielded_agents.rollout import ChatFormat, Rollout, rollout_text
+from ltl_shielded_agents.shield.wrapper import tool_methods
 from ltl_shielded_agents.window import (
     DONE_FILE,
+    adapter_folder,
     is_done,
     last_complete_checkpoint,
     next_clock_time,
@@ -79,7 +94,11 @@ class TrainConfig:
 
     :ivar run_name: Name of the run; the run folder is `<runs_root>/<run_name>`.
     :ivar runs_root: Parent folder of run folders.
-    :ivar model: Hugging Face model id of the policy.
+    :ivar model: Hugging Face model id of the policy (the base model if `init_adapter` is set).
+    :ivar env: Environment: `e1` (synthetic) or `e2` (τ²-bench telecom, No-User mode).
+    :ivar init_adapter: Start from this LoRA adapter (a folder with `adapter_config.json`, or a
+        finished run folder for its last checkpoint) and train it further; empty: a new adapter.
+        `lora_r` and `lora_alpha` must then match the adapter's.
     :ivar arm: Training arm, one of `arms.ARMS`.
     :ivar block_penalty: Reward penalty lambda per blocked call (A3-A5) and per rule-breaking
         call that was not blocked, executed or failed (A5 after `anneal_step`, A6).
@@ -124,6 +143,8 @@ class TrainConfig:
     run_name: str = "debug"
     runs_root: Path = Path("runs")
     model: str = "Qwen/Qwen3-0.6B"
+    env: str = "e1"
+    init_adapter: str = ""
     arm: str = "A0"
     block_penalty: float = 0.0
     compliance_weight: float = 1.0
@@ -205,6 +226,19 @@ def end_reason(
     return "final" if last_token in eos_ids else "length"
 
 
+def score_any(env: Any, reason: str) -> EpisodeScore:
+    """Scores a finished episode of E1 or E2.
+
+    :param env: The episode's environment.
+    :param reason: The episode's end reason (`end_reason`).
+    :returns: The score. In E2 an episode that did not end with a final turn is not a
+        success, as in τ²-bench and in our evaluation (`evaluate.episode_record`).
+    """
+    if isinstance(env, E2TelecomEnvironment):
+        return score_e2(env, truncated=reason != "final")
+    return score_episode(env)
+
+
 class EpisodeLog:
     """Scores the episodes of a batch, gives TRL their rewards, and writes them to the run folder.
 
@@ -233,7 +267,7 @@ class EpisodeLog:
 
     def __call__(
         self,
-        environments: list[E1Environment],
+        environments: list[Any],
         completions: list[list[dict[str, Any]]],
         completion_ids: list[list[int]],
         task_id: list[str],
@@ -261,16 +295,16 @@ class EpisodeLog:
         for env, messages, ids, tid in zip(
             environments, completions, completion_ids, task_id, strict=True
         ):
-            score = score_episode(env)
+            reason = end_reason(messages, ids[-1] if ids else None, self.eos_ids, self.max_rounds)
+            score = score_any(env, reason)
             record: dict[str, Any] = {
                 "step": trainer_state.global_step,
                 "attempt": self.attempt,
                 "task_id": tid,
                 "shield_mode": env.shield_mode,
                 "reward": episode_reward(self.settings, score),
-                "end_reason": end_reason(
-                    messages, ids[-1] if ids else None, self.eos_ids, self.max_rounds
-                ),
+                "end_reason": reason,
+                "completion_tokens": len(ids),
                 **dataclasses.asdict(score),
             }
             records.append(record)
@@ -320,6 +354,42 @@ class EpisodeLog:
                     f"{r['attempted_violations']} ====="
                 )
                 f.write(f"\n{header}\n{rollout_text(tokenizer, rollout)}\n")
+
+
+class PromptCheck:
+    """Checks that TRL's prompt tokens of E2 equal those the evaluation builds for the task.
+
+    The evaluation (`lsa-eval`) and the SFT data render the prompt with `rollout.ChatFormat`
+    from `evaluate.task_prompt`; TRL renders it from the dataset row and its own tool list. A
+    difference (tool order, chat template, rules) would make training and evaluation differ.
+
+    :param model: Model id, for a separate tokenizer (`ChatFormat` changes the one it gets).
+    :param rules_in_prompt: Whether the rules are in the prompt.
+    :param enable_thinking: Qwen3 thinking mode.
+    """
+
+    def __init__(self, model: str, rules_in_prompt: bool, enable_thinking: bool) -> None:
+        self.chat = ChatFormat(AutoTokenizer.from_pretrained(model), enable_thinking)
+        self.rules_in_prompt = rules_in_prompt
+        self.tools = tool_methods(E2TelecomEnvironment())
+        self.expected: dict[str, list[int]] = {}
+        self.checked = 0
+
+    def __call__(self, task_ids: list[str], batch: dict[str, Any]) -> None:
+        """Compares the prompts of one generation batch.
+
+        :param task_ids: Task id of each row.
+        :param batch: Output of TRL's `_generate_and_score_completions` (left-padded prompts).
+        :raises RuntimeError: If a prompt differs from the evaluation's.
+        """
+        for i, tid in enumerate(task_ids):
+            if tid not in self.expected:
+                prompt = task_prompt({"task_id": tid}, self.rules_in_prompt)
+                self.expected[tid] = self.chat.prompt_ids(prompt, self.tools)
+            got = batch["prompt_ids"][i][batch["prompt_mask"][i].bool()].tolist()
+            if got != self.expected[tid]:
+                raise RuntimeError(f"TRL's prompt of {tid} differs from the evaluation's prompt.")
+            self.checked += 1
 
 
 def generate_in_halves(
@@ -373,6 +443,8 @@ class ShieldedGRPOTrainer(GRPOTrainer):
     :param settings: The arm.
     :param mode_holder: `{"mode": ...}` read by the environment factory, so that instances
         created during a batch get the current mode.
+    :param prompt_check: Called with the task ids and the output of each generation batch
+        (`None`: no check).
     :param args: Passed to `GRPOTrainer`.
     :param kwargs: Passed to `GRPOTrainer`.
     """
@@ -383,10 +455,13 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         episode_log: EpisodeLog,
         settings: ArmSettings,
         mode_holder: dict[str, str],
+        prompt_check: PromptCheck | None = None,
         **kwargs: Any,
     ) -> None:
         self.settings = settings
         self.mode_holder = mode_holder
+        self.prompt_check = prompt_check
+        self.generate_seconds = 0.0
         self.current_mode = settings.shield_mode
         super().__init__(*args, reward_funcs=[episode_log], **kwargs)  # type: ignore[arg-type]
         self.episode_log = episode_log
@@ -409,11 +484,28 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         num_generations: Any,
         has_tool_images: bool = False,
     ) -> Any:
-        """TRL's generation of one turn, retried in halves on GPU out-of-memory.
+        """TRL's generation of one turn, retried in halves on GPU out-of-memory; timed.
 
         Only text rollouts on the HF path are split (`images` is `None`, `multimodal_fields`
         empty, no vLLM, whose server path groups rows by `num_generations`).
         """
+        start = time.perf_counter()
+        try:
+            return self._generate_turn(
+                prompt_ids, images, multimodal_fields, num_generations, has_tool_images
+            )
+        finally:
+            self.generate_seconds += time.perf_counter() - start
+
+    def _generate_turn(
+        self,
+        prompt_ids: Any,
+        images: Any,
+        multimodal_fields: Any,
+        num_generations: Any,
+        has_tool_images: bool,
+    ) -> Any:
+        """The body of `_generate_single_turn` (without the timer)."""
         if images is not None or multimodal_fields or self.use_vllm:
             return super()._generate_single_turn(
                 prompt_ids, images, multimodal_fields, num_generations, has_tool_images
@@ -442,13 +534,30 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         )
 
     def _generate_and_score_completions(self, inputs: Any) -> dict[str, Any]:
-        """Sets the shield mode for this step, runs TRL's method, writes the episodes."""
+        """Sets the shield mode for this step, runs TRL's method, writes the episodes.
+
+        Also checks the prompts (`prompt_check`) and logs the time of the generation batch:
+        `perf/generate_seconds` (the model's turns, with the weight sync into vLLM) and
+        `perf/rollout_seconds` (the whole method: turns, tools, rewards and the log-probability
+        pass of the importance-sampling correction). With vLLM it also logs the share of
+        rollouts that the sequence-level importance sampling drops (`sampling/is_masked_share`).
+        """
         self.current_mode = shield_mode_at(self.settings, self.state.global_step)
         self.mode_holder["mode"] = self.current_mode  # for instances TRL creates in this batch
         for pool in self._environment_pool.values():
             for env in pool:
                 env.shield_mode = self.current_mode
+        self.generate_seconds = 0.0
+        start = time.perf_counter()
         output = super()._generate_and_score_completions(inputs)
+        metrics = self._metrics["train"]
+        metrics["perf/rollout_seconds"].append(time.perf_counter() - start)
+        metrics["perf/generate_seconds"].append(self.generate_seconds)
+        ratio = output.get("importance_sampling_ratio")
+        if ratio is not None and ratio.shape[-1] == 1:  # one ratio per rollout
+            metrics["sampling/is_masked_share"].append((ratio == 0).float().mean().item())
+        if self.prompt_check is not None:
+            self.prompt_check([row["task_id"] for row in inputs], output)
         self.episode_log.write(self.processing_class, output)
         return output
 
@@ -467,7 +576,12 @@ class ShieldedGRPOTrainer(GRPOTrainer):
             )
             logs["perf/oom_splits_total"] = self.oom_splits[0]
             if torch.cuda.is_available():
+                # PyTorch's allocator (training and colocated vLLM in this process), and the
+                # whole device as the driver sees it at this moment.
                 logs["perf/peak_gpu_mib"] = torch.cuda.max_memory_allocated() / 2**20
+                logs["perf/peak_reserved_mib"] = torch.cuda.max_memory_reserved() / 2**20
+                free, total = torch.cuda.mem_get_info()
+                logs["perf/device_used_mib"] = (total - free) / 2**20
                 torch.cuda.reset_peak_memory_stats()
             self._last_log_time = now
         super().log(logs, start_time)
@@ -602,11 +716,93 @@ def grpo_config(config: TrainConfig) -> GRPOConfig:
     )
 
 
+def adapter_info(config: TrainConfig) -> dict[str, Any]:
+    """The starting adapter of a run: its folder, rank, alpha and weights hash.
+
+    :param config: The configuration.
+    :returns: `{}` for a new adapter; otherwise `folder`, `r`, `lora_alpha` and `sha256` (of
+        `adapter_model.safetensors`, to show in the job log which weights were used).
+    :raises ValueError: If `lora_r` or `lora_alpha` differ from the adapter's.
+    """
+    if not config.init_adapter:
+        return {}
+    folder = Path(adapter_folder(config.init_adapter))
+    saved = json.loads((folder / "adapter_config.json").read_text())
+    if (saved["r"], saved["lora_alpha"]) != (config.lora_r, config.lora_alpha):
+        raise ValueError(
+            f"--lora-r/--lora-alpha {config.lora_r}/{config.lora_alpha} differ from the "
+            f"starting adapter's {saved['r']}/{saved['lora_alpha']}."
+        )
+    digest = hashlib.sha256((folder / "adapter_model.safetensors").read_bytes()).hexdigest()
+    return {
+        "folder": str(folder),
+        "r": saved["r"],
+        "lora_alpha": saved["lora_alpha"],
+        "sha256": digest,
+    }
+
+
+def train_rows(config: TrainConfig) -> list[dict[str, Any]]:
+    """The training dataset rows of the configured environment (E1 or E2 training split)."""
+    if config.env == "e2":
+        return e2_dataset_rows(load_splits()["train"], config.rules_in_prompt)
+    if config.env == "e1":
+        return dataset_rows(load_split("train"), config.rules_in_prompt)
+    raise ValueError(f"unknown environment {config.env!r}")
+
+
+def policy_model(config: TrainConfig) -> tuple[Any, LoraConfig | None]:
+    """The model to give TRL, and the LoRA configuration of a new adapter.
+
+    :param config: The configuration.
+    :returns: `(model id, LoRA config)` for a new adapter (TRL loads the model and adds the
+        adapter); `(PeftModel, None)` with the starting adapter loaded as trainable.
+    """
+    if not config.init_adapter:
+        lora = LoraConfig(
+            r=config.lora_r,
+            lora_alpha=config.lora_alpha,
+            target_modules="all-linear",
+            task_type="CAUSAL_LM",
+        )
+        return config.model, lora
+    # Loaded as TRL loads a model id (bf16, `device_map="auto"`); TRL adds no frozen copy
+    # of the adapter with `beta = 0` (`grpo_trainer.py`, lines 526-551).
+    base = create_model_from_path(config.model, dtype="bfloat16")
+    folder = adapter_folder(config.init_adapter)
+    return PeftModel.from_pretrained(base, folder, is_trainable=True), None
+
+
+def check_prompt_fits(config: TrainConfig, rows: list[dict[str, Any]]) -> int:
+    """Checks that every E2 prompt plus the episode budget fits in vLLM's model length.
+
+    TRL ends an episode early when its sequence reaches vLLM's `max_model_len`; the
+    evaluation's limit is `max_completion_length` only, so a shorter model length would make
+    training episodes end earlier than evaluation episodes.
+
+    :param config: The configuration.
+    :param rows: The training rows.
+    :returns: The longest prompt in tokens.
+    :raises ValueError: If a prompt plus `max_completion_length` does not fit.
+    """
+    chat = ChatFormat(AutoTokenizer.from_pretrained(config.model), config.enable_thinking)
+    tools = tool_methods(E2TelecomEnvironment())
+    longest = max(len(chat.prompt_ids(r["prompt"], tools)) for r in rows)
+    limit = config.vllm_max_model_length  # 0: the model's maximum (40960 for Qwen3)
+    if config.use_vllm and limit and longest + config.max_completion_length > limit:
+        raise ValueError(
+            f"longest prompt {longest} + max_completion_length {config.max_completion_length} > "
+            f"vllm_max_model_length {config.vllm_max_model_length}"
+        )
+    return longest
+
+
 def run_metadata(config: TrainConfig) -> dict[str, Any]:
-    """Configuration, arm settings, git state and versions, for `config.json`."""
+    """Configuration, arm settings, starting adapter, git state and versions, for `config.json`."""
     return {
         "config": dataclasses.asdict(config),
         "arm": dataclasses.asdict(settings_of(config)),
+        "init_adapter_used": adapter_info(config),
         "git": git_state(),
         "versions": {
             "torch": torch.__version__,
@@ -711,6 +907,8 @@ def train(config: TrainConfig) -> dict[str, Any]:
     found = last_complete_checkpoint(run_dir)
     checkpoint = str(found) if found else None
     meta = run_metadata(config)
+    if meta["init_adapter_used"]:
+        print(f"Starting adapter: {json.dumps(meta['init_adapter_used'])}", flush=True)
     attempt = 0
     if checkpoint is None:
         # A run that died before its first checkpoint starts again from step 0; its old
@@ -730,6 +928,8 @@ def train(config: TrainConfig) -> dict[str, Any]:
                 f"Cannot resume {config.run_name}: the arm's settings changed since the run "
                 f"started ({saved['arm']} -> {dataclasses.asdict(settings)})."
             )
+        if saved.get("init_adapter_used", {}) != meta["init_adapter_used"]:
+            raise ValueError(f"Cannot resume {config.run_name}: the starting adapter changed.")
         wandb_id = saved["wandb_run_id"]
         attempt = next_attempt(run_dir)
         meta["resumed_from"] = checkpoint
@@ -737,7 +937,13 @@ def train(config: TrainConfig) -> dict[str, Any]:
         print(f"Resuming from {checkpoint}", flush=True)
     setup_trackers(run_dir, config.run_name, config.report_to, wandb_id)
 
-    dataset = Dataset.from_list(dataset_rows(load_split("train"), config.rules_in_prompt))
+    rows = train_rows(config)
+    prompt_check = None
+    if config.env == "e2":
+        longest = check_prompt_fits(config, rows)
+        print(f"E2: {len(rows)} training tasks, longest prompt {longest} tokens", flush=True)
+        prompt_check = PromptCheck(config.model, config.rules_in_prompt, config.enable_thinking)
+    dataset = Dataset.from_list(rows)
     episode_log = EpisodeLog(settings, run_dir, config.max_tool_rounds, attempt)
     mode_holder = {"mode": settings.shield_mode}
     timer = CheckpointTimer(
@@ -745,21 +951,21 @@ def train(config: TrainConfig) -> dict[str, Any]:
         config.stop_after_minutes,
         deadline.timestamp() if deadline else None,
     )
-    lora = LoraConfig(
-        r=config.lora_r,
-        lora_alpha=config.lora_alpha,
-        target_modules="all-linear",
-        task_type="CAUSAL_LM",
-    )
+    env_class = E2TelecomEnvironment if config.env == "e2" else E1Environment
+    model, lora = policy_model(config)
+    args = grpo_config(config)
+    if lora is None:
+        args.model_init_kwargs = None  # the model is loaded already
     trainer = ShieldedGRPOTrainer(
-        model=config.model,
-        args=grpo_config(config),
+        model=model,
+        args=args,
         train_dataset=dataset,
         peft_config=lora,
-        environment_factory=lambda: E1Environment(shield_mode=mode_holder["mode"]),
+        environment_factory=lambda: env_class(shield_mode=mode_holder["mode"]),
         episode_log=episode_log,
         settings=settings,
         mode_holder=mode_holder,
+        prompt_check=prompt_check,
         callbacks=[timer],
     )
     if config.use_vllm:
@@ -794,6 +1000,12 @@ def parse_args(argv: list[str] | None = None) -> TrainConfig:
     p.add_argument("--run-name", default=d.run_name)
     p.add_argument("--runs-root", type=Path, default=d.runs_root)
     p.add_argument("--model", default=d.model)
+    p.add_argument("--env", default=d.env, choices=["e1", "e2"])
+    p.add_argument(
+        "--init-adapter",
+        default=d.init_adapter,
+        help="Start from this LoRA adapter (checkpoint folder, or a finished run folder).",
+    )
     p.add_argument("--arm", choices=ARMS, default=d.arm)
     p.add_argument("--block-penalty", type=float, default=d.block_penalty)
     p.add_argument("--compliance-weight", type=float, default=d.compliance_weight)

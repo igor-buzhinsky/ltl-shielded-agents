@@ -117,3 +117,22 @@ def is_done(run_dir: Path, max_steps: int) -> bool:
     except (OSError, ValueError, KeyError):
         return False
     return int(step) >= max_steps
+
+
+def adapter_folder(path: str) -> str:
+    """The LoRA adapter folder that a starting-adapter option names.
+
+    :param path: A folder with `adapter_config.json` (for example a checkpoint), or a finished
+        run folder, which stands for its last complete checkpoint.
+    :returns: The folder with `adapter_config.json`.
+    :raises ValueError: If there is no adapter there, or the named run has not finished.
+    """
+    folder = Path(path)
+    if not (folder / "adapter_config.json").exists():
+        if not (folder / DONE_FILE).exists():
+            raise ValueError(f"{folder} has not finished training.")
+        found = last_complete_checkpoint(folder)
+        if found is None:
+            raise ValueError(f"No adapter in {folder}.")
+        folder = found
+    return str(folder)

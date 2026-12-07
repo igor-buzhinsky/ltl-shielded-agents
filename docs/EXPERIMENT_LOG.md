@@ -1555,3 +1555,60 @@ Template:
   adapter. Waiting for Igor.
 * 07.12.2026, Igor: report 12 accepted; proposals of Part III approved (stage-3 smoke run from this
   adapter, 30-round limit kept). Next session: E2 support in `lsa-train`, then stage 3.
+
+## 2026-12-07 B6 stage 3: `lsa-train` for E2, GRPO smoke run A2 from the SFT adapter (GCP spot A100 80 GB)
+
+* Goal: stage 3 of report 7 (IV, "Budget and timeline"), as decided by Igor on 07.12. (report 12,
+  Part III): make `lsa-train` run GRPO on E2 from the G2 SFT adapter, then a 20-step A2 smoke run
+  that measures step time and memory, before the G4 pilot.
+* Code (`train.py`): `--env e2` (training split of `data/e2/splits.json`, 304 tasks,
+  `E2TelecomEnvironment` as TRL's `environment_factory`, rows from `e2_telecom.dataset_rows`, so the
+  prompt is the evaluation's: rules in the system prompt, thinking off); an E2 episode that ends at
+  the round or token limit is not a success (as in `lsa-eval`); `--init-adapter` (a checkpoint, or a
+  finished run for its last checkpoint) loads the adapter with
+  `PeftModel.from_pretrained(..., is_trainable=True)` and trains it further, not merged; the run
+  records the adapter's folder, rank, alpha and SHA-256 and refuses a resume with another adapter
+  or a different `--lora-r/--lora-alpha`. On every step the trainer compares TRL's prompt tokens
+  with the evaluation's (`ChatFormat.prompt_ids` of `evaluate.task_prompt`) and stops on a
+  difference; at the start it checks that the longest prompt plus `max_completion_length` fits
+  vLLM's model length (TRL would otherwise end episodes earlier than the evaluation). New logs:
+  `perf/rollout_seconds` (generation batch: turns, tools, rewards, the log-probability pass),
+  `perf/generate_seconds` (model turns and the weight sync into vLLM), `perf/peak_reserved_mib`,
+  `perf/device_used_mib`, `sampling/is_masked_share` (rollouts dropped by TRL's sequence-level
+  importance sampling, `sequence_mask` with ratio cap 3), `completion_tokens` per episode.
+  `window.adapter_folder` (moved from `offline.py`); `job.sh` accepts
+  `LSA_INIT_RUN=<run>/checkpoint-<step>` (pulls the run folder).
+* Read in TRL 1.17.1's source: with `beta = 0` (default) a PEFT model passed in gets no frozen
+  `ref` copy (`grpo_trainer.py` lines 526–551), so a checkpoint holds one adapter and
+  transformers' resume loads it into the trained adapter (`trainer.py` `_load_from_checkpoint`);
+  vLLM gets the merged adapter before the first generation (`_last_loaded_step = -1`).
+* Laptop checks (Qwen3-0.6B, HF generate, 1 task × 2 rollouts, 4 rounds, 256 tokens per turn,
+  1 024 after the prompt; 4 GB GPU): a new-adapter run and a run from its adapter both train;
+  the prompt check passed on every row (prompt 9 709–9 711 tokens); a run stopped after step 1
+  resumed to step 2; after transformers' resume load, all 392 LoRA tensors equal the checkpoint's
+  (tested with perturbed checkpoint weights), all trainable, one adapter. Tests: E2 options, rows,
+  truncation, adapter checks, prompt check; 176 tests pass.
+* Review (subagent): no correctness bug; all seven points checked against TRL 1.17.1 (prompt rows
+  and left padding, truncation, resume, vLLM sync from step 0, metric averaging, `job.sh`, the
+  `offline.py` move). Adopted: the fit check skips `--vllm-max-model-length 0`. Kept: the prompt
+  check runs after the first generation batch (a mismatch costs one step).
+* Memory (arithmetic from the Qwen3-4B config, before the run): KV cache 147 456 B per token;
+  weights 8.0 GB per copy (training model and vLLM); LoRA 33.0 M parameters (≈ 0.5 GB with
+  gradients and Adam); KV for 16 rollouts × 15.9k tokens 37.7 GB without prefix sharing, ≈ 17.4 GB
+  with it; training pass per 16k-token sequence ≈ 3 GB of checkpointed layer inputs + ≈ 1 GB
+  recompute + 2–8 GB for the logits of up to 6 144 completion tokens. vLLM at 0.5 of the GPU
+  (≈ 40 GB: 8 GB weights, ≈ 28 GB KV ≈ 190k tokens) leaves ≈ 40 GB for ≈ 20 GB of training.
+* Written before the run. Run `b6-smoke-a2` from `g2-sft-qwen3-4b/checkpoint-162`
+  (`LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB MAX_PRICE=3.5 TIMEOUT=3h DEADLINE=12h`):
+  `--env e2 --model Qwen/Qwen3-4B --arm A2 --seed 0 --max-steps 20 --vllm --vllm-gpu-memory 0.5
+  --vllm-max-model-length 16384 --micro-batch 1 --max-completion-length 6144 --max-tool-rounds 30
+  --max-new-tokens-per-turn 512 --report-to tensorboard,wandb`; the rest as B4 (2 tasks × 8
+  rollouts, learning rate 2e-5 constant, T 0.7, top-p 0.8, top-k 20, TRL's defaults for the loss
+  and the importance sampling; checkpoints every 10 minutes). Departure from B4: micro-batch 1
+  instead of 8 (16k-token sequences; the work per step is the same). Expected (report 7): about
+  1.5–3.5 minutes per step, about 1 A100-hour (≈ $3). Watched: rewards, blocks, episode lengths,
+  memory and `sampling/is_masked_share` in the first steps; cancelled early if something is
+  wrong. Step-0 rollouts read by eye: with the shield they should look like the SFT model's
+  validation episodes (report 12: account lookups, payment ritual). Measured: time per step and its
+  parts, peak memory, episode lengths, rewards and blocks per step; from them the cost of the G4
+  pilot (A2 seed 0, 200 steps) and of the rest of B6 at $3.065 per hour.

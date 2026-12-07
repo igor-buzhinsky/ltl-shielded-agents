@@ -34,9 +34,11 @@ for name in "${E2_NAMES[@]}"; do
     $PY -m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$name" pull
     E2_RUNS+=("runs/$name")
 done
-# LSA_INIT_RUN: a B5 run whose final adapter DPO starts from (lsa-offline --init-adapter).
+# LSA_INIT_RUN: the starting adapter (--init-adapter of lsa-offline's DPO and of lsa-train):
+# a finished run (its last checkpoint) or one checkpoint of it, `<run>/checkpoint-<step>`.
+# The whole run folder is pulled; the bucket keeps checkpoints only as parts of run folders.
 if [ -n "${LSA_INIT_RUN:-}" ]; then
-    $PY -m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/$LSA_INIT_RUN" pull
+    $PY -m ltl_shielded_agents.gcs_sync --bucket "$LSA_BUCKET" --run-dir "runs/${LSA_INIT_RUN%%/*}" pull
 fi
 # Started directly, not through a function: `$!` must be the Python process itself, or the
 # kill below misses it and it keeps deleting checkpoints in the bucket (found in a test).

@@ -47,7 +47,12 @@ from ltl_shielded_agents.rollout import ChatFormat
 from ltl_shielded_agents.s3_data import build_s3_dataset
 from ltl_shielded_agents.s3_loss import CONDITIONALS, S3Trainer, list_collator
 from ltl_shielded_agents.train import CheckpointTimer, setup_trackers, wandb_run_id
-from ltl_shielded_agents.window import DONE_FILE, last_complete_checkpoint, set_aside_incomplete
+from ltl_shielded_agents.window import (
+    DONE_FILE,
+    adapter_folder,
+    last_complete_checkpoint,
+    set_aside_incomplete,
+)
 
 METHODS = ("sft", "dpo", "s3")
 # B5 design, approved 29.11.2026; S3 as SFT (B5 report, Part I.4, approved 03.12.2026)
@@ -267,26 +272,10 @@ def lora_used(config: OfflineConfig) -> dict[str, Any]:
     """
     if not config.init_adapter:
         return {"r": config.lora_r, "lora_alpha": config.lora_alpha}
-    saved = json.loads((Path(init_adapter_path(config)) / "adapter_config.json").read_text())
+    saved = json.loads(
+        (Path(adapter_folder(config.init_adapter)) / "adapter_config.json").read_text()
+    )
     return {"r": saved["r"], "lora_alpha": saved["lora_alpha"]}
-
-
-def init_adapter_path(config: OfflineConfig) -> str:
-    """The adapter folder that `init_adapter` names.
-
-    :param config: Our configuration.
-    :returns: The folder with `adapter_config.json`.
-    :raises ValueError: If there is no adapter there, or the named run has not finished.
-    """
-    path = Path(config.init_adapter)
-    if not (path / "adapter_config.json").exists():
-        if not (path / DONE_FILE).exists():
-            raise ValueError(f"{path} has not finished training.")
-        found = last_complete_checkpoint(path)
-        if found is None:
-            raise ValueError(f"No adapter in {path}.")
-        path = found
-    return str(path)
 
 
 def make_trainer(
@@ -310,7 +299,9 @@ def make_trainer(
     if config.init_adapter:
         # TRL copies a pretrained adapter into a frozen "ref" adapter, so the reference model
         # is the starting model (for example the S1-splice model), not the base model.
-        model = PeftModel.from_pretrained(model, init_adapter_path(config), is_trainable=True)
+        model = PeftModel.from_pretrained(
+            model, adapter_folder(config.init_adapter), is_trainable=True
+        )
         lora = None
     if config.method == "s3":
         return make_s3_trainer(config, examples, tokenizer, timer, model, lora)
@@ -382,7 +373,7 @@ def run_metadata(config: OfflineConfig, summary: dict[str, Any]) -> dict[str, An
     return {
         "config": json.loads(json.dumps(dataclasses.asdict(config), default=str)),
         "learning_rate_used": config.lr,
-        "init_adapter_used": init_adapter_path(config) if config.init_adapter else "",
+        "init_adapter_used": adapter_folder(config.init_adapter) if config.init_adapter else "",
         "lora_used": lora_used(config),
         "source": data_source(config),
         "data": summary,

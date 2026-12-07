@@ -8,6 +8,8 @@
 #        LSA_MODULE=ltl_shielded_agents.offline LSA_SOURCE_RUN=<b4_run> \
 #            scripts/gcp/launch.sh <run_name> [lsa-offline options]   (B5 baselines;
 #            LSA_INIT_RUN=<b5_run> also: DPO starts from that run's final adapter)
+#        LSA_INIT_RUN=<run>[/checkpoint-<step>] scripts/gcp/launch.sh <run_name> --env e2 ...
+#            (lsa-train from a starting adapter, for example B6's G2 SFT adapter)
 #        LSA_MODULE=ltl_shielded_agents.offline LSA_E2_SOURCE_RUNS=<run>,<run>,... \
 #            scripts/gcp/launch.sh <run_name> [lsa-offline options]   (B6 G2: E2 SFT)
 #        JOB=eval_job scripts/gcp/launch.sh <eval_run> <train_run>|none [lsa-eval options]
