@@ -1434,3 +1434,25 @@ Template:
   refused) and `--save-token-ids`; tests. Review (subagent): slicing and the saved config right;
   adopted: the input check, help texts, the token ids (the records held only the parsed messages;
   B5 rebuilt SFT tokens from the text file).
+* Runs `g2-collect-14b-fp8-0` (commit `9ac71c6`) and `-1`, `-2`, `-3` (commit `ae4de5e`, adds only
+  `scripts/b6_g2_collect_summary.py`), no preemption. Every training task once with 19 trials,
+  5 776 episodes; token ids in all records; for 96 sampled episodes the marked text rebuilt from
+  the ids is found in `texts_off.txt`.
+* Result: **1 284 successes** (estimate about 1 215) on 159 of the 304 tasks; account-write tasks
+  552 (estimate about 652 at 19 trials). By cell (successes / episodes, tasks with a success):
+  mms write 16 / 2 318 (6 of 122), mms other 235 / 684 (26 of 36; estimate 0, from one validation
+  task), mobile write 462 / 1 729 (83 of 91; estimate 576), mobile other 360 / 513 (27 of 27;
+  estimate 449), service write 74 / 76, service other 112 / 114, transfer 25 / 342 (7 of 18;
+  estimate 0). 506 of the successes (39%) break a step rule (episodes: overdue_only 321,
+  check_before_disconnect_vpn 74, details_before_roaming 70, check_before_reseat_sim_card 64, …);
+  778 successes without a violation. Spread: 16 tasks 19/19, the top 50 tasks hold 63% of the
+  successes; a cap of 8 per task would keep 851. End reasons: 1 799 final, 3 975 round limit,
+  2 token limit. Episodes read by eye: sensible (examples in report 11).
+* Cost: jobs 3 334 + 3 514 + 3 494 + 3 434 s = 13 776 s ≈ 3.8 A100-hours ≈ $11.7 at the reference
+  price $3.065 per hour (PLAN 3.3).
+* Report: `reports/11-b6-g2-collection/` (data `g2_collect.json`). Proposal: an E2 SFT builder
+  (token ids, loss on generated tokens, prompt rebuilt from the task), SFT of Qwen3-4B LoRA on all
+  1 284 successes, then G2's rule on validation and G3; about $4–$10 (estimate). Waiting for Igor.
+* Result review (subagent): all numbers, the settings against the plan, the coverage, the token-id
+  check (220 more episodes) and the cost confirmed; adopted: 4 of 7 estimate cells rest on one
+  validation task, the 0.6M teacher-generated tokens that carry the SFT loss, wording.

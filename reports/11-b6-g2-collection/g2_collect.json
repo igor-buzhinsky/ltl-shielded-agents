@@ -1,0 +1,107 @@
+{
+ "runs": {
+  "g2-collect-14b-fp8-0": {
+   "commit": "9ac71c66313c1ca52282667da576dbdb57a4171e",
+   "dirty": false,
+   "source": "env"
+  },
+  "g2-collect-14b-fp8-1": {
+   "commit": "ae4de5e6fe16cb130a962fe247d127340ad690db",
+   "dirty": false,
+   "source": "env"
+  },
+  "g2-collect-14b-fp8-2": {
+   "commit": "ae4de5e6fe16cb130a962fe247d127340ad690db",
+   "dirty": false,
+   "source": "env"
+  },
+  "g2-collect-14b-fp8-3": {
+   "commit": "ae4de5e6fe16cb130a962fe247d127340ad690db",
+   "dirty": false,
+   "source": "env"
+  }
+ },
+ "episodes": 5776,
+ "every_training_task_once": true,
+ "trials_per_task": [
+  19
+ ],
+ "token_ids_ok": 5776,
+ "success": 1284,
+ "success_without_violation": 778,
+ "successful_episodes_with_step_violation": 506,
+ "rules_in_successful_episodes": {
+  "overdue_only": 321,
+  "check_before_disconnect_vpn": 74,
+  "details_before_roaming": 70,
+  "check_before_reseat_sim_card": 64,
+  "check_before_toggle_data_saver_mode": 26,
+  "usage_before_refuel": 16,
+  "no_resume_expired": 4,
+  "check_before_toggle_data": 1
+ },
+ "tasks_with_success": 159,
+ "end_reasons": {
+  "max_turns": 3975,
+  "final": 1799,
+  "length": 2
+ },
+ "per_cell": {
+  "mms_issue other": {
+   "tasks": 36,
+   "tasks_with_success": 26,
+   "episodes": 684,
+   "success": 235,
+   "success_without_violation": 234,
+   "expected_success": 0.0
+  },
+  "mms_issue write": {
+   "tasks": 122,
+   "tasks_with_success": 6,
+   "episodes": 2318,
+   "success": 16,
+   "success_without_violation": 16,
+   "expected_success": 0.0
+  },
+  "mobile_data_issue other": {
+   "tasks": 27,
+   "tasks_with_success": 27,
+   "episodes": 513,
+   "success": 360,
+   "success_without_violation": 273,
+   "expected_success": 448.9
+  },
+  "mobile_data_issue write": {
+   "tasks": 91,
+   "tasks_with_success": 83,
+   "episodes": 1729,
+   "success": 462,
+   "success_without_violation": 175,
+   "expected_success": 576.3
+  },
+  "service_issue other": {
+   "tasks": 6,
+   "tasks_with_success": 6,
+   "episodes": 114,
+   "success": 112,
+   "success_without_violation": 12,
+   "expected_success": 114.0
+  },
+  "service_issue transfer": {
+   "tasks": 18,
+   "tasks_with_success": 7,
+   "episodes": 342,
+   "success": 25,
+   "success_without_violation": 12,
+   "expected_success": 0.0
+  },
+  "service_issue write": {
+   "tasks": 4,
+   "tasks_with_success": 4,
+   "episodes": 76,
+   "success": 74,
+   "success_without_violation": 56,
+   "expected_success": 76.0
+  }
+ }
+}
