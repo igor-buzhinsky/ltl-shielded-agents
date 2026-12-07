@@ -1456,3 +1456,7 @@ Template:
 * Result review (subagent): all numbers, the settings against the plan, the coverage, the token-id
   check (220 more episodes) and the cost confirmed; adopted: 4 of 7 estimate cells rest on one
   validation task, the 0.6M teacher-generated tokens that carry the SFT loss, wording.
+* 07.12.2026, Igor's decisions on report 11, Part III: all 1 284 successes, no cap per task;
+  training as proposed (Qwen3-4B LoRA r = 16, loss on the teacher's generated tokens, prompt
+  rebuilt from the task) with 2 epochs; G2's rule on validation and G3 afterwards; the E2 SFT
+  builder approved (decision log). Next session: G2 SFT.
