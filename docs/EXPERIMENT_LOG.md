@@ -1612,3 +1612,30 @@ Template:
   validation episodes (report 12: account lookups, payment ritual). Measured: time per step and its
   parts, peak memory, episode lengths, rewards and blocks per step; from them the cost of the G4
   pilot (A2 seed 0, 200 steps) and of the rest of B6 at $3.065 per hour.
+* Run `b6-smoke-a2`: job `j-fbhtfma3zk` (commit `de5a290`); the job log shows `checkpoint-162` with
+  the laptop copy's SHA-256. One spot preemption: the second attempt resumed from `checkpoint-12`
+  and finished (the 13th step ran twice; `scripts/plots/b6_smoke.py` keeps the last attempt).
+* Result (`scripts/plots/b6_smoke.py` → `reports/13-b6-grpo-smoke/smoke.json`): steps 2–20 take
+  226.7 s on average (193.5–280.7 s): rollout batch 65.1 s, of it model turns and weight sync
+  23.0 s; training pass 161.6 s (71%). About 440 s of setup per machine before the first step.
+  Memory: PyTorch peak reservation 54.5 GiB, device in use at step end at most 55.1 GiB of
+  80 GiB, no OOM. Episodes (320): success 0.4625 (shield on, training tasks), 0.184 blocks per
+  episode, 17.5% with a block; blocks by rule R5 32, R10 14, R13 8, R17 3, R16 2; end reasons
+  177 final, 141 round limit, 2 token limit; 2 657 tokens after the prompt on average (median
+  2 512, max 6 042). Importance sampling dropped 10 of 320 rollouts (3.1%). 75% of the rollouts
+  were in groups with equal rewards; in 11 of 20 steps both groups were so and `grad_norm` was 0.
+  Step-0 rollouts read by eye: the SFT model's behaviour (account lookup, bills, payment request,
+  payment, `resume_line`, reboot, transfer for a PIN-locked SIM).
+* Result review (subagent): all numbers recomputed from the raw data and confirmed, config matches
+  the plan; adopted: the zero-variance share against validation's prediction (65%, about 8.5
+  steps), the conditions of the exact skip (inside the loss, no pass removed, finite
+  log-probabilities, dropout 0), 27.5% of the tokens (not 25%) in rollouts with a signal, step
+  numbering, "model turns and weight sync", memory read at step end.
+* Cost: job times at most 5 715 s over both attempts (second attempt 2 204 s) ≈ 1.59 A100-hours
+  ≈ $4.9 at the reference price $3.065 per hour (report 7: about 1 hour).
+* Estimates (report 13, Part III): G4 pilot 200 × 227 s + setup ≈ 12.7 h ≈ $39 (over the 12 h and
+  EUR 30 limits); stages 4–7 about 90–99 h ≈ $275–$304, so B6 about $315–$345 in total, above D8's
+  EUR 250. Exact skip of zero-advantage rollouts in the training pass (same gradients): step about
+  110 s, G4 about 6.2 h ≈ $19, B6 about $188–$212.
+* Report: `reports/13-b6-grpo-smoke/`. Proposal: implement the exact skip (laptop, gradient-equality
+  test, review, short A100 check), then G4 as planned. Waiting for Igor.
