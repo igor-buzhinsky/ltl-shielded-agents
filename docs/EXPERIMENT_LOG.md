@@ -1553,3 +1553,5 @@ Template:
 * Report: `reports/12-b6-g2-sft/` (data `g2_val_sft.json`, `g2_extras.json`, `ref_*.json`,
   `sft_curve.{json,svg}`). Proposal: stage 3 of report 7 (A2 smoke run, 20 steps) from this
   adapter. Waiting for Igor.
+* 07.12.2026, Igor: report 12 accepted; proposals of Part III approved (stage-3 smoke run from this
+  adapter, 30-round limit kept). Next session: E2 support in `lsa-train`, then stage 3.
