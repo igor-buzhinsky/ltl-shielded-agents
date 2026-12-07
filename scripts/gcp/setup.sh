@@ -31,4 +31,6 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 # vLLM's engine runs in a child process whose output goes to a pipe; without this its log lines
 # (kernel choice, KV cache size) can be lost from the job log when the process is stopped.
 export PYTHONUNBUFFERED=1
+# A segmentation fault prints the Python stack (job j-ew9qde6ens died with exit 139 and no trace).
+export PYTHONFAULTHANDLER=1
 PY=.venv/bin/python
