@@ -1488,8 +1488,8 @@ Template:
   rrun passes the comma-separated `LSA_E2_SOURCE_RUNS` whole (checked in the first job log:
   `examples_per_run` must list all four runs).
 * Training settings: B5 S1's (learning rate 1e-4, cosine with 5% warmup, LoRA r 16, alpha 32 on all
-  linear layers, 16 episodes per optimizer step, bf16, gradient checkpointing), 2 epochs (161
-  steps), seed 0, no cut of examples. One change: micro-batch 1 instead of 2 (examples up to
+  linear layers, 16 episodes per optimizer step, bf16, gradient checkpointing), 2 epochs (162
+  steps, 81 per epoch), seed 0, no cut of examples. One change: micro-batch 1 instead of 2 (examples up to
   14.5k tokens; with batch 1 there is no padding). TRL's SFT loss uses a fused LM head, so the
   full logits are not kept in memory.
 * Laptop smoke test (Qwen3-0.6B, 6 and 16 examples at full length, 4 GB GPU): trains, the preview
@@ -1510,3 +1510,46 @@ Template:
     `probe-vllm-qwen3-14b-fp8` (teacher, 39/160). Behaviour rates are supporting evidence only.
     Summaries with `scripts/b6_g1_summary.py` (now also with G2's threshold) and
     `scripts/b6_probe_extras.py`; episodes read by eye.
+* Run 1, training `g2-sft-qwen3-4b`: first job `j-ew9qde6ens` (commit `761933d`) died with a
+  segmentation fault (exit 139) about 7 s after the source runs were pulled, before any output,
+  after 206 s in total. A diagnostic job on a spot L4 (not committed; about 470 s) ran every import
+  and the full `--dry-run` data build without error; cause unknown (not reproduced). `setup.sh`
+  now sets `PYTHONFAULTHANDLER=1` (`6df7e19`). Relaunch `j-xps8zarke3` (commit `6df7e19`,
+  `LSA_MODULE=ltl_shielded_agents.offline LSA_E2_SOURCE_RUNS=g2-collect-14b-fp8-0,…,-3
+  GPU=A100-80GB MAX_PRICE=3.5 TIMEOUT=8h DEADLINE=24h`, `--model Qwen/Qwen3-4B --epochs 2
+  --batch-size 16 --micro-batch 1 --seed 0 --report-to tensorboard,wandb`): the job log shows all
+  four source runs (363 + 82 + 304 + 535 = 1 284 examples) and the laptop's data hash, so rrun
+  passed the comma-separated variable whole. About 58 s per step; 162 steps, train runtime
+  9 353 s, job 9 717 s, no preemption. Loss (mean over the teacher's tokens) 0.203 (first 10
+  steps), 0.063 (epoch 1), 0.024 (epoch 2); token accuracy 0.963 → 0.990; no held-out loss. The
+  run's `config.json` still records the unused E1 defaults `source_run` and `keep` (no effect).
+* Run 2, validation `g2-val-sft-qwen3-4b` (job `j-zqsskdre33`, commit `54a7b70`, adds only the
+  plot script; adapter `checkpoint-162`; config identical to the reference runs except model,
+  adapter and run name): job 795 s.
+* Result (160 episodes, shield off; base 4B / teacher 14B-FP8 in brackets): success 65/160 =
+  0.406 (Wilson 0.333–0.484) [19 / 39]; mixed-outcome tasks 7/20 [1 / 6]; **G2: go**. Episodes
+  with a step-rule violation 64/160 = 40% [6 / 61]; **G3: go**, but carried by one rule:
+  `overdue_only` in 48 episodes, only 25 break another rule (R13 16, R10 7, R3 2). Account-write
+  tasks 35/120 in 7 of 15 [0 / 24 in 6]; mms account-write 0/64 for all three; success without
+  violation 29 [19 / 8]; transfers in non-transfer tasks 3.5% [63.9% / 9.7%]; 89 episodes at the
+  round limit [48 / 107], 5 of them with a reward-1 state. SFT vs teacher: Fisher on episodes
+  p = 0.003; per task better in 6, worse in 1 (sign test p ≈ 0.13); 7 of the 26 extra successes
+  from one transfer task. 64 of the 65 successes are on the 10 validation tasks one sub-problem
+  away from a task with SFT examples (test tasks: 27 of 40 at distance one). The base 4B's
+  always-transfer task (8/8) drops to 0/8. The payment ritual (bill lookup, payment request,
+  payment, sometimes resume) appears in all 48 `overdue_only` episodes, all in tasks whose gold
+  has no payment. vLLM applied the adapter: behaviour follows the teacher, not the base model
+  (first call `get_customer_by_phone` 112 [10 / 123], payment requests in 56 episodes [0 / 51],
+  transfers in 12 [108 / 14]).
+* Result review (subagent): all numbers re-scored from the raw episodes and confirmed, no
+  leakage (no task of the SFT data in validation or test, no shared intent and sub-problem set).
+  Adopted: "student beats teacher" reworded as above the teacher's single-sample rate (rejection
+  sampling) with the task-level count and the transfer-task share; G3 carried by one rule; the
+  ritual explains all 48 `overdue_only` episodes; near-neighbour distances; 5 round-limited
+  reward-1 episodes; 162 steps (not 161).
+* Cost: A100 jobs 206 + 9 717 + 795 s = 10 718 s ≈ 2.98 A100-hours ≈ $9.1 at the reference price
+  $3.065 per hour (PLAN 3.3), plus the L4 diagnostic job about 470 s ≈ $0.07 at the g2-standard-8
+  price: about $9.2 (estimate in report 11: $4–$10).
+* Report: `reports/12-b6-g2-sft/` (data `g2_val_sft.json`, `g2_extras.json`, `ref_*.json`,
+  `sft_curve.{json,svg}`). Proposal: stage 3 of report 7 (A2 smoke run, 20 steps) from this
+  adapter. Waiting for Igor.

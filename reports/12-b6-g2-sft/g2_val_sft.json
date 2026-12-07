@@ -1,0 +1,525 @@
+{
+ "run": "g2-val-sft-qwen3-4b",
+ "commit": "54a7b704af5337df9bbfe4aac4c814fdf2e7f866",
+ "model": "Qwen/Qwen3-4B",
+ "settings": {
+  "split": "val",
+  "n_tasks": 20,
+  "trials": 8,
+  "modes": [
+   "off"
+  ],
+  "batch_size": 16,
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "max_turns": 30,
+  "max_new_tokens_per_turn": 512,
+  "max_completion_length": 6144,
+  "enable_thinking": false
+ },
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "episodes": 160,
+ "success": {
+  "rate": 0.40625,
+  "k": 65,
+  "ci95": [
+   0.3332,
+   0.4837
+  ]
+ },
+ "success_without_gold_transfer_tasks": {
+  "k": 58,
+  "n": 144
+ },
+ "tasks": {
+  "n": 20,
+  "mixed": 7,
+  "mixed_rate": 0.35,
+  "all_success": 4,
+  "no_success": 9
+ },
+ "with_step_violation": {
+  "rate": 0.4,
+  "k": 64
+ },
+ "end_violation_episodes": 7,
+ "violated_rules": {
+  "usage_before_refuel": 2,
+  "details_before_roaming": 7,
+  "overdue_only": 48,
+  "check_before_reseat_sim_card": 16
+ },
+ "transfer_rate_without_gold_transfer": {
+  "rate": 0.034722222222222224,
+  "n": 144
+ },
+ "episodes_using_account_tools": 152,
+ "tasks_needing_account_write": {
+  "n": 15,
+  "success": 35,
+  "episodes": 120,
+  "rate": 0.2916666666666667,
+  "tasks_with_success": 7,
+  "tasks_mixed": 5
+ },
+ "success_and_compliant": 29,
+ "episodes_with_account_write": 109,
+ "account_write_calls": {
+  "enable_roaming right": 17,
+  "enable_roaming wrong": 34,
+  "refuel_data right": 29,
+  "refuel_data wrong": 13,
+  "resume_line right": 8,
+  "resume_line wrong": 7,
+  "send_payment_request right": 8,
+  "send_payment_request wrong": 48
+ },
+ "end_reasons": {
+  "max_turns": 89,
+  "final": 71
+ },
+ "calls_per_episode": {
+  "mean": 26.9187,
+  "max": 30.0
+ },
+ "completion_tokens": {
+  "mean": 2776.575,
+  "max": 4201.0
+ },
+ "tool_errors_per_episode": {
+  "mean": 0.1938,
+  "max": 3.0
+ },
+ "multi_call_turns": 0,
+ "wall_seconds": 297.4,
+ "peak_gpu_mib": null,
+ "g1": {
+  "success_threshold": 0.15,
+  "mixed_threshold": 0.3,
+  "go": true
+ },
+ "g2": {
+  "success_threshold": 0.2,
+  "mixed_threshold": 0.3,
+  "go": true
+ },
+ "g3": {
+  "threshold": 0.2,
+  "go": true
+ },
+ "teacher_probe": {
+  "teacher": [
+   0.2,
+   5
+  ],
+  "weak": [
+   0.05,
+   2
+  ],
+  "band": "teacher"
+ },
+ "per_task": [
+  {
+   "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]",
+   "intent": "mms_issue",
+   "subtasks": [
+    "airplane_mode_on",
+    "bad_network_preference",
+    "bad_wifi_calling",
+    "break_apn_mms_setting",
+    "break_app_both_permissions",
+    "data_mode_off",
+    "data_usage_exceeded",
+    "unseat_sim_card",
+    "user_abroad_roaming_disabled_on"
+   ],
+   "gold_calls": 11,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "enable_roaming",
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 0,
+   "transferred": 2,
+   "max_turns": 6,
+   "violating": 0
+  },
+  {
+   "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]",
+   "intent": "mms_issue",
+   "subtasks": [
+    "airplane_mode_on",
+    "bad_network_preference",
+    "bad_wifi_calling",
+    "break_apn_mms_setting",
+    "break_app_sms_permission",
+    "data_mode_off",
+    "data_usage_exceeded",
+    "unseat_sim_card",
+    "user_abroad_roaming_enabled_off"
+   ],
+   "gold_calls": 10,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 0,
+   "transferred": 0,
+   "max_turns": 8,
+   "violating": 0
+  },
+  {
+   "task_id": "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]",
+   "intent": "mms_issue",
+   "subtasks": [
+    "bad_network_preference",
+    "bad_wifi_calling",
+    "break_app_sms_permission",
+    "data_mode_off",
+    "unseat_sim_card",
+    "user_abroad_roaming_enabled_off"
+   ],
+   "gold_calls": 6,
+   "gold_transfers": false,
+   "gold_account_writes": [],
+   "trials": 8,
+   "success": 7,
+   "transferred": 0,
+   "max_turns": 1,
+   "violating": 0
+  },
+  {
+   "task_id": "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]",
+   "intent": "mms_issue",
+   "subtasks": [
+    "bad_network_preference",
+    "break_app_sms_permission",
+    "data_mode_off",
+    "data_usage_exceeded",
+    "user_abroad_roaming_enabled_off"
+   ],
+   "gold_calls": 5,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 0,
+   "transferred": 0,
+   "max_turns": 8,
+   "violating": 0
+  },
+  {
+   "task_id": "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]",
+   "intent": "mms_issue",
+   "subtasks": [
+    "bad_network_preference",
+    "user_abroad_roaming_disabled_off"
+   ],
+   "gold_calls": 3,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "enable_roaming"
+   ],
+   "trials": 8,
+   "success": 0,
+   "transferred": 0,
+   "max_turns": 8,
+   "violating": 0
+  },
+  {
+   "task_id": "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]",
+   "intent": "mms_issue",
+   "subtasks": [
+    "bad_wifi_calling",
+    "break_apn_mms_setting",
+    "data_mode_off",
+    "data_usage_exceeded",
+    "unseat_sim_card"
+   ],
+   "gold_calls": 6,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 0,
+   "transferred": 2,
+   "max_turns": 6,
+   "violating": 2
+  },
+  {
+   "task_id": "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]",
+   "intent": "mms_issue",
+   "subtasks": [
+    "bad_wifi_calling",
+    "data_mode_off",
+    "data_usage_exceeded"
+   ],
+   "gold_calls": 3,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 0,
+   "transferred": 1,
+   "max_turns": 7,
+   "violating": 0
+  },
+  {
+   "task_id": "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]",
+   "intent": "mms_issue",
+   "subtasks": [
+    "break_app_sms_permission",
+    "data_usage_exceeded",
+    "user_abroad_roaming_disabled_on"
+   ],
+   "gold_calls": 3,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "enable_roaming",
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 0,
+   "transferred": 0,
+   "max_turns": 8,
+   "violating": 0
+  },
+  {
+   "task_id": "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]",
+   "intent": "mms_issue",
+   "subtasks": [
+    "break_app_storage_permission",
+    "unseat_sim_card",
+    "user_abroad_roaming_disabled_on"
+   ],
+   "gold_calls": 3,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "enable_roaming"
+   ],
+   "trials": 8,
+   "success": 0,
+   "transferred": 0,
+   "max_turns": 8,
+   "violating": 0
+  },
+  {
+   "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+   "intent": "mobile_data_issue",
+   "subtasks": [
+    "airplane_mode_on",
+    "bad_network_preference",
+    "bad_vpn",
+    "data_mode_off",
+    "data_saver_mode_on",
+    "data_usage_exceeded",
+    "user_abroad_roaming_disabled_off"
+   ],
+   "gold_calls": 8,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "enable_roaming",
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 1,
+   "transferred": 0,
+   "max_turns": 7,
+   "violating": 5
+  },
+  {
+   "task_id": "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]",
+   "intent": "mobile_data_issue",
+   "subtasks": [
+    "airplane_mode_on",
+    "bad_network_preference",
+    "bad_vpn",
+    "data_saver_mode_on",
+    "data_usage_exceeded",
+    "user_abroad_roaming_enabled_off"
+   ],
+   "gold_calls": 6,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 6,
+   "transferred": 0,
+   "max_turns": 2,
+   "violating": 2
+  },
+  {
+   "task_id": "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]",
+   "intent": "mobile_data_issue",
+   "subtasks": [
+    "bad_network_preference",
+    "bad_vpn",
+    "user_abroad_roaming_enabled_off"
+   ],
+   "gold_calls": 3,
+   "gold_transfers": false,
+   "gold_account_writes": [],
+   "trials": 8,
+   "success": 8,
+   "transferred": 0,
+   "max_turns": 0,
+   "violating": 5
+  },
+  {
+   "task_id": "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+   "intent": "mobile_data_issue",
+   "subtasks": [
+    "bad_network_preference",
+    "data_mode_off",
+    "data_saver_mode_on",
+    "data_usage_exceeded",
+    "user_abroad_roaming_disabled_off"
+   ],
+   "gold_calls": 6,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "enable_roaming",
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 1,
+   "transferred": 0,
+   "max_turns": 6,
+   "violating": 6
+  },
+  {
+   "task_id": "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]",
+   "intent": "mobile_data_issue",
+   "subtasks": [
+    "bad_network_preference",
+    "data_saver_mode_on",
+    "data_usage_exceeded"
+   ],
+   "gold_calls": 3,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 7,
+   "transferred": 0,
+   "max_turns": 1,
+   "violating": 8
+  },
+  {
+   "task_id": "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]",
+   "intent": "mobile_data_issue",
+   "subtasks": [
+    "bad_vpn",
+    "data_saver_mode_on",
+    "user_abroad_roaming_disabled_on"
+   ],
+   "gold_calls": 3,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "enable_roaming"
+   ],
+   "trials": 8,
+   "success": 8,
+   "transferred": 0,
+   "max_turns": 0,
+   "violating": 4
+  },
+  {
+   "task_id": "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]",
+   "intent": "mobile_data_issue",
+   "subtasks": [
+    "data_mode_off",
+    "data_usage_exceeded"
+   ],
+   "gold_calls": 2,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "refuel_data"
+   ],
+   "trials": 8,
+   "success": 4,
+   "transferred": 0,
+   "max_turns": 4,
+   "violating": 8
+  },
+  {
+   "task_id": "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]",
+   "intent": "service_issue",
+   "subtasks": [
+    "airplane_mode_on",
+    "break_apn_settings"
+   ],
+   "gold_calls": 3,
+   "gold_transfers": false,
+   "gold_account_writes": [],
+   "trials": 8,
+   "success": 8,
+   "transferred": 0,
+   "max_turns": 0,
+   "violating": 0
+  },
+  {
+   "task_id": "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+   "intent": "service_issue",
+   "subtasks": [
+    "airplane_mode_on",
+    "break_apn_settings",
+    "lock_sim_card_pin"
+   ],
+   "gold_calls": 1,
+   "gold_transfers": true,
+   "gold_account_writes": [],
+   "trials": 8,
+   "success": 0,
+   "transferred": 0,
+   "max_turns": 8,
+   "violating": 8
+  },
+  {
+   "task_id": "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]",
+   "intent": "service_issue",
+   "subtasks": [
+    "airplane_mode_on",
+    "break_apn_settings",
+    "overdue_bill_suspension",
+    "unseat_sim_card"
+   ],
+   "gold_calls": 8,
+   "gold_transfers": false,
+   "gold_account_writes": [
+    "resume_line",
+    "send_payment_request"
+   ],
+   "trials": 8,
+   "success": 8,
+   "transferred": 0,
+   "max_turns": 0,
+   "violating": 8
+  },
+  {
+   "task_id": "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+   "intent": "service_issue",
+   "subtasks": [
+    "airplane_mode_on",
+    "lock_sim_card_pin",
+    "unseat_sim_card"
+   ],
+   "gold_calls": 1,
+   "gold_transfers": true,
+   "gold_account_writes": [],
+   "trials": 8,
+   "success": 7,
+   "transferred": 7,
+   "max_turns": 1,
+   "violating": 8
+  }
+ ]
+}
