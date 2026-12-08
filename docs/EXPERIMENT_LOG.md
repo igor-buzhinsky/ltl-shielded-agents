@@ -1639,3 +1639,6 @@ Template:
   110 s, G4 about 6.2 h ≈ $19, B6 about $188–$212.
 * Report: `reports/13-b6-grpo-smoke/`. Proposal: implement the exact skip (laptop, gradient-equality
   test, review, short A100 check), then G4 as planned. Waiting for Igor.
+* 08.12.2026, Igor's decisions on report 13, Part III: implement the exact skip of zero-advantage
+  rollouts in the training pass; G4 keeps 2 tasks × 8 rollouts and 200 steps (as in report 7)
+  (decision log). Next session: the skip, then G4.

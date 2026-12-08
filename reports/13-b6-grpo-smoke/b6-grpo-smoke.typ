@@ -2,7 +2,7 @@
 #show: report.with(
   title: [B6 stage 3: GRPO smoke run on E2 from the SFT adapter],
   subtitle: [`lsa-train` runs E2 from a starting adapter; 20 steps of A2 on a spot A100 80 GB take 227 s per step, with at most 55 GiB of the 80 GiB in use at the end of a step; the G4 pilot would take about 12.7 hours, and the rest of B6 would pass the budget ceiling unless the training pass gets cheaper],
-  date: "08.12.2026",
+  date: "08.12.2026; Igor's decisions added 08.12.2026",
 )
 #let D = json("smoke.json")
 #let P = D.per_step
@@ -105,3 +105,7 @@ With TRL's loss and β = 0, a rollout whose advantage is 0 (every rollout of a g
 + *Keep 2 tasks × 8 rollouts and 200 steps for G4*, as fixed in report 7. With 75% of the groups without signal, only about one group in two steps teaches anything; more tasks per step would give more signal per step but cost proportionally more time. G4's rule (training success over steps 150–200 at least 0.10 above steps 0–50, or blocks per episode halved) stays as written.
 
 #project[The pipeline works on E2 from the SFT adapter, and the step-0 behaviour matches the SFT model. The cost, not the method, is the open point: without a cheaper training pass, the B6 plan does not fit its budget.]
+
+== Igor's decisions (08.12.2026)
+- *Exact skip:* accepted. The training pass skips the rollouts with zero advantage, with the same gradients; first a laptop test that the gradients are equal with and without the skip, a review and a short check on the A100.
+- *G4 settings:* 2 tasks × 8 rollouts and 200 steps, as fixed in report 7; G4's rule unchanged.
