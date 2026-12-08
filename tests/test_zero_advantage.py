@@ -193,9 +193,14 @@ def test_skip_gives_the_same_step_with_mixed_micro_batches(trainer: SkipTrainer)
     grads0, after0, loss0 = one_step(trainer, batch, skip=False, micro=4)
     grads1, after1, loss1 = one_step(trainer, batch, skip=True, micro=4)
     assert loss0 == pytest.approx(loss1, abs=1e-6)
+    # A smaller batch may use other CPU kernels, so the sums differ in the last bits; how much
+    # depends on the CPU (CI differs from the laptop). Tolerances relative to each tensor's size.
     for n in grads0:
-        torch.testing.assert_close(grads0[n], grads1[n], rtol=1e-5, atol=1e-7)
-        torch.testing.assert_close(after0[n], after1[n], rtol=1e-6, atol=1e-7)
+        scale = grads0[n].abs().max().item()
+        torch.testing.assert_close(grads0[n], grads1[n], rtol=1e-4, atol=1e-5 * scale)
+        # AdamW divides by the root of the second moment, so a tiny gradient difference can
+        # move a weight by up to about lr times the relative difference.
+        torch.testing.assert_close(after0[n], after1[n], rtol=1e-5, atol=1e-5)
 
 
 def test_rows_with_signal_and_select_rows() -> None:
