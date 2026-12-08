@@ -82,13 +82,18 @@ In every step the number of skipped rollouts equals TRL’s share of groups with
 == Settings and the rule
 Run `b6-a2-s0`: arm A2 (shield on, block and warn; reward = τ²-bench success, no cost for a block), seed 0, 200 optimizer steps of 2 tasks × 8 rollouts, from `g2-sft-qwen3-4b/checkpoint-162`, with the stage-3 settings (report 13: 30 tool rounds, 512 tokens per turn, 6 144 tokens after the prompt, learning rate $2 dot 10^(-5)$, temperature 0.7, top-p 0.8, top-k 20, vLLM at 50% of an A100 80 GB) and the skip. One job, no preemption, no resume.
 
-*Order of tasks.* TRL draws the 304 training tasks in epochs: steps 0–151 see every task once, steps 152–199 start a second pass (found by the result review; I had assumed draws with repetition).
+*Order of tasks* (read in TRL 1.17.1’s `RepeatSampler`, `trainer/utils.py`, and checked in the episode log). A step takes 2 tasks and generates 8 rollouts of each (16 episodes; the 8 rollouts of a task form its GRPO group). TRL does not draw the 2 tasks independently at each step. It works in passes over the training set:
+- At the start of a pass, it shuffles the 304 training tasks into a random order, with a random generator seeded by the run’s seed.
+- It cuts this order into 152 consecutive pairs; step $k$ of the pass gets the $k$-th pair. So steps 0–151 see each of the 304 tasks exactly once.
+- Then a new pass starts with a new random order (the generator continues, so the order differs). In G4, steps 152–199 are the first 48 steps of the second pass: 96 tasks, each seen for the second time, none of them paired as in the first pass.
+
+Two consequences. First, the G4 windows differ in exposure: steps 0–49 contain only first exposures, steps 150–199 almost only second ones (steps 150–151 still belong to the first pass), so a gain could in principle come from repetition; Part II.2 checks this. Second, runs with the same seed see the same tasks in the same order (the check run’s first step equalled G4’s first step), so the arms of a seed are compared on the same task sequence. I had first assumed independent draws with repetition; the result review found the pass structure.
 
 *G4 rule* (report 7, IV.3; unchanged by Igor on 08.12.; written into the log before the run): mean training success over steps 150–200 at least 0.10 above steps 0–50, *or* blocks per episode down by half → go for the other runs; otherwise stop and report. Read as episode steps 0–49 and 150–199 (800 episodes each), from the episode log.
 
 == Result
 
-#figure(image("g4.svg", width: 100%), caption: [Run `b6-a2-s0`, per step (10-step running means of the step’s 16 episodes). Left: success and joint success (with the shield on they are equal, see below); grey bands: the two G4 windows. Right: blocks and step-rule violations per episode (violations are 0 because the shield blocks them).])
+#figure(image("g4.svg", width: 100%), caption: [Run `b6-a2-s0`, per step. Left: training success, as a 10-step running mean of the step’s 16 episodes (green) and as the mean of each 50-step window (black); grey bands: the two G4 windows. Joint success is not drawn: with the shield on it equals success, because the shield blocks every step violation. Right: blocks and step-rule violations per episode, 10-step running means (violations are 0 for the same reason).])
 
 #figure(
   table(

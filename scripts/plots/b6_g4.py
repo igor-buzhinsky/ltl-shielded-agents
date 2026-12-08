@@ -178,8 +178,13 @@ def main() -> None:
         vals = [r[key] for r in per_step]
         return [statistics.mean(vals[max(0, i - k + 1) : i + 1]) for i in range(len(vals))]
 
+    # Joint success is not drawn: with the shield on it equals success (no step violation).
     ax1.plot(xs, smooth("success"), color="#2a7a3b", label="success (10-step mean)")
-    ax1.plot(xs, smooth("joint_success"), color="#1f5fa8", label="joint success")
+    for i, (name, w) in enumerate(windows50.items()):
+        lo, hi = (int(x) for x in name.split("-"))
+        ax1.hlines(
+            w["success"], lo, hi + 1, color="black", lw=1.5, label="50-step mean" if i == 0 else None
+        )
     for lo, hi in ((0, WINDOW), (a.steps - WINDOW, a.steps)):
         ax1.axvspan(lo, hi, color="#ddd", alpha=0.5, lw=0)
     ax1.set_xlabel("step")
