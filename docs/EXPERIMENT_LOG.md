@@ -1695,3 +1695,44 @@ Template:
   pass = step − rollout batch) against stage 3 (227 s; training pass 162 s); `grad_norm` 0 in
   steps whose groups all have equal rewards; `train/skipped_rollouts` against
   `frac_reward_zero_std` × 16.
+* Run `b6-skip-check` (commit `1d33a86`): the first job (`j-h4unydx4ad`) died at `import torch`
+  with "Illegal instruction" (exit 132) while torch loaded a CUDA library, before any project
+  code ran (machine or install problem, not the change); the second job (`j-b2wn7vucq5`, same
+  settings) finished the 5 steps.
+* Result (`scripts/plots/b6_g4.py runs/b6-skip-check ... --steps 5`; per step: skipped rollouts,
+  step time, of it rollout batch / model turns / log-probability pass, training pass):
+  step 1: 16 skipped, 64.9 s (61.6 / 20.9 / 33.4; training pass ≈ 3 s), `grad_norm` 0;
+  step 2: 8, 172.3 s (71.0 / 19.7 / 45.3; ≈ 101 s); step 3: 0, 231.7 s (68.3 / 25.3 / 35.7;
+  ≈ 163 s, as stage 3); step 4: 8, 153.1 s (66.9 / 21.8 / 37.2; ≈ 86 s); step 5: 16, 63.6 s
+  (61.4 / 23.7 / 30.7; ≈ 2 s), `grad_norm` 0. `train/skipped_rollouts` equals
+  `frac_reward_zero_std` × 16 and the number of records with `advantage` 0 in every step. So a step
+  costs about 64 s plus about 10 s per trained rollout (stage 3: 162 s for 16); the
+  log-probability pass of the rollout batch takes 37 s on average (31–45 s), more than half of the
+  rollout batch. Memory at step end at most 55.1 GiB. Episodes: success 0.55 (80 episodes), 0.30
+  blocks per episode.
+* Cost: job times 3 min + 19 min ≈ 0.37 A100-hours ≈ $1.1 at $3.065 per hour.
+* Estimate for G4 from this: with stage 3's share of rollouts in equal-reward groups (75%, about 4
+  trained rollouts per step) a step takes about 64 + 4 × 10 ≈ 105 s; 200 steps + setup ≈ 6.0 h ≈
+  $18. If the share of mixed groups rises during training, a step costs more (all mixed: 227 s,
+  12.7 h); 50% equal-reward groups would give about 145 s per step, 8.2 h ≈ $25.
+
+## 2026-12-08 B6 stage 4: G4 pilot `b6-a2-s0` (GCP spot A100 80 GB)
+
+* Goal: G4 of report 7 (IV.3): does GRPO with the shield (A2) improve on E2 from the SFT
+  adapter? Settings fixed by Igor (08.12.): 2 tasks × 8 rollouts, 200 steps.
+* Written before the run. Rule (report 7, unchanged by Igor 08.12.): mean training success over
+  steps 150–200 at least 0.10 above steps 0–50, *or* blocks per episode down by half → go for
+  the other runs; otherwise stop and report. Read as: episode steps 0–49 and 150–199 of the
+  episode log (`episodes_train.jsonl`, TRL's 0-based step counter, last attempt of each step
+  after resumes; 800 episodes each), blocks per episode in the last window at most half of the
+  first; computed by `scripts/plots/b6_g4.py`. Report 7 also says: if training success still
+  rises at step 200, the other runs use 300 steps, with Igor's approval.
+* Run `b6-a2-s0` from `g2-sft-qwen3-4b/checkpoint-162` with the stage-3 settings and the skip
+  (commit of this entry): `LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB
+  MAX_PRICE=3.5 TIMEOUT=10h DEADLINE=10h`, `--env e2 --model Qwen/Qwen3-4B --arm A2 --seed 0
+  --max-steps 200 --vllm --vllm-gpu-memory 0.5 --vllm-max-model-length 16384 --micro-batch 1
+  --max-completion-length 6144 --max-tool-rounds 30 --max-new-tokens-per-turn 512 --report-to
+  tensorboard,wandb`. Expected about 6–8 h ≈ $18–$25 (above). TIMEOUT and DEADLINE of 10 h keep
+  the job time below about $31 (under EUR 30 and 12 h); if the run is not done then, it stops
+  with its checkpoints and I ask Igor before continuing. Watched: first steps (rewards, blocks,
+  skipped rollouts, memory), rollouts read by eye; cancelled early if something is wrong.
