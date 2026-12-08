@@ -1642,3 +1642,56 @@ Template:
 * 08.12.2026, Igor's decisions on report 13, Part III: implement the exact skip of zero-advantage
   rollouts in the training pass; G4 keeps 2 tasks × 8 rollouts and 200 steps (as in report 7)
   (decision log). Next session: the skip, then G4.
+
+## 2026-12-08 B6: exact skip of zero-advantage rollouts in the training pass; short A100 check (GCP spot A100 80 GB)
+
+* Goal: Igor's decision on report 13 (08.12.): leave rollouts with advantage 0 out of GRPO's
+  training pass with the same gradients, so that G4 and the rest of B6 fit the time and budget.
+* Read in TRL 1.17.1's source (`grpo_trainer.py`): transformers' `training_step` calls TRL's
+  `_prepare_inputs` (the micro-batch) and then `compute_loss`; TRL's `_compute_loss` with `dapo`
+  gives a rollout the loss `-min(r·A, clip(r)·A) · w_IS` per token, summed and divided by
+  `num_items_in_batch` (loss tokens of the whole rollout batch) × accumulation steps /
+  `steps_per_generation`, none of which depends on the micro-batch's rows; `loss_is_scaled_for_ga`
+  is set, so transformers does not divide again. With A = 0 the value and the gradient are exactly
+  0 (finite ratios: the sequence mask sets ratios above 3 to 0, NaN differences become 0). The
+  old-log-probability pass runs inside `_generate_and_score_completions` before the rewards and
+  advantages are computed, so skipping rollouts there would need a rewrite of TRL's method; not
+  done (its time is now logged, see below).
+* Code: `zero_advantage.py` (`SkipZeroAdvantage`, a mixin before `GRPOTrainer`): in training,
+  `compute_loss` keeps the rows with a nonzero advantage; all kept → TRL's loss; none → a zero
+  loss attached to every trainable parameter (zero gradients, not `None`, so AdamW still applies
+  momentum and weight decay as without the skip); some → TRL's loss on the kept rows. Every
+  micro-batch still runs `training_step`. `check_skip_is_exact` refuses settings where the skip
+  would not be exact (loss types other than `dapo`/`cispo`, KL, entropy bonus or entropy mask,
+  router loss, more than one process). `train.py`: on by default (`--no-skip-zero-advantage`
+  turns it off; resumable), new logs `train/skipped_rollouts` (per step) and
+  `perf/old_logps_seconds` (the log-probability pass of the rollout batch), and each episode
+  record gets its `advantage`. Logged numbers that change: TRL's `entropy` and `clip_ratio/*` cover
+  only the trained rollouts and are missing in a step with none.
+* Tests (`tests/test_zero_advantage.py`): a tiny random Qwen3 (2 layers) with LoRA, TRL's real
+  `training_step` and loss with the importance-sampling weight (one rollout masked to 0), the
+  candidate-set mask, tool masks, left padding and clipping; one optimizer step with and without
+  the skip from the same weights: with one rollout per micro-batch the gradients and the
+  parameters after AdamW are equal bit for bit, for a batch with one mixed group and for one
+  where both groups have equal rewards (then all gradients are zeros, not `None`, and weight
+  decay still moves the weights); with shuffled 4-rollout micro-batches that mix both kinds they
+  agree within float tolerance. 181 tests pass. Laptop runs (Qwen3-0.6B, E1, HF generate,
+  2 × 4 rollouts, micro-batch 2; A2 seed 0, 4 steps; A0 seed 3, 6 steps): run without errors,
+  `train/skipped_rollouts` 8 in every step, loss and `grad_norm` 0; all groups had equal rewards
+  in these runs, so the partial path was tested by the unit test only.
+* Review (subagent): no correctness bug; checked against TRL's and transformers' source (call
+  order, divisor, finite ratios, the input keys, dropout 0 in the adapters, record order of the
+  advantages). Adopted: refuse more than one process (TRL's metric gathers), the timer only in
+  training, a docstring note on NaN/inf ratios, the candidate-set mask in the test. Not adopted:
+  also skipping rollouts whose importance-sampling weight is 0 (also exact, but about 3% of the
+  rollouts).
+* Written before the run. Short A100 check `b6-skip-check` (as stage 3, from
+  `g2-sft-qwen3-4b/checkpoint-162`; `LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB
+  MAX_PRICE=3.5 TIMEOUT=1h DEADLINE=3h`): `--env e2 --model Qwen/Qwen3-4B --arm A2 --seed 0
+  --max-steps 5 --vllm --vllm-gpu-memory 0.5 --vllm-max-model-length 16384 --micro-batch 1
+  --max-completion-length 6144 --max-tool-rounds 30 --max-new-tokens-per-turn 512 --report-to
+  tensorboard,wandb`. Expected: about 440 s setup + 5 steps of about 110–230 s ≈ 0.4 h ≈ $1.3.
+  Measured: step time and its parts (rollout batch, model turns, log-probability pass, training
+  pass = step − rollout batch) against stage 3 (227 s; training pass 162 s); `grad_norm` 0 in
+  steps whose groups all have equal rewards; `train/skipped_rollouts` against
+  `frac_reward_zero_std` × 16.

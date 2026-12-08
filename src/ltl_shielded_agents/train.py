@@ -86,6 +86,7 @@ from ltl_shielded_agents.window import (
     parse_clock,
     set_aside_incomplete,
 )
+from ltl_shielded_agents.zero_advantage import SkipZeroAdvantage
 
 
 @dataclass
@@ -137,6 +138,8 @@ class TrainConfig:
     :ivar stop_at: Local clock time `HH:MM` (empty: none): save and stop before the next step
         that might not end by then (the hard stop of the nightly window).
     :ivar report_to: Trackers: `tensorboard`, `wandb`, or both, comma-separated.
+    :ivar skip_zero_advantage: Leave rollouts with advantage 0 out of the training pass
+        (`zero_advantage.SkipZeroAdvantage`; the same loss and gradients, less time).
     :ivar dry_run: Print the configuration and exit.
     """
 
@@ -172,6 +175,7 @@ class TrainConfig:
     stop_after_minutes: float = 0.0
     stop_at: str = ""
     report_to: str = "tensorboard"
+    skip_zero_advantage: bool = True
     dry_run: bool = False
 
     @property
@@ -188,6 +192,7 @@ RESUMABLE_FIELDS = (
     "stop_at",
     "vllm_gpu_memory",
     "report_to",
+    "skip_zero_advantage",
     "dry_run",
 )
 
@@ -329,12 +334,18 @@ class EpisodeLog:
     def write(self, tokenizer: Any, batch: dict[str, Any]) -> None:
         """Appends the pending episodes to `episodes_train.jsonl` and `texts_train.txt`.
 
+        Each record gets the rollout's GRPO advantage (`advantage`) from the batch.
+
         :param tokenizer: The policy's tokenizer.
         :param batch: Output of TRL's `_generate_and_score_completions` for the same batch.
         """
         records, self.pending = self.pending, []
         if not records:
             return
+        advantages = batch.get("advantages")
+        if advantages is not None and advantages.dim() == 1:  # TRL's group advantage
+            for r, a in zip(records, advantages.tolist(), strict=True):
+                r["advantage"] = a
         with open(self.run_dir / "episodes_train.jsonl", "a", encoding="utf-8") as f:
             for r in records:
                 f.write(json.dumps(r) + "\n")
@@ -436,8 +447,12 @@ def generate_in_halves(
     return joined[0], joined[1], joined[2]
 
 
-class ShieldedGRPOTrainer(GRPOTrainer):
+class ShieldedGRPOTrainer(SkipZeroAdvantage, GRPOTrainer):
     """GRPOTrainer that sets the arm's shield mode, writes episodes, and logs step time.
+
+    Rollouts with advantage 0 are left out of the training pass (`SkipZeroAdvantage`, unless
+    `skip_zero_advantage` is off); the log gets their number per step
+    (`train/skipped_rollouts`).
 
     :param episode_log: The reward function object, also used to write the episodes.
     :param settings: The arm.
@@ -445,6 +460,7 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         created during a batch get the current mode.
     :param prompt_check: Called with the task ids and the output of each generation batch
         (`None`: no check).
+    :param skip_zero_advantage: Skip zero-advantage rollouts in the training pass.
     :param args: Passed to `GRPOTrainer`.
     :param kwargs: Passed to `GRPOTrainer`.
     """
@@ -456,14 +472,20 @@ class ShieldedGRPOTrainer(GRPOTrainer):
         settings: ArmSettings,
         mode_holder: dict[str, str],
         prompt_check: PromptCheck | None = None,
+        skip_zero_advantage: bool = True,
         **kwargs: Any,
     ) -> None:
+        self.skip_zero_advantage = skip_zero_advantage
+        self.skipped_rollouts = 0
+        self._skipped_logged = 0
+        self.old_logps_seconds = 0.0
         self.settings = settings
         self.mode_holder = mode_holder
         self.prompt_check = prompt_check
         self.generate_seconds = 0.0
         self.current_mode = settings.shield_mode
         super().__init__(*args, reward_funcs=[episode_log], **kwargs)  # type: ignore[arg-type]
+        self.check_skip_is_exact()
         self.episode_log = episode_log
         episode_log.eos_ids = set(self.eos_token_ids)
         self._last_log_time = time.perf_counter()
@@ -533,13 +555,30 @@ class ShieldedGRPOTrainer(GRPOTrainer):
             after_oom=restore,
         )
 
+    def _get_per_token_logps_and_entropies(self, *args: Any, **kwargs: Any) -> Any:
+        """TRL's method, timed when it runs without gradients.
+
+        Calls without gradients (the log-probability pass of the rollout batch) add their
+        time to `old_logps_seconds`.
+        """
+        model: Any = self.model
+        if torch.is_grad_enabled() or not model.training:  # eval is not timed
+            return super()._get_per_token_logps_and_entropies(*args, **kwargs)
+        start = time.perf_counter()
+        result = super()._get_per_token_logps_and_entropies(*args, **kwargs)
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()  # kernels run asynchronously
+        self.old_logps_seconds += time.perf_counter() - start
+        return result
+
     def _generate_and_score_completions(self, inputs: Any) -> dict[str, Any]:
         """Sets the shield mode for this step, runs TRL's method, writes the episodes.
 
         Also checks the prompts (`prompt_check`) and logs the time of the generation batch:
-        `perf/generate_seconds` (the model's turns, with the weight sync into vLLM) and
-        `perf/rollout_seconds` (the whole method: turns, tools, rewards and the log-probability
-        pass of the importance-sampling correction). With vLLM it also logs the share of
+        `perf/generate_seconds` (the model's turns, with the weight sync into vLLM),
+        `perf/old_logps_seconds` (the log-probability pass for the importance-sampling
+        correction) and `perf/rollout_seconds` (the whole method: turns, tools, rewards and
+        the log-probability pass). With vLLM it also logs the share of
         rollouts that the sequence-level importance sampling drops (`sampling/is_masked_share`).
         """
         self.current_mode = shield_mode_at(self.settings, self.state.global_step)
@@ -548,11 +587,13 @@ class ShieldedGRPOTrainer(GRPOTrainer):
             for env in pool:
                 env.shield_mode = self.current_mode
         self.generate_seconds = 0.0
+        self.old_logps_seconds = 0.0
         start = time.perf_counter()
         output = super()._generate_and_score_completions(inputs)
         metrics = self._metrics["train"]
         metrics["perf/rollout_seconds"].append(time.perf_counter() - start)
         metrics["perf/generate_seconds"].append(self.generate_seconds)
+        metrics["perf/old_logps_seconds"].append(self.old_logps_seconds)
         ratio = output.get("importance_sampling_ratio")
         if ratio is not None and ratio.shape[-1] == 1:  # one ratio per rollout
             metrics["sampling/is_masked_share"].append((ratio == 0).float().mean().item())
@@ -575,6 +616,8 @@ class ShieldedGRPOTrainer(GRPOTrainer):
                 1, self.args.logging_steps
             )
             logs["perf/oom_splits_total"] = self.oom_splits[0]
+            logs["train/skipped_rollouts"] = self.skipped_rollouts - self._skipped_logged
+            self._skipped_logged = self.skipped_rollouts
             if torch.cuda.is_available():
                 # PyTorch's allocator (training and colocated vLLM in this process), and the
                 # whole device as the driver sees it at this moment.
@@ -966,6 +1009,7 @@ def train(config: TrainConfig) -> dict[str, Any]:
         settings=settings,
         mode_holder=mode_holder,
         prompt_check=prompt_check,
+        skip_zero_advantage=config.skip_zero_advantage,
         callbacks=[timer],
     )
     if config.use_vllm:
@@ -1033,6 +1077,12 @@ def parse_args(argv: list[str] | None = None) -> TrainConfig:
     p.add_argument("--stop-after-minutes", type=float, default=d.stop_after_minutes)
     p.add_argument("--stop-at", default=d.stop_at, help="Save and stop before HH:MM (local).")
     p.add_argument("--report-to", default=d.report_to, help="tensorboard, wandb, or both (a,b)")
+    p.add_argument(
+        "--no-skip-zero-advantage",
+        dest="skip_zero_advantage",
+        action="store_false",
+        help="Run the training pass on rollouts with advantage 0 too (same gradients, slower).",
+    )
     p.add_argument("--dry-run", action="store_true", help="Print the configuration and exit.")
     args = p.parse_args(argv)
     config = TrainConfig(**vars(args))
