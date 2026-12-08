@@ -1736,3 +1736,46 @@ Template:
   the job time below about $31 (under EUR 30 and 12 h); if the run is not done then, it stops
   with its checkpoints and I ask Igor before continuing. Watched: first steps (rewards, blocks,
   skipped rollouts, memory), rollouts read by eye; cancelled early if something is wrong.
+* Run `b6-a2-s0`: job `j-sps94k4p6s` (commit `28920f1`), one attempt, no preemption, no resume;
+  W&B `b6-a2-s0-821d1b`. Watched: first steps normal (step 0 equal to the check run's step 0, same
+  seed); early blocks R13 and R5 as in stage 3. An earlier monitor of the job log saw nothing
+  because `o41-rrun logs -f` buffers its output in a pipe; polling the log works.
+* Result (`scripts/plots/b6_g4.py runs/b6-a2-s0 reports/14-b6-g4` → `g4.json`, `g4.svg`):
+  training success (shield on, training tasks) over episode steps 0–49 0.5075, 150–199 0.86625:
+  gain 0.359 ≥ 0.10 → **G4 go** (by success). Blocks per episode 0.149 → 1.128 (7.6× more), so
+  the blocks criterion fails. 50-step windows: success 0.507, 0.581, 0.898, 0.866; no clear rise
+  after step 100 (review: slope over steps 100–199 +0.06 per 100 steps, 95% interval −0.07 to
+  +0.19), so report 7's 300-step rule is not triggered by a clear trend. Tasks come in epochs
+  (steps 0–151 see all 304 once, 152–199 repeat 96): after step 100, first exposures 0.897 (832
+  episodes), repeats 0.866 (768), so the gain is not memory; by category mms 0.20 → 0.78, mobile
+  data 0.83 → 0.99, service 0.82 → 0.89. Failures at the 30-round limit 345 of 394 → 105 of 107;
+  episodes at the round limit 43% → 13%; calls per episode 25.7 → 22.0; tokens 3 233 → 2 920.
+* The ritual: blocks by rule R5 (`overdue_only`) 2 036 of 2 636; episodes with an R5 block 70 of
+  800 (first window) → 750 of 800 (last). Late episodes start with customer lookup, bills, bill
+  details, `send_payment_request` (blocked), then the device troubleshooting (730 of the last 800
+  start with exactly these four calls). Inherited from the SFT model (report 12); free in A2.
+  Its effect on success cannot be identified (almost all late episodes have it). Prediction
+  written here before any shield-off evaluation (from τ²-bench's code): with the shield off the
+  request executes, so about 90% of episodes would break R5 and joint success would be near 0.
+* Timing (from step 2): step 99.8 s (rollout batch 62.8 s: model turns 20.7 s, log-probability
+  pass 34.5 s; training pass 36.9 s); 12.5 of 16 rollouts skipped per step on average; 127 of 200
+  steps without signal, `grad_norm` exactly 0 in all of them; fit: about 62 s + 10.9 s per trained
+  rollout. Device memory at step end at most 55.1 GiB (PyTorch peak reservation 54.5 GiB).
+* Result review (subagent): all numbers recomputed from the raw files and confirmed. Adopted:
+  epoch order of tasks and the first-exposure check (I had assumed draws with repetition), "no
+  clear rise" instead of "plateau", the round-limit explanation of the gain, the shield-off
+  prediction, the ritual's effect on success not identifiable, A3's upper estimate above the
+  ask-first limits, A2 seed 1 at 5.7–7 h, the ceiling comparison as "at or near".
+* Cost: job time 20 363 s ≈ 5.66 A100-hours ≈ $17.3 at $3.065 per hour (estimate 6–8 h, $18–$25).
+  Skip check $1.1. B6 so far about $58.
+* Estimates (report 14, Part III): stages 5–7 about 42–70 h ≈ $129–$214, B6 ≈ $187–$272, at or
+  near D8's EUR 250; A3 runs up to about 12.7–13.2 h ≈ $39–$41 each (ask first).
+* Report: `reports/14-b6-g4/`. Proposal: validation evaluation of the G4 adapter with the shield
+  on and off (about $1–$2), then stage 5 with A3 seed 0 first (needs approval or a 10-hour cap),
+  200 steps for all runs; the skip in the log-probability pass not now. Waiting for Igor.
+* Report review (subagent): nothing important wrong; adopted: A3's all-mixed upper end from the
+  step model (227–236 s per step, 12.7–13.2 h ≈ $39–$41; totals 42–70 h ≈ $129–$214, B6 ≈
+  $187–$272), the finite-ratio wording, the exactness conditions as in the code (`dapo`/`cispo`,
+  finite log-probabilities, dropout 0), sources of the review's counts, softer claims ("first time
+  in GRPO", training success rose during GRPO, 94% in the prediction), evaluations as an upper
+  bound, apostrophes in the PDF.

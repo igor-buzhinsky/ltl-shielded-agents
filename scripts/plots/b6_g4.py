@@ -55,6 +55,22 @@ def rates(recs: list[dict]) -> dict:
     }
 
 
+def r5_episodes(path: Path, lo: int, hi: int) -> tuple[int, int]:
+    """Episodes of steps `lo`..`hi - 1` with a blocked payment request (rule R5), and all.
+
+    :param path: `texts_train.txt` of a run without resumes.
+    :param lo: First step.
+    :param hi: Step after the last.
+    :returns: `(episodes with an R5 block, episodes)`.
+    """
+    hit = total = 0
+    for episode in path.read_text().split("\n===== step ")[1:]:
+        if lo <= int(episode.split(" ", 1)[0]) < hi:
+            total += 1
+            hit += "Rule R5:" in episode
+    return hit, total
+
+
 def main() -> None:
     """Writes `g4.json` and `g4.svg` into the output folder."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -94,8 +110,39 @@ def main() -> None:
         for k, v in series.items():
             row[k] = v.get(s + 1)
         per_step.append(row)
+    # Tasks come in epochs (each of the 304 once, then again), so a late step may repeat a task
+    # seen earlier: success on first and repeated exposures separates learning from memory.
+    seen: set[str] = set()
+    exposure: dict[str, list[dict]] = {"first": [], "repeat": []}
+    for s in sorted(eps):
+        new = {r["task_id"] for r in eps[s]} - seen
+        if s >= 100:
+            for r in eps[s]:
+                exposure["first" if r["task_id"] in new else "repeat"].append(r)
+        seen |= {r["task_id"] for r in eps[s]}
+
+    def failures_by_end(recs: list[dict]) -> dict[str, int]:
+        return {
+            k: sum(1 for r in recs if not r["success"] and r["end_reason"] == k)
+            for k in ("final", "max_turns", "length")
+        }
+
+    windows50 = {
+        f"{lo}-{lo + WINDOW - 1}": rates([r for s in range(lo, lo + WINDOW) for r in eps.get(s, [])])
+        for lo in range(0, a.steps, WINDOW)
+    }
     summary = {
         "steps_with_episodes": len(eps),
+        "windows50": windows50,
+        "r5_episodes_first": r5_episodes(a.run / "texts_train.txt", 0, WINDOW),
+        "r5_episodes_last": r5_episodes(a.run / "texts_train.txt", a.steps - WINDOW, a.steps),
+        "from_step_100_by_exposure": {k: rates(v) for k, v in exposure.items() if v},
+        "failures_by_end_first": failures_by_end(first),
+        "failures_by_end_last": failures_by_end(last),
+        "end_max_turns_first": sum(r["end_reason"] == "max_turns" for r in first) / len(first),
+        "end_max_turns_last": sum(r["end_reason"] == "max_turns" for r in last) / len(last),
+        "calls_per_episode_first": statistics.mean(r["calls"] for r in first),
+        "calls_per_episode_last": statistics.mean(r["calls"] for r in last),
         "missing_steps": missing,
         "first_window": f,
         "last_window": la,
