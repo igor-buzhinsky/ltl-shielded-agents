@@ -1779,3 +1779,26 @@ Template:
   finite log-probabilities, dropout 0), sources of the review's counts, softer claims ("first time
   in GRPO", training success rose during GRPO, 94% in the prediction), evaluations as an upper
   bound, apostrophes in the PDF.
+* 09.12.2026, Igor's decisions on report 14 (decision log): validation evaluation of the G4
+  adapter with the shield on and off, now; stage 5 starts with A3 seed 0 with a 16-hour job cap,
+  launched only after asking Igor in the next session; 200 steps for the other runs; the skip in
+  the log-probability pass not now (open option). Report 14: right plot without the step-violation
+  line (always 0).
+
+## 2026-12-09 B6: validation evaluation of the G4 adapter, shield on and off (GCP spot A100 80 GB)
+
+* Goal: what A2 (`b6-a2-s0`) learned outside the training tasks, and the shield-off prediction of
+  the G4 entry (written there before this run: with the shield off the payment request executes,
+  so about 94% of episodes break R5 and joint success is near 0; success may also fall in
+  overdue-bill tasks).
+* Written before the run. Evaluation `g4-val-b6-a2-s0` (`JOB=eval_job`, final adapter
+  `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=3.5 TIMEOUT=2h DEADLINE=6h`): the settings of the SFT
+  adapter's validation run `g2-val-sft-qwen3-4b` (log entry of 07.12.), with both shield modes:
+  `--env e2 --split val --n-tasks 20 --trials 8 --modes off,block_warn --max-turns 30
+  --max-new-tokens-per-turn 512 --max-completion-length 6144 --temperature 0.7 --top-p 0.8
+  --top-k 20 --batch-size 16 --seed 0 --backend vllm` (thinking off, rules in the prompt). 320
+  episodes. Expected: about 25 minutes ≈ $1.3.
+* Compared (vLLM runs only): the SFT adapter on the same 160 shield-off episodes (success 65/160,
+  episodes with a step-rule violation 64/160, `overdue_only` 48). Measured per mode: success,
+  joint success, episodes with a step-rule violation and with `overdue_only`, blocks per episode,
+  end reasons, per-task outcomes. No go/no-go rule: this is a check, not a gate.

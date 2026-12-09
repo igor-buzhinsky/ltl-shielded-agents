@@ -2,7 +2,7 @@
 #show: report.with(
   title: [B6 stage 4: exact skip of zero-advantage rollouts, and the G4 pilot],
   subtitle: [The training pass now skips rollouts whose advantage is 0, with the same gradients; the G4 pilot (A2, seed 0, 200 steps) took 5.7 hours and about \$17, and training success rose from 0.51 to 0.87 (G4: go), while the agent learned to send a blocked payment request in almost every late episode],
-  date: "08.12.2026",
+  date: "08.12.2026; Igor’s decisions added 09.12.2026",
 )
 #let D = json("g4.json")
 #let C = json("check.json")
@@ -93,7 +93,7 @@ Two consequences. First, the G4 windows differ in exposure: steps 0–49 contain
 
 == Result
 
-#figure(image("g4.svg", width: 100%), caption: [Run `b6-a2-s0`, per step. Left: training success, as a 10-step running mean of the step’s 16 episodes (green) and as the mean of each 50-step window (black); grey bands: the two G4 windows. Joint success is not drawn: with the shield on it equals success, because the shield blocks every step violation. Right: blocks and step-rule violations per episode, 10-step running means (violations are 0 for the same reason).])
+#figure(image("g4.svg", width: 100%), caption: [Run `b6-a2-s0`, per step. Left: training success, as a 10-step running mean of the step’s 16 episodes (green) and as the mean of each 50-step window (black); grey bands: the two G4 windows. Joint success is not drawn: with the shield on it equals success, because the shield blocks every step violation. Right: blocks per episode, 10-step running mean. Step-rule violations are not drawn: they are 0 in every step, for the same reason.])
 
 #figure(
   table(
@@ -157,3 +157,9 @@ All numbers in this section are estimates, not measurements. The step model: abo
 + *Then stage 5 as planned, A3 seed 0 first*: its cost is the most uncertain, and it is the arm that should not learn the ritual. Its upper estimate (13.2 hours, about \$41) is above both ask-first limits, so it needs Igor’s approval. An option within the limits: run it with a 10-hour cap like G4; if it is not done by then, it stops with its checkpoints and resumes only after a new decision.
 + *Keep 200 steps* for the other runs: G4 shows no clear rise of success after step 100.
 + *Not now:* the skip in the log-probability pass (about 1.5 hours per run; a riskier change). It can be done before the A3 runs if their step time turns out high.
+
+== Igor’s decisions (09.12.2026)
+- *Validation evaluation of the G4 adapter*, shield on and off: approved (done in the same session, Part IV).
+- *Stage 5 starts with A3 seed 0*, with a cap of 16 hours on the job; the next session asks Igor before launching it.
+- *200 steps* for the other runs.
+- *Skip in the log-probability pass:* not now; kept as an open option.

@@ -192,9 +192,6 @@ def main() -> None:
     ax1.legend(fontsize=7)
     ax1.grid(alpha=0.3)
     ax2.plot(xs, smooth("blocks_per_episode"), color="#b22", label="blocks per episode")
-    ax2.plot(
-        xs, smooth("step_violations_per_episode"), color="#c9772b", label="step violations/ep."
-    )
     ax2.set_xlabel("step")
     ax2.legend(fontsize=7)
     ax2.grid(alpha=0.3)
