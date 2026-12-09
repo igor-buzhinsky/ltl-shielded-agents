@@ -100,7 +100,7 @@ def summarize(run: Path, steps: int) -> dict:
     acc.Reload()
     have = set(acc.Tags()["scalars"])
     series = {k: by_step(acc, t) for k, t in TAGS.items() if t in have}
-    later = [s for s in series["step_seconds"] if s > 1]  # step 1 includes the setup
+    later = [s for s in series["step_seconds"] if s > 1]  # from step 2, as in report 14
     per_step = [
         {
             "step": s,

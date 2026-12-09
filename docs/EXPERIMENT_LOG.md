@@ -1876,13 +1876,13 @@ Template:
 * Result (`scripts/plots/b6_a3.py reports/15-b6-a3 A2=runs/b6-a2-s0 A3=runs/b6-a3-s0` →
   `train.json`, `train.svg`; same seed, so the same tasks in each window; 800 episodes per
   window, first → last 50 steps, A3 vs A2): success 0.394 → 0.709 (A2 0.507 → 0.866); episodes
-  with an R5 block 7.6% → 0.7% (A2 8.7% → 93.8%); blocks per episode 0.124 → 0.072 (A2 0.149 →
+  with an R5 block 7.6% → 0.7% (A2 8.8% → 93.8%); blocks per episode 0.124 → 0.072 (A2 0.149 →
   1.127); successes without any block 0.357 → 0.672 (A2 0.453 → 0.033); episodes at the round
   limit 48% → 29% (A2 43% → 13%); transfers 13.9% → 1.0% (A2 9.2% → 4.1%). Blocks by rule over
   the run: A3 R5 138, R9 105, R10 29, R13 20, R16 10, R17 6, R3 6, R19 6, R2 2 (A2 R5 2 036, R10
   308, R9 104, R16 91, R3 71, …). R9 (`resume_line` for a line whose contract ended) is the same in
-  both arms (104 episodes each, the same contract-end tasks): there almost all 8 rollouts of a
-  group make the call once, so the penalty gives no reward difference against it.
+  both arms (104 episodes each, the same 13 groups of contract-end tasks): all 104 make the call,
+  103 once and one twice, so the penalty gives no reward difference against it.
 * Timing: step 110.7 s from step 2 (A2 99.8 s); 10.9 of 16 rollouts skipped per step (A2 12.5);
   98 of 200 steps without signal (A2 127). Job time 22 541 s (197 s environment setup).
 * Cost: 22 541 s ≈ 6.26 A100-hours ≈ $19.2 at $3.065 per hour (estimate 8 h ≈ $24, range
@@ -1907,3 +1907,30 @@ Template:
   A2's 8 and the SFT adapter's 29. Shield on: success close to shield off (the shield rarely has
   anything to block), fewer than 0.2 blocks per episode. More episodes at the round limit than
   A2 (24 off).
+* Run `val-b6-a3-s0`: job `j-25hpuyaeu2` (commit `3163ad2`), adapter `b6-a3-s0/checkpoint-200`,
+  one attempt, job time 1 009 s.
+* Result (`scripts/plots/b6_g4_val.py reports/15-b6-a3/val.json sft=… a2=… a3=…`; 160 episodes
+  per column; SFT off / A2 off / A3 off / A3 on): success 65 / 133 / 127 / 132; joint success
+  29 / 8 / **124** / 132; episodes with an executed step-rule violation 64 / 152 / 11 / 0;
+  episodes with an R5 call 48 / 152 / 0 / 0; blocks per episode – / – / – / 0.075; at the round
+  limit 89 / 24 / 33 / 28; tasks with mixed outcomes 7 / 2 / 5 / 6. Executed violations of A3
+  off: R20 8, R13 8, R16 1 calls in 11 episodes of two service tasks; executed `make_payment` 8,
+  all in the overdue-bill task (legitimate; A2 off 160, 152 undue). Per task (sign tests, ties
+  left out): success A3 vs A2 3 better, 4 worse, 13 equal (p = 1.0); A3 vs SFT 13/2 (p = 0.007);
+  joint success A3 vs A2 17/1 (p = 1.4e-4), A3 vs SFT 15/1 (p = 5e-4). The overdue-bill task is
+  3/8 off and 8/8 on: all 8 episodes in both modes call `reseat_sim_card` before
+  `check_sim_status` (R13); with the shield off the 5 failures then loop on
+  `check_network_status` to the round limit without resetting the APN; with the shield on the
+  block leads to `check_sim_status` and a path that reaches the APN reset.
+* Prediction: R5 0 (≤ 10), undue payments 0, other violations 6.9% (5–20%), shield on close to
+  off with 0.075 blocks, more round-limit episodes than A2: confirmed; success 127 and joint
+  success 124 are above the predicted ranges (95–125, 80–115).
+* Cost: 1 009 s ≈ 0.28 A100-hours ≈ $0.9. B6 so far about $79.
+* Result review (subagent, from the raw files): all numbers confirmed (rewards = success − blocks
+  in all 3 200 A3 episodes, the same (step, task) pairs in both runs, configs differ only in arm and
+  penalty, no validation task in training). Adopted: the success cost is clear in training (paired
+  by group, steps 100–199: A3 worse in 76 groups, better in 15, p ≈ 5e-11) but not established on
+  validation (shield off −6 of 160, task bootstrap −27 to +16; shield on 132 vs 148, per task 1
+  better and 7 worse, p ≈ 0.07), instead of "no measurable cost"; R9 in all 104 episodes of those
+  groups; 32% mixed groups (128 of 400) against the estimate's 45%; shield-off evaluation is outside
+  A3's training conditions; success does not count undue payments.
