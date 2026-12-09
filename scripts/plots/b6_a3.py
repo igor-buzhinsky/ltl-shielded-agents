@@ -141,16 +141,16 @@ def main() -> None:
     summary = {name: summarize(Path(path), a.steps) for name, path in runs.items()}
     fig, grid = plt.subplots(2, 2, figsize=(7.5, 4.6))
     axes = grid.flatten()
-    # Joint success is drawn dashed over success: with the shield on in training no violation
-    # is executed, so the two curves coincide (they differ only by end rules).
+    # Joint success is not drawn: with the shield on in training no violation is executed, so it
+    # equals success (up to end rules, 3 of 3 200 A3 episodes).
     panels = (
-        (("success", "-"), ("joint_success", "--")),
+        (("success", "-"),),
         (("success_without_block", "-"),),
         (("blocks_per_episode", "-"),),
         (("r5_share", "-"),),
     )
     titles = (
-        "success (solid) and joint success (dashed)",
+        "success",
         "successes without any block",
         "blocks per episode",
         "episodes with an R5 block",

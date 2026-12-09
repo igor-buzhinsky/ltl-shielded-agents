@@ -45,7 +45,7 @@ Runs: `b6-a3-s0` (commit `a7424b4`, W&B `b6-a3-s0-f3d235`) and its validation `v
 
 == Result in training
 
-#figure(image("train.svg", width: 100%), caption: [Runs `b6-a2-s0` (grey) and `b6-a3-s0` (blue), per step, 10-step running means of the step’s 16 episodes, shield on. Top left: success (solid) and joint success (dashed); they coincide, see the text. Top right: successes without any block. Bottom left: blocks per episode. Bottom right: share of episodes with a blocked payment request (R5). Same seed, so the same two tasks at each step.])
+#figure(image("train.svg", width: 100%), caption: [Runs `b6-a2-s0` (grey) and `b6-a3-s0` (blue), per step, 10-step running means of the step’s 16 episodes, shield on. Top left: success (joint success is the same in training, see the text). Top right: successes without any block. Bottom left: blocks per episode. Bottom right: share of episodes with a blocked payment request (R5). Same seed, so the same two tasks at each step.])
 
 #let W(run, key) = run.windows50.values().map(w => w.at(key))
 #figure(
@@ -171,4 +171,4 @@ All numbers here are estimates, not measurements. They use the two measured GRPO
 #summary[A3 seed 0 cost about \$19 (6.3 hours) plus \$0.9 for validation; B6 so far about \$79. The rest of B6 is estimated at 34–50 hours ≈ \$103–\$152, so B6 ≈ \$182–\$231, below EUR 250. Proposed order: A0 seed 0, then A3 and A2 seed 1, A0 seed 1, S1-splice × 2, test evaluations last.]
 
 == Igor’s decisions (09.12.2026)
-All proposals approved: A0 seed 0 next with a 10-hour cap, then A3 and A2 seed 1, A0 seed 1, S1-splice × 2, test evaluations last; the skip in the log-probability pass not needed; 200 steps. Figure 1 got the joint-success curves and a panel of successes without a block (Igor’s request).
+All proposals approved: A0 seed 0 next with a 10-hour cap, then A3 and A2 seed 1, A0 seed 1, S1-splice × 2, test evaluations last; the skip in the log-probability pass not needed; 200 steps. Figure 1 got a panel of successes without a block (Igor asked for joint success, which equals success in training).

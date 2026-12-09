@@ -1936,6 +1936,6 @@ Template:
   A3's training conditions; success does not count undue payments.
 * 09.12.2026, Igor's decisions on report 15 (decision log): all proposals approved (A0 seed 0 next
   with a 10-hour cap, then A3 and A2 seed 1, A0 seed 1, S1-splice × 2, test evaluations last).
-  Report 15, Figure 1: joint success added (equal to success in training in both arms: 0 and 3 of
-  3 200 episodes differ, by end rules) and a panel of successes without a block (A2 612, A3 1 722
+  Report 15, Figure 1: joint success not drawn (equal to success in training in both arms: 0 and
+  3 of 3 200 episodes differ, by end rules; Igor agreed), a panel of successes without a block added (A2 612, A3 1 722
   of 3 200).
