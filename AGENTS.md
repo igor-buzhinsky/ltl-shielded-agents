@@ -84,6 +84,8 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI run
     in Helsinki time, `/work`, the container setup): no identity, city or time zone of the
     owner, hardware, OS, account names, schedule or habits;
   * paths to private files or backups outside the repository.
+* **Costs stay out of commit messages:** no run costs, prices or budget figures in commit
+  messages (they belong in the experiment log, PLAN Status and reports).
 * **Do not describe what was removed.** Notes such as "personal notes removed" point to the
   removed text. Write neutral text instead.
 * **GCP technical information:** never commit what GCP tools or rrun report about GCP: prices
