@@ -1828,3 +1828,44 @@ Template:
 * Cost: 1 053 s ≈ 0.29 A100-hours ≈ $0.9. B6 so far about $59.
 * Report: `reports/14-b6-g4/`, Part IV. Next (decided 09.12.): A3 seed 0 with a 16-hour cap, new
   session, ask Igor before launching.
+
+## 2026-12-09 B6 stage 5: A3 seed 0 `b6-a3-s0` (GCP spot A100 80 GB)
+
+* Goal: first run of stage 5 (report 7, Part IV; Igor's decisions of 09.12.): A3 (shield on,
+  block and warn, reward = success − 1 × blocks) from the SFT adapter, to compare with A2 seed 0
+  (`b6-a2-s0`). Key question: does A3 avoid the payment ritual that A2 learned (R5 in 94% of late
+  training episodes, 95% of shield-off validation episodes), and at what cost in success?
+* Written before the run. Checks on the laptop (no GPU job):
+  * A3's reward with the skip: `success` is a bool (τ²-bench reward == 1, `e2_telecom.py`), so
+    A3's rewards are whole numbers. TRL 1.17.1 (`grpo_trainer.py`, `sum_then_normalize`,
+    `scale_rewards="group"`, our settings) computes the reward as `rewards_per_func × 1.0` in
+    float32, the group mean with `nanmean` (sum of 8 small whole numbers, divided by 8: both exact
+    in float32), so a group with equal rewards gives `r − mean = 0` exactly and advantage
+    `0 / (std + 1e-4) = 0`; the skip's test `advantages != 0` leaves it out. Our environments have
+    no `get_reward`, so TRL adds no second reward column.
+  * Dry run (`--dry-run`, the command line that `job.sh` builds): arm settings `block_warn`,
+    `block_penalty 1.0`, `compliance_weight 0.0`, `violation_penalty 0.0`, skip on; the config
+    equals `b6-a2-s0`'s `config.json` except `arm` and `block_penalty`. No change in `src`,
+    `scripts/gcp`, `pyproject.toml` or `poetry.lock` since `28920f1` (the A2 run).
+  * Same seed as A2, so the same task order (report 14, II.1); step 0 starts from the same model.
+* Run `b6-a3-s0` from `g2-sft-qwen3-4b/checkpoint-162`: `LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162
+  GPU=A100-80GB MAX_PRICE=3.5 TIMEOUT=16h DEADLINE=16h`, `--env e2 --model Qwen/Qwen3-4B --arm A3
+  --block-penalty 1 --seed 0 --max-steps 200 --vllm --vllm-gpu-memory 0.5
+  --vllm-max-model-length 16384 --micro-batch 1 --max-completion-length 6144 --max-tool-rounds 30
+  --max-new-tokens-per-turn 512 --report-to tensorboard,wandb`. Job cap 16 h (approved by Igor
+  09.12., above the 12-hour ask-first limit; launched after asking Igor again).
+* Estimate (report 14's step model: 62 s + 11 s per trained rollout, 450 s setup; estimates, not
+  measurements). A2's own 3 200 rollouts, rescored with A3's reward (success − blocks), would have
+  given 45% mixed groups instead of 22% (by 50-step window 0.46, 0.54, 0.47, 0.32; A2 0.32, 0.22,
+  0.18, 0.15): about 7.2 trained rollouts per step instead of 3.5 → about 141 s per step, **about
+  8 h ≈ $24** (central). Range: 5.7 h ≈ $17 (A3 saturates like A2) to 13.3 h ≈ $41 (every group
+  mixed, 238 s per step). The 16-hour cap bounds one attempt at about $49.
+* Expectation (not a rule): A3 starts from the same model, where R5 is rare (70 of 800 episodes in
+  A2's first window), so it should not grow the ritual. Note on λ = 1: a success with one block
+  gets reward 0, the same as a failure without blocks, so a vacuous escape (transfer to a human,
+  stopping early) is not penalized relative to a blocked success. Watched: success,
+  blocks per episode and R5 episodes over the run, transfers and episodes at the round limit,
+  skipped rollouts and step time, memory, rollouts read by eye in the first steps; cancelled early
+  if something is wrong (errors, memory, step time far above 240 s).
+* 09.12.2026: Igor gave the go for the launch with the 16-hour cap (in chat, after the checks and
+  the estimate above).
