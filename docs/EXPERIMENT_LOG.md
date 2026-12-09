@@ -1794,7 +1794,7 @@ Template:
 * Written before the run. Evaluation `g4-val-b6-a2-s0` (`JOB=eval_job`, final adapter
   `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=3.5 TIMEOUT=2h DEADLINE=6h`): the settings of the SFT
   adapter's validation run `g2-val-sft-qwen3-4b` (log entry of 07.12.), with both shield modes:
-  `--env e2 --split val --n-tasks 20 --trials 8 --modes off,block_warn --max-turns 30
+  `--env e2 --split val --n-tasks 20 --trials 8 --modes off block_warn --max-turns 30
   --max-new-tokens-per-turn 512 --max-completion-length 6144 --temperature 0.7 --top-p 0.8
   --top-k 20 --batch-size 16 --seed 0 --backend vllm` (thinking off, rules in the prompt). 320
   episodes. Expected: about 25 minutes ≈ $1.3.
