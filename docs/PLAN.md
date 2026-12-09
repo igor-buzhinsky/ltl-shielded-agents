@@ -307,7 +307,11 @@ at a time. Spot prices: see "Prices" below. Read from rrun's docs and CLI
 help (23.11.2026): GCP machines have no service account, so a job reaches GCS only with
 credentials passed as `--secret`; fixed image Ubuntu 22.04 (Python 3.12 must be installed by
 the job); each attempt starts in a fresh folder; `RRUN_ATTEMPT` counts attempts; `--stall`
-(default 30 min without log lines and GPU work) restarts a hung job elsewhere.
+(default 30 min without log lines and GPU work) restarts a hung job elsewhere. Watching a
+job (found 08.12.2026): `o41-rrun logs <job> -f` holds back its output when piped (into `grep`
+or `awk`), so a filter sees the lines only when the job ends; poll `o41-rrun logs <job>` (without
+`-f`) every few minutes instead, and stop on the end lines (`done after`, `succeeded`, `failed
+exit`, `Traceback`, a new attempt). Filter `private|BEGIN` out of any printed log.
 
 **Prices.** Costs in this repository use Google's public spot price list (read by Igor on
 01.12.2026, USD per hour, g2-standard-8 = 1 L4, 8 vCPUs, 32 GB): europe-west4 $0.538252,
