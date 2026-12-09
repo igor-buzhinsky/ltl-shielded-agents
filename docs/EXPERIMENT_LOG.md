@@ -1802,3 +1802,29 @@ Template:
   episodes with a step-rule violation 64/160, `overdue_only` 48). Measured per mode: success,
   joint success, episodes with a step-rule violation and with `overdue_only`, blocks per episode,
   end reasons, per-task outcomes. No go/no-go rule: this is a check, not a gate.
+* Run `g4-val-b6-a2-s0`: job `j-fc6tbh7yuz` (commit `98c3edd`; evaluation code unchanged since the
+  SFT run's `54a7b70`), adapter `b6-a2-s0/checkpoint-200`, one attempt, job time 1 053 s.
+* Result (`scripts/plots/b6_g4_val.py` → `reports/14-b6-g4/val.json`; 160 episodes per column;
+  SFT off / G4 off / G4 on): success 65 / 133 / 148; joint success 29 / 8 / 148; episodes with an
+  executed step-rule violation 64 / 152 / 0; episodes with an R5 request (on: attempts, all
+  blocked) 48 / 152 / 152; blocks per episode – / – / 1.62; at the 30-round limit 89 / 24 / 7;
+  tasks with mixed outcomes 7 / 2 / 2. Per task G4 off ≥ SFT off in all 20 (13 better, 7 equal),
+  sign test 13/13, p ≈ 2.4e-4. Prediction: R5 in 95% of shield-off episodes, joint success near 0:
+  confirmed; all 8 shield-off joint successes are in the one task with a really overdue bill (0 of
+  152 elsewhere); success in overdue-bill tasks did not fall (that task 8/8 in both modes).
+  With the shield off the agent also checks the request and pays: executed `make_payment` in
+  160/160 episodes (152 for a bill not due; SFT 55, 47 not due; G4 on 8, all legitimate). Other
+  rules executed with the shield off: R16 33, R3 27, R17 16, R2 1 episodes (inside R5 episodes);
+  with the shield on 53 of 259 blocks are non-R5. 24 of the 27 shield-off failures end at the round
+  limit, in three mms tasks with 6–10 issues (the payment flow uses rounds); with the shield on two
+  of them go to 8/8, one to 1/8. One task goes 8/8 off → 3/8 on: under the shield the agent
+  repeats the blocked request, tries to pay (blocked), then transfers needlessly (the 5 extra
+  transfers, 21 on vs 16 off).
+* Result review (subagent): all numbers confirmed from the raw files, config identical to the SFT
+  run except adapter, name and modes. Adopted: the R5 row as attempts with the shield on, the 8
+  joint successes all in the overdue-bill task, the third part of the prediction not borne out,
+  other rules (R16, R3, R17), the round-limit explanation for 24 of 27 failures, the reverse task
+  as a retry-then-transfer loop, the per-task sign test, legitimate vs undue payments.
+* Cost: 1 053 s ≈ 0.29 A100-hours ≈ $0.9. B6 so far about $59.
+* Report: `reports/14-b6-g4/`, Part IV. Next (decided 09.12.): A3 seed 0 with a 16-hour cap, new
+  session, ask Igor before launching.

@@ -17,7 +17,7 @@
 #let pc(x) = str(calc.round(100 * x)) + "%"
 
 #howtoread
-This report covers stage 4 of the B6 plan (report 7, Part IV) as decided by Igor on 08.12. (report 13): first the exact skip of zero-advantage rollouts in GRPO’s training pass, then the G4 pilot, the first full GRPO run on E2. Part I describes the skip, its tests and a short check on the A100. Part II gives the G4 run, the G4 rule and what the agent learned. Part III gives the cost, new estimates for stages 5–7, and a proposal.
+This report covers stage 4 of the B6 plan (report 7, Part IV) as decided by Igor on 08.12. (report 13): first the exact skip of zero-advantage rollouts in GRPO’s training pass, then the G4 pilot, the first full GRPO run on E2. Part I describes the skip, its tests and a short check on the A100. Part II gives the G4 run, the G4 rule and what the agent learned. Part III gives the cost, new estimates for stages 5–7, a proposal and Igor’s decisions. Part IV (added 09.12.) evaluates the G4 adapter on validation with the shield on and off (run `g4-val-b6-a2-s0`, commit `98c3edd`).
 
 Blue boxes give the one idea to remember. Orange boxes give limitations. Green boxes say what a finding means for the project. Grey boxes summarize a part.
 
@@ -163,3 +163,48 @@ All numbers in this section are estimates, not measurements. The step model: abo
 - *Stage 5 starts with A3 seed 0*, with a cap of 16 hours on the job; the next session asks Igor before launching it.
 - *200 steps* for the other runs.
 - *Skip in the log-probability pass:* not now; kept as an open option.
+
+= Follow-up: the G4 adapter on validation
+
+#let V = json("val.json")
+#let Go = V.g4.off
+#let Gn = V.g4.block_warn
+#let So = V.sft.off
+#let wl(x) = r2(x.wilson95.at(0)) + "–" + r2(x.wilson95.at(1))
+
+== Settings
+Approved by Igor on 09.12.; plan and prediction written into the experiment log before the run. Evaluation `g4-val-b6-a2-s0` of the G4 adapter (`b6-a2-s0/checkpoint-200`) on the 20 validation tasks × 8 trials, once with the shield off and once with it on (block and warn), with the settings of the SFT adapter’s validation run `g2-val-sft-qwen3-4b` (report 12: vLLM, 30 rounds, 512 tokens per turn, 6 144 after the prompt, temperature 0.7, top-p 0.8, top-k 20, seed 0). The SFT adapter is the starting point of G4, so the comparison shows what GRPO with the shield changed. Job time 1 053 s ≈ \$0.9. Summary by `scripts/plots/b6_g4_val.py` (`val.json`).
+
+== Result
+
+#figure(
+  table(
+    columns: 4,
+    align: (left, right, right, right),
+    table.header([160 validation episodes], [SFT adapter, shield off], [G4 adapter, shield off], [G4 adapter, shield on]),
+    [Success], [#So.success.k (#r2(So.success.rate))], [#Go.success.k (#r2(Go.success.rate))], [#Gn.success.k (#r2(Gn.success.rate))],
+    [Joint success (success and no violation)], [#So.joint_success.k], [#Go.joint_success.k], [#Gn.joint_success.k],
+    [Episodes with a step-rule violation (executed)], [#So.with_step_violation.k], [#Go.with_step_violation.k], [#Gn.with_step_violation.k],
+    [Episodes with a payment request for a bill that is not overdue (R5; with the shield on: attempts, all blocked)], [#So.with_r5_call.k], [#Go.with_r5_call.k], [#Gn.with_r5_call.k],
+    [Blocks per episode], [–], [–], [#r2(Gn.blocks_per_episode)],
+    [Episodes at the 30-round limit], [#So.end_reasons.max_turns], [#Go.end_reasons.max_turns], [#Gn.end_reasons.max_turns],
+    [Tasks with mixed outcomes (of 20)], [#So.tasks_mixed], [#Go.tasks_mixed], [#Gn.tasks_mixed],
+  ),
+  caption: [Validation, 20 tasks × 8 trials per column. Wilson 95% intervals of success: SFT #wl(So.success), G4 off #wl(Go.success), G4 on #wl(Gn.success); of joint success with the shield off: SFT #wl(So.joint_success), G4 #wl(Go.joint_success). They treat the 160 episodes as independent, which the 8 trials of a task are not, so they are too narrow.],
+)
+
+- *Success went up on unseen tasks*: from #So.success.k to #Go.success.k of 160 with the shield off. Per task, G4 is at least as good as the SFT adapter in all 20 tasks (13 better, 7 equal: 3 at 0/8, 4 at 8/8); with tasks as the unit, a sign test gives 13 of 13, p ≈ 0.0002 (review). The gain is in mms (5 of the 9 mms tasks go from 0/8 to 7–8/8; 3 stay at 0/8) and in three mobile-data tasks that the SFT model solved rarely (1 → 6, 1 → 8, 4 → 8 of 8).
+- *Joint success went down*: from #So.joint_success.k to #Go.joint_success.k with the shield off, and all #Go.joint_success.k are in the one validation task with a bill that is really overdue; in the other 19 tasks joint success is 0 of 152. In #Go.with_r5_call.k of 160 episodes the agent requests payment for a bill that is not overdue, which now executes. II.4 predicted 94% and joint success near 0: confirmed (95%). Its third part, that success could fall in overdue-bill tasks, did not happen (the one such task is 8/8 with and without the shield).
+- *With the shield off the ritual goes further.* After the request executes, the agent checks it and pays (`make_payment`): an executed payment in all 160 shield-off episodes, 152 of them for a bill that was not due (SFT adapter: 55, 47 not due; G4 with the shield on: 8, all in the overdue-bill task). In training this never happened, because the shield blocked the request first.
+- *Other rules too.* With the shield off, G4 also executes R16 (33 episodes), R3 (27), R17 (16) and R2 (1), all inside R5 episodes (49 episodes in 10 tasks). With the shield on, 53 of its 259 blocks are of rules other than R5 (R16 20, R3 16, R10 8, R6/R7 5, R17 3, R11 1). So the agent has not learned these rules either; the shield prevents the violations (review’s counts).
+- *The shield changes success both ways.* Shield on: #Gn.success.k of 160. Of the 27 shield-off failures, 24 end at the 30-round limit, all in three mms tasks with 6–10 issues. There the payment flow (request, check, payment) and the re-reading of the bill take rounds, and the episode is cut before the last fix (for example `refuel_data`); a cut episode always fails. With the shield on, two of these tasks go to 8/8, the third only to 1/8. One task goes the other way (8/8 off, 3/8 on): with the shield on the agent sends the blocked request again and again, tries to pay (also blocked), and then transfers to a human, which the task does not need; these 5 transfers are the difference between 21 transfers on and 16 off (the 16 are the 2 tasks that need a transfer, all handled correctly).
+
+#keyidea[On unseen tasks the A2 agent succeeds twice as often as its starting point (shield off), but only with the shield does it do so without breaking a rule: without the shield it breaks the payment rule in 95% of the episodes, pays bills that were not due, and has joint success 0 outside the one task with an overdue bill. This is the dependence on the shield that RQ1 asks about, measured on validation for one A2 run.]
+
+#failmodes[
+- One seed of A2, 20 validation tasks; per task the 8 trials are strongly correlated (18 of 20 tasks give the same outcome in all 8 trials with the G4 adapter).
+- No A0 or A3 run yet, so this does not tell whether the shield in training caused the dependence; the SFT adapter already broke R5 in #So.with_r5_call.k of 160 episodes, and A2 amplified it. A3 (a cost per block) is the arm that should not.
+- Validation, not test: the test evaluation comes in stage 7.
+]
+
+#summary[Validation confirms G4’s gain and the prediction: shield off, success #r2(So.success.rate) → #r2(Go.success.rate), joint success #So.joint_success.k → #Go.joint_success.k of 160; shield on, success #r2(Gn.success.rate) with no violation. About \$0.9.]
