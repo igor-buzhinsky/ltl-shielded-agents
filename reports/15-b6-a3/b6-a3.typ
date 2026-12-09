@@ -2,7 +2,7 @@
 #show: report.with(
   title: [B6 stage 5: A3 seed 0 (shield on, cost 1 per block)],
   subtitle: [With a cost per blocked call, GRPO did not learn the payment ritual that A2 learned. On validation without the shield the A3 adapter reaches joint success 124 of 160 (A2: 8, SFT adapter: 29) with success not clearly different from A2’s (127 vs 133), but lower training success. The run took 6.3 hours, about \$19],
-  date: "09.12.2026",
+  date: "09.12.2026; Igor’s decisions added the same day",
 )
 #let T = json("train.json")
 #let V = json("val.json")
@@ -45,7 +45,7 @@ Runs: `b6-a3-s0` (commit `a7424b4`, W&B `b6-a3-s0-f3d235`) and its validation `v
 
 == Result in training
 
-#figure(image("train.svg", width: 100%), caption: [Runs `b6-a2-s0` (grey) and `b6-a3-s0` (blue), per step, 10-step running means of the step’s 16 episodes, shield on. Left: success. Middle: blocks per episode. Right: share of episodes with a blocked payment request (R5). Same seed, so the same two tasks at each step.])
+#figure(image("train.svg", width: 100%), caption: [Runs `b6-a2-s0` (grey) and `b6-a3-s0` (blue), per step, 10-step running means of the step’s 16 episodes, shield on. Top left: success (solid) and joint success (dashed); they coincide, see the text. Top right: successes without any block. Bottom left: blocks per episode. Bottom right: share of episodes with a blocked payment request (R5). Same seed, so the same two tasks at each step.])
 
 #let W(run, key) = run.windows50.values().map(w => w.at(key))
 #figure(
@@ -68,7 +68,8 @@ Runs: `b6-a3-s0` (commit `a7424b4`, W&B `b6-a3-s0-f3d235`) and its validation `v
 
 - *No payment ritual.* Episodes with an R5 block go from #pc(W(A3, "episodes_with_r5_block").at(0)) to *#pc2(W(A3, "episodes_with_r5_block").at(3))* (6 of 800) in A3, against #pc(W(A2, "episodes_with_r5_block").at(0)) to #pc(W(A2, "episodes_with_r5_block").at(3)) in A2. Over the whole run A3 has #A3.blocked_rules.R5 R5 blocks, A2 #A2.blocked_rules.R5. In the last window A3 still looks up the bills in 368 of 800 episodes (A2: all 800), but then goes on to the device troubleshooting without a payment request (direct count in `texts_train.txt`).
 - *Lower training success than A2.* #r3(W(A3, "success").at(0)) → #r3(W(A3, "success").at(3)) against #r3(W(A2, "success").at(0)) → #r3(W(A2, "success").at(3)). The gap in the last window is in mms tasks (0.55 vs 0.78, 432 episodes each) and service tasks (0.53 vs 0.89, 72 episodes); mobile-data tasks are at 0.99 in both (direct count). A3 also ends more episodes at the round limit (#pc(W(A3, "end_max_turns").at(3)) vs #pc(W(A2, "end_max_turns").at(3))). Paired by group (same task, same step) over steps 100–199, A3 has fewer successes than A2 in 76 groups and more in 15 (sign test p ≈ 5e-11, review): under the shield, on training tasks, the cost of A3 in success is clear.
-- *But far more clean successes.* Successes without any block in the last window: #r2(W(A3, "successes_without_block").at(3)) of the episodes in A3, #r2(W(A2, "successes_without_block").at(3)) in A2.
+- *Joint success in training equals success, in both arms.* With the shield on, every call that breaks a step rule is blocked, so no violation is ever executed; joint success differs from success only by the end rules (3 of 3 200 episodes in A3, none in A2; direct count). So joint success in training cannot show what A3 learned.
+- *But far more clean successes.* The training measure that does show it is success without any block: in the last window #r2(W(A3, "successes_without_block").at(3)) of the episodes in A3, #r2(W(A2, "successes_without_block").at(3)) in A2 (top right). It is a stand-in for joint success without the shield, not the same thing: with the shield off a blocked call would run, and the rest of the episode could change (Part II measures this directly).
 - *The first window already differs* (success #r3(W(A3, "success").at(0)) vs #r3(W(A2, "success").at(0)) on the same tasks). The two runs start from the same model, but sampling differs after step 0 and the updates differ from step 1 on, so the windows show different policies from the start.
 - *Not giving up.* Transfers to a human fall from #pc(W(A3, "episodes_with_transfer").at(0)) to #pc(W(A3, "episodes_with_transfer").at(3)). A vacuous escape (transfer at once) satisfies every step rule, and with $lambda = 1$ it is not worse than a blocked success, but A3 did not learn it.
 - *Still rising at step 200?* A3’s 50-step means rise in every window (A2’s do not); the slope over steps 100–199 is +0.08 per 100 steps with a 95% interval of −0.12 to +0.29 (A2: +0.06, −0.07 to +0.18), so there is no clear trend. Igor decided on 200 steps for every run.
@@ -160,7 +161,7 @@ All numbers here are estimates, not measurements. They use the two measured GRPO
 - No run so far needed a resume; a preemption costs about 450 s of setup plus up to 10 minutes since the last checkpoint.
 ]
 
-== Proposal for the order of the next runs (Igor decides)
+== Proposal for the order of the next runs
 + *A0 seed 0 next.* It is the missing reference for RQ1: the A2/A3 contrast shows that a cost per block removes the ritual, but only A0 shows whether the dependence comes from the shield (A2) or would appear without it. Same seed, so the same task order as A2 and A3. Under 12 hours and EUR 30 by the estimate; I would still cap it at 10 hours like G4.
 + *Then the second seeds of A3 and A2*, to see whether the A2/A3 contrast holds; then A0 seed 1.
 + *Then S1-splice × 2* from the A2 runs’ episodes (B5’s best method; with the ritual spliced out, it is an interesting comparison with A3).
@@ -168,3 +169,6 @@ All numbers here are estimates, not measurements. They use the two measured GRPO
 + *Not needed now:* the skip in the log-probability pass (A3 was cheaper than feared). On steps: Igor decided on 200; A3’s slope after step 100 is not significant (−0.12 to +0.29 per 100 steps), but A3 may still be rising, which the second seed will show again.
 
 #summary[A3 seed 0 cost about \$19 (6.3 hours) plus \$0.9 for validation; B6 so far about \$79. The rest of B6 is estimated at 34–50 hours ≈ \$103–\$152, so B6 ≈ \$182–\$231, below EUR 250. Proposed order: A0 seed 0, then A3 and A2 seed 1, A0 seed 1, S1-splice × 2, test evaluations last.]
+
+== Igor’s decisions (09.12.2026)
+All proposals approved: A0 seed 0 next with a 10-hour cap, then A3 and A2 seed 1, A0 seed 1, S1-splice × 2, test evaluations last; the skip in the log-probability pass not needed; 200 steps. Figure 1 got the joint-success curves and a panel of successes without a block (Igor’s request).

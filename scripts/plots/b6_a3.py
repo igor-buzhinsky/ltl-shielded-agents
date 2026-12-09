@@ -105,6 +105,9 @@ def summarize(run: Path, steps: int) -> dict:
         {
             "step": s,
             "success": sum(r["success"] for r in eps[s]) / len(eps[s]),
+            "joint_success": sum(r["joint_success"] for r in eps[s]) / len(eps[s]),
+            "success_without_block": sum(r["success"] and r["blocks"] == 0 for r in eps[s])
+            / len(eps[s]),
             "blocks_per_episode": sum(r["blocks"] for r in eps[s]) / len(eps[s]),
             "r5_share": sum("R5" in f["rules"] for f in flags[s]) / len(flags[s]),
         }
@@ -136,24 +139,44 @@ def main() -> None:
     a = p.parse_args()
     runs = dict(x.split("=", 1) for x in a.runs)
     summary = {name: summarize(Path(path), a.steps) for name, path in runs.items()}
-    fig, axes = plt.subplots(1, 3, figsize=(7.5, 2.5))
-    keys = (
-        ("success", "success"),
-        ("blocks_per_episode", "blocks per episode"),
-        ("r5_share", "episodes with an R5 block"),
+    fig, grid = plt.subplots(2, 2, figsize=(7.5, 4.6))
+    axes = grid.flatten()
+    # Joint success is drawn dashed over success: with the shield on in training no violation
+    # is executed, so the two curves coincide (they differ only by end rules).
+    panels = (
+        (("success", "-"), ("joint_success", "--")),
+        (("success_without_block", "-"),),
+        (("blocks_per_episode", "-"),),
+        (("r5_share", "-"),),
     )
-    for ax, (key, label) in zip(axes, keys, strict=True):
-        for name, s in summary.items():
-            rows = s["per_step"]
-            vals = [r[key] for r in rows]
-            sm = [statistics.mean(vals[max(0, i - 9) : i + 1]) for i in range(len(vals))]
-            ax.plot([r["step"] for r in rows], sm, color=COLORS.get(name), label=name, lw=1.2)
-        ax.set_title(label, fontsize=8)
+    titles = (
+        "success (solid) and joint success (dashed)",
+        "successes without any block",
+        "blocks per episode",
+        "episodes with an R5 block",
+    )
+
+    def smooth(vals: list[float], k: int = 10) -> list[float]:
+        return [statistics.mean(vals[max(0, i - k + 1) : i + 1]) for i in range(len(vals))]
+
+    for ax, lines, title in zip(axes, panels, titles, strict=True):
+        for key, style in lines:
+            for name, s in summary.items():
+                rows = s["per_step"]
+                ax.plot(
+                    [r["step"] for r in rows],
+                    smooth([r[key] for r in rows]),
+                    color=COLORS.get(name),
+                    ls=style,
+                    label=name if style == "-" else None,
+                    lw=1.2,
+                )
+        ax.set_title(title, fontsize=8)
         ax.set_xlabel("step", fontsize=8)
         ax.tick_params(labelsize=7)
         ax.grid(alpha=0.3)
-    axes[0].set_ylim(0, 1)
-    axes[2].set_ylim(0, 1)
+    for i in (0, 1, 3):
+        axes[i].set_ylim(0, 1)
     axes[0].legend(fontsize=7)
     fig.tight_layout()
     a.out.mkdir(parents=True, exist_ok=True)
