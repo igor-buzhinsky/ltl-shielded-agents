@@ -1939,3 +1939,33 @@ Template:
   Report 15, Figure 1: joint success not drawn (equal to success in training in both arms: 0 and
   3 of 3 200 episodes differ, by end rules; Igor agreed), a panel of successes without a block added (A2 612, A3 1 722
   of 3 200).
+
+## 2026-12-09 B6 stage 5: A0 seed 0 `b6-a0-s0` (GCP spot A100 80 GB)
+
+* Goal (decided by Igor 09.12., report 15): the reference arm for RQ1. A2 learned the payment
+  ritual (R5) and depends on the shield, A3 did not; A0 shows whether reward-only training
+  without a shield also learns it.
+* Written before the run. Code change (this commit): the training episode record gets
+  `rule_calls` (`train.rule_calls`: one entry per rule-breaking call with `rule`, `blocked`,
+  `failed`), because with the shield off no block message names the rule and the record had only
+  counts. Test `test_rule_calls_name_the_rule_with_and_without_the_shield` (E2, shield off and on);
+  183 tests pass. A2 and A3 records do not have this field (their R5 counts come from block
+  messages in `texts_train.txt`).
+* Run `b6-a0-s0` from `g2-sft-qwen3-4b/checkpoint-162`: `LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162
+  GPU=A100-80GB MAX_PRICE=3.5 TIMEOUT=10h DEADLINE=10h`, `--env e2 --model Qwen/Qwen3-4B --arm A0
+  --seed 0 --max-steps 200 --vllm --vllm-gpu-memory 0.5 --vllm-max-model-length 16384
+  --micro-batch 1 --max-completion-length 6144 --max-tool-rounds 30 --max-new-tokens-per-turn 512
+  --report-to tensorboard,wandb` (A3's settings except the arm; same seed, so the same tasks in
+  the same order). If it is not done after 10 hours, it stops with its checkpoints and waits for a
+  decision.
+* Estimate (not a measurement): the reward is success, as in A2, so a similar share of groups
+  with reward differences: 5.7–8 h ≈ $17–$25 (A2 5.66 h, A3 6.26 h); executed violations may make
+  episodes longer (the payment flow takes rounds), hence the upper end.
+* Prediction (before the run): with the shield off the payment request executes and costs
+  nothing; A2's shield-off validation (133 successes with 152 undue payments) suggests that undue
+  payments do not lower τ²-bench's success. So A0 should learn the ritual as A2 did: episodes with
+  an executed R5 call from about 9% in steps 0–49 to above 50% in steps 150–199, followed by
+  `make_payment` for bills that are not due; training success rising like A2's (to about
+  0.8–0.9); joint success in training far below success in the last window. Watched: first steps
+  (rewards, `rule_calls` present and correct, skipped rollouts, step time, memory), rollouts read
+  by eye; cancelled early if something is wrong.

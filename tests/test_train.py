@@ -28,6 +28,7 @@ from ltl_shielded_agents.train import (
     main,
     next_attempt,
     parse_args,
+    rule_calls,
     score_any,
     setup_trackers,
     train,
@@ -366,6 +367,15 @@ def test_e2_episode_at_a_limit_is_not_a_success() -> None:
     assert score_any(env, "final").success
     assert not score_any(env, "max_turns").success
     assert not score_any(env, "length").success
+
+
+@pytest.mark.parametrize("mode", ["off", "block_warn"])
+def test_rule_calls_name_the_rule_with_and_without_the_shield(mode: str) -> None:
+    env = E2TelecomEnvironment(mode)
+    env.reset(task_id=E2_TASK)
+    env.reseat_sim_card()  # R13: check_sim_status must come first
+    env.check_sim_status()
+    assert rule_calls(env) == [{"rule": "R13", "blocked": mode != "off", "failed": False}]
 
 
 def write_adapter(folder, r: int = 16, alpha: int = 32) -> None:

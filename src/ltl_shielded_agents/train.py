@@ -244,6 +244,23 @@ def score_any(env: Any, reason: str) -> EpisodeScore:
     return score_episode(env)
 
 
+def rule_calls(env: Any) -> list[dict[str, Any]]:
+    """The calls of an episode that broke a step rule, one entry per rule and call.
+
+    The episode record keeps only counts otherwise; with the shield off (A0) no block message
+    names the rule, so this is the only record of which rules the executed calls broke.
+
+    :param env: The episode's environment (E1 or E2, with a shield).
+    :returns: Dicts with `rule` (rule id), `blocked` and `failed` (the call ran and raised an
+        error).
+    """
+    return [
+        {"rule": rid, "blocked": rec.blocked, "failed": rec.failed}
+        for rec in env.shield.records
+        for rid in rec.violated
+    ]
+
+
 class EpisodeLog:
     """Scores the episodes of a batch, gives TRL their rewards, and writes them to the run folder.
 
@@ -311,6 +328,7 @@ class EpisodeLog:
                 "end_reason": reason,
                 "completion_tokens": len(ids),
                 **dataclasses.asdict(score),
+                "rule_calls": rule_calls(env),
             }
             records.append(record)
         n = len(records)
