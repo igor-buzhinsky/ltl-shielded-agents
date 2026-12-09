@@ -72,11 +72,11 @@ def episodes_by_step(path: Path) -> dict[int, list[dict]]:
 BLOCK_RE = re.compile(r"BLOCKED by the safety shield\. The call was not executed\. Rule (R\d+)")
 
 
-def blocked_rules(path: Path) -> dict[str, int]:
-    """Blocked calls per rule id in `texts_train.txt`, last attempt of each step only.
+def episode_texts(path: Path) -> dict[int, list[str]]:
+    """Episode texts by step in `texts_train.txt`, last attempt of each step only.
 
     :param path: `texts_train.txt` (attempts separated by `##### resumed from` lines).
-    :returns: Rule id to number of blocks, most frequent first.
+    :returns: Step to the texts of its episodes (each starts after `===== step `).
     """
     texts: dict[int, list[str]] = {}
     for part in path.read_text().split("\n##### resumed from"):
@@ -84,6 +84,16 @@ def blocked_rules(path: Path) -> dict[str, int]:
         for episode in part.split("\n===== step ")[1:]:
             steps[int(episode.split(" ", 1)[0])].append(episode)
         texts.update(steps)  # a later attempt replaces the earlier one's episodes of a step
+    return texts
+
+
+def blocked_rules(path: Path) -> dict[str, int]:
+    """Blocked calls per rule id in `texts_train.txt`, last attempt of each step only.
+
+    :param path: `texts_train.txt` (attempts separated by `##### resumed from` lines).
+    :returns: Rule id to number of blocks, most frequent first.
+    """
+    texts = episode_texts(path)
     counts: dict[str, int] = defaultdict(int)
     for episodes in texts.values():
         for episode in episodes:

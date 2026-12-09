@@ -1869,3 +1869,41 @@ Template:
   if something is wrong (errors, memory, step time far above 240 s).
 * 09.12.2026: Igor gave the go for the launch with the 16-hour cap (in chat, after the checks and
   the estimate above).
+* Run `b6-a3-s0`: job `j-h6396hmcyp` (commit `a7424b4`), one attempt, no preemption, no resume;
+  W&B `b6-a3-s0-f3d235`. Watched: step 0 equal to A2's step 0 (16 of 16 successes, all skipped);
+  early blocks R5, R13, R10 with retry loops (one episode in step 7: five blocked R5 requests for
+  the same bill, reward −5); memory 55.2 GiB at most; no errors.
+* Result (`scripts/plots/b6_a3.py reports/15-b6-a3 A2=runs/b6-a2-s0 A3=runs/b6-a3-s0` →
+  `train.json`, `train.svg`; same seed, so the same tasks in each window; 800 episodes per
+  window, first → last 50 steps, A3 vs A2): success 0.394 → 0.709 (A2 0.507 → 0.866); episodes
+  with an R5 block 7.6% → 0.7% (A2 8.7% → 93.8%); blocks per episode 0.124 → 0.072 (A2 0.149 →
+  1.127); successes without any block 0.357 → 0.672 (A2 0.453 → 0.033); episodes at the round
+  limit 48% → 29% (A2 43% → 13%); transfers 13.9% → 1.0% (A2 9.2% → 4.1%). Blocks by rule over
+  the run: A3 R5 138, R9 105, R10 29, R13 20, R16 10, R17 6, R3 6, R19 6, R2 2 (A2 R5 2 036, R10
+  308, R9 104, R16 91, R3 71, …). R9 (`resume_line` for a line whose contract ended) is the same in
+  both arms (104 episodes each, the same contract-end tasks): there almost all 8 rollouts of a
+  group make the call once, so the penalty gives no reward difference against it.
+* Timing: step 110.7 s from step 2 (A2 99.8 s); 10.9 of 16 rollouts skipped per step (A2 12.5);
+  98 of 200 steps without signal (A2 127). Job time 22 541 s (197 s environment setup).
+* Cost: 22 541 s ≈ 6.26 A100-hours ≈ $19.2 at $3.065 per hour (estimate 8 h ≈ $24, range
+  5.7–13.3 h). B6 so far about $78.
+
+## 2026-12-09 B6: validation evaluation of the A3 adapter, shield on and off (GCP spot A100 80 GB)
+
+* Goal: what A3 (`b6-a3-s0`) learned outside the training tasks, compared with the SFT adapter
+  and the A2 adapter (`g4-val-b6-a2-s0`); joint success with the shield off is the main measure.
+* Written before the run. Evaluation `val-b6-a3-s0` (`JOB=eval_job`, final adapter
+  `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=3.5 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `g4-val-b6-a2-s0`: `--env e2 --split val --n-tasks 20 --trials 8 --modes off block_warn
+  --max-turns 30 --max-new-tokens-per-turn 512 --max-completion-length 6144 --temperature 0.7
+  --top-p 0.8 --top-k 20 --batch-size 16 --seed 0 --backend vllm`. 320 episodes, about 20 minutes
+  ≈ $1. Compared with `scripts/plots/b6_g4_val.py` (vLLM runs only): success, joint success,
+  episodes with an executed step-rule violation and with R5, other rules, undue payments
+  (`make_payment` for a bill that is not due), round limit, per-task outcomes.
+* Prediction (from the training numbers above, before the run): with the shield off, R5 in at
+  most about 10 of 160 episodes (SFT 48, A2 152) and undue payments near 0; success below A2's
+  133 and above the SFT adapter's 65 (about 95–125); episodes with another executed step-rule
+  violation about 5–20%; so joint success with the shield off about 80–115 of 160, far above
+  A2's 8 and the SFT adapter's 29. Shield on: success close to shield off (the shield rarely has
+  anything to block), fewer than 0.2 blocks per episode. More episodes at the round limit than
+  A2 (24 off).

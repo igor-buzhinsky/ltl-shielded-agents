@@ -1,0 +1,2580 @@
+{
+  "A2": {
+    "steps_with_episodes": 200,
+    "missing_steps": [],
+    "windows50": {
+      "0-49": {
+        "episodes": 800,
+        "success": 0.5075,
+        "reward_mean": 0.5075,
+        "blocks_per_episode": 0.14875,
+        "episodes_with_block": 0.135,
+        "successes_without_block": 0.4525,
+        "episodes_with_r5_block": 0.0875,
+        "episodes_with_other_block": 0.05,
+        "episodes_with_transfer": 0.0925,
+        "end_max_turns": 0.43125,
+        "calls_per_episode": 25.7175
+      },
+      "50-99": {
+        "episodes": 800,
+        "success": 0.58125,
+        "reward_mean": 0.58125,
+        "blocks_per_episode": 0.79,
+        "episodes_with_block": 0.65375,
+        "successes_without_block": 0.265,
+        "episodes_with_r5_block": 0.4325,
+        "episodes_with_other_block": 0.33,
+        "episodes_with_transfer": 0.08125,
+        "end_max_turns": 0.39125,
+        "calls_per_episode": 24.3475
+      },
+      "100-149": {
+        "episodes": 800,
+        "success": 0.8975,
+        "reward_mean": 0.8975,
+        "blocks_per_episode": 1.22875,
+        "episodes_with_block": 0.985,
+        "successes_without_block": 0.015,
+        "episodes_with_r5_block": 0.95875,
+        "episodes_with_other_block": 0.18875,
+        "episodes_with_transfer": 0.0075,
+        "end_max_turns": 0.10125,
+        "calls_per_episode": 22.29
+      },
+      "150-199": {
+        "episodes": 800,
+        "success": 0.86625,
+        "reward_mean": 0.86625,
+        "blocks_per_episode": 1.1275,
+        "episodes_with_block": 0.9675,
+        "successes_without_block": 0.0325,
+        "episodes_with_r5_block": 0.9375,
+        "episodes_with_other_block": 0.14625,
+        "episodes_with_transfer": 0.04125,
+        "end_max_turns": 0.13125,
+        "calls_per_episode": 21.9625
+      }
+    },
+    "all": {
+      "episodes": 3200,
+      "success": 0.713125,
+      "reward_mean": 0.713125,
+      "blocks_per_episode": 0.82375,
+      "episodes_with_block": 0.6853125,
+      "successes_without_block": 0.19125,
+      "episodes_with_r5_block": 0.6040625,
+      "episodes_with_other_block": 0.17875,
+      "episodes_with_transfer": 0.055625,
+      "end_max_turns": 0.26375,
+      "calls_per_episode": 23.579375
+    },
+    "blocked_rules": {
+      "R5": 2036,
+      "R10": 308,
+      "R9": 104,
+      "R16": 91,
+      "R3": 71,
+      "R17": 11,
+      "R13": 8,
+      "R19": 4,
+      "R6": 3
+    },
+    "step_seconds_mean_from_step_2": 99.7544400200772,
+    "step_seconds_sum": 19915.139392852783,
+    "skipped_rollouts_mean": 12.52,
+    "steps_all_skipped": 127,
+    "device_used_mib_max": 56463.9375,
+    "per_step": [
+      {
+        "step": 0,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 1,
+        "success": 0.4375,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 2,
+        "success": 0.5,
+        "blocks_per_episode": 0.4375,
+        "r5_share": 0.3125
+      },
+      {
+        "step": 3,
+        "success": 0.75,
+        "blocks_per_episode": 0.75,
+        "r5_share": 0.25
+      },
+      {
+        "step": 4,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 5,
+        "success": 0.0,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 6,
+        "success": 0.5,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0
+      },
+      {
+        "step": 7,
+        "success": 0.8125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 8,
+        "success": 0.625,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.125
+      },
+      {
+        "step": 9,
+        "success": 0.4375,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 10,
+        "success": 0.5,
+        "blocks_per_episode": 0.25,
+        "r5_share": 0.25
+      },
+      {
+        "step": 11,
+        "success": 0.875,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 12,
+        "success": 0.0,
+        "blocks_per_episode": 0.625,
+        "r5_share": 0.625
+      },
+      {
+        "step": 13,
+        "success": 0.5,
+        "blocks_per_episode": 0.375,
+        "r5_share": 0.375
+      },
+      {
+        "step": 14,
+        "success": 0.4375,
+        "blocks_per_episode": 0.1875,
+        "r5_share": 0.1875
+      },
+      {
+        "step": 15,
+        "success": 0.1875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 16,
+        "success": 0.5625,
+        "blocks_per_episode": 0.25,
+        "r5_share": 0.25
+      },
+      {
+        "step": 17,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 18,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 19,
+        "success": 0.875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 20,
+        "success": 0.0625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 21,
+        "success": 0.5625,
+        "blocks_per_episode": 0.1875,
+        "r5_share": 0.125
+      },
+      {
+        "step": 22,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 23,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 24,
+        "success": 0.375,
+        "blocks_per_episode": 0.4375,
+        "r5_share": 0.125
+      },
+      {
+        "step": 25,
+        "success": 0.625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 26,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 27,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 28,
+        "success": 0.6875,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 29,
+        "success": 0.5,
+        "blocks_per_episode": 0.25,
+        "r5_share": 0.0
+      },
+      {
+        "step": 30,
+        "success": 0.5,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 31,
+        "success": 0.75,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 32,
+        "success": 0.0,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 33,
+        "success": 0.4375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 34,
+        "success": 0.75,
+        "blocks_per_episode": 0.9375,
+        "r5_share": 0.5
+      },
+      {
+        "step": 35,
+        "success": 0.625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 36,
+        "success": 0.9375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 37,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 38,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 39,
+        "success": 1.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 40,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 41,
+        "success": 0.75,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0
+      },
+      {
+        "step": 42,
+        "success": 0.6875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 43,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 44,
+        "success": 0.5,
+        "blocks_per_episode": 0.1875,
+        "r5_share": 0.0
+      },
+      {
+        "step": 45,
+        "success": 0.0,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0
+      },
+      {
+        "step": 46,
+        "success": 0.125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 47,
+        "success": 0.5,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 48,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 49,
+        "success": 0.5,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 50,
+        "success": 0.5,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 51,
+        "success": 0.875,
+        "blocks_per_episode": 0.25,
+        "r5_share": 0.0
+      },
+      {
+        "step": 52,
+        "success": 1.0,
+        "blocks_per_episode": 0.1875,
+        "r5_share": 0.0
+      },
+      {
+        "step": 53,
+        "success": 0.4375,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 54,
+        "success": 0.75,
+        "blocks_per_episode": 0.75,
+        "r5_share": 0.5
+      },
+      {
+        "step": 55,
+        "success": 0.4375,
+        "blocks_per_episode": 0.375,
+        "r5_share": 0.0
+      },
+      {
+        "step": 56,
+        "success": 0.0,
+        "blocks_per_episode": 0.75,
+        "r5_share": 0.0
+      },
+      {
+        "step": 57,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 58,
+        "success": 0.875,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 59,
+        "success": 0.5,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 60,
+        "success": 0.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 61,
+        "success": 0.0625,
+        "blocks_per_episode": 0.5625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 62,
+        "success": 0.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 63,
+        "success": 0.875,
+        "blocks_per_episode": 0.375,
+        "r5_share": 0.0
+      },
+      {
+        "step": 64,
+        "success": 0.5625,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 65,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 66,
+        "success": 0.5,
+        "blocks_per_episode": 0.5625,
+        "r5_share": 0.5
+      },
+      {
+        "step": 67,
+        "success": 0.6875,
+        "blocks_per_episode": 0.375,
+        "r5_share": 0.0
+      },
+      {
+        "step": 68,
+        "success": 0.375,
+        "blocks_per_episode": 0.4375,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 69,
+        "success": 0.4375,
+        "blocks_per_episode": 0.1875,
+        "r5_share": 0.0
+      },
+      {
+        "step": 70,
+        "success": 0.5,
+        "blocks_per_episode": 0.625,
+        "r5_share": 0.5
+      },
+      {
+        "step": 71,
+        "success": 0.5,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 0.5
+      },
+      {
+        "step": 72,
+        "success": 0.8125,
+        "blocks_per_episode": 0.5625,
+        "r5_share": 0.5
+      },
+      {
+        "step": 73,
+        "success": 0.5,
+        "blocks_per_episode": 0.6875,
+        "r5_share": 0.625
+      },
+      {
+        "step": 74,
+        "success": 0.8125,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 75,
+        "success": 0.5,
+        "blocks_per_episode": 0.9375,
+        "r5_share": 0.75
+      },
+      {
+        "step": 76,
+        "success": 0.5,
+        "blocks_per_episode": 0.5625,
+        "r5_share": 0.375
+      },
+      {
+        "step": 77,
+        "success": 1.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 78,
+        "success": 0.0,
+        "blocks_per_episode": 1.3125,
+        "r5_share": 0.8125
+      },
+      {
+        "step": 79,
+        "success": 0.5,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 80,
+        "success": 1.0,
+        "blocks_per_episode": 0.5625,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 81,
+        "success": 0.0,
+        "blocks_per_episode": 1.4375,
+        "r5_share": 0.4375
+      },
+      {
+        "step": 82,
+        "success": 0.0625,
+        "blocks_per_episode": 1.0,
+        "r5_share": 0.375
+      },
+      {
+        "step": 83,
+        "success": 0.75,
+        "blocks_per_episode": 1.125,
+        "r5_share": 0.625
+      },
+      {
+        "step": 84,
+        "success": 0.875,
+        "blocks_per_episode": 0.875,
+        "r5_share": 0.8125
+      },
+      {
+        "step": 85,
+        "success": 0.8125,
+        "blocks_per_episode": 1.625,
+        "r5_share": 0.625
+      },
+      {
+        "step": 86,
+        "success": 0.375,
+        "blocks_per_episode": 1.6875,
+        "r5_share": 1.0
+      },
+      {
+        "step": 87,
+        "success": 0.0,
+        "blocks_per_episode": 1.125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 88,
+        "success": 1.0,
+        "blocks_per_episode": 0.5625,
+        "r5_share": 0.5
+      },
+      {
+        "step": 89,
+        "success": 0.5,
+        "blocks_per_episode": 1.1875,
+        "r5_share": 1.0
+      },
+      {
+        "step": 90,
+        "success": 0.6875,
+        "blocks_per_episode": 1.3125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 91,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 92,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 93,
+        "success": 0.5,
+        "blocks_per_episode": 1.5,
+        "r5_share": 1.0
+      },
+      {
+        "step": 94,
+        "success": 0.5,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 95,
+        "success": 1.0,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 0.5
+      },
+      {
+        "step": 96,
+        "success": 0.5,
+        "blocks_per_episode": 1.75,
+        "r5_share": 1.0
+      },
+      {
+        "step": 97,
+        "success": 0.625,
+        "blocks_per_episode": 1.625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 98,
+        "success": 0.375,
+        "blocks_per_episode": 1.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 99,
+        "success": 1.0,
+        "blocks_per_episode": 1.3125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 100,
+        "success": 0.4375,
+        "blocks_per_episode": 1.6875,
+        "r5_share": 1.0
+      },
+      {
+        "step": 101,
+        "success": 1.0,
+        "blocks_per_episode": 1.5625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 102,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 103,
+        "success": 0.5,
+        "blocks_per_episode": 1.125,
+        "r5_share": 0.6875
+      },
+      {
+        "step": 104,
+        "success": 0.5,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 105,
+        "success": 1.0,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 0.875
+      },
+      {
+        "step": 106,
+        "success": 1.0,
+        "blocks_per_episode": 1.5625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 107,
+        "success": 0.8125,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 108,
+        "success": 1.0,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 109,
+        "success": 0.8125,
+        "blocks_per_episode": 1.9375,
+        "r5_share": 1.0
+      },
+      {
+        "step": 110,
+        "success": 0.8125,
+        "blocks_per_episode": 1.375,
+        "r5_share": 1.0
+      },
+      {
+        "step": 111,
+        "success": 0.5,
+        "blocks_per_episode": 1.8125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 112,
+        "success": 0.75,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 113,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 114,
+        "success": 0.8125,
+        "blocks_per_episode": 1.375,
+        "r5_share": 0.875
+      },
+      {
+        "step": 115,
+        "success": 0.9375,
+        "blocks_per_episode": 1.5,
+        "r5_share": 1.0
+      },
+      {
+        "step": 116,
+        "success": 0.6875,
+        "blocks_per_episode": 1.8125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 117,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 118,
+        "success": 1.0,
+        "blocks_per_episode": 1.1875,
+        "r5_share": 1.0
+      },
+      {
+        "step": 119,
+        "success": 1.0,
+        "blocks_per_episode": 1.5,
+        "r5_share": 1.0
+      },
+      {
+        "step": 120,
+        "success": 0.75,
+        "blocks_per_episode": 1.125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 121,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 122,
+        "success": 0.875,
+        "blocks_per_episode": 1.0,
+        "r5_share": 0.5
+      },
+      {
+        "step": 123,
+        "success": 1.0,
+        "blocks_per_episode": 1.8125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 124,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 125,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 126,
+        "success": 1.0,
+        "blocks_per_episode": 1.4375,
+        "r5_share": 1.0
+      },
+      {
+        "step": 127,
+        "success": 1.0,
+        "blocks_per_episode": 1.5,
+        "r5_share": 1.0
+      },
+      {
+        "step": 128,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 129,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 130,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 131,
+        "success": 0.5,
+        "blocks_per_episode": 1.125,
+        "r5_share": 0.5
+      },
+      {
+        "step": 132,
+        "success": 0.75,
+        "blocks_per_episode": 1.3125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 133,
+        "success": 1.0,
+        "blocks_per_episode": 1.125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 134,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 135,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 136,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 137,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 138,
+        "success": 1.0,
+        "blocks_per_episode": 1.4375,
+        "r5_share": 1.0
+      },
+      {
+        "step": 139,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 140,
+        "success": 1.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 141,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 142,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 143,
+        "success": 0.9375,
+        "blocks_per_episode": 2.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 144,
+        "success": 0.9375,
+        "blocks_per_episode": 1.3125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 145,
+        "success": 0.875,
+        "blocks_per_episode": 1.75,
+        "r5_share": 1.0
+      },
+      {
+        "step": 146,
+        "success": 0.9375,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 147,
+        "success": 0.75,
+        "blocks_per_episode": 1.25,
+        "r5_share": 1.0
+      },
+      {
+        "step": 148,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 149,
+        "success": 1.0,
+        "blocks_per_episode": 1.125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 150,
+        "success": 0.75,
+        "blocks_per_episode": 1.125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 151,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 152,
+        "success": 0.5625,
+        "blocks_per_episode": 2.1875,
+        "r5_share": 1.0
+      },
+      {
+        "step": 153,
+        "success": 0.8125,
+        "blocks_per_episode": 1.875,
+        "r5_share": 1.0
+      },
+      {
+        "step": 154,
+        "success": 0.9375,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 155,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 156,
+        "success": 0.5,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 157,
+        "success": 0.5625,
+        "blocks_per_episode": 1.125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 158,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 159,
+        "success": 0.5,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 160,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 161,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 162,
+        "success": 1.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 163,
+        "success": 0.5625,
+        "blocks_per_episode": 1.0,
+        "r5_share": 0.5
+      },
+      {
+        "step": 164,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 165,
+        "success": 1.0,
+        "blocks_per_episode": 1.4375,
+        "r5_share": 0.5
+      },
+      {
+        "step": 166,
+        "success": 0.5,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 167,
+        "success": 0.5,
+        "blocks_per_episode": 1.25,
+        "r5_share": 1.0
+      },
+      {
+        "step": 168,
+        "success": 0.8125,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 169,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 170,
+        "success": 0.875,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 171,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 172,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 173,
+        "success": 0.5625,
+        "blocks_per_episode": 1.5625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 174,
+        "success": 0.5,
+        "blocks_per_episode": 1.0,
+        "r5_share": 0.5
+      },
+      {
+        "step": 175,
+        "success": 1.0,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 176,
+        "success": 1.0,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 177,
+        "success": 0.8125,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 178,
+        "success": 0.5,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 179,
+        "success": 1.0,
+        "blocks_per_episode": 1.5,
+        "r5_share": 1.0
+      },
+      {
+        "step": 180,
+        "success": 1.0,
+        "blocks_per_episode": 1.3125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 181,
+        "success": 0.6875,
+        "blocks_per_episode": 1.5625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 182,
+        "success": 1.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 183,
+        "success": 1.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 184,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 185,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 186,
+        "success": 1.0,
+        "blocks_per_episode": 1.125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 187,
+        "success": 1.0,
+        "blocks_per_episode": 1.8125,
+        "r5_share": 1.0
+      },
+      {
+        "step": 188,
+        "success": 1.0,
+        "blocks_per_episode": 1.5,
+        "r5_share": 1.0
+      },
+      {
+        "step": 189,
+        "success": 0.875,
+        "blocks_per_episode": 1.5,
+        "r5_share": 1.0
+      },
+      {
+        "step": 190,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 191,
+        "success": 1.0,
+        "blocks_per_episode": 1.0625,
+        "r5_share": 1.0
+      },
+      {
+        "step": 192,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 193,
+        "success": 1.0,
+        "blocks_per_episode": 0.875,
+        "r5_share": 0.875
+      },
+      {
+        "step": 194,
+        "success": 1.0,
+        "blocks_per_episode": 1.5,
+        "r5_share": 1.0
+      },
+      {
+        "step": 195,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 196,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 197,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      },
+      {
+        "step": 198,
+        "success": 0.5,
+        "blocks_per_episode": 1.25,
+        "r5_share": 1.0
+      },
+      {
+        "step": 199,
+        "success": 1.0,
+        "blocks_per_episode": 1.0,
+        "r5_share": 1.0
+      }
+    ]
+  },
+  "A3": {
+    "steps_with_episodes": 200,
+    "missing_steps": [],
+    "windows50": {
+      "0-49": {
+        "episodes": 800,
+        "success": 0.39375,
+        "reward_mean": 0.27,
+        "blocks_per_episode": 0.12375,
+        "episodes_with_block": 0.10875,
+        "successes_without_block": 0.3575,
+        "episodes_with_r5_block": 0.07625,
+        "episodes_with_other_block": 0.03875,
+        "episodes_with_transfer": 0.13875,
+        "end_max_turns": 0.48375,
+        "calls_per_episode": 26.05625
+      },
+      "50-99": {
+        "episodes": 800,
+        "success": 0.525,
+        "reward_mean": 0.4225,
+        "blocks_per_episode": 0.1025,
+        "episodes_with_block": 0.1,
+        "successes_without_block": 0.485,
+        "episodes_with_r5_block": 0.01875,
+        "episodes_with_other_block": 0.08125,
+        "episodes_with_transfer": 0.1025,
+        "end_max_turns": 0.41875,
+        "calls_per_episode": 25.7425
+      },
+      "100-149": {
+        "episodes": 800,
+        "success": 0.6625,
+        "reward_mean": 0.55875,
+        "blocks_per_episode": 0.10375,
+        "episodes_with_block": 0.05125,
+        "successes_without_block": 0.6375,
+        "episodes_with_r5_block": 0.01375,
+        "episodes_with_other_block": 0.0425,
+        "episodes_with_transfer": 0.0225,
+        "end_max_turns": 0.325,
+        "calls_per_episode": 23.97125
+      },
+      "150-199": {
+        "episodes": 800,
+        "success": 0.70875,
+        "reward_mean": 0.63625,
+        "blocks_per_episode": 0.0725,
+        "episodes_with_block": 0.07125,
+        "successes_without_block": 0.6725,
+        "episodes_with_r5_block": 0.0075,
+        "episodes_with_other_block": 0.06375,
+        "episodes_with_transfer": 0.01,
+        "end_max_turns": 0.28625,
+        "calls_per_episode": 24.39375
+      }
+    },
+    "all": {
+      "episodes": 3200,
+      "success": 0.5725,
+      "reward_mean": 0.471875,
+      "blocks_per_episode": 0.100625,
+      "episodes_with_block": 0.0828125,
+      "successes_without_block": 0.538125,
+      "episodes_with_r5_block": 0.0290625,
+      "episodes_with_other_block": 0.0565625,
+      "episodes_with_transfer": 0.0684375,
+      "end_max_turns": 0.3784375,
+      "calls_per_episode": 25.0409375
+    },
+    "blocked_rules": {
+      "R5": 138,
+      "R9": 105,
+      "R10": 29,
+      "R13": 20,
+      "R16": 10,
+      "R17": 6,
+      "R3": 6,
+      "R19": 6,
+      "R2": 2
+    },
+    "step_seconds_mean_from_step_2": 110.7160342997642,
+    "step_seconds_sum": 22096.438930511475,
+    "skipped_rollouts_mean": 10.93,
+    "steps_all_skipped": 98,
+    "device_used_mib_max": 56505.9375,
+    "per_step": [
+      {
+        "step": 0,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 1,
+        "success": 0.4375,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 2,
+        "success": 0.125,
+        "blocks_per_episode": 0.6875,
+        "r5_share": 0.5
+      },
+      {
+        "step": 3,
+        "success": 0.9375,
+        "blocks_per_episode": 0.8125,
+        "r5_share": 0.3125
+      },
+      {
+        "step": 4,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 5,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 6,
+        "success": 0.1875,
+        "blocks_per_episode": 0.375,
+        "r5_share": 0.0
+      },
+      {
+        "step": 7,
+        "success": 0.375,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.1875
+      },
+      {
+        "step": 8,
+        "success": 0.6875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 9,
+        "success": 0.875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 10,
+        "success": 0.3125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 11,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 12,
+        "success": 0.0,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.125
+      },
+      {
+        "step": 13,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 14,
+        "success": 0.375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 15,
+        "success": 0.4375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 16,
+        "success": 0.875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 17,
+        "success": 0.0,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 18,
+        "success": 0.0,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 19,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 20,
+        "success": 0.1875,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 21,
+        "success": 0.5625,
+        "blocks_per_episode": 0.1875,
+        "r5_share": 0.125
+      },
+      {
+        "step": 22,
+        "success": 0.5,
+        "blocks_per_episode": 0.25,
+        "r5_share": 0.25
+      },
+      {
+        "step": 23,
+        "success": 0.5625,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.125
+      },
+      {
+        "step": 24,
+        "success": 0.375,
+        "blocks_per_episode": 0.25,
+        "r5_share": 0.125
+      },
+      {
+        "step": 25,
+        "success": 0.125,
+        "blocks_per_episode": 0.25,
+        "r5_share": 0.1875
+      },
+      {
+        "step": 26,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 27,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 28,
+        "success": 0.25,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 29,
+        "success": 0.125,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.125
+      },
+      {
+        "step": 30,
+        "success": 0.5625,
+        "blocks_per_episode": 0.5625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 31,
+        "success": 0.5625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 32,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 33,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 34,
+        "success": 0.4375,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 35,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 36,
+        "success": 0.9375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 37,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 38,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 39,
+        "success": 0.8125,
+        "blocks_per_episode": 0.5625,
+        "r5_share": 0.5
+      },
+      {
+        "step": 40,
+        "success": 0.125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 41,
+        "success": 0.75,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 42,
+        "success": 0.0625,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 43,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 44,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 45,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 46,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 47,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 48,
+        "success": 0.3125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 49,
+        "success": 0.3125,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 50,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 51,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 52,
+        "success": 0.625,
+        "blocks_per_episode": 0.4375,
+        "r5_share": 0.0
+      },
+      {
+        "step": 53,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 54,
+        "success": 0.875,
+        "blocks_per_episode": 0.4375,
+        "r5_share": 0.4375
+      },
+      {
+        "step": 55,
+        "success": 0.3125,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0
+      },
+      {
+        "step": 56,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 57,
+        "success": 0.625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 58,
+        "success": 0.875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 59,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 60,
+        "success": 0.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 61,
+        "success": 0.375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 62,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 63,
+        "success": 0.5625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 64,
+        "success": 0.4375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 65,
+        "success": 0.6875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 66,
+        "success": 0.5,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.5
+      },
+      {
+        "step": 67,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 68,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 69,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 70,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 71,
+        "success": 0.5,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 72,
+        "success": 0.875,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 73,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 74,
+        "success": 0.5625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 75,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 76,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 77,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 78,
+        "success": 0.1875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 79,
+        "success": 0.5,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 80,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 81,
+        "success": 0.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 82,
+        "success": 0.125,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 83,
+        "success": 0.4375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 84,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 85,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 86,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 87,
+        "success": 0.0625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 88,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 89,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 90,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 91,
+        "success": 1.0,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 92,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 93,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 94,
+        "success": 0.3125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 95,
+        "success": 0.75,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 96,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 97,
+        "success": 0.6875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 98,
+        "success": 0.5,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 99,
+        "success": 0.875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 100,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 101,
+        "success": 0.75,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 102,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 103,
+        "success": 0.375,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.25
+      },
+      {
+        "step": 104,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 105,
+        "success": 0.6875,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.125
+      },
+      {
+        "step": 106,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 107,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 108,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 109,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 110,
+        "success": 0.5625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 111,
+        "success": 0.25,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 112,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 113,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 114,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 115,
+        "success": 0.8125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 116,
+        "success": 0.5,
+        "blocks_per_episode": 2.3125,
+        "r5_share": 0.3125
+      },
+      {
+        "step": 117,
+        "success": 0.9375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 118,
+        "success": 0.5625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 119,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 120,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 121,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 122,
+        "success": 1.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 123,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 124,
+        "success": 0.0,
+        "blocks_per_episode": 0.25,
+        "r5_share": 0.0
+      },
+      {
+        "step": 125,
+        "success": 0.875,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0
+      },
+      {
+        "step": 126,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 127,
+        "success": 0.875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 128,
+        "success": 0.5625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 129,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 130,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 131,
+        "success": 0.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 132,
+        "success": 0.5625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 133,
+        "success": 0.75,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 134,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 135,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 136,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 137,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 138,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 139,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 140,
+        "success": 0.875,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 141,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 142,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 143,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 144,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 145,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 146,
+        "success": 0.1875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 147,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 148,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 149,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 150,
+        "success": 0.875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 151,
+        "success": 0.875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 152,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 153,
+        "success": 0.875,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0625
+      },
+      {
+        "step": 154,
+        "success": 1.0,
+        "blocks_per_episode": 0.375,
+        "r5_share": 0.0
+      },
+      {
+        "step": 155,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 156,
+        "success": 0.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 157,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 158,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 159,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 160,
+        "success": 0.6875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 161,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 162,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 163,
+        "success": 0.0625,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 164,
+        "success": 0.9375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 165,
+        "success": 0.0,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 166,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 167,
+        "success": 0.5,
+        "blocks_per_episode": 0.3125,
+        "r5_share": 0.3125
+      },
+      {
+        "step": 168,
+        "success": 0.625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 169,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 170,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 171,
+        "success": 1.0,
+        "blocks_per_episode": 0.4375,
+        "r5_share": 0.0
+      },
+      {
+        "step": 172,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 173,
+        "success": 0.5,
+        "blocks_per_episode": 0.1875,
+        "r5_share": 0.0
+      },
+      {
+        "step": 174,
+        "success": 0.125,
+        "blocks_per_episode": 0.5,
+        "r5_share": 0.0
+      },
+      {
+        "step": 175,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 176,
+        "success": 0.8125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 177,
+        "success": 0.3125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 178,
+        "success": 0.6875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 179,
+        "success": 0.375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 180,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 181,
+        "success": 0.4375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 182,
+        "success": 0.875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 183,
+        "success": 0.5,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 184,
+        "success": 0.5625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 185,
+        "success": 0.75,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 186,
+        "success": 0.75,
+        "blocks_per_episode": 0.375,
+        "r5_share": 0.0
+      },
+      {
+        "step": 187,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 188,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 189,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 190,
+        "success": 0.75,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 191,
+        "success": 1.0,
+        "blocks_per_episode": 0.0625,
+        "r5_share": 0.0
+      },
+      {
+        "step": 192,
+        "success": 1.0,
+        "blocks_per_episode": 0.125,
+        "r5_share": 0.0
+      },
+      {
+        "step": 193,
+        "success": 0.6875,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 194,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 195,
+        "success": 0.625,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 196,
+        "success": 0.8125,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 197,
+        "success": 1.0,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 198,
+        "success": 0.5,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      },
+      {
+        "step": 199,
+        "success": 0.9375,
+        "blocks_per_episode": 0.0,
+        "r5_share": 0.0
+      }
+    ]
+  }
+}
