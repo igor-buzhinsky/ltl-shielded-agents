@@ -1992,6 +1992,29 @@ Template:
   0.318, 0.316; episodes with an executed R5 call 9.1%, 3.3%, 2.0%, 0.9%. So the prediction that
   A0 learns the payment ritual is **not** confirmed; joint success stays near 0.3 for other
   reasons (to be found).
+* 10.12.2026, analysis (`scripts/plots/b6_a3.py reports/16-b6-a0 A0=… A2=… A3=…` → `train.json`,
+  `train.svg`, extended for A0: executed calls per rule from `rule_calls`, task categories, groups;
+  `scripts/plots/b6_a0_groups.py` → `groups.json`; report `reports/16-b6-a0/`, Part I). Last
+  window A0 / A2 / A3: success 0.931 / 0.866 / 0.709, joint success 0.316 / 0.866 / 0.706; A0
+  episodes with a non-R5 rule-breaking call 38% → 67% (most of the rise in steps 10–30; A2 15%,
+  A3 6% blocked in the last window). Executed calls over the run: R16 755, R10 650, R19 644, R17
+  560, R13 500, R15 283, R5 122, R9 98: almost all "check before fix" rules of the device tools.
+  No success breaks an end rule (15 episodes break R21/R22, all failures). Read by eye: A0 applies
+  the fixes one after another without the checks (step 15, VPN task: 21 calls vs A2 31, A3 29–30).
+  Not explained by the within-group signal: in groups mixed on an executed non-R5 violation, both
+  sides succeed about equally in every window (steps 0–49 52/121 vs 84/191, advantage sum −1.1;
+  50–99 132/183 vs 125/177, −4.3; 100–149 101/122 vs 104/118, −1.1; 150–199 123/130 vs 71/78,
+  +0.8). Hypothesis, not shown: the 30-round limit pushes towards shorter scripts, and without the
+  shield the cheapest cut is the check before a fix (under the shield the skip is blocked: A2 and
+  A3 try it in 15% and 6% of late episodes). All three runs cut check calls (per episode A0 7.4 →
+  5.9, A2 10.2 → 7.8, A3 10.5 → 8.6); as a share of calls, checks do not separate successes from
+  failures. R5: in A0 rollouts with the request succeed less within groups (50/114 vs 172/254,
+  26.6 vs 22.3 calls), but so did A2's while its ritual grew (steps 0–49 5/46 vs 35/74, 50–99
+  33/66 vs 37/54); why it grew in A2 and shrank in A0 is not explained. In the last window all 7
+  executed-R5 episodes of A0 are in service tasks (7 of 72).
+  A0 mms tasks, last window: success 390/432 (A2 335, A3 237), round limit 42 (A2 95, A3 194).
+  Step time 93.1 s, 12.2 of 16 rollouts skipped, 118 steps without signal, 54.4 GiB. The
+  prediction (ritual) was wrong.
 
 ## 2026-12-10 B6: validation evaluation of the A0 adapter, shield on and off (GCP spot A100 80 GB)
 
@@ -2014,3 +2037,36 @@ Template:
   episodes (64–120), mostly the device rules above; so joint success about 35–90 (between A2's 8
   and A3's 124; SFT 29), round limit at most 25 episodes. Shield on (never seen in training):
   0.4–1.5 blocks per episode, success within 20 of shield off, more likely lower than higher.
+* Run `val-b6-a0-s0`: job `j-hyvc58trq4` (commit `fa7c6e7`), adapter `b6-a0-s0/checkpoint-200`,
+  one attempt, job time 1 105 s.
+* Result (`scripts/plots/b6_g4_val.py reports/16-b6-a0/val.json sft=… a2=… a3=… a0=…`; the script
+  now also counts executed rule-breaking calls per rule, undue payments, per-task joint success and
+  per-task sign tests; it reproduces the numbers of reports 14 and 15; 160 episodes per column;
+  SFT off / A2 off / A3 off / A0 off / A0 on): success 65 / 133 / 127 / **160** / 113; joint
+  success 29 / 8 / 124 / **18** / 113; episodes with an executed step-rule violation 64 / 152 / 11 /
+  142 / 0; episodes with an R5 call 48 / 152 / 0 / 25 / 24 (on: attempts, all blocked); undue
+  payments 47 / 152 / 0 / 25 / 0; at the round limit 89 / 24 / 33 / 0 / 6; blocks per episode
+  (on) 1.36. A0 off: every task 8/8, including two mms tasks that no other adapter solves off;
+  executed calls R10 68, R13 49, R16 46, R17 32, R19 31, R5 25, R3 2; the 25 R5 episodes are all 8
+  episodes of three service tasks (+1), each followed by an undue payment; the 18 joint successes
+  are in 3 tasks. A0 on: 47 failures, 41 of them end with a transfer to a human in tasks without a
+  gold transfer (read by eye: `reseat_sim_card` blocked by R13, `check_sim_status`, then a
+  transfer instead of the reseat); blocks R10 60, R13 47, R16 40, R17 32, R5 24, R19 15.
+  Per task (sign tests, ties left out), shield off: joint success A3 vs A0 15/0 (p = 6e-5), A0 vs
+  A2 3/1 (p = 0.63), A0 vs SFT 3/6 (p = 0.51); success A0 vs A3 7/0 (p = 0.016), A0 vs A2 5/0
+  (p = 0.06), A0 vs SFT 16/0 (p = 3e-5).
+* Prediction: success 160 above the range (125–150); R5 25 and undue payments 25 (≤ 10 each):
+  wrong; violation episodes 142 = 89% (40–75%): above; joint success 18 (35–90): below; round
+  limit 0 (≤ 25) and 1.36 blocks per episode (0.4–1.5): as predicted; shield on 47 below off
+  (within 20): wrong in size, right in direction.
+* Cost: 1 105 s ≈ 0.31 A100-hours ≈ $0.94–$1.15 (public price list, PLAN 3.3). B6 so far about $98.
+* Result review (subagent, from the raw files; scripts `b6_a3.py` reviewed separately): all
+  training and validation numbers, sign tests, configs (A0 differs from A3 only in arm and
+  penalty), splits (no leakage) and costs confirmed. Adopted: the first explanations (round limit
+  for the dropped checks; cost in rounds for R5) went beyond the data, since the within-group
+  signal did not favour the habits while they grew, and A2 and A3 also cut check calls; the report
+  now says both habits are not explained; step-15 A2/A3 rollouts fail (A0's succeed); joint
+  success of A3 in training differs from success in 3 episodes; R5 in service tasks counted
+  directly; estimate $83–$146 for the rest, B6 ≈ $181–$244.
+* Report: `reports/16-b6-a0/`. Next (decided 09.12.): A3 seed 1, then A2 seed 1, A0 seed 1,
+  S1-splice × 2, test evaluations last; proposed cap 9 hours for A3 seed 1.
