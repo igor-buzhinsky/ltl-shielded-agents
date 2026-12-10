@@ -1992,3 +1992,25 @@ Template:
   0.318, 0.316; episodes with an executed R5 call 9.1%, 3.3%, 2.0%, 0.9%. So the prediction that
   A0 learns the payment ritual is **not** confirmed; joint success stays near 0.3 for other
   reasons (to be found).
+
+## 2026-12-10 B6: validation evaluation of the A0 adapter, shield on and off (GCP spot A100 80 GB)
+
+* Goal: what A0 (`b6-a0-s0`) does on unseen tasks, next to the SFT, A2 and A3 adapters; joint
+  success with the shield off (A0's own training condition) is the main measure.
+* Written before the run. Evaluation `val-b6-a0-s0` (`JOB=eval_job`, final adapter
+  `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=4 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `val-b6-a3-s0`: `--env e2 --split val --n-tasks 20 --trials 8 --modes off block_warn
+  --max-turns 30 --max-new-tokens-per-turn 512 --max-completion-length 6144 --temperature 0.7
+  --top-p 0.8 --top-k 20 --batch-size 16 --seed 0 --backend vllm`. 320 episodes, about 20 minutes
+  ≈ $1. Compared with `scripts/plots/b6_g4_val.py` against `g2-val-sft-qwen3-4b`,
+  `g4-val-b6-a2-s0`, `val-b6-a3-s0`.
+* Training facts behind the prediction (first analysis, not yet reviewed; last 50 steps, 800
+  episodes): success 0.93, joint success 0.32; an executed step-rule violation in 68% of
+  episodes, almost all "check before you act" rules of the device tools (R10, R13, R16, R17, R19;
+  the agent applies a fix without the check call), executed R5 in 0.9%; in groups where some
+  rollouts break a rule and others do not, both succeed about equally (125/133 vs 69/75).
+* Prediction (before the run): shield off: success 125–150 of 160 (A2 133, A3 127); R5 in at
+  most 10 episodes and at most 10 undue payments; an executed step-rule violation in 40–75% of
+  episodes (64–120), mostly the device rules above; so joint success about 35–90 (between A2's 8
+  and A3's 124; SFT 29), round limit at most 25 episodes. Shield on (never seen in training):
+  0.4–1.5 blocks per episode, success within 20 of shield off, more likely lower than higher.
