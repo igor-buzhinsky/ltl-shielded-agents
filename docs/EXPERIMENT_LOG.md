@@ -1969,3 +1969,26 @@ Template:
   0.8–0.9); joint success in training far below success in the last window. Watched: first steps
   (rewards, `rule_calls` present and correct, skipped rollouts, step time, memory), rollouts read
   by eye; cancelled early if something is wrong.
+* Run `b6-a0-s0`: job `j-k9kkhshsw8` (commit `278cf7a`); dry run: shield `off`, no penalties.
+  First steps normal: step 0 equal to A2's and A3's (16 of 16 successes); about 124 s per step
+  over steps 1–4, 54 GiB; `rule_calls` present, nothing blocked, its count of executed calls equal
+  to `step_violations` in every episode. Read by eye (step 2, a mobile-data task with no bill
+  problem): bills, bill details, `send_payment_request` (R5, executed), `check_payment_request`,
+  `make_payment`, then the troubleshooting; reward 1. R5 in 15 of 128 episodes of steps 0–7.
+* First job: one preemption after step 150 (151 steps in the episode log, checkpoint 147 in the
+  bucket); the job ended without a second attempt. Job time of the first attempt 15 448 s ≈ 4.29 A100-hours ≈ $13.2. Resumed with the same
+  run name (job `j-uaz4afkszk`, commit `278cf7a`, `TIMEOUT=3h DEADLINE=6h`): steps 148–199 from
+  checkpoint 147; the episode log keeps both attempts, analyses use the last attempt of each step.
+  (Correction: the resume redid steps 147–199, not 148–199.)
+* The resume job `j-uaz4afkszk` ended without job time. Relaunched as job `j-6uzs5gc3g7` (commit
+  `278cf7a`, `TIMEOUT=3h DEADLINE=24h`, same command). B6 so far about $92 (with A0's first attempt).
+* 10.12.2026: the waiting job `j-6uzs5gc3g7` was cancelled (no job time) and the resume
+  relaunched as job `j-2muvxwmfbz` (commit `372ba9f`, same code as `278cf7a`, `MAX_PRICE=4`):
+  resumed from checkpoint 147, finished, one attempt, job time 4 937 s ≈ 1.37 A100-hours ≈
+  $4.2–$5.1 (public price list, PLAN 3.3). A0 in all: 20 385 s ≈ 5.66 A100-hours ≈ $17.4–$18.3.
+  B6 so far about $97.
+* First look (not yet reviewed; analysis in the next session): all 200 steps present (last attempt
+  of each step). 50-step windows: success 0.599, 0.791, 0.915, 0.931; joint success 0.314, 0.237,
+  0.318, 0.316; episodes with an executed R5 call 9.1%, 3.3%, 2.0%, 0.9%. So the prediction that
+  A0 learns the payment ritual is **not** confirmed; joint success stays near 0.3 for other
+  reasons (to be found).
