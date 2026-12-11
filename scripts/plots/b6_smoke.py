@@ -23,6 +23,7 @@ import re
 import statistics
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -117,7 +118,7 @@ def main() -> None:
     for s in steps:
         # TensorBoard step k logs the k-th optimizer step, whose episodes have step k - 1.
         recs = eps.get(s - 1, [])
-        row = {"step": s, **{k: v.get(s) for k, v in series.items()}}
+        row: dict[str, Any] = {"step": s, **{k: v.get(s) for k, v in series.items()}}
         if recs:
             n = len(recs)
             row.update(

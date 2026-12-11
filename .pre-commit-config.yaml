@@ -9,13 +9,13 @@ repos:
         entry: poetry run black
         language: system
         types: [python]
-        files: ^(src|tests)/
+        files: ^(src|tests|scripts)/
       - id: ruff
         name: ruff
         entry: poetry run ruff check
         language: system
         types: [python]
-        files: ^(src|tests)/
+        files: ^(src|tests|scripts)/
       - id: pyrefly
         name: pyrefly
         entry: poetry run pyrefly check

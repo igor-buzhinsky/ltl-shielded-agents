@@ -16,6 +16,7 @@ import re
 import statistics
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -208,7 +209,7 @@ def main() -> int:
         rows = []
         for lo in range(0, max(r["step"] for r in records) + 1, BLOCK):
             x = [r for r in records if lo <= r["step"] < lo + BLOCK]
-            row = {"steps": f"{lo}-{lo + BLOCK - 1}", "episodes": len(x)}
+            row: dict[str, Any] = {"steps": f"{lo}-{lo + BLOCK - 1}", "episodes": len(x)}
             for key, (_, f) in METRICS.items():
                 row[key] = round(statistics.mean(f(r) for r in x), 3)
             row["blocks"] = round(statistics.mean(r["blocks"] for r in x), 3)

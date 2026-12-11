@@ -60,7 +60,7 @@ def print_masked_rollout(trainer: RecordingTrainer, index: int) -> str:
     """Decodes one rollout as segments of equal mask, marked [TRAIN] or [MASKED]."""
     batch = trainer.last_batch
     assert batch is not None
-    tok = trainer.processing_class
+    tok: Any = trainer.processing_class  # a tokenizer here; the stubs allow other classes
     ids = batch["completion_ids"][index].tolist()
     cmask = batch["completion_mask"][index].tolist()
     tmask = batch["tool_mask"][index].tolist()
@@ -121,7 +121,7 @@ def main() -> int:
     lora = LoraConfig(r=16, lora_alpha=32, target_modules="all-linear", task_type="CAUSAL_LM")
     trainer = RecordingTrainer(
         model="Qwen/Qwen3-0.6B",
-        reward_funcs=joint_reward,
+        reward_funcs=joint_reward,  # type: ignore[arg-type]
         args=config,
         train_dataset=dataset,
         peft_config=lora,
@@ -143,6 +143,7 @@ def main() -> int:
         f"peak GPU MiB: {peak_mib:.0f}",
     ]
     shown = None
+    assert trainer.environments is not None
     for i, env in enumerate(trainer.environments):
         stats = env.shield_stats
         lines.append(f"rollout {i}: calls {stats.calls}, blocks {stats.blocks}")

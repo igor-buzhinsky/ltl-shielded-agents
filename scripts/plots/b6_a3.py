@@ -28,6 +28,7 @@ import json
 import re
 import statistics
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -238,7 +239,8 @@ def summarize(run: Path, steps: int) -> dict:
                 executed[x] = executed.get(x, 0) + 1
     acc = EventAccumulator(str(run / "tb"))
     acc.Reload()
-    have = set(acc.Tags()["scalars"])
+    tags: Any = acc.Tags()["scalars"]  # the stubs mix bools and lists
+    have = set(tags)
     series = {k: by_step(acc, t) for k, t in TAGS.items() if t in have}
     later = [s for s in series["step_seconds"] if s > 1]  # from step 2, as in report 14
     per_step = [

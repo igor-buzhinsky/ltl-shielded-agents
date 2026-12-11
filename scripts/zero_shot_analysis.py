@@ -55,7 +55,7 @@ def call_target(call: str) -> tuple[str, str]:
     return tool_name(call), m.group(1) if m else ""
 
 
-def recovery(episodes: list[dict[str, Any]]) -> dict[str, int]:
+def recovery(episodes: list[dict[str, Any]]) -> dict[str, Any]:
     """Counts of blocked, recovered and successful episodes.
 
     :param episodes: Episode records of one shield-on mode.

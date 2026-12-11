@@ -44,11 +44,12 @@ from ltl_shielded_agents.shield.wrapper import tool_methods
 from ltl_shielded_agents.vllm_rollout import VllmRunner
 
 
-def sampling_probability(logprobs: dict[int, float], token: int, cfg: RolloutConfig) -> float:
+def sampling_probability(logprobs: dict[Any, float], token: Any, cfg: RolloutConfig) -> float:
     """Probability that temperature, top-k and top-p sampling picks `token` (HF's order).
 
-    :param logprobs: Log probabilities of at least the `top_k` most likely tokens.
-    :param token: The token whose probability is wanted.
+    :param logprobs: Log probabilities of at least the `top_k` most likely tokens, keyed by token
+        id or by token text.
+    :param token: The token whose probability is wanted (same kind of key as in `logprobs`).
     :param cfg: Sampling settings.
     :returns: The probability (0 if top-k or top-p removes the token).
     """

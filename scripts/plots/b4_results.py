@@ -26,6 +26,7 @@ import math
 import statistics
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -71,7 +72,7 @@ COLORS = {"off": "#2a78d6", "block_warn": "#eb6834"}
 BLOCK = 25  # steps per point of the training curves
 
 
-def eval_rates(folder: Path) -> dict[str, dict[str, float]]:
+def eval_rates(folder: Path) -> dict[str, dict[str, Any]]:
     """Per mode: rates and means of an evaluation folder (from its episode records).
 
     :param folder: `runs/<prefix>-1.7b-<stem>`.
@@ -172,7 +173,7 @@ def main() -> None:
     data: dict = {"arms": {}, "sweep": {}, "tests": {}}
     joint_off: dict[str, dict[str, dict[str, bool]]] = {}
     for arm, stems in ARMS.items():
-        seeds = {}
+        seeds: dict[str, dict[str, Any]] = {}
         for stem in stems:
             if not (a.runs / f"{prefix}-1.7b-{stem}" / "summary.json").exists():
                 continue

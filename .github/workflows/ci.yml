@@ -65,10 +65,10 @@ jobs:
         run: poetry run python -c "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('Qwen/Qwen3-0.6B')"
 
       - name: black
-        run: poetry run black --check src tests
+        run: poetry run black --check src tests scripts
 
       - name: ruff
-        run: poetry run ruff check src tests
+        run: poetry run ruff check src tests scripts
 
       - name: pyrefly
         run: poetry run pyrefly check

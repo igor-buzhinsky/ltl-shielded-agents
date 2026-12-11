@@ -75,10 +75,13 @@ convention = "pep257"  # reST docstrings (AGENTS.md); pep257 has no section rule
 "tests/**" = ["D"]
 
 [tool.pyrefly]
-project-includes = ["src", "tests"]
-search-path = ["src", "tests"]  # tests import helpers from other test modules
-# vLLM is an optional group installed only on the GCP VMs (imported inside one function).
-ignore-missing-imports = ["vllm", "vllm.*"]
+project-includes = ["src", "tests", "scripts"]
+# Tests import helpers from other test modules; scripts import their neighbours by folder
+# (they put their own folder on sys.path when run).
+search-path = ["src", "tests", "scripts", "scripts/plots", "scripts/history_scrub"]
+# vLLM is an optional group installed only on the GCP VMs (imported inside one function);
+# git-filter-repo is a separate tool used only by scripts/history_scrub (not a dependency).
+ignore-missing-imports = ["vllm", "vllm.*", "git_filter_repo"]
 python-version = "3.12"
 
 [tool.pytest.ini_options]

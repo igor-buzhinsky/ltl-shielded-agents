@@ -26,14 +26,14 @@ active, and measuring what the agent learns about the rules. The owner is Igor B
 ## Commands
 
 ```sh
-poetry install --with tau2          # Python 3.12 environment in .venv; tau2: τ²-bench (E2)
-poetry run black src tests          # format
-poetry run ruff check src tests     # lint (add --fix for safe fixes)
-poetry run pyrefly check            # type check
-poetry run pytest                   # tests
-poetry run lsa-train --help         # training entry point (also lsa-eval, lsa-offline, lsa-night)
-reports/<name>/build.sh             # build a report
-docs/paper/build.sh                 # build the paper
+poetry install --with tau2                  # Python 3.12 environment in .venv; tau2: τ²-bench (E2)
+poetry run black src tests scripts          # format
+poetry run ruff check src tests scripts     # lint (add --fix for safe fixes)
+poetry run pyrefly check                    # type check (src, tests, scripts)
+poetry run pytest                           # tests
+poetry run lsa-train --help                 # training entry point (also lsa-eval, lsa-offline, lsa-night)
+reports/<name>/build.sh                     # build a report
+docs/paper/build.sh                         # build the paper
 ```
 
 All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI runs them on pushes to

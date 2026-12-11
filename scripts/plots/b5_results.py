@@ -26,6 +26,7 @@ import json
 import statistics
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
 import matplotlib.pyplot as plt  # noqa: E402
@@ -168,8 +169,9 @@ def training_curve(run: Path) -> dict:
     for f in sorted(run.glob("tb/**/events*")):
         ea = EventAccumulator(str(f))
         ea.Reload()
+        tags: Any = ea.Tags()["scalars"]  # the stubs mix bools and lists
         for tag in ("train/s3", "train/nll_per_token", "train/violating_mass"):
-            if tag in ea.Tags()["scalars"]:
+            if tag in tags:
                 values.setdefault(tag[6:], []).extend((e.step, e.value) for e in ea.Scalars(tag))
     out = {}
     for k, v in values.items():
@@ -251,7 +253,7 @@ def s3_results(root: Path, per_task: dict, per_task_step: dict) -> dict:
     out: dict = {"methods": {}, "val": {}, "tests": {}, "tests_step": {}}
     by_task: dict = {}
     for method, stems in S3_METHODS.items():
-        seeds = {}
+        seeds: dict[str, dict[str, Any]] = {}
         for stem in stems:
             folder = root / f"b5-test-1.7b-{stem}"
             if not (folder / "summary.json").exists():
@@ -304,7 +306,7 @@ def main() -> None:
     per_task_step: dict = {}
     data["followups"] = {}
     for method, (stems, prefix) in list(METHODS.items()) + list(FOLLOWUPS.items()):
-        seeds = {}
+        seeds: dict[str, dict[str, Any]] = {}
         splits = ("val", "test") if method in METHODS else ("test",)
         for stem in stems:
             if not (a.runs / f"{prefix}-test-1.7b-{stem}" / "summary.json").exists():

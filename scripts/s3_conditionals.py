@@ -23,6 +23,7 @@ import json
 import random
 import statistics
 from pathlib import Path
+from typing import Any
 
 import torch
 from peft import PeftModel
@@ -47,7 +48,7 @@ def main() -> None:
     p.add_argument("--conditional", choices=CONDITIONALS, default="full")
     args = p.parse_args()
     src = source_settings(args.source_run)
-    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    tokenizer: Any = AutoTokenizer.from_pretrained(args.model)  # the stubs allow None
     fmt = ChatFormat(tokenizer, src["enable_thinking"])
     examples, summary = build_s3_dataset(args.source_run, fmt, src["rules_in_prompt"])
     # Distinct episodes only: repeats would add the same numbers again.

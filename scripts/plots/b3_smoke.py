@@ -14,6 +14,7 @@ import argparse
 import json
 import statistics
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -36,7 +37,8 @@ def scalars(run: Path) -> dict[str, dict[int, float]]:
     for f in sorted((run / "tb").rglob("events*")):
         ea = EventAccumulator(str(f))
         ea.Reload()
-        for tag in ea.Tags()["scalars"]:
+        tags: Any = ea.Tags()["scalars"]  # the stubs mix bools and lists
+        for tag in tags:
             short = tag.removeprefix("train/")
             if short in out:
                 for e in ea.Scalars(tag):

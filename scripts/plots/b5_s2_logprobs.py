@@ -34,6 +34,7 @@ import random
 import re
 import statistics
 from pathlib import Path
+from typing import Any
 
 import torch
 from peft import PeftModel
@@ -139,7 +140,7 @@ def main() -> None:
     p.add_argument("--output-name", default="s2_logprobs.json")
     a = p.parse_args()
 
-    tokenizer = AutoTokenizer.from_pretrained(a.model)
+    tokenizer: Any = AutoTokenizer.from_pretrained(a.model)  # the stubs allow None
     fmt = ChatFormat(tokenizer)
     by_text: dict[str, list] = {}
     if a.eval_run:

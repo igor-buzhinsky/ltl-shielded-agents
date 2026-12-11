@@ -173,7 +173,7 @@ def prompt_tokens(tok: Any, task_ids: list[str]) -> dict[str, Any]:
 def main() -> None:
     """Runs all checks and writes the summary JSON."""
     out_path = sys.argv[1]
-    tok = AutoTokenizer.from_pretrained(TOKENIZER)
+    tok: Any = AutoTokenizer.from_pretrained(TOKENIZER)  # the stubs allow None
     base = get_tasks_split()["base"]
     env = E2TelecomEnvironment("off")
     db0 = new_tau2_env().tools.db

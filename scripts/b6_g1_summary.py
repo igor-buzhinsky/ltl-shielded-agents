@@ -13,6 +13,7 @@ import collections
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from ltl_shielded_agents.envs.e2_gold import gold_calls
 from ltl_shielded_agents.envs.e2_rules import ACCOUNT_WRITES, RULE_NAMES
@@ -130,7 +131,7 @@ def main() -> None:
     by_task: dict[str, list[dict]] = collections.defaultdict(list)
     for r in records:
         by_task[r["task_id"]].append(r)
-    tasks = []
+    tasks: list[dict[str, Any]] = []
     for tid, rs in by_task.items():
         tasks.append(
             {

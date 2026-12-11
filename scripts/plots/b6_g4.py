@@ -18,6 +18,7 @@ import argparse
 import json
 import statistics
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -91,7 +92,8 @@ def main() -> None:
     go_blocks = blocks_ratio is not None and blocks_ratio <= 0.5
     acc = EventAccumulator(str(a.run / "tb"))
     acc.Reload()
-    have = set(acc.Tags()["scalars"])
+    tags: Any = acc.Tags()["scalars"]  # the stubs mix bools and lists
+    have = set(tags)
     series = {k: by_step(acc, t) for k, t in TAGS.items() if t in have}
     steps = sorted(series["step_seconds"])
     later = [s for s in steps if s > 1]  # step 1 includes the setup
@@ -133,7 +135,7 @@ def main() -> None:
         )
         for lo in range(0, a.steps, WINDOW)
     }
-    summary = {
+    summary: dict[str, Any] = {
         "steps_with_episodes": len(eps),
         "windows50": windows50,
         "r5_episodes_first": r5_episodes(a.run / "texts_train.txt", 0, WINDOW),
