@@ -2249,3 +2249,8 @@ Template:
   first window and 0.8–0.95 in the last (seed 0 0.51 → 0.87; A3 seed 1 0.55 → 0.92); R9 again
   not taught. Watched: first steps (rewards = success, `rule_calls` present, step time, memory),
   rollouts read by eye; cancelled early if something is wrong.
+* Run `b6-a2-s1`: job `j-ygcyazhbnf` (commit `0cfe79d`). First steps: step 0 has the same
+  rollouts as A3 seed 1's step 0 (same seed and starting model; reward = success here); steps 0–2
+  179–229 s, about 54 GiB; reward = success and all `rule_calls` blocked in the first 96
+  episodes. Read by eye (step 5, mobile-data tasks): customer lookup, `get_bills_for_customer`,
+  then fixes each after its check, speed tests; no block.
