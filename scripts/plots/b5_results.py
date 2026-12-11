@@ -29,15 +29,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import matplotlib.pyplot as plt  # noqa: E402
-from tensorboard.backend.event_processing.event_accumulator import (  # noqa: E402
-    EventAccumulator,
-)
 from b4_results import (  # noqa: E402  (sets the backend)
     COLORS,
     MODES,
     eval_rates,
     mcnemar,
     rewritten_commit,
+)
+from tensorboard.backend.event_processing.event_accumulator import (  # noqa: E402
+    EventAccumulator,
 )
 
 # Method -> (evaluation stem per seed, prefix of the evaluation folders).
@@ -222,7 +222,10 @@ def plot(methods: dict, key: str, ylabel: str, path: Path) -> None:
             ax.bar(x + dx, statistics.mean(vals), width=0.28, color=COLORS[mode], alpha=0.35)
             ax.scatter([x + dx] * len(vals), vals, color=COLORS[mode], s=14, zorder=3)
     labels = [
-        n.replace("lambda ", "κ = ").replace(" (", "\n(").replace(", ", ",\n").replace(" + ", "\n+ ")
+        n.replace("lambda ", "κ = ")
+        .replace(" (", "\n(")
+        .replace(", ", ",\n")
+        .replace(" + ", "\n+ ")
         for n in names
     ]
     ax.set_xticks(range(len(names)), labels, fontsize=7.5)

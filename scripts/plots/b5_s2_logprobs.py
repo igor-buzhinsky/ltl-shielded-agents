@@ -1,4 +1,4 @@
-r"""Tests the reading of S2's failure (B5 report, Part II.1): did DPO lower action turns everywhere?
+r"""Tests whether DPO lowered action turns everywhere (S2's failure, B5 report, Part II.1).
 
 Takes clean, spliced joint-success episodes of a held-out B4 run (tasks that S2's data never
 saw), and scores each agent turn (the sum of its token log-probabilities, given the episode so
@@ -68,7 +68,8 @@ def eval_episodes(folder: Path) -> dict[str, list[tuple[str, bool]]]:
     """
     records = [json.loads(line) for line in open(folder / "episodes_off.jsonl")]
     texts = [
-        t for t in re.split(r"(?m)^(?====== )", (folder / "texts_off.txt").read_text())
+        t
+        for t in re.split(r"(?m)^(?====== )", (folder / "texts_off.txt").read_text())
         if t.startswith("=====")
     ]
     if len(texts) != len(records):
@@ -76,7 +77,8 @@ def eval_episodes(folder: Path) -> dict[str, list[tuple[str, bool]]]:
     out: dict[str, list[tuple[str, bool]]] = {}
     for r, t in zip(records, texts, strict=True):
         if r["joint_success"] and r["end_reason"] == "final" and r["blocks"] == 0:
-            segs = [(text, kind == "MODEL") for kind, text in segments(t.partition("\n")[2].rstrip("\n"))]
+            body = t.partition("\n")[2].rstrip("\n")
+            segs = [(text, kind == "MODEL") for kind, text in segments(body)]
             out.setdefault("".join(x for x, _ in segs), segs)
     return out
 

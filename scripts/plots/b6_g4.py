@@ -128,7 +128,9 @@ def main() -> None:
         }
 
     windows50 = {
-        f"{lo}-{lo + WINDOW - 1}": rates([r for s in range(lo, lo + WINDOW) for r in eps.get(s, [])])
+        f"{lo}-{lo + WINDOW - 1}": rates(
+            [r for s in range(lo, lo + WINDOW) for r in eps.get(s, [])]
+        )
         for lo in range(0, a.steps, WINDOW)
     }
     summary = {
@@ -182,9 +184,8 @@ def main() -> None:
     ax1.plot(xs, smooth("success"), color="#2a7a3b", label="success (10-step mean)")
     for i, (name, w) in enumerate(windows50.items()):
         lo, hi = (int(x) for x in name.split("-"))
-        ax1.hlines(
-            w["success"], lo, hi + 1, color="black", lw=1.5, label="50-step mean" if i == 0 else None
-        )
+        label = "50-step mean" if i == 0 else None
+        ax1.hlines(w["success"], lo, hi + 1, color="black", lw=1.5, label=label)
     for lo, hi in ((0, WINDOW), (a.steps - WINDOW, a.steps)):
         ax1.axvspan(lo, hi, color="#ddd", alpha=0.5, lw=0)
     ax1.set_xlabel("step")
