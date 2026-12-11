@@ -2117,19 +2117,22 @@ Template:
 * First job `j-mc826evcay` (commit `273a62e`): 3 steps, preempted after about 21 minutes, before
   the first checkpoint reached the bucket; rrun's second attempt crashed with a segmentation fault
   (exit 139) right after pulling the folders, before step 0; the job ended. Job time about 25
-  minutes ≈ 0.42 A100-hours ≈ $1.3–$1.6 (public price list). Relaunched (Igor: try a restart
+  minutes (1 258 s + 202 s) ≈ 0.41 A100-hours ≈ $1.24–$1.52 (public price list); W&B
+  `b6-a3-s1-6cc333`. Relaunched (Igor: try a restart
   first) with the same run name as job `j-unb9tyukgh` (commit `273a62e`, `TIMEOUT=11h30m` so that
   both jobs stay within the 12 hours, otherwise the same settings); nothing to resume, so it starts
   at step 0. Step 0 equals the first job's step 0 (same loss and skipped rollouts); later steps
   differ (sampling on another machine).
 * Watched (steps 0–3): rewards = success − blocks in every episode; `rule_calls` present, all
-  blocked, its length equals `blocks`; 143–280 s per step (A3 seed 0's first 20 steps averaged
+  blocked, its length equals `blocks` (over the whole run one episode has 2 entries for 1 block:
+  one call broke R2 and R3); 143–280 s per step (A3 seed 0's first 20 steps averaged
   145 s), 54–55 GiB at most. Read by eye (step 0, a mobile-data task): device fixes in order,
   `enable_roaming` blocked by R10 and redone after `get_details_by_id`, then two blocked payment
   requests for the same bill (R5): the retry loop seen in seed 0's early steps.
 * Run `b6-a3-s1` done: job `j-unb9tyukgh`, one attempt, no preemption; job time 25 395 s
-  (203 s environment setup); W&B `b6-a3-s1-6cc333`. All 200 steps, 3 200 episodes.
-* First look (analysis below in this entry, after the validation): training success 0.55 → 0.92
+  (203 s environment setup); W&B `b6-a3-s1-98ea60`. All 200 steps, 3 200 episodes, one
+  attempt; rewards = success − blocks in all of them.
+* First look (full analysis in the validation entry below): training success 0.55 → 0.92
   (50-step windows 0.551, 0.641, 0.738, 0.921), R5 blocks 7.5% → 3.0% of episodes, blocks per
   episode 0.20 → 0.083, round limit 40% → 3%, check calls per episode 9.5 → 5.7.
 
@@ -2155,3 +2158,61 @@ Template:
   (seed 0 124); round limit at most 15 (seed 0 33); transfers at most 25. Shield on: success
   within 15 of shield off, more likely lower; blocks per episode at most 0.2; a transfer after
   most R5 blocks.
+* Run `val-b6-a3-s1`: job `j-f4rnzxfdqy` (commit `7c0df66`), adapter `b6-a3-s1/checkpoint-200`,
+  one attempt, job time 979 s.
+* Training analysis (`scripts/plots/b6_a3.py reports/17-b6-a3-s1 --steps 200 A3s1=… A3=… A2=…
+  A0=…` → `train.json`, `train.svg`, A3s1 dashed; `b6_a0_groups.py` → `groups.json`; new
+  `scripts/plots/b6_a3_s1.py` → `extra.json`: R9 groups, check-rule tries, transfers, R5 then
+  transfer, groups mixed on a transfer, per-task success on tasks common to two runs). Seed 1 has
+  another task order, so windows are compared as levels. 50-step windows: success 0.551, 0.641,
+  0.738, 0.921 (seed 0 last 0.709, A2 0.866, A0 0.931); R5 blocks 7.5%, 3.8%, 3.4%, 3.0% (all 24
+  late ones in three uniform service-task groups); blocks per episode 0.201 → 0.083; round limit
+  39.8% → 3.1% (seed 0 28.6%). mms successes 118/368 → 411/440 (seed 0 64/408 → 237/432; round
+  limit in late mms 22/440 vs 194/432). Check calls per episode 9.5 → 5.7 (seed 0 8.6, A0 5.9);
+  blocked check-rule tries 10 of 800 late episodes (seed 0 27). On tasks both runs saw in steps
+  100–199 (104 tasks): seed 1 vs seed 0 mean success 0.81 vs 0.66, 39 better / 22 worse (sign
+  p = 0.040); vs A2 0.81 vs 0.88, 20/34 (p = 0.076); vs A0 0.81 vs 0.92, 14/37 (p = 0.002);
+  steps 0–49 vs seed 0 19/4 (p = 0.003). R9: 14 groups (10 tasks), all 112 rollouts blocked (111
+  once), no mixed group; 83 of them succeed by a transfer (seed 0 22 of 104). R5 block → transfer:
+  15/60, 22/30, 27/27, 24/24 per window (seed 0 25/61, 7/15, 2/11, 0/6); late R5 episodes all fail
+  (seed 0 5 of 6 succeed). Late service-task transfers 64 of 72 (seed 0 7): 32 in contract-end
+  groups (succeed), 24 after R5 blocks (fail), 8 in one group without a block (succeed). In groups
+  mixed on a transfer, the transferring rollouts' advantage sum is negative in every window
+  (−8.4, −58.0, −56.2, −13.9). Read by eye: one six-problem mms task, seed 1 at step 150 succeeds
+  in 28 calls, seed 0 at step 107 adds checks no rule asks for and ends at the round limit.
+  Step time 124.3 s from step 2 (seed 0 110.7 s), 9.4 of 16 rollouts skipped, 71 steps without
+  signal, 55.1 GiB at most.
+* Training prediction: R5 (7.5% → 3.0%, at the limit), blocks per episode, R9, check-rule tries,
+  successes without a block (0.871 vs 0.921): as predicted; success above both predicted ranges
+  (0.551 vs 0.35–0.45, 0.921 vs 0.6–0.8).
+* Validation result (`scripts/plots/b6_g4_val.py reports/17-b6-a3-s1/val.json sft=… a2=… a3=… a0=…
+  a3s1=runs/val-b6-a3-s1`; 160 episodes per column; A3s1 off / on): success 155 / 145; joint
+  success **127** / 144 (A3 seed 0 off 124, A2 off 8, A0 off 18, SFT 29); executed step-rule
+  violation 27 episodes off: R5 in all 8 episodes of three service tasks (24, each followed by an
+  undue payment, all 24 succeed; the same three tasks as A0 seed 0's), R10 2, R19 1; one success
+  breaks R21 (off and on); round limit 5 / 7; transfers 16 / 24; blocks per episode (on) 0.175.
+  Both nine-problem mms tasks 16/16 off (before only A0). Shield on: the 24 R5 requests are
+  blocked and all 24 episodes transfer: the two tasks that need a transfer succeed (16/16), the
+  third (`airplane_mode_on|break_apn_settings`) fails 0/8 (8/8 off). The SFT adapter sends the
+  request in all 8 episodes of the two transfer tasks and in none of the third. Per task, shield
+  off: success A3s1 vs A3 seed 0 7 better / 1 worse (p = 0.07), vs A2 4/2 (p = 0.69); joint
+  success vs A3 seed 0 5/5 (p = 1), vs A2 16/1 (p = 3e-4), vs A0 15/0 (p = 6e-5).
+* Validation prediction: success off 155 (130–155), joint success 127 (115–150), other violations
+  3 (≤ 15), round limit 5 (≤ 15), transfers 16 (≤ 25), shield on 10 lower (within 15), 0.175
+  blocks per episode (≤ 0.2), transfer after the R5 blocks: as predicted; R5 and undue payments
+  24 each (≤ 20): wrong, slightly above.
+* Cost: training 1 460 s (first job) + 25 395 s = 26 855 s ≈ 7.46 A100-hours ≈ $22.9–$27.9;
+  validation 979 s ≈ 0.27 A100-hours ≈ $0.83–$1.02 (public price list, PLAN 3.3). B6 so far
+  about $124. Estimate for the rest of B6 (A2 and A0 seed 1, S1-splice × 2, 4 validation runs,
+  test runs): about 21–30 A100-hours ≈ $63–$112, B6 ≈ $187–$236.
+* Result review (subagent, from the raw files): all numbers, configs (seed 1 differs from seed 0
+  only in seed and run name), the split (no leakage), the scripts and the costs confirmed; the
+  predictions were committed before each job. Adopted: seed 0's success cost is not "not a
+  property of A3" but "did not repeat; whether some cost remains is open" (seed 1 still below A0
+  on common tasks); that the cost per block keeps the rules is an inference (one A2 seed); the
+  transfer-habit origin in the SFT model is contradicted for the failing task (the SFT adapter
+  never sends the request there); in steps 0–49 transferring rollouts succeed more (only the
+  advantage sum is negative in every window); the W&B id of the final job is `b6-a3-s1-98ea60`;
+  the transfer fails in one validation task, not three; smaller wording fixes.
+* Report: `reports/17-b6-a3-s1/`. Next (decided 09.12. and 11.12.): A2 seed 1, then A0 seed 1,
+  S1-splice × 2, test evaluations last; proposed cap 9 hours for A2 seed 1.

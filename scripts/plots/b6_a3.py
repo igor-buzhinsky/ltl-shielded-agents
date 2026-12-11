@@ -19,6 +19,8 @@ Usage::
         A0=runs/b6-a0-s0 A2=runs/b6-a2-s0 A3=runs/b6-a3-s0
 
 Report 15's figure (A2 and A3 only, four panels) was made with this script at commit `1ad56fd`.
+Report 17 adds A3 seed 1 (`A3s1=runs/b6-a3-s1`, dashed): another seed, so other tasks in each
+window; compare its levels, not its windows' tasks, with the seed-0 runs.
 """
 
 from __future__ import annotations
@@ -44,7 +46,9 @@ TAGS = {
     "skipped_rollouts": "train/train/skipped_rollouts",
     "device_used_mib": "train/perf/device_used_mib",
 }
-COLORS = {"A0": "#c0392b", "A2": "#888888", "A3": "#1f5fa8"}
+COLORS = {"A0": "#c0392b", "A2": "#888888", "A3": "#1f5fa8", "A3s1": "#1f5fa8"}
+# A second seed of an arm: its arm's color, dashed (report 17; other tasks in each window).
+DASHED = {"A3s1"}
 
 
 def task_category(task_id: str) -> str:
@@ -322,6 +326,7 @@ def main() -> None:
                 [r["step"] for r in rows],
                 smooth([r[key] for r in rows]),
                 color=COLORS.get(name),
+                ls="--" if name in DASHED else "-",
                 label=name,
                 lw=1.2,
             )
