@@ -2073,3 +2073,12 @@ Template:
 * 11.12.2026, Igor's decisions on report 16 (decision log): A3 seed 1 next with a 12-hour job cap
   (worst case about $45 ≈ EUR 39, approved), launched in a new session without a separate
   confirmation; then the order of 09.12.
+
+## 2026-12-11 RTX 5090 machine dropped; its tooling removed (no runs)
+
+* Igor: the RTX 5090 machine is no longer an option. No experiment ran on it.
+* Removed: `lsa-night` (`nightly.py`, `tests/test_nightly.py`), `window.in_window`,
+  `scripts/remote/`, `scripts/push_code.sh`, `scripts/pull_runs.sh`, `scripts/systemd/`.
+  Kept: `lsa-train --stop-at` and the checkpoint helpers in `window.py` (used by training,
+  `lsa-offline` and GCS sync). PLAN (Hardware, 3.2–3.5, section 4, B3, B6, 6.5, open
+  questions) and AGENTS.md updated; the decision log and earlier reports keep their dated text.

@@ -31,7 +31,7 @@ poetry run black src tests scripts          # format
 poetry run ruff check src tests scripts     # lint (add --fix for safe fixes)
 poetry run pyrefly check                    # type check (src, tests, scripts)
 poetry run pytest                           # tests
-poetry run lsa-train --help                 # training entry point (also lsa-eval, lsa-offline, lsa-night)
+poetry run lsa-train --help                 # training entry point (also lsa-eval, lsa-offline)
 reports/<name>/build.sh                     # build a report
 docs/paper/build.sh                         # build the paper
 ```
@@ -80,9 +80,6 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI run
   * secrets (keys live in env vars: `WANDB_API_KEY`, `O41_RRUN_API_KEY`, `HF_TOKEN`), large
     data, personal documents;
   * anything about Igor beyond his name and work on this project;
-  * anything about the owner of the RTX 5090 machine beyond what our code needs (window times
-    in Helsinki time, `/work`, the container setup): no identity, city or time zone of the
-    owner, hardware, OS, account names, schedule or habits;
   * paths to private files or backups outside the repository.
 * **Costs stay out of commit messages:** no run costs, prices or budget figures in commit
   messages (they belong in the experiment log, PLAN Status and reports).
@@ -93,8 +90,7 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI run
   policies, project or key ids, zones, regions of single jobs, capacity, and preemption
   patterns (times and places of single preemptions). Costs use Google's public price list
   (docs/PLAN.md, 3.3 "Prices" and 6.5).
-* **Ask first:** cloud jobs over EUR 30 or 12 hours, any RTX 5090 use outside the 01:00–07:00 Helsinki-time window, new paid services, deleting data in GCS or
-  W&B, force pushes and history rewrites, making anything public.
+* **Ask first:** cloud jobs over EUR 30 or 12 hours, new paid services, deleting data in GCS or W&B, force pushes and history rewrites, making anything public.
 * **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in
   chat. All key reporting (findings, numbers, decisions) goes into Typst reports with built PDFs
   (`docs/REPORTS.md`), never only into the chat: one report per block, plus short ones for
@@ -105,13 +101,8 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI run
 
 * Laptop: RTX 3050 Ti 4 GB. Use it for development, tests, Qwen3-0.6B runs. Runs longer than
   ~1 hour are overnight runs (`systemd-inhibit --what=sleep`, checkpoints every ~15 minutes).
-* Main GPU (since 24.11.2026): GCP spot GPUs (L4) via rrun, `scripts/gcp/launch.sh`; run
-  folders in `gs://lsa-runs-16212e/runs/`; one GPU at a time. See docs/PLAN.md, section 3.3.
-* Extra GPU (setup 27.11.2026): a private RTX 5090 machine (about 28–29 GB VRAM usable), free,
-  shared with its owner. We get an isolated Docker container (root, ssh via Tailscale, keep
-  everything under `/work`). GPU use only 01:00–07:00 Helsinki time (winter time, UTC+2; until
-  28.03.2027), runs ≤ 6 hours with a hard stop before 07:00 (owner stops GPU jobs at 07:05),
-  started by cron in the container; no attempts to reach the host PC or the owner's network.
-  Runs one at a time; run folders copied with rsync.
+* Remote GPU (since 24.11.2026): GCP spot GPUs (L4; A100 for B6) via rrun,
+  `scripts/gcp/launch.sh`; run folders in `gs://lsa-runs-16212e/runs/`; one GPU at a time. See
+  docs/PLAN.md, section 3.3.
 * GCP jobs restart after a preemption (`RRUN_ATTEMPT` > 1) and resume from the latest complete
   checkpoint in the bucket; preemptions come without a usable notice.

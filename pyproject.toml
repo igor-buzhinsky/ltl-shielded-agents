@@ -16,12 +16,11 @@ dependencies = ["torch (==2.13.0)", "transformers (>=5.16.1,<5.20)", "trl (==1.1
 lsa-train = "ltl_shielded_agents.train:main"
 lsa-eval = "ltl_shielded_agents.evaluate:main"
 lsa-offline = "ltl_shielded_agents.offline:main"
-lsa-night = "ltl_shielded_agents.nightly:main"
 
 [tool.poetry]
 packages = [{ include = "ltl_shielded_agents", from = "src" }]
 
-# vLLM for generation on the GPU machines (RTX 5090, GCP); not on the laptop. vLLM pins torch
+# vLLM for generation on the GPU machines (GCP); not on the laptop. vLLM pins torch
 # exactly, so the main torch pin above must match the vLLM version here (B3, 24.11.2026).
 [tool.poetry.group.vllm]
 optional = true

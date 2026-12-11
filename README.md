@@ -75,9 +75,8 @@ poetry run lsa-train --arm A3 --block-penalty 1.0 --dry-run   # check a config w
 ```
 
 Entry points: `lsa-train` (GRPO), `lsa-eval` (evaluation with the shield off and on),
-`lsa-offline` (SFT and DPO baselines), `lsa-night` (nightly run queue on a shared GPU). Each run
-writes its full config and git commit to its run folder. Small runs (Qwen3-0.6B) fit a 4 GB
-laptop GPU; the reported runs used single L4 spot GPUs on GCP (`scripts/gcp/`).
+`lsa-offline` (SFT and DPO baselines). Each run writes its full config and git commit to its
+run folder. Small runs (Qwen3-0.6B) fit a 4 GB laptop GPU; the reported runs used single L4 spot GPUs on GCP (`scripts/gcp/`).
 
 The tests that check the monitor against [ltlf2dfa](https://github.com/whitemech/LTLf2DFA) need
 [MONA](https://www.brics.dk/mona/) (`apt install mona`) and are skipped without it.

@@ -1,8 +1,6 @@
-"""Clock times of the GPU window and run folder states, shared by training and the queue.
+"""Clock times for a hard stop (`lsa-train --stop-at`) and run folder states.
 
-The RTX 5090 machine may be used only in a fixed nightly window (docs/PLAN.md, 3.3). Times
-are given as local clock times `HH:MM`; our jobs in the container run on Helsinki time
-(`TZ=Europe/Helsinki`).
+Times are given as local clock times `HH:MM`.
 
 Transformers writes a checkpoint folder in place, not in a temporary folder, so a process
 killed while saving leaves a partial `checkpoint-<step>/`. Its `trainer_state.json` is the
@@ -43,19 +41,6 @@ def next_clock_time(text: str, now: datetime) -> datetime:
     hour, minute = parse_clock(text)
     t = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     return t if t > now else t + timedelta(days=1)
-
-
-def in_window(start: str, stop: str, now: datetime) -> bool:
-    """Whether `now` is in the daily window from `start` to `stop` (may cross midnight).
-
-    :param start: Start clock time `HH:MM`.
-    :param stop: Stop clock time `HH:MM`.
-    :param now: The current local time.
-    :returns: True if `start` <= now < `stop`.
-    """
-    a, b = parse_clock(start), parse_clock(stop)
-    t = (now.hour, now.minute)
-    return a <= t < b if a <= b else t >= a or t < b
 
 
 def is_complete(checkpoint: Path) -> bool:

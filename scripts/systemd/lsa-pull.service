@@ -1,8 +1,0 @@
-# Copies run folders from the RTX 5090 machine (scripts/pull_runs.sh). Install with
-#   cp scripts/systemd/lsa-pull.* ~/.config/systemd/user/ && systemctl --user enable --now lsa-pull.timer
-[Unit]
-Description=Copy LTL shielded agents run folders from the RTX 5090 machine
-
-[Service]
-Type=oneshot
-ExecStart=%h/repos/ltl_shielded_agents/scripts/pull_runs.sh

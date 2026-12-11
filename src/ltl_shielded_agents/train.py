@@ -24,7 +24,7 @@ Run folder `runs/<run_name>/`:
   committed;
 * `tb/`: TensorBoard files (also W&B if `report_to` has `wandb`);
 * `done.json`: written when the run has reached `max_steps`; a later start with the same
-  budget then does nothing (the nightly queue relies on this).
+  budget then does nothing.
 
 A run with an existing checkpoint in its folder continues from the latest complete one (same
 step counter, optimizer and RNG state); partial checkpoints from a process killed while saving
@@ -136,7 +136,7 @@ class TrainConfig:
     :ivar stop_after_minutes: Save and stop after this much training time in this process
         (0: no limit); for fixed time windows.
     :ivar stop_at: Local clock time `HH:MM` (empty: none): save and stop before the next step
-        that might not end by then (the hard stop of the nightly window).
+        that might not end by then (a hard stop at a fixed clock time).
     :ivar report_to: Trackers: `tensorboard`, `wandb`, or both, comma-separated.
     :ivar skip_zero_advantage: Leave rollouts with advantage 0 out of the training pass
         (`zero_advantage.SkipZeroAdvantage`; the same loss and gradients, less time).
@@ -656,7 +656,7 @@ class CheckpointTimer(TrainerCallback):
     not end before `deadline`. "Might not end" uses the longest of the last 10 steps plus
     `save_seconds` for the checkpoint.
     The first step is not checked (no step time is known yet), so a start close to the
-    deadline is refused by the queue instead (`nightly.QueueConfig.min_minutes`).
+    deadline can overrun it by one step.
 
     :param minutes: Minutes between checkpoints (0: every step).
     :param stop_minutes: Save and stop after this many minutes (0: never).

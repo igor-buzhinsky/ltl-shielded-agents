@@ -8,7 +8,6 @@ import pytest
 
 from ltl_shielded_agents.train import CheckpointTimer, TrainConfig, parse_args, train
 from ltl_shielded_agents.window import (
-    in_window,
     is_done,
     last_complete_checkpoint,
     next_clock_time,
@@ -30,14 +29,6 @@ def test_next_clock_time_is_today_or_tomorrow() -> None:
     assert next_clock_time("07:45", now) == datetime(2026, 11, 20, 7, 45)
     assert next_clock_time("01:00", now) == datetime(2026, 11, 21, 1, 0)
     assert next_clock_time("02:00", now) == datetime(2026, 11, 21, 2, 0)
-
-
-def test_in_window_with_and_without_midnight() -> None:
-    assert in_window("02:00", "07:45", datetime(2026, 11, 20, 2, 0))
-    assert not in_window("02:00", "07:45", datetime(2026, 11, 20, 7, 45))
-    assert not in_window("02:00", "07:45", datetime(2026, 11, 20, 22, 0))
-    assert in_window("23:00", "01:00", datetime(2026, 11, 20, 0, 30))
-    assert not in_window("23:00", "01:00", datetime(2026, 11, 20, 12, 0))
 
 
 def test_partial_checkpoints_are_set_aside(tmp_path) -> None:
