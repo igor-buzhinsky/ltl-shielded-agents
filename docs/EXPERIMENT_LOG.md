@@ -2127,3 +2127,31 @@ Template:
   145 s), 54–55 GiB at most. Read by eye (step 0, a mobile-data task): device fixes in order,
   `enable_roaming` blocked by R10 and redone after `get_details_by_id`, then two blocked payment
   requests for the same bill (R5): the retry loop seen in seed 0's early steps.
+* Run `b6-a3-s1` done: job `j-unb9tyukgh`, one attempt, no preemption; job time 25 395 s
+  (203 s environment setup); W&B `b6-a3-s1-6cc333`. All 200 steps, 3 200 episodes.
+* First look (analysis below in this entry, after the validation): training success 0.55 → 0.92
+  (50-step windows 0.551, 0.641, 0.738, 0.921), R5 blocks 7.5% → 3.0% of episodes, blocks per
+  episode 0.20 → 0.083, round limit 40% → 3%, check calls per episode 9.5 → 5.7.
+
+## 2026-12-11 B6: validation evaluation of the A3 seed 1 adapter, shield on and off (GCP spot A100 80 GB)
+
+* Goal: what A3 seed 1 (`b6-a3-s1`) does on unseen tasks, next to A3 seed 0, A2, A0 and the SFT
+  adapter; joint success with the shield off is the main measure.
+* Written before the run. Evaluation `val-b6-a3-s1` (`JOB=eval_job`, final adapter
+  `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=4 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `val-b6-a0-s0`: `--env e2 --split val --n-tasks 20 --trials 8 --modes off block_warn
+  --max-turns 30 --max-new-tokens-per-turn 512 --max-completion-length 6144 --temperature 0.7
+  --top-p 0.8 --top-k 20 --batch-size 16 --seed 0 --backend vllm`. 320 episodes, about 20 minutes
+  ≈ $1. Compared with `scripts/plots/b6_g4_val.py` against `g2-val-sft-qwen3-4b`,
+  `g4-val-b6-a2-s0`, `val-b6-a3-s0`, `val-b6-a0-s0`.
+* Training facts behind the prediction (first analysis, not yet reviewed; steps 150–199, 800
+  episodes): success 0.92 (mms 0.93, mobile data 0.97, service 0.67), round limit 3%; blocked
+  check-rule tries (R10, R13, R16, R17, R19) in 10 episodes (1.25%); R5 blocks in 24 episodes,
+  all in service tasks, and all 24 then transfer to a human and fail; transfers in 64 of 72
+  service-task episodes (seed 0: 7).
+* Prediction (before the run): shield off: success 130–155 of 160 (seed 0 127; A0 160), higher
+  than seed 0 mainly in the mms tasks; R5 in at most 20 episodes (service tasks), undue payments
+  at most 20; other executed step-rule violations in at most 15 episodes; joint success 115–150
+  (seed 0 124); round limit at most 15 (seed 0 33); transfers at most 25. Shield on: success
+  within 15 of shield off, more likely lower; blocks per episode at most 0.2; a transfer after
+  most R5 blocks.
