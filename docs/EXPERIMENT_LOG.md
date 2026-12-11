@@ -2114,3 +2114,16 @@ Template:
   at most 10% in the last window (seed 0 about 6%); successes without a block close to success.
   Watched: first steps (rewards, `rule_calls` present, step time, memory), rollouts read by eye;
   cancelled early if something is wrong (errors, memory, step time far above 240 s).
+* First job `j-mc826evcay` (commit `273a62e`): 3 steps, preempted after about 21 minutes, before
+  the first checkpoint reached the bucket; rrun's second attempt crashed with a segmentation fault
+  (exit 139) right after pulling the folders, before step 0; the job ended. Job time about 25
+  minutes ≈ 0.42 A100-hours ≈ $1.3–$1.6 (public price list). Relaunched (Igor: try a restart
+  first) with the same run name as job `j-unb9tyukgh` (commit `273a62e`, `TIMEOUT=11h30m` so that
+  both jobs stay within the 12 hours, otherwise the same settings); nothing to resume, so it starts
+  at step 0. Step 0 equals the first job's step 0 (same loss and skipped rollouts); later steps
+  differ (sampling on another machine).
+* Watched (steps 0–3): rewards = success − blocks in every episode; `rule_calls` present, all
+  blocked, its length equals `blocks`; 143–280 s per step (A3 seed 0's first 20 steps averaged
+  145 s), 54–55 GiB at most. Read by eye (step 0, a mobile-data task): device fixes in order,
+  `enable_roaming` blocked by R10 and redone after `get_details_by_id`, then two blocked payment
+  requests for the same bill (R5): the retry loop seen in seed 0's early steps.
