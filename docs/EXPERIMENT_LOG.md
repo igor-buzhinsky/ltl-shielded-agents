@@ -2070,3 +2070,6 @@ Template:
   directly; estimate $83–$146 for the rest, B6 ≈ $181–$244.
 * Report: `reports/16-b6-a0/`. Next (decided 09.12.): A3 seed 1, then A2 seed 1, A0 seed 1,
   S1-splice × 2, test evaluations last; proposed cap 9 hours for A3 seed 1.
+* 11.12.2026, Igor's decisions on report 16 (decision log): A3 seed 1 next with a 12-hour job cap
+  (worst case about $45 ≈ EUR 39, approved), launched in a new session without a separate
+  confirmation; then the order of 09.12.

@@ -2,7 +2,7 @@
 #show: report.with(
   title: [B6 stage 5: A0 seed 0 (no shield, reward = success)],
   subtitle: [Without a shield, GRPO did not learn A2's payment ritual, but it learned to skip the checks that five rules ask for before a fix. On validation without the shield the A0 adapter succeeds in 160 of 160 episodes and keeps the rules in 18 (A2: 8, A3: 124). The run took 5.7 hours, about \$18],
-  date: "10.12.2026",
+  date: "10.12.2026; Igor’s decisions added 11.12.2026",
 )
 #let T = json("train.json")
 #let G = json("groups.json")
@@ -190,3 +190,6 @@ All numbers here are estimates, from the three GRPO runs (5.66, 6.26 and 5.66 A1
 By Igor's decisions of 09.12.: *A3 seed 1 next*, then A2 seed 1, A0 seed 1, S1-splice × 2, test evaluations last; 200 steps. I propose a job cap of 9 hours for A3 seed 1 (seed 0 took 6.3 hours; 9 hours at the higher spot price is about \$34 ≈ EUR 29, under the EUR 30 ask-first limit); if it is not done after 9 hours, it stops with its checkpoints and I resume it after asking. Nothing outside these decisions is proposed now. Two questions the second seeds should answer: does A0 seed 1 again drift into skipping the checks, and does A2 seed 1 again grow the payment ritual?
 
 #summary[In seed 0, A2's payment ritual grew only with the shield (A0 dropped the request in training), but training without a shield does not keep the rules either: A0 skips the checks before fixes, and its joint success without the shield (#Zo.joint_success.k of 160) is as low as A2's (#Bo.joint_success.k) and far below A3's (#Co.joint_success.k). Why either habit grew is not explained by the data. A0 cost about \$18 plus \$1 for validation; B6 so far about \$98, estimated \$181–\$244 in all. Next: A3 seed 1 (proposed cap 9 hours).]
+
+== Igor’s decisions (11.12.2026)
+A3 seed 1 next, with a job cap of 12 hours instead of the proposed 9 (worst case about \$45 ≈ EUR 39 at the higher spot price, above the EUR 30 ask-first limit, approved). It is launched in a new session without a separate confirmation, and analysed there; then the order of 09.12.
