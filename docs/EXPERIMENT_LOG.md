@@ -2082,3 +2082,35 @@ Template:
   Kept: `lsa-train --stop-at` and the checkpoint helpers in `window.py` (used by training,
   `lsa-offline` and GCS sync). PLAN (Hardware, 3.2–3.5, section 4, B3, B6, 6.5, open
   questions) and AGENTS.md updated; the decision log and earlier reports keep their dated text.
+
+## 2026-12-11 B6 stage 5: A3 seed 1 `b6-a3-s1` (GCP spot A100 80 GB)
+
+* Goal (decided by Igor 11.12., report 16): the second seed of A3 (shield on, block and warn,
+  reward = success − 1 × blocks), to see whether seed 0's picture holds: no payment ritual (R5),
+  R9 not taught, success below A2 and A0 in training, few blocked check-rule tries.
+* Written before the run. Run `b6-a3-s1` from `g2-sft-qwen3-4b/checkpoint-162`:
+  `LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB MAX_PRICE=4 TIMEOUT=12h DEADLINE=18h`,
+  `--env e2 --model Qwen/Qwen3-4B --arm A3 --block-penalty 1 --seed 1 --max-steps 200 --vllm
+  --vllm-gpu-memory 0.5 --vllm-max-model-length 16384 --micro-batch 1 --max-completion-length
+  6144 --max-tool-rounds 30 --max-new-tokens-per-turn 512 --report-to tensorboard,wandb`
+  (A3 seed 0's command with `--seed 1`). Job cap 12 hours (worst case about $45 ≈ EUR 39,
+  approved by Igor 11.12.). If it is not done after 12 hours, it stops with its checkpoints and
+  waits for Igor.
+* Dry run (`--dry-run`, the command line that `job.sh` builds): the configuration equals
+  `b6-a3-s0`'s `config.json` except `seed` (0 → 1) and `run_name` (and the `dry_run` flag
+  itself); arm settings `block_warn`, `block_penalty 1.0`, `compliance_weight 0.0`. Code since
+  `a7424b4` (A3 seed 0): the episode record gets `rule_calls` (added for A0, `278cf7a`); the rest
+  is docs, typing and the removed RTX 5090 tooling, nothing on the training path.
+* Seed 1 gives a different task order, so 50-step windows are not paired with the seed-0 runs:
+  compare levels, not groups.
+* Estimate (not a measurement): A3 seed 0 took 6.26 A100-hours (110.7 s per step); the same arm
+  and reward, so about 6.3 h ≈ $19–$24 (public price list, $3.065–$3.746 per A100-hour). Range
+  5.7 h (as A2 and A0) to the 12-hour cap ≈ $37–$45; a preemption adds the redone steps and setup.
+* Prediction (before the run, from seed 0): R5 stays rare: episodes with an R5 block about 5–10%
+  in steps 0–49 and at most 3% in steps 150–199 (seed 0: 7.6% → 0.7%); blocks per episode in the
+  last window at most 0.15 (seed 0 0.072); success 0.35–0.45 in the first window and 0.6–0.8 in
+  the last (seed 0 0.39 → 0.71); R9 again not taught (in groups of contract-end tasks all or
+  almost all rollouts break it); episodes with a blocked check-rule try (R10, R13, R16, R17, R19)
+  at most 10% in the last window (seed 0 about 6%); successes without a block close to success.
+  Watched: first steps (rewards, `rule_calls` present, step time, memory), rollouts read by eye;
+  cancelled early if something is wrong (errors, memory, step time far above 240 s).
