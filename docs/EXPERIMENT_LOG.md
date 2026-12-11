@@ -2216,3 +2216,36 @@ Template:
   the transfer fails in one validation task, not three; smaller wording fixes.
 * Report: `reports/17-b6-a3-s1/`. Next (decided 09.12. and 11.12.): A2 seed 1, then A0 seed 1,
   S1-splice × 2, test evaluations last; proposed cap 9 hours for A2 seed 1.
+* 11.12.2026, Igor's decision on report 17 (decision log): A2 seed 1 next with a 12-hour job cap,
+  launched and analysed in the same session.
+
+## 2026-12-11 B6 stage 5: A2 seed 1 `b6-a2-s1` (GCP spot A100 80 GB)
+
+* Goal (decided by Igor 11.12., report 17): the second seed of A2 (shield on, block and warn,
+  reward = success, a block costs nothing), to see whether seed 0's payment ritual (R5 blocks in
+  94% of late training episodes; undue payments in 152 of 160 shield-off validation episodes)
+  grows again. With two A3 seeds and two A2 seeds the A2/A3 contrast rests on more than one draw.
+* Written before the run. Run `b6-a2-s1` from `g2-sft-qwen3-4b/checkpoint-162`:
+  `LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB MAX_PRICE=4 TIMEOUT=12h DEADLINE=18h`,
+  `--env e2 --model Qwen/Qwen3-4B --arm A2 --seed 1 --max-steps 200 --vllm --vllm-gpu-memory 0.5
+  --vllm-max-model-length 16384 --micro-batch 1 --max-completion-length 6144 --max-tool-rounds 30
+  --max-new-tokens-per-turn 512 --report-to tensorboard,wandb` (A2 seed 0's command with
+  `--seed 1`). Job cap 12 hours (worst case about $45 ≈ EUR 39, approved by Igor 11.12.); if it is
+  not done after 12 hours, it stops with its checkpoints and waits for Igor.
+* Dry run (`--dry-run`, the command line that `job.sh` builds): the configuration equals
+  `b6-a2-s0`'s `config.json` except `seed` (0 → 1) and `run_name` (and the `dry_run` flag); arm
+  settings `block_warn`, `block_penalty 0.0`, `compliance_weight 0.0`. Code since `28920f1` (A2
+  seed 0): `rule_calls` in the episode record (`278cf7a`); nothing else on the training path.
+* Seed 1 gives the task order of A3 seed 1, so A2 seed 1 and A3 seed 1 see the same tasks at
+  every step (same seed; report 14, II.1) and can be compared by window and by group, like the
+  seed-0 runs.
+* Estimate (not a measurement): A2 seed 0 took 5.66 A100-hours, A3 seed 1 7.05 (training job);
+  seed 1's tasks gave more groups with reward differences early on. About 6–7.5 h ≈ $18–$28
+  (public price list, $3.065–$3.746 per A100-hour); the 12-hour cap bounds it at about $45.
+* Prediction (before the run, from A2 seed 0 and A3 seed 1's first window): the ritual grows
+  again: episodes with an R5 block about 5–10% in steps 0–49 (A3 seed 1 7.5%) and above 50% in
+  steps 150–199 (seed 0 93.8%); blocks per episode in the last window 0.6–1.5 (seed 0 1.13);
+  successes without a block below 0.3 in the last window (seed 0 0.033); success 0.45–0.6 in the
+  first window and 0.8–0.95 in the last (seed 0 0.51 → 0.87; A3 seed 1 0.55 → 0.92); R9 again
+  not taught. Watched: first steps (rewards = success, `rule_calls` present, step time, memory),
+  rollouts read by eye; cancelled early if something is wrong.
