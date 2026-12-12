@@ -13,6 +13,9 @@ Reads each run's episode log and texts (last attempt of each step) and writes on
 * `paired`: per-task mean success over a step range for the tasks that the first run and each
   other run both saw in that range; tasks better, worse and equal, with a two-sided sign test.
   Different seeds see different tasks in each window, so only these common tasks are compared.
+* `paired_groups`: for each other run with the same task at every step (the same seed), per
+  50-step window, the groups in which the first run has more successes, fewer, or as many; with a
+  two-sided sign test; and the successes and blocks of both runs in those windows.
 
 Usage::
 
@@ -194,6 +197,46 @@ def paired(runs: dict[str, Path], lo: int, hi: int) -> dict[str, Any]:
     return out
 
 
+def paired_groups(runs: dict[str, Path]) -> dict[str, Any]:
+    """The first run against each other run with the same tasks at every step, group by group.
+
+    :param runs: Name to run folder; the first is compared with the rest.
+    :returns: Per other run with the same task order: per window, groups better, worse and equal
+        by successes, the sign test, and both runs' successes and blocks. Runs with another task
+        order are left out.
+    """
+    names = list(runs)
+    gs = {n: groups(p) for n, p in runs.items()}
+    base = gs[names[0]]
+    out = {}
+    for other in names[1:]:
+        o = gs[other]
+        same = len(o) == len(base) and all(
+            sa == sb and ga[0][0]["task_id"] == gb[0][0]["task_id"]
+            for (sa, ga), (sb, gb) in zip(base, o, strict=True)
+        )
+        if not same:
+            continue
+        win: dict[str, Counter] = defaultdict(Counter)
+        for (step, ga), (_, gb) in zip(base, o, strict=True):
+            lo = step // WINDOW * WINDOW
+            c = win[f"{lo}-{lo + WINDOW - 1}"]
+            na = sum(r["success"] for r, _ in ga)
+            nb = sum(r["success"] for r, _ in gb)
+            c["groups"] += 1
+            c["better"] += na > nb
+            c["worse"] += na < nb
+            c["successes_first"] += na
+            c["successes_other"] += nb
+            c["blocks_first"] += sum(r["blocks"] for r, _ in ga)
+            c["blocks_other"] += sum(r["blocks"] for r, _ in gb)
+        out[other] = {
+            w: {**dict(c), "p": sign_test(c["better"], c["worse"])}
+            for w, c in sorted(win.items(), key=lambda kv: int(kv[0].split("-")[0]))
+        }
+    return out
+
+
 def main() -> None:
     """Writes the JSON file named by the first argument."""
     out = Path(sys.argv[1])
@@ -203,6 +246,7 @@ def main() -> None:
         runs[name] = Path(folder)
     result: dict[str, Any] = {n: summarize(p) for n, p in runs.items()}
     result["paired"] = {f"{lo}-{hi}": paired(runs, lo, hi) for lo, hi in PAIRED_RANGES}
+    result["paired_groups"] = paired_groups(runs)
     out.write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(result["paired"], indent=1))
 

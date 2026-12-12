@@ -2254,3 +2254,33 @@ Template:
   179–229 s, about 54 GiB; reward = success and all `rule_calls` blocked in the first 96
   episodes. Read by eye (step 5, mobile-data tasks): customer lookup, `get_bills_for_customer`,
   then fixes each after its check, speed tests; no block.
+* Run `b6-a2-s1` done: job `j-ygcyazhbnf`, one attempt, no preemption; job time 18 637 s (212 s
+  environment setup); W&B `b6-a2-s1-2f0801`. All 200 steps, 3 200 episodes.
+* First look (full analysis in the validation entry below; same task at every step as A3 seed 1,
+  checked): 50-step windows, A2 seed 1: success 0.606, 0.625, 0.920, 0.930; R5 blocks 9.1%, 2.0%,
+  3.1%, 3.1% (late ones in service tasks, 24 of 25; none transfers, 24 of 25 succeed); blocks
+  per episode 0.306 → 0.101; successes without a block 0.464 → 0.876. **The payment ritual did not
+  grow** (prediction: above 50% in the last window; wrong). By group against A3 seed 1 (more
+  successes in A2 / in A3): steps 0–49 27/12, 50–99 28/28, 100–149 42/7, 150–199 18/13 (p = 0.47;
+  744 vs 737 successes, 81 vs 66 blocks).
+
+## 2026-12-12 B6: validation evaluation of the A2 seed 1 adapter, shield on and off (GCP spot A100 80 GB)
+
+* Goal: what A2 seed 1 (`b6-a2-s1`) does on unseen tasks: does it depend on the shield like A2
+  seed 0 (joint success 8 of 160 without the shield), or keep the rules like the A3 seeds?
+* Written before the run. Evaluation `val-b6-a2-s1` (`JOB=eval_job`, final adapter
+  `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=4 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `val-b6-a3-s1`: `--env e2 --split val --n-tasks 20 --trials 8 --modes off block_warn
+  --max-turns 30 --max-new-tokens-per-turn 512 --max-completion-length 6144 --temperature 0.7
+  --top-p 0.8 --top-k 20 --batch-size 16 --seed 0 --backend vllm`. About 20 minutes ≈ $1.
+  Compared with `scripts/plots/b6_g4_val.py` against the SFT, A2, A3, A0 seed 0 and A3 seed 1
+  validation runs.
+* Training facts behind the prediction (first look above, not yet reviewed): last window success
+  0.93, R5 blocks 3.1% (service tasks; the agent goes on without a transfer and succeeds),
+  other blocked rule-breaking tries 7.0% of episodes (A3 seed 1 5.3%), round limit 6.9%.
+* Prediction (before the run): shield off: R5 in 10–32 episodes (the service tasks where A0 and
+  A3 seed 1 send it), each followed by an undue payment; other executed step-rule violations in
+  at most 25 episodes; success 140–160; joint success 100–140 (A3 seed 1 127, A2 seed 0 8);
+  round limit at most 15. Shield on: success 140–160, blocks per episode 0.1–0.4, the blocked R5
+  request followed by the fix rather than a transfer, so `airplane_mode_on|break_apn_settings`
+  succeeds in most of its 8 episodes (A3 seed 1 0/8).
