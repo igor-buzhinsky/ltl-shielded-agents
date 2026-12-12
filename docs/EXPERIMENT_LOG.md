@@ -2474,3 +2474,31 @@ Template:
   success − blocks in all 80 episodes, `rule_calls` present (18 entries for 18 blocks: R5 9, R16
   5, R10 4). Read by eye (step 3, a mobile-data task): device checks and fixes, a payment request
   blocked by R5, then the data-usage check, `refuel_data`, `enable_roaming`, success.
+* Run `b6-a3-s2` done: job `j-bdssye449t`, one attempt, no preemption; job time 24 068 s (204 s
+  environment setup); W&B `b6-a3-s2-8ad4e6`. All 200 steps, 3 200 episodes.
+* First look (`b6_a3.py`, `b6_a3_s1.py` on the three A3 seeds; full analysis in the report):
+  50-step windows: success 0.514, 0.680, 0.849, 0.915 (seeds 0/1 last 0.709/0.921); R5 blocks
+  3.1%, 1.4%, 1.4%, 0.4% of episodes; blocks per episode 0.128 → 0.028; round limit 43% → 8.5%;
+  blocked check-rule tries 29, 65, 23, 0 episodes per window; R9: 11 groups (10 tasks), 88 of 88
+  rollouts blocked once, no mixed group, 14 succeed. Step time 117.7 s from step 2, 9.9 of 16
+  rollouts skipped, 82 steps without signal, 55.1 GiB at most. Late service-task episodes 64,
+  32 with a transfer; the 3 late R5 blocks are in mms and mobile-data tasks.
+* Training prediction: all as predicted (R5 3.1% ≤ 10% and 0.4% ≤ 4%; 0.028 blocks per episode
+  ≤ 0.15; success 0.514 in 0.35–0.65 and 0.915 in 0.65–0.95; R9 not taught; check-rule tries 0%
+  ≤ 8%). Time 6.69 h, within the estimate of 6–7.5 h.
+
+## 2026-12-13 B6: validation evaluation of the A3 seed 2 adapter, shield on and off (GCP spot A100 80 GB)
+
+* Goal: what A3 seed 2 (`b6-a3-s2`) does on unseen tasks; joint success with the shield off is
+  the main measure (A3 seeds 0 and 1: 124 and 127 of 160).
+* Written before the run. Evaluation `val-b6-a3-s2` (`JOB=eval_job`, final adapter
+  `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=4 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `val-b6-a0-s1`: `--env e2 --split val --n-tasks 20 --trials 8 --modes off block_warn
+  --max-turns 30 --max-new-tokens-per-turn 512 --max-completion-length 6144 --temperature 0.7
+  --top-p 0.8 --top-k 20 --batch-size 16 --seed 0 --backend vllm`. About 17 minutes ≈ $1.
+* Training facts behind the prediction (first look above): last window success 0.915, 0.028
+  blocks per episode, R5 blocks 0.4%, transfers in half of the late service-task episodes.
+* Prediction (before the run): shield off: success 140–160; R5 in 0–32 episodes (seed 0: none,
+  seed 1: all 24 of the three service tasks), each followed by an undue payment; other executed
+  step-rule violations in at most 15 episodes; joint success 115–150; round limit at most 15;
+  transfers at most 30. Shield on: success within 15 of shield off; blocks per episode at most 0.3.
