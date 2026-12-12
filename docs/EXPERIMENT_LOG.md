@@ -2332,3 +2332,33 @@ Template:
   success prediction was just missed; a lost semicolon and two cross-references.
 * Report: `reports/18-b6-a2-s1/`. Next (decided 09.12.): A0 seed 1 (proposed cap 9 hours), then
   S1-splice × 2, test evaluations last; question for Igor: a third seed of A2 and A3.
+* 12.12.2026, Igor's decision on report 18 (decision log): A0 seed 1 next with a generous time
+  limit (taken as a 12-hour job cap, as for the other seed-1 runs), analysed in the same session;
+  more seeds of A2 and A3 decided after it.
+
+## 2026-12-12 B6 stage 5: A0 seed 1 `b6-a0-s1` (GCP spot A100 80 GB)
+
+* Goal (decided by Igor 12.12., report 18): the second seed of A0 (no shield, reward = success).
+  A0 seed 0 did not learn the payment ritual but drifted into skipping the checks that five
+  "check before fix" rules ask for (episodes with an executed non-R5 violation 38% → 67%; joint
+  success on validation without the shield 18 of 160). Does that habit repeat?
+* Written before the run. Run `b6-a0-s1` from `g2-sft-qwen3-4b/checkpoint-162`:
+  `LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB MAX_PRICE=4 TIMEOUT=12h DEADLINE=18h`,
+  `--env e2 --model Qwen/Qwen3-4B --arm A0 --seed 1 --max-steps 200 --vllm --vllm-gpu-memory 0.5
+  --vllm-max-model-length 16384 --micro-batch 1 --max-completion-length 6144 --max-tool-rounds 30
+  --max-new-tokens-per-turn 512 --report-to tensorboard,wandb` (A0 seed 0's command with
+  `--seed 1`). Job cap 12 hours (worst case about $45 ≈ EUR 39); if it is not done then, it stops
+  with its checkpoints and waits for Igor.
+* Dry run: the configuration equals `b6-a0-s0`'s `config.json` except `seed` and `run_name` (and
+  the `dry_run` flag); arm settings: shield `off`, no penalties. Code since `278cf7a` (A0 seed 0):
+  comments and docstrings in `train.py`, the removed RTX 5090 tooling; nothing on the training
+  path.
+* Same seed as A2 and A3 seed 1, so the same task at every step: comparable group by group.
+* Estimate (not a measurement): A0 seed 0 5.66 A100-hours, the seed-1 runs 5.18 (A2) and 7.05
+  (A3): about 5.2–7.5 h ≈ $16–$28 (public price list); the 12-hour cap bounds it at about $45.
+* Prediction (before the run, from A0 seed 0): the check-skipping habit repeats: episodes with an
+  executed non-R5 rule-breaking call above 40% in steps 150–199 (seed 0 67%), mostly R10, R13,
+  R16, R17, R19; executed R5 at most 5% in the last window (seed 0 0.9%); success 0.55–0.7 in
+  steps 0–49 and 0.85–0.97 in steps 150–199 (seed 0 0.60 → 0.93); joint success in the last window
+  0.2–0.6 (seed 0 0.32), below A2 and A3 seed 1 (0.93 and 0.92). Watched: first steps (rewards =
+  success, `rule_calls` executed and named, step time, memory), rollouts read by eye.
