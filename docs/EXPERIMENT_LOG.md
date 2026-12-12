@@ -2550,3 +2550,8 @@ Template:
   steps 0–49 and 0.85–0.95 in steps 150–199; R9 again not taught; group by group against A3 seed 2
   in the last window not distinguishable (sign test p > 0.05). Watched: first steps (reward =
   success, `rule_calls` present, step time, memory), rollouts read by eye.
+* Not explained by the order of calls either (direct count): in the 42 validation episodes with
+  `get_data_usage`, it comes at median call 25.5 (training, steps 100–199: 21), right after the
+  device-side `check_data_usage` in all 42 (training: 332 of 460), and is followed by
+  `can_send_mms` in 34 and `refuel_data` in 4 (training: `refuel_data` in 423 of 460).
+* Run `b6-a2-s2`: job `j-5nup5zu5xp` (commit `190a9ab`).
