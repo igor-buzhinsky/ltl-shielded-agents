@@ -2370,8 +2370,8 @@ Template:
 * Run `b6-a0-s1` done: job `j-7f5dt793ez`, one attempt, no preemption; job time 20 690 s (206 s
   environment setup); W&B `b6-a0-s1-c2b487`. All 200 steps, 3 200 episodes.
 * First look (full analysis in the validation entry below): 50-step windows, A0 seed 1: success
-  0.589, 0.635, 0.854, 0.917; joint success 0.370, 0.595, 0.621, 0.895; episodes with an executed
-  non-R5 rule-breaking call 19.3%, 6.2%, 22.4%, 5.0% (seed 0 38% → 67%); executed R5 16.0% →
+  0.589, 0.635, 0.854, 0.918; joint success 0.370, 0.595, 0.621, 0.895; episodes with an executed
+  non-R5 rule-breaking call 19.3%, 6.3%, 22.4%, 5.0% (seed 0 38% → 67%); executed R5 16.0% →
   2.8%. **The check-skipping habit did not grow** (prediction: above 40% in the last window;
   wrong). By group (same tasks), last window: A0 seed 1 vs A2 seed 1 13/15, vs A3 seed 1 18/17.
 
@@ -2390,3 +2390,45 @@ Template:
   violations in at most 25 episodes; joint success 100–140 (A2 seed 1 123, A3 seed 1 127, A0
   seed 0 18); round limit at most 15. Shield on (never seen in training): blocks per episode
   0.1–0.4; success within 20 of shield off, more likely lower.
+* Run `val-b6-a0-s1`: job `j-6hnbm5yyhm` (commit `07ac766`), adapter `b6-a0-s1/checkpoint-200`,
+  one attempt, job time 997 s.
+* Training analysis (`scripts/plots/b6_a3.py reports/19-b6-a0-s1 --steps 200 A0s1=… A2s1=… A3s1=…
+  A0=… A2=… A3=…`, A0 seed 1 dashed red; `b6_a0_groups.py` → `groups.json`; `b6_a3_s1.py` →
+  `extra.json`). Executed calls over the run: R10 256, R5 222, R9 112, R16 26, R17 20, others ≤ 16
+  (seed 0: R16 755, R10 650, R19 644, R17 560, R13 500). R10 transient: 96, 11, 149, 0 calls per
+  window; in steps 100–149, 146 of 149 in mobile-data groups where nearly all rollouts succeed.
+  Share of episodes with an executed non-R5 violation per 10 steps: seed 0 9%, 14%, 53%, 56%, then
+  49–82%; seed 1 30%, 34%, 8%, 16%, then 1–33%, ending at 1–15%. Within groups mixed on such a
+  call (seed 1): 67/82 vs 97/150, 16/18 vs 65/78, 113/123 vs 87/101, 7/8 vs 31/32; advantage sums
+  +3.8, +2.7, +0.2, 0.0 (seed 0 negative while the habit rose): in both seeds small and opposite
+  in sign to the drift. By group against A2 seed 1: 19/23, 15/10, 12/29 (p = 0.012), 13/15 (p =
+  0.85); against A3 seed 1: 29/19, 27/27, 39/19 (p = 0.012), 18/17 (p = 1); last-window successes
+  A0/A2/A3 seed 1: 734/744/737. Step time 100.5 s from step 2, 12.0 of 16 rollouts skipped, 114
+  steps without signal, 54.5 GiB at most.
+* Training prediction: the habit (above 40%) and joint success 0.2–0.6 (0.895): wrong; executed R5
+  (2.8% ≤ 5%) and success (0.589, 0.918): as predicted.
+* Validation result (`scripts/plots/b6_g4_val.py reports/19-b6-a0-s1/val.json sft=… a2=… a3=… a0=…
+  a3s1=… a2s1=… a0s1=runs/val-b6-a0-s1`; A0 seed 1 off / on): success 152 / 151; joint success
+  **126** / 151 (A0 seed 0 off 18, A2 seed 1 123, A3 seed 1 127); R5 in 30 episodes off (all 8 of
+  the three service tasks, 5 in the overdue-bill task, 1 other), each followed by an undue
+  payment; R8 5, R20 2, R16 1, R17 1 calls; overdue-bill task 1/8 off, 2/8 on (A2 and A3 seed 1
+  off 8 and 5, A0 seed 0 8); round limit 1 / 5; blocks per episode (on) 0.45; shield on, the only
+  transfers are the 16 of the two tasks that need one (all succeed). Per task, shield off, joint
+  success: vs A0 seed 0 15/0 (p = 6e-5), vs A2 seed 1 2/1, vs A3 seed 1 3/2 (p = 1 for all three
+  seed-1 pairs).
+* Validation prediction: all as predicted except blocks per episode with the shield on (0.45,
+  predicted 0.1–0.4).
+* Cost: training 20 690 s ≈ 5.75 A100-hours ≈ $17.6–$21.5; validation 997 s ≈ 0.28 A100-hours ≈
+  $0.85–$1.04 (public price list). B6 so far about $163. Rest as planned (S1-splice × 2, 2
+  validation runs, test runs): about 8–13 A100-hours ≈ $24–$48, B6 ≈ $187–$211. Option A (seed 2
+  of A0, A2, A3): ≈ $53–$96 more, B6 ≈ $240–$307 (EUR 250 ≈ $288); option B (seed 2 of A0 and
+  A2): ≈ $35–$64 more, B6 ≈ $223–$275.
+* Result review (subagent, from the raw files): all numbers, configs, the shared task order, the
+  split (no leakage), costs and prediction checks confirmed. Adopted: "the seed matters as much
+  as the arm" replaced by "with two seeds the effect of the seed cannot be separated from that of
+  the arm" (A3 gave the same joint success in both seeds); the within-group signal's sign stated
+  (small, opposite to the drift in both seeds) and the causal reading moved to the inference; the
+  recommendation's reason corrected (A3 had no outlier on joint success); dropping one S1-splice
+  seed does not secure the ceiling; the overdue-bill task added; a lost semicolon.
+* Report: `reports/19-b6-a0-s1/`. Question for Igor: seed 2 of all three arms (option A,
+  recommended) or of A0 and A2 (option B); then S1-splice × 2 and the test evaluations.
