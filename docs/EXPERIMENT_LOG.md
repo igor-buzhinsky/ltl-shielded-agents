@@ -2555,3 +2555,8 @@ Template:
   device-side `check_data_usage` in all 42 (training: 332 of 460), and is followed by
   `can_send_mms` in 34 and `refuel_data` in 4 (training: `refuel_data` in 423 of 460).
 * Run `b6-a2-s2`: job `j-5nup5zu5xp` (commit `190a9ab`).
+* First steps (0–5): step 0 equals A3 seed 2's step 0 (reward 0.125, no block; same seed and
+  start); 62–200 s per step, about 55 GiB; reward = success in all 96 episodes, `rule_calls` 23
+  entries for 23 blocks, all blocked (R9 8, R5 7, R16 5, R10 3). Read by eye (step 4, a
+  mobile-data task): device fixes and speed tests, a payment request blocked by R5, then the line,
+  `get_data_usage`, `refuel_data`, success.
