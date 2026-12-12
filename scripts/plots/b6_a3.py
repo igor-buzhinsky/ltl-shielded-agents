@@ -22,7 +22,8 @@ Report 15's figure (A2 and A3 only, four panels) was made with this script at co
 Report 17 adds A3 seed 1 (`A3s1=runs/b6-a3-s1`, dashed): another seed, so other tasks in each
 window; compare its levels, not its windows' tasks, with the seed-0 runs. Report 18 adds A2 seed 1
 (`A2s1=runs/b6-a2-s1`, dashed grey), which has the same tasks as A3 seed 1 at every step; report 19
-adds A0 seed 1 (`A0s1=runs/b6-a0-s1`, dashed red).
+adds A0 seed 1 (`A0s1=runs/b6-a0-s1`, dashed red). Report 20 adds the seed-2 runs (`A3s2`, `A2s2`,
+`A0s2`, dotted, in their arm's color), which share one task order with each other.
 """
 
 from __future__ import annotations
@@ -55,9 +56,14 @@ COLORS = {
     "A3s1": "#1f5fa8",
     "A2s1": "#888888",
     "A0s1": "#c0392b",
+    "A3s2": "#1f5fa8",
+    "A2s2": "#888888",
+    "A0s2": "#c0392b",
 }
 # A second seed of an arm: its arm's color, dashed (report 17; other tasks in each window).
 DASHED = {"A3s1", "A2s1", "A0s1"}
+# A third seed (report 20): dotted.
+DOTTED = {"A3s2", "A2s2", "A0s2"}
 
 
 def task_category(task_id: str) -> str:
@@ -335,7 +341,7 @@ def main() -> None:
                 [r["step"] for r in rows],
                 smooth([r[key] for r in rows]),
                 color=COLORS.get(name),
-                ls="--" if name in DASHED else "-",
+                ls="--" if name in DASHED else ":" if name in DOTTED else "-",
                 label=name,
                 lw=1.2,
             )
