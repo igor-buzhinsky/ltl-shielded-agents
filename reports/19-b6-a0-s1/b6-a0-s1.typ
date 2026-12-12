@@ -2,7 +2,7 @@
 #show: report.with(
   title: [B6 stage 5: A0 seed 1 (no shield, reward = success)],
   subtitle: [The second seed of A0 did not drift into skipping the checks. In seed 1 all three arms end in the same place: without the shield they keep the rules in 126 (A0), 123 (A2) and 127 (A3) of 160 validation episodes. None of the odd results of seed 0 (A2's ritual, A0's skipped checks, A3's lower success) repeated. The run took 5.8 hours, about \$20],
-  date: "12.12.2026",
+  date: "12.12.2026; Igor’s decision added 12.12.2026",
 )
 #let T = json("train.json")
 #let G = json("groups.json")
@@ -185,3 +185,6 @@ Estimates from the six GRPO runs (5.18–7.05 A100-hours of training each) and t
 By the decisions of 09.12. the next runs are S1-splice × 2, then the test evaluations. Igor decided on 12.12. to decide on more seeds after A0 seed 1. My recommendation: *option A* (seed 2 of A0, A2 and A3), because in two of three arms the two seeds disagree on joint success, A3's seed 0 had lower success, and the paper's E2 result depends on rates, not on one contrast; a third seed is the smallest step towards a rate; run it before S1-splice, and drop one S1-splice seed if the ceiling of EUR 250 binds (about \$7–\$13 saved; this still leaves about \$294–\$300 at the upper end, so it does not secure the ceiling). If the ceiling must hold for sure, option B.
 
 #summary[A0 seed 1 did not skip the checks; on validation without the shield it keeps the rules in #Ho.joint_success.k of 160, like A2 and A3 seed 1. After six runs, no bad seed-0 outcome repeated; with two seeds per arm, the effect of the seed cannot be separated from that of the arm. Cost about \$20 plus \$1; B6 so far about \$163, \$187–\$211 as planned. Question: seed 2 of all three arms (≈ \$53–\$96) or of A0 and A2 (≈ \$35–\$64)?]
+
+== Igor’s decision (12.12.2026)
+Option A: seed 2 of A3, A2 and A0, in this order (as for seed 1), from the SFT adapter with the same settings except the seed; a 12-hour job cap for each training run; each with its validation run; all these runs pre-approved without separate confirmations; one new report for the three; in a new session. B6 may pass the ceiling of EUR 250 (estimate up to about \$307). Then S1-splice × 2 and the test evaluations.

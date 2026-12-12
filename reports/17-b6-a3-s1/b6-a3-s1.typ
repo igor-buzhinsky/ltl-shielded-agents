@@ -2,7 +2,7 @@
 #show: report.with(
   title: [B6 stage 5: A3 seed 1 (shield on, a block costs 1)],
   subtitle: [The second seed of A3 again learns no payment ritual and keeps the rules on validation without the shield (joint success 127 of 160; seed 0: 124, A2: 8). Unlike seed 0, it reaches a high success (155 of 160 without the shield; seed 0: 127). One new weak spot: in service tasks a blocked payment request ends in a transfer to a human, which fails in one validation task (8 episodes). The run took 7.5 hours, about \$25],
-  date: "11.12.2026",
+  date: "11.12.2026; Igor’s decision added 11.12.2026",
 )
 #let T = json("train.json")
 #let G = json("groups.json")
@@ -202,3 +202,6 @@ All numbers here are estimates, from the four GRPO runs (5.66, 6.26, 5.66 and 7.
 By Igor's decisions of 09.12. and 11.12.: *A2 seed 1 next*, then A0 seed 1, S1-splice × 2, test evaluations last; 200 steps. I propose a job cap of 9 hours for A2 seed 1 (A2 seed 0 took 5.7 hours, A3 seed 1 7.1; 9 hours at the higher spot price is about \$34 ≈ EUR 29, under the EUR 30 ask-first limit); if it is not done after 9 hours, it stops with its checkpoints and waits. Nothing outside these decisions is proposed. Questions for A2 seed 1: does the payment ritual grow again, and does A2 also transfer after blocks in service tasks?
 
 #summary[A3 seed 1 confirms A3 seed 0 on the rules (joint success without the shield 127 of 160; seed 0 124, A2 8) but not on success (155 vs 127): seed 0's large success cost did not repeat; whether some cost remains is open. A new, small failure: a blocked payment request ends in a transfer, which fails in one service task (8 validation episodes). Cost about \$25 for training (one failed first job included) plus \$1 for validation; B6 so far about \$124, estimated \$187–\$236 in all. Next: A2 seed 1 (proposed cap 9 hours).]
+
+== Igor’s decision (11.12.2026)
+A2 seed 1 next, with a job cap of 12 hours instead of the proposed 9 (worst case about \$45 ≈ EUR 39), launched and analysed in the same session; then the order of 09.12.

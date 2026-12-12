@@ -2,7 +2,7 @@
 #show: report.with(
   title: [B6 stage 5: A2 seed 1 (shield on, a block costs nothing)],
   subtitle: [The second seed of A2 did not learn seed 0's payment ritual. It ends training and validation close to A3 seed 1: without the shield it keeps the rules in 123 of 160 validation episodes (A2 seed 0: 8, A3 seed 1: 127). So the A2/A3 contrast of seed 0 did not repeat. The run took 5.2 hours, about \$18],
-  date: "12.12.2026",
+  date: "12.12.2026; Igor’s decision added 12.12.2026",
 )
 #let T = json("train.json")
 #let G = json("groups.json")
@@ -186,3 +186,6 @@ Estimates from the five GRPO runs (5.18–7.05 A100-hours of training each) and 
 By Igor's decisions of 09.12. and 11.12.: *A0 seed 1 next*, then S1-splice × 2, test evaluations last; 200 steps. I propose a job cap of 9 hours for A0 seed 1 (A0 seed 0 took 5.7 hours; 9 hours at the higher spot price is about \$34 ≈ EUR 29). Question for Igor: should B6 add a third seed of A2 and A3 (≈ \$38–\$58), so that RQ1 on E2 rests on a rate of the ritual rather than on one of two seeds? I recommend deciding after A0 seed 1, which shows whether A0's "skip the checks" habit repeats; the budget then is clearer.
 
 #summary[A2 seed 1 learned no payment ritual and, on validation without the shield, keeps the rules as often as A3 seed 1 (#Fo.joint_success.k vs #Eo.joint_success.k of 160; A2 seed 0 #Bo.joint_success.k). The A2/A3 contrast of seed 0 did not repeat; in seed 0 the ritual entered abruptly at step 70. Cost about \$18 plus \$1; B6 so far about \$143, estimated \$185–\$223 in all. Next: A0 seed 1 (proposed cap 9 hours); open question: a third seed of A2 and A3.]
+
+== Igor’s decision (12.12.2026)
+A0 seed 1 next, with a generous time limit (taken as a 12-hour job cap), launched and analysed in the same session; more seeds of A2 and A3 decided after it.
