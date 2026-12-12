@@ -2432,3 +2432,7 @@ Template:
   seed does not secure the ceiling; the overdue-bill task added; a lost semicolon.
 * Report: `reports/19-b6-a0-s1/`. Question for Igor: seed 2 of all three arms (option A,
   recommended) or of A0 and A2 (option B); then S1-splice × 2 and the test evaluations.
+* 12.12.2026, Igor's decision on report 19 (decision log): option A: seed 2 of A3, A2 and A0, in
+  this order, 12-hour job cap for each training run, all runs (training and validation)
+  pre-approved without separate confirmations, one new report for the three; in a new session.
+  B6 may pass the EUR 250 ceiling (estimate up to about $307).
