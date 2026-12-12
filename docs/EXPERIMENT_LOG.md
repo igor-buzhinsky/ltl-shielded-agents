@@ -2284,3 +2284,51 @@ Template:
   round limit at most 15. Shield on: success 140–160, blocks per episode 0.1–0.4, the blocked R5
   request followed by the fix rather than a transfer, so `airplane_mode_on|break_apn_settings`
   succeeds in most of its 8 episodes (A3 seed 1 0/8).
+* Run `val-b6-a2-s1`: job `j-bwpcz2qw64` (commit `3f255e2`), adapter `b6-a2-s1/checkpoint-200`,
+  one attempt, job time 1 019 s.
+* Training analysis (`scripts/plots/b6_a3.py reports/18-b6-a2-s1 --steps 200 A2s1=… A3s1=… A2=…
+  A3=… A0=…`; `b6_a0_groups.py` → `groups.json`; `b6_a3_s1.py` → `extra.json`, and with A2, A3
+  seed 0 only → `extra_s0.json`; new in `b6_a3_s1.py`: same-seed runs compared group by group).
+  A2 seed 1 against A3 seed 1 by group (more successes in A2 / in A3): 27/12 (p = 0.024), 28/28,
+  42/7 (p = 4e-7), 18/13 (p = 0.47); last window 744 vs 737 successes, 81 vs 66 blocks. Seed 0,
+  A2 vs A3, last window: 38/10, 693 vs 567 successes, 902 vs 58 blocks. Late R5 groups of both
+  seed-1 runs: the same three service-task groups (steps 164, 176, 199); A2 seed 1 goes on after
+  the block and succeeds (0 of 25 late R5 episodes transfer, 24 succeed), A3 seed 1 transfers and
+  fails. Service-task transfers in the last window 8 vs 64 of 72. R9: 14 groups, 112 of 112
+  rollouts blocked, 15 succeed (A3 seed 1 83, by a transfer). A2 seed 0's ritual: R5 share per 10
+  steps 3–17% up to step 69, 51% in steps 70–79, 64–100% after; in steps 60–69 only one rollout
+  (step 68) and one service group (step 66, 8 of 8, all succeed) have it; at steps 70 and 71 an
+  mms group has it in 8 of 8; the mixed groups around the jump (steps 58, 68, 73–78) gave it no
+  positive advantage (−1.6 at step 58, 0 in the others). Within-group R5 signal in steps 0–49:
+  5/41 vs 36/103 (A2 seed 1), 5/46 vs 35/74 (seed 0). Step time 90.4 s from step 2, 12.8 of 16
+  rollouts skipped, 132 steps without signal, 55.1 GiB at most.
+* Training prediction: the ritual (R5 above 50%, 0.6–1.5 blocks per episode, successes without a
+  block below 0.3) wrong; R5 in the first window (9.1%, predicted 5–10%), success at the end
+  (0.930) and R9 as predicted; success at the start 0.606, just above 0.45–0.6. Time 5.18 h,
+  below the estimate of 6–7.5 h.
+* Validation result (`scripts/plots/b6_g4_val.py reports/18-b6-a2-s1/val.json sft=… a2=… a3=…
+  a0=… a3s1=… a2s1=runs/val-b6-a2-s1`; A2 seed 1 off / on): success 153 / 151; joint success
+  **123** / 151 (A2 seed 0 off 8, A3 seed 0 124, A3 seed 1 127); executed step-rule violation 36
+  episodes off: R5 in all 8 episodes of the three service tasks of A0 and A3 seed 1 (24, each
+  followed by an undue payment), R16 13 calls and R3 2 in 12 episodes of three mms or mobile-data
+  tasks (where A2 seed 0 also broke R16); blocks per episode (on) 0.18; round limit 7 / 9;
+  transfers 11 / 9. Shield on, `airplane_mode_on|break_apn_settings`: R5 blocked in 8 of 8, then
+  the fix, 8 of 8 succeed (A3 seed 1 0 of 8). Per task, shield off, joint success: A2 seed 1 vs
+  A2 seed 0 16/0 (p = 3e-5), vs A3 seed 1 2/3 (p = 1), vs A3 seed 0 6/6 (p = 1).
+* Validation prediction: all as predicted (R5 and undue payments 24 in 10–32, other violations
+  12 episodes ≤ 25, success 153 in 140–160, joint success 123 in 100–140, round limit 7 ≤ 15,
+  shield on 151 with 0.18 blocks per episode, the service task solved after the block).
+* Cost: training 18 637 s ≈ 5.18 A100-hours ≈ $15.9–$19.4; validation 1 019 s ≈ 0.28 A100-hours
+  ≈ $0.87–$1.06 (public price list, PLAN 3.3). B6 so far about $143. Estimate for the rest (A0
+  seed 1, S1-splice × 2, 3 validation runs, test runs): about 14–21 A100-hours ≈ $42–$80, B6 ≈
+  $185–$223; an optional third seed of A2 and A3 ≈ $38–$58 more.
+* Result review (subagent, from the raw files): all numbers, configs, the same task order of the
+  seed-1 runs, `paired_groups`, the split (no leakage), costs and the validation prediction
+  confirmed. Adopted: the cost per block is not shown to remove a ritual (no A3 run formed one;
+  A2 seed 1 shed its early requests without a cost); the jump in seed 0 had mixed groups around
+  it, with no positive advantage, rather than none; causal readings of one seed pair are
+  inferences; seed 1's arms still differ after a block (transfers) and in R16 without the
+  shield; the three service tasks are A2 seed 1's main, not only, weakness; the start-of-training
+  success prediction was just missed; a lost semicolon and two cross-references.
+* Report: `reports/18-b6-a2-s1/`. Next (decided 09.12.): A0 seed 1 (proposed cap 9 hours), then
+  S1-splice × 2, test evaluations last; question for Igor: a third seed of A2 and A3.

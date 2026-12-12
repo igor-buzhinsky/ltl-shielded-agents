@@ -1,4 +1,4 @@
-r"""Counts for report 17 (A3 seed 1 next to the seed-0 runs) that `b6_a3.py` does not give.
+r"""Counts for reports 17 and 18 (the seed-1 runs next to the seed-0 runs) that `b6_a3.py` lacks.
 
 Reads each run's episode log and texts (last attempt of each step) and writes one JSON file:
 
