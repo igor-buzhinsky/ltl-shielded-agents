@@ -2469,3 +2469,8 @@ Template:
   R16, R17, R19) in at most 8% of last-window episodes (about 6% / 1.25%). Watched: first steps
   (rewards = success − blocks, `rule_calls` present, step time, memory), rollouts read by eye;
   cancelled early if something is wrong (errors, memory, step time far above 240 s).
+* Run `b6-a3-s2`: job `j-bdssye449t` (commit `3722d0e`); starting adapter sha256 `9a6bf7ab…`
+  (the same as the seed-1 runs'). First steps (0–4): 134–283 s per step, 54–56 GiB; reward =
+  success − blocks in all 80 episodes, `rule_calls` present (18 entries for 18 blocks: R5 9, R16
+  5, R10 4). Read by eye (step 3, a mobile-data task): device checks and fixes, a payment request
+  blocked by R5, then the data-usage check, `refuel_data`, `enable_roaming`, success.
