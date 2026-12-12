@@ -2508,8 +2508,9 @@ Template:
   108; joint success **106** / 108 (A3 seeds 0 and 1 off: 124, 127); executed step-rule
   violations in 4 episodes off (R13 3 calls, R3 1); no R5, no undue payment (the three service
   tasks succeed without a payment request); round limit **49** / 52; transfers 16 / 16; blocks per
-  episode (on) 0.019. Per task (off): all 50 failures are in 8 tasks; 46 at the round limit in
-  seven mms tasks, the ones with `data_usage_exceeded` (0/8 in five of them; seed 1 8/8 in each).
+  episode (on) 0.019. Per task (off): 43 of the 50 failures (42 at the round limit) are in the six
+  mms tasks with `data_usage_exceeded` (0/8 in four of them; seed 1 8/8 in five, 6/8 in one), 7
+  in two service tasks.
   Direct count: in the 48 mms episodes with `data_usage_exceeded` A3 seed 2 calls `get_data_usage`
   in 42 and sees 15.1 of 15.0 GB in 40, but calls `refuel_data` in 9 (A3 seed 0 38/48, seed 1
   48/48, A2 seed 1 47/48, A0 seeds 0 and 1 48/48). In training (steps 100–199) the same reading
