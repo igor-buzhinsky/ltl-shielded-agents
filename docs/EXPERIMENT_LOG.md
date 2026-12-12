@@ -2362,3 +2362,8 @@ Template:
   steps 0–49 and 0.85–0.97 in steps 150–199 (seed 0 0.60 → 0.93); joint success in the last window
   0.2–0.6 (seed 0 0.32), below A2 and A3 seed 1 (0.93 and 0.92). Watched: first steps (rewards =
   success, `rule_calls` executed and named, step time, memory), rollouts read by eye.
+* Run `b6-a0-s1`: job `j-7f5dt793ez` (commit `9056d4c`). First steps: 139–253 s per step (steps
+  0–2), about 54 GiB; reward = success, no block, `rule_calls` executed and named (R10, R5, R3 in
+  the first 64 episodes). Read by eye (step 3): an mms task with checks and fixes ending in a
+  transfer at the round limit (failure), a mobile-data task with a check before each toggle that
+  succeeds.
