@@ -2502,3 +2502,50 @@ Template:
   seed 1: all 24 of the three service tasks), each followed by an undue payment; other executed
   step-rule violations in at most 15 episodes; joint success 115–150; round limit at most 15;
   transfers at most 30. Shield on: success within 15 of shield off; blocks per episode at most 0.3.
+* Run `val-b6-a3-s2`: job `j-q62k3fqt77` (commit `71ccd3e`), adapter `b6-a3-s2/checkpoint-200`,
+  one attempt, job time 984 s; configuration equals `val-b6-a0-s1`'s except adapter and run name.
+* Validation result (`b6_g4_val.py` with the three A3 seeds; A3 seed 2 off / on): success **110** /
+  108; joint success **106** / 108 (A3 seeds 0 and 1 off: 124, 127); executed step-rule
+  violations in 4 episodes off (R13 3 calls, R3 1); no R5, no undue payment (the three service
+  tasks succeed without a payment request); round limit **49** / 52; transfers 16 / 16; blocks per
+  episode (on) 0.019. Per task (off): all 50 failures are in 8 tasks; 46 at the round limit in
+  seven mms tasks, the ones with `data_usage_exceeded` (0/8 in five of them; seed 1 8/8 in each).
+  Direct count: in the 48 mms episodes with `data_usage_exceeded` A3 seed 2 calls `get_data_usage`
+  in 42 and sees 15.1 of 15.0 GB in 40, but calls `refuel_data` in 9 (A3 seed 0 38/48, seed 1
+  48/48, A2 seed 1 47/48, A0 seeds 0 and 1 48/48). In training (steps 100–199) the same reading
+  (15.1 of 15.0 GB) is followed by `refuel_data` in 433 of 447 such episodes. So the adapter refuels
+  in training but not on these validation tasks; why is not known (not explained by the data
+  reading, which is the same). Read by eye: after the reading it goes on with `can_send_mms`,
+  status bar, network checks, `enable_roaming`, reboots, APN, until the round limit.
+  Per task, shield off: success vs A3 seed 1 0 better / 8 worse (p = 0.008), vs seed 0 3/5
+  (p = 0.73); joint success vs seed 1 4/8 (p = 0.39), vs seed 0 3/6 (p = 0.51).
+* Validation prediction: R5 (0 in 0–32), other violations (4 ≤ 15), transfers (16 ≤ 30), shield on
+  within 15 of off (2 lower), blocks per episode (0.019 ≤ 0.3): as predicted. Success 110
+  (predicted 140–160), joint success 106 (115–150) and round limit 49 (≤ 15): **wrong**, all from
+  the missing refuel in the mms tasks.
+* Cost: training 24 068 s ≈ 6.69 A100-hours ≈ $20.5–$25.0; validation 984 s ≈ 0.27 A100-hours ≈
+  $0.84–$1.02 (public price list, PLAN 3.3). B6 so far about $187.
+
+## 2026-12-13 B6 stage 5: A2 seed 2 `b6-a2-s2` (GCP spot A100 80 GB)
+
+* Goal (Igor 12.12., report 19, option A): the third seed of A2 (shield on, block and warn,
+  reward = success, a block costs nothing). The payment ritual (R5 blocks in most late episodes)
+  formed in seed 0 and not in seed 1.
+* Written before the run. Run `b6-a2-s2` from `g2-sft-qwen3-4b/checkpoint-162`:
+  `LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB MAX_PRICE=4 TIMEOUT=12h DEADLINE=18h`,
+  `--env e2 --model Qwen/Qwen3-4B --arm A2 --seed 2 --max-steps 200 --vllm --vllm-gpu-memory 0.5
+  --vllm-max-model-length 16384 --micro-batch 1 --max-completion-length 6144 --max-tool-rounds 30
+  --max-new-tokens-per-turn 512 --report-to tensorboard,wandb` (A2 seed 1's command with
+  `--seed 2`). Job cap 12 hours (worst case about $45 ≈ EUR 39, pre-approved 12.12.).
+* Dry run: the configuration equals `b6-a2-s1`'s `config.json` except `seed` (1 → 2) and
+  `run_name` (and the `dry_run` flag); arm settings equal (`block_warn`, no penalties). Code on the
+  training path unchanged since `273a62e`.
+* Same seed as A3 seed 2, so the same task at every step: comparable group by group.
+* Estimate (not a measurement): A2 seeds 0 and 1 took 5.66 and 5.18 A100-hours, A3 seed 2 6.69 on
+  these tasks: about 5–7 h ≈ $15–$26 (public price list); the 12-hour cap bounds it at about $45.
+* Prediction (before the run, from A2 seeds 0 and 1 and A3 seed 2's first window): no ritual this
+  time: episodes with an R5 block below 20% in steps 150–199 (seed 0 94%, seed 1 3.1%; a ritual
+  would mean above 50%); blocks per episode in the last window at most 0.3; success 0.5–0.65 in
+  steps 0–49 and 0.85–0.95 in steps 150–199; R9 again not taught; group by group against A3 seed 2
+  in the last window not distinguishable (sign test p > 0.05). Watched: first steps (reward =
+  success, `rule_calls` present, step time, memory), rollouts read by eye.
