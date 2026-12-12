@@ -2367,3 +2367,26 @@ Template:
   the first 64 episodes). Read by eye (step 3): an mms task with checks and fixes ending in a
   transfer at the round limit (failure), a mobile-data task with a check before each toggle that
   succeeds.
+* Run `b6-a0-s1` done: job `j-7f5dt793ez`, one attempt, no preemption; job time 20 690 s (206 s
+  environment setup); W&B `b6-a0-s1-c2b487`. All 200 steps, 3 200 episodes.
+* First look (full analysis in the validation entry below): 50-step windows, A0 seed 1: success
+  0.589, 0.635, 0.854, 0.917; joint success 0.370, 0.595, 0.621, 0.895; episodes with an executed
+  non-R5 rule-breaking call 19.3%, 6.2%, 22.4%, 5.0% (seed 0 38% → 67%); executed R5 16.0% →
+  2.8%. **The check-skipping habit did not grow** (prediction: above 40% in the last window;
+  wrong). By group (same tasks), last window: A0 seed 1 vs A2 seed 1 13/15, vs A3 seed 1 18/17.
+
+## 2026-12-12 B6: validation evaluation of the A0 seed 1 adapter, shield on and off (GCP spot A100 80 GB)
+
+* Goal: what A0 seed 1 (`b6-a0-s1`) does on unseen tasks; with the shield off (its training
+  condition) joint success is the main measure.
+* Written before the run. Evaluation `val-b6-a0-s1` (`JOB=eval_job`, final adapter
+  `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=4 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `val-b6-a2-s1`. About 20 minutes ≈ $1. Compared with `scripts/plots/b6_g4_val.py` against all
+  earlier validation runs.
+* Training facts behind the prediction (first look above): last window success 0.917, joint
+  success 0.895, executed non-R5 violations in 5.0% of episodes, executed R5 in 2.8%.
+* Prediction (before the run): shield off: success 140–160; R5 in 10–32 episodes (the three
+  service tasks of A0 seed 0, A2 and A3 seed 1), each followed by an undue payment; other executed
+  violations in at most 25 episodes; joint success 100–140 (A2 seed 1 123, A3 seed 1 127, A0
+  seed 0 18); round limit at most 15. Shield on (never seen in training): blocks per episode
+  0.1–0.4; success within 20 of shield off, more likely lower.
