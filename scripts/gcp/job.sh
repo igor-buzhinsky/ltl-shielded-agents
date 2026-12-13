@@ -42,6 +42,11 @@ if [ -n "${LSA_INIT_RUN:-}" ]; then
 fi
 # Started directly, not through a function: `$!` must be the Python process itself, or the
 # kill below misses it and it keeps deleting checkpoints in the bucket (found in a test).
+# Disk use after the pulls and every 10 minutes: a checkpoint save failed with a write error
+# on rrun's default 50 GB disk (b6-s1splice-s0, 13.12.2026).
+stamp "disk used/free: $(df -h --output=used,avail / | tail -1)"
+( while sleep 600; do stamp "disk used/free: $(df -h --output=used,avail / | tail -1)"; done ) &
+DISKLOG=$!
 $PY "${GCS[@]}" watch --every 120 &
 WATCH=$!
 
@@ -70,9 +75,11 @@ while :; do
     break
 done
 kill -TERM "$WATCH" 2>/dev/null
+kill "$DISKLOG" 2>/dev/null
 wait "$WATCH"
 $PY "${GCS[@]}" push || stamp "final push failed"
 set -e
+stamp "disk used/free: $(df -h --output=used,avail / | tail -1)"
 stamp "training exited with $CODE after $(( $(date +%s) - T0 )) s in total"
 # A training stopped by a signal exits 0 without finishing. rrun must not take that for
 # success: exit code 75 tells it to run the job again on another machine, which resumes.
