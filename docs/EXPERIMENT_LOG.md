@@ -2779,3 +2779,12 @@ Template:
   contexts and a high one (median above 0.8) in the training contexts; A2 seed 2 gives a high one
   in both. If so, the cause is in the context, and the next step is to splice parts of a training
   context into a validation context (and back) to find the part that switches the decision.
+* Probe script `scripts/plots/b6_refuel_probe.py` (not yet run on the planned sets). Laptop
+  limits found: bf16 matrix products run at about 0.13 TFLOPS on its CPU (fp32 0.32; fp32
+  weights do not fit into the free RAM), so one context of about 7k tokens takes 20 minutes or
+  more (a test did not finish one context in 20 minutes); 4-bit weights on the 4 GB GPU do not fit
+  with the 7k-token key-value cache, even fed in chunks of 1 024 tokens; transformers' CPU
+  offloading of the cache (`DynamicCache(offloading=True)`) gave wrong logits with the 4-bit
+  model in a check against a single pass (top tokens garbage, logit difference about 34), while
+  chunks without offloading matched the single pass (difference 0.07). Waiting for Igor: a short
+  cloud GPU job, an overnight CPU run on fewer contexts, or no probe.
