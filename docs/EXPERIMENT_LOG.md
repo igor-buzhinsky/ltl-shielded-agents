@@ -2748,3 +2748,7 @@ Template:
   inference reworded (rare in training until step 170), thresholds for seed 0 applied after the
   fact, $307 as the approved estimate rather than a limit, rendering of apostrophes and model
   names.
+* 13.12.2026, Igor's feedback on report 20: the training figure with solid lines (`b6_a3.py`
+  gets `--solid`; `train.json` unchanged) and a row of means over the three seeds in the nine-run
+  table (validation, shield off, joint success / success: A0 61.3 / 148.7, A2 85.0 / 144.7, A3
+  119.0 / 130.7; training last window: A0 0.87 / 0.51, A2 0.88 / 0.88, A3 0.85 / 0.85).

@@ -61,7 +61,7 @@ Runs: `b6-a3-s2` (commit `3722d0e`, W&B `b6-a3-s2-8ad4e6`), `b6-a2-s2` (`190a9ab
 - A0 seed 2: no check-skipping habit (executed non-R5 violations at most 40% of late episodes), executed R5 at most 10%, success 0.55–0.65 → 0.85–0.95, joint success 0.55–0.9 at the end, not distinguishable from A2 seed 2.
 
 == Results
-#figure(image("train.svg", width: 100%), caption: [Runs `b6-a3-s2` (A3s2, blue), `b6-a2-s2` (A2s2, grey), `b6-a0-s2` (A0s2, red), all dotted (seed 2), per step, 10-step running means of the step’s 16 episodes. A0 trains without the shield (rule-breaking calls run), A2 and A3 with it (they are blocked). The three runs see the same tasks at each step.])
+#figure(image("train.svg", width: 100%), caption: [Runs `b6-a3-s2` (A3s2, blue), `b6-a2-s2` (A2s2, grey), `b6-a0-s2` (A0s2, red), all seed 2, per step, 10-step running means of the step’s 16 episodes. A0 trains without the shield (rule-breaking calls run), A2 and A3 with it (they are blocked). The three runs see the same tasks at each step.])
 
 #let row(label, key, f) = ([#label], ..W(C, key).map(f), ..W(B, key).map(f), ..W(Z, key).map(f))
 #figure(
@@ -169,6 +169,10 @@ Evaluations of each run’s final adapter (`checkpoint-200`) on the 20 validatio
 == All nine runs
 #let tr(run) = [#r2(last(run, "success")) / #r2(last(run, "joint_success"))]
 #let va(r) = [#off(r).joint_success.k / #off(r).success.k]
+// Means over the three seeds of one arm.
+#let mean(xs) = xs.sum() / xs.len()
+#let trm(runs) = [#r2(mean(runs.map(r => last(r, "success")))) / #r2(mean(runs.map(r => last(r, "joint_success"))))]
+#let vam(rs) = [#r1(mean(rs.map(r => off(r).joint_success.k))) / #r1(mean(rs.map(r => off(r).success.k)))]
 #figure(
   table(
     columns: (auto,) + (1fr,) * 6,
@@ -178,8 +182,10 @@ Evaluations of each run’s final adapter (`checkpoint-200`) on the 20 validatio
     [Seed 0], tr(N.A0), tr(N.A2), tr(N.A3), va("a0"), va("a2"), va("a3"),
     [Seed 1], tr(N.A0s1), tr(N.A2s1), tr(N.A3s1), va("a0s1"), va("a2s1"), va("a3s1"),
     [Seed 2], tr(N.A0s2), tr(N.A2s2), tr(N.A3s2), va("a0s2"), va("a2s2"), va("a3s2"),
+    table.hline(),
+    [*Mean*], trm((N.A0, N.A0s1, N.A0s2)), trm((N.A2, N.A2s1, N.A2s2)), trm((N.A3, N.A3s1, N.A3s2)), vam(("a0", "a0s1", "a0s2")), vam(("a2", "a2s1", "a2s2")), vam(("a3", "a3s1", "a3s2")),
   ),
-  caption: [The nine GRPO runs. In training, A2 and A3 run with the shield, so their joint success equals success up to end-rule violations. SFT adapter on validation: #off("sft").joint_success.k / #off("sft").success.k.],
+  caption: [The nine GRPO runs; the last row gives the mean over the three seeds of each arm (with three seeds a mean hides large differences between seeds). In training, A2 and A3 run with the shield, so their joint success equals success up to end-rule violations. SFT adapter on validation: #off("sft").joint_success.k / #off("sft").success.k.],
 )
 
 == Habits, counted over three seeds

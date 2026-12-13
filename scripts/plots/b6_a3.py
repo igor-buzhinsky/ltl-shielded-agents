@@ -23,7 +23,8 @@ Report 17 adds A3 seed 1 (`A3s1=runs/b6-a3-s1`, dashed): another seed, so other 
 window; compare its levels, not its windows' tasks, with the seed-0 runs. Report 18 adds A2 seed 1
 (`A2s1=runs/b6-a2-s1`, dashed grey), which has the same tasks as A3 seed 1 at every step; report 19
 adds A0 seed 1 (`A0s1=runs/b6-a0-s1`, dashed red). Report 20 adds the seed-2 runs (`A3s2`, `A2s2`,
-`A0s2`, dotted, in their arm's color), which share one task order with each other.
+`A0s2`, dotted, in their arm's color), which share one task order with each other; its figure,
+with only these three runs, uses `--solid`.
 """
 
 from __future__ import annotations
@@ -310,6 +311,8 @@ def main() -> None:
     p.add_argument("out", type=Path)
     p.add_argument("runs", nargs="+", help="name=run_folder")
     p.add_argument("--steps", type=int, default=200)
+    # One seed per arm (report 20): the colors tell the arms apart, so no line styles are needed.
+    p.add_argument("--solid", action="store_true", help="Draw all lines solid.")
     a = p.parse_args()
     runs = dict(x.split("=", 1) for x in a.runs)
     summary = {name: summarize(Path(path), a.steps) for name, path in runs.items()}
@@ -344,7 +347,7 @@ def main() -> None:
                 [r["step"] for r in rows],
                 smooth([r[key] for r in rows]),
                 color=COLORS.get(name),
-                ls="--" if name in DASHED else ":" if name in DOTTED else "-",
+                ls="-" if a.solid else "--" if name in DASHED else ":" if name in DOTTED else "-",
                 label=name,
                 lw=1.2,
             )
