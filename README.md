@@ -5,7 +5,8 @@
 
 Research code for training tool-using LLM agents with reinforcement learning **while a
 temporal-logic shield is active**. The shield is a runtime monitor for a safety specification
-written in past-time LTL. It blocks a tool call that would violate the specification, before
+written in past-time LTL (linear temporal logic, here with operators that look at the past
+of the run). It blocks a tool call that would violate the specification, before
 the call runs, and tells the agent why. The question is what an agent learns when it is
 trained this way: does it learn the rules, or does it learn to rely on the shield?
 
@@ -206,16 +207,14 @@ linked to a run and a commit, and reports for the human researcher at the end of
 
 ## Development
 
+Before a commit, format, lint, type-check and test the code (all four must pass):
+
 ```sh
-poetry run black src tests
-poetry run ruff check src tests
+poetry run black src tests scripts
+poetry run ruff check src tests scripts
 poetry run pyrefly check
 poetry run pytest
 ```
 
 The same checks run in CI on pushes to `main` and on pull requests (`.github/workflows/ci.yml`) and, if you install
 [pre-commit](https://pre-commit.com/), before every commit.
-
-## License
-
-[MIT](LICENSE)
