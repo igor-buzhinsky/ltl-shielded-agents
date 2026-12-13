@@ -3062,3 +3062,20 @@ Template:
   7 530 s, job 8 965 s ≈ 2.49 A100-hours ≈ $7.6–$9.3; with the failed first job seed 0 cost
   3.40 A100-hours ≈ $10.4–$12.7. Final adapter `checkpoint-143`.
 * Validation launched: job `j-tsy8kajndp` (commit `9f323c6`).
+* Run `val-b6-s1splice-s0`: job `j-tsy8kajndp` (commit `9f323c6`), adapter
+  `b6-s1splice-s0/checkpoint-143`, one attempt, about 1 023 s ≈ 0.28 A100-hours ≈ $0.87–$1.07;
+  config equals `val-b6-a0-s1`'s except adapter and run name.
+* Validation result (`b6_g4_val.py` with all eleven validation runs →
+  `reports/21-b6-s1-splice/val.json`; S1-splice seed 0 off / on): success **148** / 150; joint
+  success **146** / 150 (A3 seeds 124 / 127 / 106, A2 seed 0 8, SFT start 29); R5 calls 0 / 0
+  (also none in the three service tasks where 7 of 9 GRPO adapters pay undue bills); executed
+  violations in 2 episodes off (R10 1, R16 1); payments 8, none undue; round limit 12 / 9;
+  transfers 16 / 15; blocks per episode (on) 0.019. Per task, shield off, joint success
+  (S1-splice seed 0 better / worse): vs A2 seed 0 19/1 (p = 4e-5), vs A3 seed 0 7/5 (p = 0.77),
+  vs A0 seed 0 18/0, vs SFT 19/1; vs the seed-1/2 adapters between 5/6 and 8/4 (all p ≥ 0.39)
+  except A0 seed 2 (17/1).
+* Prediction check: R5 (0 ≤ 20), success (148 in 110–150), round limit (12 ≤ 20), blocks with the
+  shield (0.019 ≤ 0.4), shield-on success within 15 (150 vs 148): as predicted. Joint success 146
+  above the predicted 100–140: **wrong**, in the direction of fewer violations. With 20 tasks the
+  lead over A3 seed 0 (146 vs 124) is not established per task.
+* Seed 1 launched: job `j-pphsjhxsuu` (commit `9ecf676`, `DISK=120`).
