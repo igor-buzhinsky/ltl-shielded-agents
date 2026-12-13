@@ -2921,3 +2921,33 @@ Template:
   for TRL's logp difference; "lost in the last few updates" as undecided (inference), with the
   step-195 update as one candidate; "most mms contexts"; distinct prefixes in the caption.
   Cost of the study: 0.27 + 0.18 + 0.18 A100-hours ≈ $1.95–$2.38. B6 so far about $232.
+
+## 2026-12-13 B6: intermediate paper update with the E2 validation results; README (laptop, no GPU)
+
+* Goal (Igor): add the E2 results obtained so far to the paper draft and update the README; no new
+  runs.
+* Paper (`docs/paper/main.tex`): new section "Experimental setup" (the E1 setup moved there
+  unchanged from the start of the E1 results; new subsection E2: environment in No-User mode,
+  the 23 rules, splits, SFT start with the Qwen3-14B-FP8 teacher, GRPO arms A0/A2/A3, evaluation
+  and statistics); new section "Results on τ²-bench telecom (validation)" (RQ1 seed by seed, habits
+  counted over seeds, RQ2, the A3 seed 2 refuel loss, limits); a short Conclusion with a `\todo`
+  for B7; abstract and contributions updated as far as the validation results go. Test results,
+  S1-splice on E2, RQ4 and RQ5 on E2 are `\todo{}`. Run ids and commits in a LaTeX comment before
+  the E2 results section. No new citation.
+* Tables from `scripts/plots/paper_e2.py` (new) out of `reports/20-b6-seed2/nine/train.json`,
+  `val.json` and the zero-shot references of report 12: `e2_runs.tex` (nine runs, SFT start,
+  Qwen3-4B and Qwen3-14B-FP8 zero-shot), `e2_habits.tex` (thresholds R5 > 50%, other calls > 40%,
+  both written before the runs they decide; validation joint success < 100, chosen after seeing
+  the data), `e2_tests.tex` (per-task sign tests between arms of the same seed). The counts match
+  report 20: A2 ritual 1 of 3, A0 low joint success 2 of 3, A3 rule-breaking habits 0 of 3.
+* README: environments E1 and E2 described (customer-support desks, step and end rules), E2
+  validation results, status, how to reproduce the E2 runs and analyses.
+* Review (subagent, on the paper and README diffs): all numbers and the generated tables match the
+  sources, all commits exist, no undefined reference. Fixed: a wrong count (three of the *four*
+  validation service tasks), "validation not used to choose any setting" (it chose the teacher and
+  the supervised start by rules fixed in advance), the compliance check limited to the 114 base
+  tasks, the refuel ablation stated for its 10 contexts only, a conclusion number ("thousands" →
+  661–3 778 on E2, 1 247–6 357 on E1), missing wrong predictions (A3 seed 2 validation, A0 seed 2),
+  a `\todo` for RQ5 on E2, qualifiers (threshold after the fact, E1 test vs E2 validation), README
+  commands (full list of source runs, `MAX_PRICE` pointer, `--report-to`). Built PDF checked page
+  by page (21 pages; one overfull box of 1 pt in the unchanged E1 table).

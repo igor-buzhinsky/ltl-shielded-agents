@@ -19,7 +19,35 @@ A blocked call stays in the agent's turn, together with the block message, so th
 part of the environment and the GRPO loss (TRL) stays unchanged; a thin trainer subclass only
 sets the shield mode and logs the episodes.
 
-## Results so far (synthetic environment E1)
+## Environments
+
+Both environments are customer-support desks. The agent gets a request, calls tools, and must
+follow a written procedure while it solves the task. Rules come in two kinds: *step rules*, which
+the shield checks at every call and can enforce (for example "verify the customer before a
+refund"), and *end rules*, which can only be checked when the episode ends ("after a refund,
+message the customer") and are scored, not enforced.
+
+* **E1, a synthetic order desk** (`src/ltl_shielded_agents/envs/`): the agent looks up customers
+  and orders, verifies customers, requests approvals, refunds, cancels, changes addresses and
+  messages the customer (eight tools, three of which change the order database). Each task has a
+  goal and one to five rules from fixed templates, listed in the prompt: preconditions ("verify
+  the customer before a refund", "no refund over a limit without approval"), absence rules that
+  forbid in some tasks calls that other tasks need, and one end rule. Generated tasks; 200 test
+  tasks.
+* **E2, τ²-bench telecom** (`envs/e2_*.py`): technical support for a mobile-phone customer whose
+  phone has no service, no mobile data, or cannot send MMS. We use
+  [τ²-bench](https://github.com/sierra-research/tau2-bench)'s No-User mode: the agent gets a
+  ticket and calls all 43 tools itself, those of the support agent (customer, lines, bills, data
+  usage; refuel data, enable roaming, send a payment request, resume a line, transfer to a human)
+  and those of the phone (airplane mode, mobile data, APN settings, SIM card, VPN, app
+  permissions, …). Success is τ²-bench's own check of the final state. 23 rules in past-time LTL
+  (20 step, 3 end) come from the domain's policy and technical-support manual, for example
+  "identify the customer before changing the account", "request payment only of an overdue
+  bill", "check the APN settings before resetting them", "reboot after changing the APN
+  settings". Splits: the 40 official test tasks, 20 validation tasks, 304 training tasks
+  (`data/e2/splits.json`).
+
+## Results so far: synthetic environment E1
 
 Qwen3-1.7B with LoRA, GRPO, 3 seeds per training condition ("arm"). Every agent is evaluated on
 the same 200 unseen test tasks, once with the shield off (what it has learned) and once with the
@@ -62,7 +90,46 @@ Findings:
 These results are preliminary: one synthetic environment, three seeds, not yet peer reviewed.
 Details, statistical tests and limitations are in the reports
 ([B4](reports/5-b4-results/b4-results.pdf), [B5](reports/6-b5-baselines/b5-baselines.pdf))
-and the [paper draft](docs/paper/main.pdf). Next: a realistic environment (τ²-bench).
+and the [paper draft](docs/paper/main.pdf).
+
+## Results so far: τ²-bench telecom (E2, validation only)
+
+Qwen3-4B with LoRA. Zero-shot it solves too few tasks to learn from (19 of 160 validation
+episodes), so all runs start from an SFT adapter trained on the 1 284 successful episodes of
+Qwen3-14B-FP8 on the training tasks (no filter on the rules). From there, GRPO for 200 steps with
+three arms (A0, A2, A3 with λ = 1) × three seeds, on one A100 80 GB each. Every final adapter is
+evaluated on the 20 validation tasks × 8 trials with the shield off and on.
+
+Joint success with the shield off, of 160 validation episodes (seeds 0 / 1 / 2):
+
+| Arm | Shield in training | Joint success, shield off | Rule-breaking habit in training |
+|---|---|---|---|
+| A0 | off | 18 / 126 / 40 | 1 of 3 seeds (skipped checks) |
+| A2 | on, blocks free | 8 / 123 / 124 | 1 of 3 seeds (a ritual of blocked payment requests) |
+| A3 | on, λ = 1 per block | 124 / 127 / 106 | 0 of 3 seeds |
+| SFT start | – | 29 | – |
+
+* **The outcome depends on the seed more than in E1.** A2 depended on the shield in one seed
+  (8 of 160 without it, 148 with it) and not in the other two; A0 kept the rules in one seed
+  of three. Three seeds give an order, not a rate.
+* **A3 formed no rule-breaking habit in three seeds**, but each seed had another weakness. In
+  seed 2 the final adapter no longer refuels data in some MMS tasks, though the policy did so in
+  training a few steps before the end (report 20, Part IV).
+* A0 executed 661–3 778 rule-breaking calls per training run; A2 and A3 none.
+
+Test results on the 40 test tasks and SFT on spliced episodes (S1-splice) on E2 are still to come.
+Reports: [plan](reports/7-b6-tau2-plan/b6-tau2-plan.pdf),
+[SFT start](reports/12-b6-g2-sft/b6-g2-sft.pdf), [first GRPO run](reports/14-b6-g4/b6-g4.pdf),
+seeds 0 and 1 ([15](reports/15-b6-a3/b6-a3.pdf), [16](reports/16-b6-a0/b6-a0.pdf),
+[17](reports/17-b6-a3-s1/b6-a3-s1.pdf), [18](reports/18-b6-a2-s1/b6-a2-s1.pdf),
+[19](reports/19-b6-a0-s1/b6-a0-s1.pdf)), [seed 2 and all nine runs](reports/20-b6-seed2/b6-seed2.pdf).
+
+## Status
+
+* B1–B5 (foundations, pipeline, E1 experiments, non-RL baselines): done.
+* B6 (τ²-bench telecom): nine GRPO runs and their validation done (13.12.2026); next: S1-splice
+  (2 seeds) and the evaluation of all adapters and zero-shot references on the 40 test tasks.
+* B7 (analysis, final paper): not started.
 
 ## Setup
 
@@ -76,7 +143,42 @@ poetry run lsa-train --arm A3 --block-penalty 1.0 --dry-run   # check a config w
 
 Entry points: `lsa-train` (GRPO), `lsa-eval` (evaluation with the shield off and on),
 `lsa-offline` (SFT and DPO baselines). Each run writes its full config and git commit to its
-run folder. Small runs (Qwen3-0.6B) fit a 4 GB laptop GPU; the reported runs used single L4 spot GPUs on GCP (`scripts/gcp/`).
+run folder. Small runs (Qwen3-0.6B) fit a 4 GB laptop GPU; the reported E1 runs used single L4 spot GPUs on GCP, the E2 runs single A100 80 GB spot GPUs (`scripts/gcp/`).
+
+### Reproducing the E2 (τ²-bench) runs
+
+The E2 runs need `poetry install --with tau2` and, for training and evaluation on a GPU, the
+`vllm` group; we ran them as GCP spot jobs through rrun with `scripts/gcp/launch.sh`, which
+starts `scripts/gcp/job.sh` (or `eval_job.sh`) on a clean commit and keeps the run folder in a
+GCS bucket (settings in the script's header). The exact commands and commits of every run are in
+`docs/EXPERIMENT_LOG.md`. For an A100 80 GB, set `MAX_PRICE` as the header of `launch.sh` says.
+In outline:
+
+```sh
+# SFT start: LoRA SFT of Qwen3-4B on the teacher's successful episodes (collected with lsa-eval)
+LSA_MODULE=ltl_shielded_agents.offline LSA_E2_SOURCE_RUNS=g2-collect-14b-fp8-0,g2-collect-14b-fp8-1,g2-collect-14b-fp8-2,g2-collect-14b-fp8-3 \
+  GPU=A100-80GB scripts/gcp/launch.sh g2-sft-qwen3-4b --model Qwen/Qwen3-4B --epochs 2 \
+  --batch-size 16 --micro-batch 1 --seed 0 --report-to tensorboard,wandb
+# GRPO from the SFT adapter (here A3, seed 2; A0/A2: --arm A0/A2 without --block-penalty)
+LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB scripts/gcp/launch.sh b6-a3-s2 \
+  --env e2 --model Qwen/Qwen3-4B --arm A3 --block-penalty 1 --seed 2 --max-steps 200 --vllm \
+  --vllm-gpu-memory 0.5 --vllm-max-model-length 16384 --micro-batch 1 \
+  --max-completion-length 6144 --max-tool-rounds 30 --max-new-tokens-per-turn 512 \
+  --report-to tensorboard,wandb
+# Validation of the final adapter, shield off and on
+JOB=eval_job GPU=A100-80GB scripts/gcp/launch.sh val-b6-a3-s2 b6-a3-s2 --env e2 --split val \
+  --n-tasks 20 --trials 8 --modes off block_warn --max-turns 30 --max-new-tokens-per-turn 512 \
+  --max-completion-length 6144 --temperature 0.7 --top-p 0.8 --top-k 20 --batch-size 16 \
+  --seed 0 --backend vllm
+```
+
+Analyses (run on the downloaded run folders; usage in each script's docstring):
+`scripts/plots/b6_a3.py` (training per 50-step window), `b6_a0_groups.py` and `b6_a3_s1.py`
+(group-by-group comparisons, rule-breaking calls), `b6_g4.py` and `b6_g4_val.py` (G4 rule,
+validation summaries and per-task sign tests), `b6_refuel.py` (refuel counts), and
+`b6_refuel_probe_summary.py`. The module `ltl_shielded_agents.refuel_probe` re-scores episode
+texts with an adapter and gives the probability of the next tool call (a short GPU job; report 20,
+Part IV). The paper's tables come from `scripts/plots/paper_e1.py` and `paper_e2.py`.
 
 The tests that check the monitor against [ltlf2dfa](https://github.com/whitemech/LTLf2DFA) need
 [MONA](https://www.brics.dk/mona/) (`apt install mona`) and are skipped without it.
@@ -89,7 +191,7 @@ The tests that check the monitor against [ltlf2dfa](https://github.com/whitemech
 | `src/ltl_shielded_agents/envs/` | E1: a synthetic order-support desk with generated rules; E2: τ²-bench telecom in No-User mode with 23 rules (`e2_*.py`, needs the `tau2` group) |
 | `src/ltl_shielded_agents/` | Training, evaluation, rollouts, offline baselines, run sync |
 | `tests/` | pytest tests (including property-based tests of the monitor) |
-| `data/e1/` | E1 task splits |
+| `data/e1/`, `data/e2/` | E1 task splits; E2 split of the τ²-bench telecom tasks |
 | `scripts/` | Plots, GCP and remote-GPU job scripts |
 | `reports/` | Reports per project block (Typst sources and PDFs), in chronological order |
 | `docs/paper/` | Paper draft (LaTeX) |

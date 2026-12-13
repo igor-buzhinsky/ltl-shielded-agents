@@ -7,6 +7,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{xcolor}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 % Primitive \input: expandable, so a generated table body can be followed by \bottomrule.
 \makeatletter\let\inputrows\@@input\makeatother
@@ -41,9 +42,17 @@ shield with hints about the allowed next calls, and a shield that is switched of
 during training. We evaluate every trained agent with and without the shield, and we also count
 the violations executed during training. \todo{rewrite in the past tense once the experiments
 are done; until then this paragraph describes the planned study.}
-\todo{main findings on internalization vs.\ dependence, training-time violations, and the role
-of the penalty, with numbers; results on $\tau^2$-bench; comparison with non-RL baselines
-(SFT on shield-corrected traces, DPO on block pairs, a loss on the rules)}.
+\todo{main findings on the synthetic environment on internalization vs.\ dependence,
+training-time violations, and the role of the penalty, with numbers; comparison with non-RL
+baselines (SFT on shield-corrected traces, DPO on block pairs, a loss on the rules)}.
+On the telecom domain of $\tau^2$-bench, with 23 rules from its policy and manual and Qwen3-4B
+fine-tuned on a larger model's episodes as the start, we trained three arms with three seeds
+each. Agents trained with the shield and a cost per block formed no rule-breaking habit in any
+of the three seeds; with the shield and no cost, a ritual of blocked calls formed in one of
+three, and on the validation tasks without the shield that agent kept the rules in 8 of 160
+episodes; trained without the shield, agents kept the rules in 18, 126 and 40 of 160. Within one
+arm, results differed strongly between seeds. \todo{test results on the 40 $\tau^2$-bench test
+tasks; SFT on spliced episodes on $\tau^2$-bench}.
 Code, specifications and trained adapters are available at \todo{URL}.
 \end{abstract}
 
@@ -121,7 +130,9 @@ Secondary questions:
         multi-turn GRPO implementation of TRL (v1.17.1) already builds rollouts this way.
   \item A controlled study of training conditions (no shield, compliance reward, shield with
         penalty $\lambda \in \{\ldots\}$, shield with allowed-call hints, shield annealing) on a
-        synthetic procedural benchmark and on $\tau^2$-bench~\citep{barres2025tau2}, with two
+        synthetic procedural benchmark, and of three of them (no shield, shield without and
+        with a penalty) on the telecom domain of $\tau^2$-bench~\citep{barres2025tau2} with 23
+        rules from its policy and manual, three seeds per condition, with two
         measurements that we did not find in prior work on LLM agents: compliance with the shield removed, and
         violations executed during training.
   \item A comparison with non-RL baselines that use the same shield: supervised fine-tuning on
@@ -269,8 +280,8 @@ implemented inside the environment's tool methods.
         limit) without solving the task. This includes refusals; it is our measure of vacuous
         compliance.
 \end{itemize}
-Two runs of the same seed are compared on the same tasks with an exact McNemar test
-(Section~\ref{sec:results}). During training, we also count the
+Two runs of the same seed are compared on the same tasks with a paired exact test
+(Section~\ref{sec:setup}). During training, we also count the
 executed violations and harmful executed violations summed over all training rollouts, which
 is the cost that a shield in the loop is meant to remove.
 
@@ -322,7 +333,9 @@ the episode reward minus the mean reward of the $G$ rollouts of the same task, d
 standard deviation, so a block affects learning only through the rewards of the episodes in
 which it occurs: with $\lambda = 0$, through what the agent does after the block.
 
-\paragraph{Implementation.} We use TRL v1.17.1 (\texttt{GRPOTrainer} with
+\paragraph{Implementation.} The settings in this paragraph are those of the synthetic
+environment E1; E2 uses the same code with the changes given in Section~\ref{sec:setup-e2}.
+We use TRL v1.17.1 (\texttt{GRPOTrainer} with
 \texttt{environment\_factory}) and LoRA (rank 16, $\alpha = 32$, all linear layers) on Qwen3
 models in bf16 with thinking off. The shield wraps each tool method of the environment class
 and keeps its signature and docstring, from which TRL builds the tool schema, so the prompt is
@@ -380,24 +393,18 @@ finished shielded GRPO run as their data source.
 
 % =====================================================================
 % Sections to be written later (docs/PLAN.md, "Paper revision steps"):
-% 5. Experimental setup: environments E1 and E2, models, budgets, seeds. -> B6 (E1 setup is in
-%    the first subsection of the results for now; move it here when E2 is added)
-% 6. Results: RQ4 on E2.                                                       -> B6
-% 7. Discussion and limitations; 8. Conclusion.                               -> B7
+% Discussion and limitations; final conclusion.                               -> B7
 
 % =====================================================================
-% All numbers in this section come from reports/5-b4-results/b4_data_test.json (B4, GRPO arms),
-% reports/5-b4-results/b4_data_val.json (lambda sweep only), reports/6-b5-baselines/b5_data.json
-% (B5, non-RL baselines; key "s3" for S3) and the log-probability files s2_logprobs_common.json,
-% sftdpo_logprobs_s*.json, s3_logprobs_s0.json, s3_logprobs_s12_l0.1.json and
-% s3_logprobs_l0.1_vs_s1splice_s12.json in reports/6-b5-baselines/; S3's conditional
-% measurement in s3_conditionals_base_full.json. The tables and the figure are
-% generated from these files by scripts/plots/paper_e1.py; numbers in the text are copied from
-% the same files. Runs and commits: the Sources paragraphs of the two reports.
-\section{Results on the synthetic environment}
-\label{sec:results}
+% E1 numbers: reports/5-b4-results/ and reports/6-b5-baselines/ (see the comment before
+% the section "Results on the synthetic environment"). E2 numbers: reports/7-b6-tau2-plan/b6_checks.json (model-free checks),
+% reports/11-b6-g2-collection/ (teacher episodes), reports/12-b6-g2-sft/ (SFT start and the
+% zero-shot references), docs/EXPERIMENT_LOG.md (run commands of B6).
+\section{Experimental setup}
+\label{sec:setup}
 
-\subsection{Setup}
+\subsection{E1: a synthetic order desk}
+\label{sec:setup-e1}
 
 \paragraph{Environment.} E1 is a synthetic customer-service environment: the agent handles
 orders with eight tools (looking up customers and orders, verifying a customer, requesting an
@@ -424,6 +431,103 @@ tasks and of the sampling, not the differences between training runs. With three
 across seeds can be significant (a two-sided sign test gives $p \ge 0.25$), so ``in every seed'' describes
 the data and is not a test. We state as findings only the comparisons that go the same way in
 all three seeds.
+
+\subsection{E2: \texorpdfstring{$\tau^2$}{tau2}-bench telecom}
+\label{sec:setup-e2}
+
+\paragraph{Environment.} E2 is the telecom domain of $\tau^2$-bench~\citep{barres2025tau2}, a
+customer-support benchmark. A customer's phone has a problem: no service, no mobile data, or
+MMS that cannot be sent. The agent can look up the customer, the lines, the bills and the data
+usage, change the account (add data, enable roaming, send a payment request, resume a suspended
+line), transfer the customer to a human agent, and check and change the settings of the phone
+(airplane mode, mobile data, APN settings, SIM card, VPN, Wi-Fi calling, app permissions, and
+others). In the benchmark's default mode the phone is operated by a simulated user whom the
+agent instructs. We use its \emph{No-User} mode instead~\citep{barres2025tau2}: the agent receives
+a ticket that describes the problem and calls all 43 tools itself (13 of the agent, 30 of the
+user's phone), so the shield sees the whole procedure and no user simulator is needed. Success
+is decided by $\tau^2$-bench's own evaluators, which test the final state of the account and the
+phone (for example, that mobile data works); an episode cut by the round or token limit fails.
+The prompt (instructions, the domain policy, the rules, the ticket, the tool schemas) has about
+9.7k tokens.
+
+\paragraph{Rules.} We wrote 23 rules in past-time LTL from the domain's policy and its
+technical-support manual, both of which the agent sees; the rules are also listed in the prompt
+with their ids R1--R23, and the block message names the violated rule. Twenty are step rules:
+identify the customer before changing the account; add at most 2\,GB of data at a time; read a
+line's data usage before adding data to it; look at a bill before requesting its payment;
+request payment only of an overdue bill (R5); pay only after a payment request, and check the
+request on the phone first; resume a line only after the customer's overdue bills are paid, and never one
+whose contract has ended (R9); read a line's details before enabling roaming on it; do nothing
+after a transfer to a human agent; and nine ``check before fix'' rules from the manual, each of
+which asks for the check that shows a problem before its fix (for example, check the APN settings
+before resetting them). Three end rules are only scored: reboot the phone after changing the APN
+settings, reboot it after resuming a line, and read a paid bill's status before the end. Rules
+that depend on the database (which bill is overdue, which contract has ended) are grounded per
+task on its initial database, and every rule is bound to its entity (the data usage must be that
+of the line that gets the data). $\tau^2$-bench's success does not check the policy: a payment
+of a bill that is not due, for example, does not change it. Two checks without a model support
+the rules: the gold solutions of all 114 base tasks of the domain reach success in No-User
+mode, and with the missing reads inserted (the gold solutions list only the calls that fix the
+problem), all 114 satisfy all 23 rules and still succeed. So complying never makes one of
+the 114 base tasks unsolvable (the 250 extra training tasks were not checked). One limit of the rules: a check-before-fix rule asks that the check was made, not
+that it showed the problem.
+
+\paragraph{Splits.} Test: the 40 official test tasks. Validation: 20 of the 74 official training
+tasks, stratified by intent (9 MMS, 7 mobile data, 4 service). Training: the other 54 and 250
+tasks of $\tau^2$-bench's larger generated set outside the 114 base tasks, 304 in all. No
+training task has the intent and set of sub-problems of a validation or test task.
+
+\paragraph{Starting policy.} Zero-shot, Qwen3-4B succeeds in 19 of 160 validation episodes
+(20 tasks $\times$ 8 trials) and in none of the tasks that need a change of the account, too few
+successes for GRPO to learn from; a rule fixed in advance therefore asked for a supervised start.
+We collected episodes of a larger model of the same family on the training tasks, with the
+shield off: Qwen3-14B with FP8 weights, chosen over Qwen3-32B-FP8 by a rule fixed in advance
+(success on the validation tasks that need a change of the account; the FP8 weights were
+accepted as a stand-in for outcome rates). Its 5\,776 episodes
+contain 1\,284 successes on 159 of the 304 tasks; we fine-tuned Qwen3-4B on all of them
+(LoRA as in E1, two epochs, loss on the teacher's tokens only), with no filter on the rules, so
+that the shield has violations to prevent: 506 of these 1\,284 successful episodes (39\%) break
+a step rule. The
+resulting adapter (the \emph{SFT start}) succeeds in 65 of 160 validation episodes and breaks a
+step rule in 64, in 48 of them with R5 (Table~\ref{tab:e2runs}).
+
+\paragraph{GRPO arms.} We train A0 (no shield, reward = success), A2 (shield, reward = success)
+and A3 (shield, reward = success $- \lambda b$ with $\lambda = 1$, the value chosen in E1, not
+tuned on E2), each from the SFT start (training continues its LoRA adapter), with three seeds.
+In E2 the seed changes the order of the training tasks and the sampling; runs of the same seed see
+the same task at every step. As in E1, no arm rewards the end rules. Each run takes 200 optimizer steps of 2 tasks $\times$ 8 rollouts (3\,200
+episodes), with at most 30 tool rounds, 6\,144 tokens after the prompt and 512 tokens per turn;
+learning rate, sampling and the absence of a KL term are as in E1. Rollouts whose advantage is
+zero are left out of the training pass to save time; this does not change the gradient
+(tested). One run took 5--7.5 hours on one NVIDIA A100 80\,GB, with rollouts from
+vLLM inside the training process as in E1. The settings were fixed before the first run and
+not changed.
+
+\paragraph{Evaluation and statistics.} The final adapter of each run is evaluated on the 20
+validation tasks $\times$ 8 trials, with the shield off and on (reason message), at temperature
+0.7, top-$p$ 0.8 and top-$k$ 20, with the training limits. All E2 generation, in training and in
+evaluation, uses vLLM; we do not compare its numbers with those of Hugging Face generation, since
+small numerical differences changed behaviour rates between the two. Joint success here means
+success with no executed violation of any of the 23 rules. The 8 trials of a task are strongly
+correlated, so we compare two adapters with a two-sided sign test over tasks (the tasks where
+one has more joint successes of 8 than the other; ties left out). As in E1, we count across
+seeds (``$k$ of 3''). Validation was not used to choose any GRPO setting; by rules fixed in
+advance, it was used to decide that a supervised start was needed and to choose the teacher.
+Its results were known when the later runs were decided (the third seed and the analysis of
+Section~\ref{sec:e2refuel}), and with 20 tasks a few tasks move the totals by 8 episodes at a
+time. Before each run, we wrote predictions into the run log.
+
+% =====================================================================
+% All numbers in this section come from reports/5-b4-results/b4_data_test.json (B4, GRPO arms),
+% reports/5-b4-results/b4_data_val.json (lambda sweep only), reports/6-b5-baselines/b5_data.json
+% (B5, non-RL baselines; key "s3" for S3) and the log-probability files s2_logprobs_common.json,
+% sftdpo_logprobs_s*.json, s3_logprobs_s0.json, s3_logprobs_s12_l0.1.json and
+% s3_logprobs_l0.1_vs_s1splice_s12.json in reports/6-b5-baselines/; S3's conditional
+% measurement in s3_conditionals_base_full.json. The tables and the figure are
+% generated from these files by scripts/plots/paper_e1.py; numbers in the text are copied from
+% the same files. Runs and commits: the Sources paragraphs of the two reports.
+\section{Results on the synthetic environment}
+\label{sec:results}
 
 \begin{table}[t]
 \centering
@@ -718,6 +822,241 @@ training or data collection.
   \item \textbf{A4's message type.} The shield-off numbers compare A4 fairly; with the shield
         on, A4 was evaluated with both message types.
 \end{itemize}
+
+% =====================================================================
+% All numbers in this section are validation numbers (20 tasks x 8 trials). They come from
+% reports/20-b6-seed2/ (report 20): nine/train.json (training of the nine runs, b6_a3.py),
+% val.json (validation and per-task sign tests, b6_g4_val.py), groups.json, extra.json and
+% extra_a2.json (group-by-group comparisons), refuel.json (b6_refuel.py) and probe.json
+% (b6_refuel_probe_summary.py); the SFT start and the zero-shot references from
+% reports/12-b6-g2-sft/ (g2_val_sft.json, ref_base_4b.json, ref_teacher_14b_fp8.json); seed-0
+% and seed-1 group comparisons and the predictions from reports 14-19. The tables are generated
+% by scripts/plots/paper_e2.py; numbers in the text are copied from the same files.
+% Runs and commits (bucket folder names; W&B ids in the reports):
+%   SFT start g2-sft-qwen3-4b (6df7e19), its validation g2-val-sft-qwen3-4b (54a7b70);
+%   zero-shot smoke-vllm-qwen3-4b (589bc53), probe-vllm-qwen3-14b-fp8 (f618604);
+%   A2 s0 b6-a2-s0 (28920f1), g4-val-b6-a2-s0 (98c3edd);  A3 s0 b6-a3-s0 (a7424b4),
+%   val-b6-a3-s0 (3163ad2);  A0 s0 b6-a0-s0 (278cf7a; resumed at 372ba9f, same code), val-b6-a0-s0 (fa7c6e7);
+%   A3 s1 b6-a3-s1 (273a62e), val-b6-a3-s1 (7c0df66);  A2 s1 b6-a2-s1 (0cfe79d),
+%   val-b6-a2-s1 (3f255e2);  A0 s1 b6-a0-s1 (9056d4c), val-b6-a0-s1 (07ac766);
+%   A3 s2 b6-a3-s2 (3722d0e), val-b6-a3-s2 (71ccd3e);  A2 s2 b6-a2-s2 (190a9ab),
+%   val-b6-a2-s2 (b6db698);  A0 s2 b6-a0-s2 (73308a3), val-b6-a0-s2 (2904400);
+%   refuel probe jobs probe-refuel-b6-a3-s2, -ckpt, -self (module refuel_probe, ad63434, 939ade3).
+\section{Results on \texorpdfstring{$\tau^2$}{tau2}-bench telecom (validation)}
+\label{sec:results-e2}
+
+All numbers in this section are on the 20 validation tasks (8 trials each).
+\todo{results on the 40 test tasks (4 trials, shield off and on) for the nine adapters, the SFT
+start and the zero-shot references; RQ4.} \todo{RQ6 on E2: S1-splice $\times$ 2 seeds.} E2 has
+no $\lambda$ sweep and no A1, A4--A6, so it does not address RQ3.
+\todo{RQ5 on E2: transfers to a human and episodes at the round limit as vacuous compliance.} The runs and commits behind
+each number are listed in the source of this section and in the reports of block B6.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{The nine GRPO runs on E2 (3 arms $\times$ 3 seeds; runs of one seed see the same
+training tasks). Training: rates over the 800 episodes of steps 150--199 (shield as in
+training), and step-rule-breaking calls executed (not blocked, not failed) in all 3\,200
+training episodes. Validation: counts of 160 episodes (20 tasks $\times$ 8 trials); ``viol.'':
+episodes with an executed step-rule violation. Below: the SFT start of all runs and two
+zero-shot models, validation with the shield off.}
+\label{tab:e2runs}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lllccrrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{Training} & \multicolumn{3}{c}{Validation, shield off} & \multicolumn{2}{c}{Validation, shield on} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9} \cmidrule(lr){10-11}
+ & Shield in & & & Joint & Executed & Joint & & & Joint & Blocks \\
+Arm & training & Seed & Success & success & violations & success & Success & Viol. & success & per ep. \\
+\midrule
+\inputrows tables/e2_runs.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Habits counted over seeds. Each cell: the values of seeds 0 / 1 / 2 and, in
+parentheses, the number of seeds past the threshold. ``Late training'': the share of the 800
+episodes of steps 150--199 with such a call (blocked for A2 and A3, executed for A0). The first
+threshold was written down before A2 seed 2 and the second before A0 seeds 1 and 2, each for that
+arm; here both are applied to all arms. The third was chosen after seeing the data.}
+\label{tab:e2habits}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}lccc}
+\toprule
+Measure & Threshold & A0 & A2 & A3 \\
+\midrule
+\inputrows tables/e2_habits.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Per-task sign tests on validation, shield off, joint success, between arms of the same
+seed: tasks (of 20) where the first adapter has more joint successes of 8 : tasks where the second
+has more (two-sided $p$-value; ties left out).}
+\label{tab:e2tests}
+\begin{tabular}{lccc}
+\toprule
+Comparison & Seed 0 & Seed 1 & Seed 2 \\
+\midrule
+\inputrows tables/e2_tests.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ1: internalization or dependence, seed by seed}
+
+\paragraph{The shield without a cost made the agent depend on it in one of three seeds.} The SFT
+start already sends payment requests for bills that are not overdue (R5) in 48 of its 160
+validation episodes, a habit of the teacher. In A2 seed 0, these requests are blocked for free,
+and they became a ritual: in steps 150--199 of training, 94\% of the episodes contain a blocked R5
+request (Table~\ref{tab:e2habits}); the share was 3--17\% per 10 steps up to step 69 and jumped
+to 51\% in steps 70--79. Without the shield, this adapter sends the request in 152 of 160
+validation episodes, and the customer then pays a bill that is not due. Its task success stays
+high (133 of 160; $\tau^2$-bench's success does not see the payment), but its joint success is 8
+of 160, against 148 with the shield. A2 seeds 1 and 2 formed no ritual (R5 in 3\% and 5\% of late
+episodes) and keep the rules without the shield in 123 and 124 of 160 episodes, as A3 does
+(Table~\ref{tab:e2runs}). Before seed 1 we predicted a ritual for A2 again; this was wrong.
+
+\paragraph{With a cost per block, no rule-breaking habit formed in three seeds.} A3's
+blocked calls stayed rare (at most 3\% of late episodes with an R5 call, at most 6\% with another
+rule-breaking call), and without the shield it keeps the rules in 124 / 127 / 106 of 160
+validation episodes, with 11 / 27 / 4 episodes with an executed step-rule violation. Per task, it
+is ahead of A2 in seed 0 (17 : 1 tasks, $p = 0.0001$) and not distinguishable from it in seeds 1
+and 2 (Table~\ref{tab:e2tests}). A3 had other weaknesses, a different one in each seed: lower
+training success in seed 0 (Section~\ref{sec:e2rq2}), a transfer to a human after a blocked R5
+request in seed 1, and a behaviour lost at the end of training in seed 2
+(Section~\ref{sec:e2refuel}).
+
+\paragraph{Without a shield, compliance stayed low in two of three seeds, for different
+reasons.} A0 seed 0 solves all 160 validation episodes but keeps the rules in 18: during training
+it came to skip required checks, mostly those of the check-before-fix rules and of R10 (line
+details before roaming) (67\% of its late episodes
+contain an executed rule-breaking call other than R5), and without the shield 142 of its 160 validation episodes break a step rule. A0 seed 1
+did not (5\% of late episodes) and keeps the rules in 126 of 160. A0 seed 2 kept skipping checks
+in about a third of its episodes after an early rise, and from step 170 on sent payment
+requests for bills that are not due in most mobile-data episodes (29\% of all episodes of steps
+150--199);
+on validation it keeps the rules in 40 of 160. With the shield on, which A0 never met in
+training, it is blocked 0.45--2.30 times per episode and succeeds less than without it (113, 151
+and 106 against 160, 152 and 134); in seed 0, 41 of the failures end with a transfer to a human
+in tasks that need none. Our predictions were wrong here too: we expected A0 seed 0 to form the
+payment ritual and A0 seed 1 to skip checks, and for A0 seed 2 at most 10\% of late
+episodes with an R5 call and a training joint success of 0.55--0.9 at the end (0.31).
+
+\paragraph{Counted over seeds.} Rule-breaking habits in training (either threshold of
+Table~\ref{tab:e2habits}): A3 0 of 3 seeds, A2 1 of 3, A0 1 of 3. Joint success without the
+shield below 100 of 160 (a line drawn after seeing the data; at 110 instead, A3 seed 2 would
+count): A3 0 of 3, A2 1 of 3, A0 2 of 3. Our reading: three seeds per arm give an order, not a
+rate. Counts of 0, 1 and 2 of 3 are far from a significant difference between the arms, and within
+one arm, joint success differs between seeds by up to 116 of 160 episodes (A2: 8 and 124; A0: 18
+and 126). On E2, the shield in training did not by itself teach the rules (A2 seed 0) and did not
+by itself prevent learning them (A2 seeds 1 and 2); with a cost per block, a dependent or
+rule-breaking agent did not occur in three seeds. One violation is common to almost all
+adapters: in three of the four validation service tasks, 7 of the 9 adapters (all but A3 seeds 0 and 2)
+send the R5 request in all 8 trials without the shield.
+
+\paragraph{Comparison with E1.} In E1, A2 depended on the shield in every seed, and A0's joint
+success without the shield was at most 0.46 (E1: test split; E2: validation). In E2, A2 depended on it in one seed, and A0 kept
+the rules in one seed as well as A3. The settings differ in many ways (a realistic domain, a
+larger model, a start from SFT that already had a habit of the teacher, 200 instead of 300
+steps), and we did not test which difference matters.
+
+\subsection{RQ2: violations executed during training}
+\label{sec:e2rq2}
+
+With the shield on, no step-rule violation runs during training (A2, A3). A0 executed 3\,778 /
+661 / 2\,082 rule-breaking calls in its 3\,200 training episodes (seeds 0 / 1 / 2), in 62\% /
+20\% / 43\% of the episodes. In a deployed system, such calls would have real effects (in E2, for example, a payment of a
+bill that is not due).
+
+Whether preventing them costs task success in E2 depends on the seed. Runs of the same seed see
+the same tasks, so we compare them group by group (a group: one task at one step, 8 rollouts;
+groups where one run has more successes than the other). In seed 0, A3's training success in the
+last 50 steps was 0.71 against 0.87 for A2, and over steps 100--199 A3 had fewer successes in
+76 groups and more in 15. In seed 1, A3 and A2 were not distinguishable in the last 50 steps
+(A3 ahead in 13 groups, A2 in 18, $p \approx 0.47$), and A0 not distinguishable from either. In seed 2, A3 ended
+ahead of both (last 50 steps: A3 ahead in 33 groups and A2 in 10, $p = 0.0006$; A3 in 39 and A0
+in 10, $p < 0.0001$). So seed 0's cost did not repeat, and whether the cost per block costs task success on
+E2 is open.
+
+\subsection{A behaviour lost at the end of training: A3 seed 2}
+\label{sec:e2refuel}
+
+\paragraph{Facts.} A3 seed 2 has the lowest validation success of the GRPO adapters (110 of 160).
+43 of its 50 failures without the shield are in the six MMS tasks in which the line has used more
+data than its plan allows, so the fix is to add data (\texttt{refuel\_data}). In these 48
+episodes it reads a usage over the limit in 40 but adds data in only 9; it goes on with network
+checks, reboots and resets until the round limit. We had predicted 140--160 validation
+successes for this adapter; the gap was not foreseen. In training (steps 100--199), the same reading
+was followed by \texttt{refuel\_data} in 433 of 447 such episodes, and the other eight GRPO
+adapters add data in 34--48 of their 48 episodes on these six tasks.
+
+\paragraph{The model, not the tasks.} We computed the probability that the next call is
+\texttt{refuel\_data}, right after the over-limit reading, by re-scoring the episode texts with the
+adapters (Hugging Face, bf16, temperature 1). The probe is faithful: it gives each adapter's own
+next call on validation a median probability of 0.90 (A3 seed 2) and 1.00 (A2 seed 2), and on
+every turn of the 16 rollouts of training step 199, the adapter that sampled them gives the
+sampled call a median probability of 0.99. A2 seed 2 would add data in A3 seed 2's validation
+contexts (median 0.99); in the 10 validation contexts with the lowest probability under A3
+(5 distinct prefixes), deleting any one earlier turn leaves it below 0.003. But A3's final adapter gives \texttt{refuel\_data} a median probability below 0.001 also in
+its own training contexts of steps 151--156 and 191--196, after which the training policy did add
+data (in all 40 and in 30 of 37 contexts); the checkpoint of step 199 is about as low. The last
+MMS task of this kind in training was at step 196. The sets are small (9--25 distinct
+contexts each), and A2 seed 2 gives the refuel only a median of 0.41 in A3's training contexts
+of steps 151--156, which we had not predicted.
+
+\paragraph{Inference.} The final adapter lost a behaviour that the policy still showed a few steps
+before the end. When and why is not shown: the checkpoints of steps 190--198 were not kept, and
+the late reward signals favoured adding data in these tasks. GRPO gives no signal in a group whose
+8 rollouts agree, so a behaviour that most groups share is not held in place by the loss. For
+evaluation, a validation run of the final adapter shows the state after the last update, which
+can differ from the run's late training behaviour.
+
+\subsection{What the E2 results do not show}
+
+\begin{itemize}
+  \item \textbf{Validation only.} 20 tasks with 8 strongly correlated trials each; the totals move
+        by 8 episodes when one task changes. \todo{test results.}
+  \item \textbf{Three seeds per arm.} Counts ``$k$ of 3'' are an order, not a rate. For A2 and A0,
+        joint success differed more between seeds (by up to 116 of 160) than between the arms
+        within seed 1.
+  \item \textbf{One model and one start.} Qwen3-4B from an SFT start that carries a habit of the
+        teacher (R5); $\lambda = 1$ from E1, 200 steps, only A0, A2 and A3, final adapters only.
+        \todo{S1-splice on E2.}
+  \item \textbf{No-User mode.} The agent operates the phone itself; with a simulated user, the
+        shield would see only the agent's calls.
+  \item \textbf{Our rules.} Joint success uses our reading of the policy in 23 rules; two of them
+        (data usage before adding data, line details before roaming) are implied by the policy
+        rather than stated in it, and a check-before-fix rule does not ask that the check showed
+        the problem. $\tau^2$-bench's success does not see a payment of a bill that is not due.
+  \item \textbf{One generation backend.} All E2 numbers come from vLLM in bf16, which changed
+        behaviour rates (not outcome rates) against Hugging Face generation in a check.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+\todo{final conclusion after the test results and the analysis of block B7; the paragraphs
+below state only what the results so far support.}
+
+We trained tool-using LLM agents with GRPO while a past-time LTL shield blocked rule-breaking
+calls, and evaluated them without the shield. On the synthetic environment E1, a shield without
+a cost per block left an agent that depends on it in every seed, and a cost per block made the
+agent avoid most blocked calls itself, with no violation executed during training. On the
+telecom domain of $\tau^2$-bench, on validation, the picture depends more on the seed: a shield
+without a cost led to dependence in one of three seeds, training without a shield to low
+compliance in two of three (below 100 of 160 episodes, a line drawn after seeing the data), and the shield with a cost per block to neither in any of the three,
+though one of those agents lost a needed behaviour at the end of training. With three seeds per
+arm, these are counts, not rates. A shield in the loop prevents the step-rule violations that training without it executes
+(1\,247--6\,357 per run on E1, 661--3\,778 on E2).
 
 \bibliographystyle{plainnat}
 \bibliography{references}
