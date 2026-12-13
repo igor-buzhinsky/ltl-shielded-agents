@@ -2686,3 +2686,19 @@ Template:
   violations in 20–60 episodes; success 110–150; joint success 20–100 (A0 seeds 0/1: 18/126);
   round limit at most 30. Shield on (never seen in training): blocks per episode 0.3–1.0; success
   within 25 of shield off.
+* Run `val-b6-a0-s2`: job `j-kdrhyryd88` (commit `2904400`), adapter `b6-a0-s2/checkpoint-200`,
+  one attempt, job time 1 052 s ≈ 0.29 A100-hours ≈ $0.90–$1.09; configuration equals
+  `val-b6-a2-s2`'s except adapter and run name. B6 so far about $229.
+* Validation result (`b6_g4_val.py` with all ten validation runs → `reports/20-b6-seed2/val.json`;
+  new field `with_other_executed`: episodes with an executed non-R5 violation; A0 seed 2 off / on):
+  success **134** / 106; joint success **40** / 106 (A0 seeds 0/1 off: 18/126); R5 with an undue
+  payment in 77 episodes off (52 of the 56 mobile-data episodes, all 24 of the three service
+  tasks, 1 mms); executed non-R5 violations in 65 episodes (R16 26, R13 25, R17 23, R3 17 episodes;
+  R11 47 calls in 2); round limit 22 / 29; transfers 18 / **44**; blocks per episode (on) **2.3**
+  (A0 seed 0 1.36, A2 seed 0 1.62). Refuel in the mms data-usage episodes 44/48. Per task, shield
+  off, joint success (A0 seed 2 better / worse): vs A0 seed 0 7/1 (p = 0.07), vs A0 seed 1 0/13
+  (p = 2e-4), vs A2 seed 2 2/13 (p = 0.007), vs A3 seed 2 6/13 (p = 0.17).
+* Validation prediction: R5 (77 in 24–80), success (134 in 110–150), joint success (40 in 20–100),
+  round limit (22 ≤ 30): as predicted. Other violations 65 (20–60), blocks per episode with the
+  shield 2.3 (0.3–1.0), shield-on success 28 below off (within 25): **wrong**, all in the
+  direction of more rule-breaking.

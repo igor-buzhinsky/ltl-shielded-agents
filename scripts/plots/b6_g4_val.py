@@ -8,7 +8,9 @@ and per-task successes. Rates come with Wilson 95% intervals over the 160 episod
 of a task are not independent, so the intervals are too narrow). Since report 16 also: executed
 rule-breaking calls by rule, executed `make_payment` calls and the undue ones (after a payment
 request that broke R5, so for a bill that is not overdue), per-task joint successes, and per-task
-sign tests between every pair of runs in each shield mode that both have (`sign_tests`).
+sign tests between every pair of runs in each shield mode that both have (`sign_tests`). Since
+report 20 also the episodes with an executed call that breaks a step rule other than R5
+(`with_other_executed`).
 
 Usage::
 
@@ -87,12 +89,14 @@ def summarize(records: list[dict]) -> dict:
         joint[r["task_id"]].append(int(r["joint_success"]))
     executed_calls: collections.Counter = collections.Counter()
     executed_episodes: collections.Counter = collections.Counter()
+    other = 0  # episodes with an executed call that breaks a step rule other than R5
     for r in records:
         rules = [
             x for c in r["call_log"] if not c["blocked"] and not c["failed"] for x in c["violated"]
         ]
         executed_calls.update(rules)
         executed_episodes.update(set(rules))
+        other += any(x != R5 for x in rules)
     paid = [payments(r) for r in records]
     return {
         "episodes": n,
@@ -111,6 +115,7 @@ def summarize(records: list[dict]) -> dict:
         "per_task_joint_successes": {t: sum(v) for t, v in sorted(joint.items())},
         "executed_rule_calls": dict(executed_calls.most_common()),
         "executed_rule_episodes": dict(executed_episodes.most_common()),
+        "with_other_executed": other,
         "payments_executed": sum(p for p, _ in paid),
         "payments_undue": sum(u for _, u in paid),
     }
