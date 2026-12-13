@@ -2755,3 +2755,27 @@ Template:
 * 13.12.2026, Igor's decisions on report 20 (decision log): no further GRPO runs within B6;
   study the A3 seed 2 refuel gap from the existing episode files (no GPU); then S1-splice × 2 and
   the test evaluations.
+
+## 2026-12-13 B6: the A3 seed 2 refuel gap, from the episode files (laptop CPU, no GPU)
+
+* Goal (Igor, 13.12.): why A3 seed 2 (`b6-a3-s2/checkpoint-200`) reads 15.1 of 15.0 GB with
+  `get_data_usage` and then refuels in 9 of 48 validation episodes of the mms tasks with
+  `data_usage_exceeded` but in 433 of 447 such training episodes (steps 100–199).
+* Done before this entry (direct counts, existing files): no training task shows the pattern
+  (the worst training task in steps 100–199 refuels in 3 of 8; validation has three tasks at
+  0 of 8); the four calls before `get_data_usage` and the last device state seen before it
+  (status bar, mobile data, roaming) do not separate the cases (for example roaming and data on:
+  training refuels in 106 of 113 episodes, validation in 4 of 24).
+* Written before the run. Method: rebuild the model input of each episode from its text (prompt
+  and completion with the `[PROMPT]`, `[MODEL]`, `[INSERTED]` marker lines removed), cut it right
+  after the `get_data_usage` answer and the next assistant header, and compute with Hugging Face
+  transformers + PEFT on the laptop CPU (bf16) the probability that the next call is
+  `refuel_data` (log-probability of `<tool_call>\n{"name": "refuel_data"`). Contexts: the 40
+  validation episodes (shield off) that see the over-limit reading, and 40 training episodes of
+  steps 150–199 of the same kind. Adapters: A3 seed 2 (final) and, as a control, A2 seed 2 (same
+  task order, refuels 48 of 48 on validation). HF bf16 on CPU differs slightly from vLLM bf16, so
+  only large differences count.
+* Prediction: A3 seed 2 gives a low refuel probability (median below 0.3) in the validation
+  contexts and a high one (median above 0.8) in the training contexts; A2 seed 2 gives a high one
+  in both. If so, the cause is in the context, and the next step is to splice parts of a training
+  context into a validation context (and back) to find the part that switches the decision.
