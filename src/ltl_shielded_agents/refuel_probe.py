@@ -185,6 +185,22 @@ def score(model: Any, tok: Any, prefix: str, names: list[str]) -> dict[str, Any]
     return out
 
 
+def turn_points(text: str, every: int) -> list[tuple[str, str]]:
+    """Agent turns of a whole episode, for checking the probe on the model's own episodes.
+
+    :param text: Model input of an episode (the whole episode, not cut).
+    :param every: Take every `every`-th turn, from the second on.
+    :returns: Pairs (text before the turn, ending with an assistant header; the turn's tool name).
+    """
+    prompt, turns = split_turns(text)
+    out = []
+    for k in range(1, len(turns), every):
+        name = CALL_RE.match(turns[k])
+        if name:
+            out.append((prompt + "".join(turns[:k]), name.group(1)))
+    return out
+
+
 def contexts(spec: str, n: int) -> list[tuple[str, str]]:
     """Decision points of mms episodes with `data_usage_exceeded`, in file order.
 
@@ -218,6 +234,28 @@ def emit(out_file: Any, row: dict[str, Any]) -> None:
     out_file.flush()
 
 
+def self_check(a: argparse.Namespace, out_dir: Path) -> int:
+    """Scores the first adapter on the real calls of training episodes (see `--self-check`).
+
+    :param a: Parsed arguments.
+    :param out_dir: Run folder for `probe.jsonl` and `done.json`.
+    :returns: Exit code.
+    """
+    path, _, first = a.self_check.partition("@")
+    episodes = [t for t in train_texts(Path(path), int(first or 0))][: a.n]
+    tok = AutoTokenizer.from_pretrained(a.model)
+    base = AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.bfloat16, device_map={"": 0})
+    name, _, folder = a.adapters[0].partition("=")
+    model = PeftModel.from_pretrained(base, folder, adapter_name=name).eval()
+    with (out_dir / "probe.jsonl").open("w") as f:
+        for i, t in enumerate(episodes):
+            for k, (prefix, actual) in enumerate(turn_points(model_input(t), a.every)):
+                r = score(model, tok, prefix, [actual])
+                emit(f, {"kind": "self", "adapter": name, "i": i, "turn": k, "actual": actual, **r})
+    (out_dir / "done.json").write_text("{}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Scores the contexts with each adapter, then the ablations; see the module docstring.
 
@@ -232,15 +270,25 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--adapters", nargs="+", required=True, help="name=adapter_folder; first is ablated"
     )
-    p.add_argument("--sets", nargs="+", required=True, help="name=texts or name=texts@first_step")
+    p.add_argument("--sets", nargs="+", default=[], help="name=texts or name=texts@first_step")
     p.add_argument("--n", type=int, default=40, help="Contexts per set.")
     p.add_argument("--ablate-set", default="val", help="Set whose contexts are ablated.")
     p.add_argument("--ablate", type=int, default=10, help="Contexts ablated (lowest refuel first).")
     p.add_argument("--keep-last", type=int, nargs="+", default=[0, 1, 2, 4, 8])
+    p.add_argument(
+        "--self-check",
+        default="",
+        help="texts@first_step: score the first adapter on every --every-th turn of these episodes "
+        "(all kinds of task) instead of the sets; P of the real call should be high if the "
+        "episodes were sampled from this adapter.",
+    )
+    p.add_argument("--every", type=int, default=3)
     a = p.parse_args(argv)
     out_dir = Path("runs") / a.run_name
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "config.json").write_text(json.dumps(vars(a), indent=1) + "\n")
+    if a.self_check:
+        return self_check(a, out_dir)
     sets = {}
     for arg in a.sets:
         name, _, spec = arg.partition("=")

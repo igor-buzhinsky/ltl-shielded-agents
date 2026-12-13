@@ -8,6 +8,7 @@ from ltl_shielded_agents.refuel_probe import (
     model_input,
     split_turns,
     train_texts,
+    turn_points,
     variants,
 )
 
@@ -90,3 +91,11 @@ def test_train_texts_keep_the_last_attempt(tmp_path: Path) -> None:
     path.write_text(first + second)
     texts = train_texts(path, 1)
     assert [t.split("\n")[1] for t in texts] == ["B1", "B2"]
+
+
+def test_turn_points() -> None:
+    text = model_input(episode(after="can_send_mms"))
+    points = turn_points(text, 1)
+    assert [name for _, name in points] == ["can_send_mms", "get_data_usage", "can_send_mms"]
+    for prefix, _ in points:
+        assert prefix.endswith(HEADER) and text.startswith(prefix)

@@ -2880,3 +2880,25 @@ Template:
   cannot be found. The validation result of A3 seed 2 therefore reflects the state of the final
   update, not of the training run as a whole.
 * Cost of the study: 0.27 + 0.18 A100-hours ≈ $1.40–$1.71. B6 so far about $231.
+* Result review of Part IV (subagent, from the raw files; draft not committed): probe numbers,
+  sets, costs and the TB step offset confirmed; problems: training sets are steps 151–156 (not
+  151–157) and 191, 192, 193, 196; TRL's logged logp difference in records steps 150–199 has a
+  per-step max of 0.25–8.41 nats and a mean of 0.0001–0.0065 (my 0.6–3.4 / 0.001–0.004 came
+  from every third step); the column "refuelled in the episode" is really "next call was
+  `refuel_data`" (somewhere in the episode: val 9, t190 35, A2's val 40); the late advantage sums
+  were for refuels anywhere and partly in tasks without `data_usage_exceeded` (for refuelling right
+  after the reading in mms data-usage groups the late signal was positive: +3.74, +2.47, +3.62
+  at steps 192, 193, 196); the update of step 195 has the largest gradient norm of steps 100–199
+  (0.39) and penalized refuels in an mms task without too much data used; "lost in the last few
+  updates" is not decided (sampling at 0.7 and top-p 0.8 can hide a gradual decline; partial drops
+  also at steps 172, 176, 179, 184); the probe was shown faithful only on validation texts.
+  Also: the prompt contains the task's ticket (problem, name, location), so prompts differ between
+  tasks; the earlier "no task-specific text" was wrong (one pair of the same kind was compared).
+  The format of prompt and inserted text is the same in training and validation texts (checked).
+* Written before the third job. Job `probe-refuel-b6-a3-s2-self` (about 10 minutes, about $0.6):
+  `--self-check runs/b6-a3-s2/texts_train.txt@199 --every 1 --n 16 --adapters
+  A3s2_199=runs/b6-a3-s2/checkpoint-199`: P of the real call at every agent turn of the 16
+  rollouts of step 199, which vLLM sampled from `checkpoint-199` itself. Prediction: median above
+  0.8, and P(`refuel_data`) at the refuel turns of the mobile-data group (8 of 8 refuelled) above
+  0.5. If so, the probe reads training texts faithfully too; if not, the training-context results
+  of Part IV do not stand.
