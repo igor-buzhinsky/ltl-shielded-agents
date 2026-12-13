@@ -3030,3 +3030,12 @@ Template:
   2 463 / 2 299), `init_adapter_used` the G2 checkpoint, first losses low (the G2 adapter
   already fits A2-like text; G2's last epoch had loss 0.024 on the teacher's tokens) and no
   crash in the first steps.
+* Run `b6-s1splice-s0`, first job `j-ppn6hpcyeb` (commit `1766a93`, rrun's default 50 GB disk):
+  data as in the dry run (2 281 examples, 1 363 distinct by the run's own count, 1 left out
+  for a block mention), starting adapter the G2 checkpoint; loss 0.059 at step 1, about 0.02
+  from step 10; 61 s per step (estimate 58). At the save of step 30 `torch.save` of the
+  optimizer state failed with an iostream write error ("unexpected pos"), after the saves of
+  steps 10 and 20 had worked; exit 1 after 3 289 s ≈ 0.91 A100-hours ≈ $2.8–$3.4. Most likely
+  a full disk (not confirmed: the machine is gone, the log has no disk figures). `job.sh` now logs
+  disk use (commit `9f323c6`); relaunched with `DISK=120` as job `j-xue5ydwsfa`, which resumes
+  from the last complete checkpoint.
