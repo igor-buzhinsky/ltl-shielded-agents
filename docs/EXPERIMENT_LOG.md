@@ -2660,7 +2660,7 @@ Template:
   (all in 19 episodes of the last window: tool calls after a transfer), R5 375, R16 157, R13 112,
   R19 90, R9 77, others ≤ 41. Per 10 steps, executed R5 share 0–0.18 up to step 169, then 0.45,
   0.40, 0.44: **a payment ritual from about step 170**, in mobile-data tasks: in steps 160–199, 30
-  groups have R5 rollouts (26 of them mobile-data groups, most with 8 of 8); 213 of 280
+  groups have R5 rollouts (28 mobile-data groups, 2 service groups; most with 8 of 8); 213 of 280
   mobile-data episodes; every one of the 229 late R5 episodes then calls `make_payment` (an undue
   payment). By group (more successes in A0 / in the other): vs A2 seed 2 17/21, 13/12, 18/40
   (p = 0.005), 18/39 (p = 0.008); vs A3 seed 2 30/12 (p = 0.008), 23/32, 11/39 (p = 1e-4),
