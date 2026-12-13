@@ -2809,3 +2809,37 @@ Template:
   model, not in A3's own history. Ablations: no single deleted turn raises the probability above
   0.5 in most of the 10 contexts; keeping only the last few turns raises it (the long history
   matters). These are guesses: the cause is not known.
+* Job `probe-refuel-b6-a3-s2`: `j-nx4j2c9m2n` (commit `ad63434`), one attempt, job time 988 s ≈
+  0.27 A100-hours ≈ $0.84–$1.03 (public price list); 532 `PROBE` lines saved from the job log to
+  `runs/probe-refuel-b6-a3-s2/probe.jsonl` (local only). Medians over 40 contexts each, P of
+  `refuel_data` as the next call / P of the call the episode really made:
+  A3 seed 2 on its validation 0.002 / 0.905, on its training (steps 151–157) 0.000 / 0.000, on
+  A2 seed 2's validation 0.001 / 0.001; A2 seed 2 on A3's validation 0.991, on A3's training
+  0.411, on its own validation 0.998 / 0.998. The probe reproduces each adapter's own validation
+  behaviour (P of the real next call 0.905 and 0.998), so the rebuilt inputs are faithful. The
+  8 training contexts of the first group (step 151) are one identical prefix, after which all 8
+  rollouts refuelled; the final adapter gives that 0.000 (top first name tokens: `check` 0.71,
+  `enable` 0.23).
+  Ablations (10 validation contexts, P ≈ 0.000 each): deleting any one earlier turn gives at
+  most 0.003; keeping only the last 0, 1, 2, 4, 8 turns gives medians 0.020, 0.028, 0.0004,
+  0.002, 0.10.
+* Prediction check: A3 low on its validation (0.002 < 0.3), A2 high on all its sets except A3's
+  training contexts (0.41), A3 low on A2's contexts, no single turn switches it: as predicted.
+  A3 high on its own training contexts (> 0.8): **wrong** (0.000), and "the long history
+  matters": wrong (short histories stay low). So the final adapter does not refuel in contexts
+  where the training policy did: the behaviour changed after step 151, in the model.
+* Facts on the end of training: rollouts at step s use the weights after s updates
+  (`checkpoint-s`); `checkpoint-200`, used for validation, made no training rollout. The update
+  of step 199 had no reward signal (loss 0, gradient 0), so `checkpoint-200` is `checkpoint-199`
+  plus one AdamW momentum step (by design of the exact skip). Step 197 penalized three blocked R3
+  calls (`refuel_data` without `get_data_usage` first; advantage −1.21 each). Refuel right after
+  the reading in training (direct count): all or nearly all episodes up to step 191 (16 of 16
+  there), then 4 of 8 (step 192), 7 of 8 (193), 3 of 5 (196).
+* Written before the second job. Job `probe-refuel-b6-a3-s2-ckpt` (about 15 minutes, about $1):
+  the same module with `--adapters A3s2_199=runs/b6-a3-s2/checkpoint-199
+  A3s2_200=runs/b6-a3-s2/checkpoint-200 --sets val=runs/val-b6-a3-s2/texts_off.txt
+  t150=runs/b6-a3-s2/texts_train.txt@150 t190=runs/b6-a3-s2/texts_train.txt@190 --n 40
+  --ablate 0`. Prediction: `checkpoint-199` and `checkpoint-200` give nearly the same
+  probabilities (one momentum step is small), both low on the step-151 contexts; on the step
+  191–196 contexts, where the policy of that time refuelled in about 30 of 37, both lower than the
+  rollouts' own rate, so the refuel was lost gradually in the last 40 steps, not in one update.
