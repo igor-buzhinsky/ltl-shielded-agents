@@ -3055,3 +3055,10 @@ Template:
 * Prediction (before the run), shield off, of 160: R5 in at most 20 episodes; joint success
   100–140; success 110–150 (within 25 of A2 seed 0's 133); round limit at most 20. Shield on:
   blocks per episode at most 0.4 (A2 seed 0 1.62); success within 15 of shield off.
+* Seed 0 relaunch `j-xue5ydwsfa` (commit `9f323c6`, `DISK=120`): resumed from `checkpoint-20`
+  (step 21 loss 0.01766, as in the first job); disk 41 GB used after the pulls, 48 GB after
+  loading the model, so the 50 GB default could not hold the checkpoints (cause confirmed).
+  Finished 143 steps, train loss 0.0179 (last steps about 0.015, token accuracy 0.99), training
+  7 530 s, job 8 965 s ≈ 2.49 A100-hours ≈ $7.6–$9.3; with the failed first job seed 0 cost
+  3.40 A100-hours ≈ $10.4–$12.7. Final adapter `checkpoint-143`.
+* Validation launched: job `j-tsy8kajndp` (commit `9f323c6`).
