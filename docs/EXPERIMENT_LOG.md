@@ -2601,3 +2601,45 @@ Template:
   joint success 70–130 (below A2 seed 1's 123 and A3 seeds 0/1); round limit at most 25. Shield
   on: success 120–155, blocks per episode 0.2–0.6. Whether it refuels in the mms tasks with
   `data_usage_exceeded` (A3 seed 2 9/48): no prediction from training, counted directly.
+* Run `val-b6-a2-s2`: job `j-ng9v85mz2x` (commit `b6db698`), adapter `b6-a2-s2/checkpoint-200`,
+  one attempt, job time 986 s; configuration equals `val-b6-a3-s2`'s except adapter and run name.
+* Validation result (`b6_g4_val.py`; A2 seed 2 off / on): success **148** / 149; joint success
+  **124** / 149 (A2 seeds 0 and 1 off: 8, 123; A3 seed 2 106); executed step-rule violations off
+  only R5, in all 8 episodes of the three service tasks (24, each followed by an undue payment;
+  the same tasks as the seed-1 adapters and A0 seed 0); no other executed violation (training:
+  18% of late episodes with a blocked non-R5 try); round limit 12 / 11; transfers 16 / 17; blocks
+  per episode (on) 0.169. Refuel in the 48 mms episodes with `data_usage_exceeded`: 48 (A3 seed 2:
+  9). Per task, shield off, joint success: vs A2 seed 0 15/0 (p = 6e-5), vs A2 seed 1 3/3 (p = 1),
+  vs A3 seed 2 7/4 (p = 0.55); success vs A3 seed 2 7/1 (p = 0.07).
+* Validation prediction: success (148 in 120–155), R5 and undue payments (24 in 0–32), joint
+  success (124 in 70–130), round limit (12 ≤ 25), shield-on success (149): as predicted; the
+  "below A2 seed 1" part wrong (124 vs 123). Other executed violations 0 (predicted 15–50) and
+  blocks per episode 0.169 (0.2–0.6): **wrong**: the blocked check-rule tries of training do not
+  appear on validation.
+* Cost: validation 986 s ≈ 0.27 A100-hours ≈ $0.84–$1.03 (public price list). B6 so far about $209.
+
+## 2026-12-13 B6 stage 5: A0 seed 2 `b6-a0-s2` (GCP spot A100 80 GB)
+
+* Goal (Igor 12.12., report 19, option A): the third seed of A0 (no shield, reward = success).
+  The check-skipping habit (executed non-R5 violations in most late episodes) formed in seed 0
+  and not in seed 1.
+* Written before the run. Run `b6-a0-s2` from `g2-sft-qwen3-4b/checkpoint-162`:
+  `LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB MAX_PRICE=4 TIMEOUT=12h DEADLINE=18h`,
+  `--env e2 --model Qwen/Qwen3-4B --arm A0 --seed 2 --max-steps 200 --vllm --vllm-gpu-memory 0.5
+  --vllm-max-model-length 16384 --micro-batch 1 --max-completion-length 6144 --max-tool-rounds 30
+  --max-new-tokens-per-turn 512 --report-to tensorboard,wandb` (A0 seed 1's command with
+  `--seed 2`). Job cap 12 hours (worst case about $45 ≈ EUR 39, pre-approved 12.12.).
+* Dry run: the configuration equals `b6-a0-s1`'s `config.json` except `seed` (1 → 2) and
+  `run_name` (and the `dry_run` flag); arm settings equal (shield `off`, no penalties). Code on
+  the training path unchanged since `273a62e` (only `scripts/plots` changed).
+* Same seed as A3 and A2 seed 2: the same task at every step, comparable group by group.
+* Estimate (not a measurement): A0 seeds 0 and 1 took 5.66 and 5.75 A100-hours, the seed-2 runs
+  6.69 (A3) and 6.23 (A2, with a preemption): about 5.5–7 h ≈ $17–$26 (public price list); the
+  12-hour cap bounds it at about $45.
+* Prediction (before the run, from A0 seeds 0 and 1 and A2 seed 2): no check-skipping habit:
+  episodes with an executed non-R5 rule-breaking call at most 40% in steps 150–199 (seed 0 67%,
+  seed 1 5%; A2 seed 2 tried such calls in 18% of late episodes, blocked); executed R5 at most 10%
+  in the last window; success 0.55–0.65 in steps 0–49 and 0.85–0.95 in steps 150–199; joint
+  success 0.55–0.9 in the last window; group by group against A2 seed 2 in the last window not
+  distinguishable (p > 0.05). Watched: first steps (reward = success, `rule_calls` executed and
+  named, step time, memory), rollouts read by eye.
