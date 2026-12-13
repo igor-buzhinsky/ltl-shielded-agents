@@ -2,7 +2,7 @@
 #show: report.with(
   title: [B6 stage 5: seed 2 of A3, A2 and A0],
   subtitle: [Three more GRPO runs on τ²-bench telecom, one per arm, with the same tasks. Without the shield on validation, joint success over seeds 0, 1, 2: A3 124, 127, 106; A2 8, 123, 124; A0 18, 126, 40 of 160. A3 formed no rule-breaking habit in any seed, A2 a shield-dependent ritual in 1 of 3, A0 ended with low joint success in 2 of 3 for different reasons. A3 seed 2 does not refuel data on some validation tasks, for a reason not found. About \$59–\$73 for the six jobs],
-  date: "13.12.2026",
+  date: "13.12.2026; Igor’s decision added 13.12.2026",
 )
 #let T = json("train.json")
 #let N = json("nine/train.json")
@@ -226,3 +226,6 @@ By the decisions of 09.12. and 12.12.: S1-splice × 2 (2 seeds), then the test e
 + The A3 seed 2 refuel gap stays open; it can be studied from the existing episode files at no GPU cost if Igor wants it.
 
 #summary[Seed 2: A3 trained as predicted but does not refuel on some validation tasks (joint success off #off("a3s2").joint_success.k of 160); A2 formed no ritual (#off("a2s2").joint_success.k); A0 made undue payments in mobile-data tasks (#off("a0s2").joint_success.k). Over three seeds: A3 no rule-breaking habit in 3 of 3, A2 a ritual in 1 of 3, A0 low joint success in 2 of 3; an order, not a rate. Cost about \$59–\$73; B6 so far about \$229, about \$258–\$281 with S1-splice and the test runs.]
+
+== Igor’s decision (13.12.2026)
+No further GRPO runs within B6. The A3 seed 2 refuel gap is studied from the existing episode files (no GPU). Then S1-splice × 2 and the test evaluations, as decided on 09.12.

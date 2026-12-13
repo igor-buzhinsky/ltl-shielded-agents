@@ -2752,3 +2752,6 @@ Template:
   gets `--solid`; `train.json` unchanged) and a row of means over the three seeds in the nine-run
   table (validation, shield off, joint success / success: A0 61.3 / 148.7, A2 85.0 / 144.7, A3
   119.0 / 130.7; training last window: A0 0.87 / 0.51, A2 0.88 / 0.88, A3 0.85 / 0.85).
+* 13.12.2026, Igor's decisions on report 20 (decision log): no further GRPO runs within B6;
+  study the A3 seed 2 refuel gap from the existing episode files (no GPU); then S1-splice × 2 and
+  the test evaluations.
