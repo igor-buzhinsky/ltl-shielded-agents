@@ -2643,3 +2643,9 @@ Template:
   success 0.55–0.9 in the last window; group by group against A2 seed 2 in the last window not
   distinguishable (p > 0.05). Watched: first steps (reward = success, `rule_calls` executed and
   named, step time, memory), rollouts read by eye.
+* Run `b6-a0-s2`: job `j-64sd67gngy` (commit `73308a3`). First steps (0–4): step 0 equals the
+  other seed-2 runs' step 0 (reward 0.125); 62–200 s per step, about 55 GiB; reward = success, no
+  block; `rule_calls` executed and named (first 304 episodes: R10 31, R16 22, R5 12, R9 8, R19 7,
+  R3 6). Read by eye (step 3, a mobile-data task): bills looked at, device checks and fixes,
+  `enable_roaming` before the line lookup (an executed R10), then `get_data_usage`,
+  `refuel_data`, success.
