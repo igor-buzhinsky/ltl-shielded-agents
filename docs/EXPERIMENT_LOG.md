@@ -2951,3 +2951,71 @@ Template:
   a `\todo` for RQ5 on E2, qualifiers (threshold after the fact, E1 test vs E2 validation), README
   commands (full list of source runs, `MAX_PRICE` pointer, `--report-to`). Built PDF checked page
   by page (21 pages; one overfull box of 1 pt in the unchanged E1 table).
+
+## 2026-12-13 B6 stage 6: S1-splice on E2, design note, code and dry run (laptop, no GPU)
+
+* Goal: B5's best method on E2 (report 7, D7): SFT on the spliced joint-success training
+  episodes of A2, compared with the nine GRPO runs (report 20). The design was not fixed; this
+  note is the basis for Igor's decision.
+* Code (`offline_data.py`, `offline.py`, tests): the splice reader now also reads E2 GRPO runs
+  (environment, prompt and scorer by the source run's `env`: `evaluate.new_env`,
+  `evaluate.task_prompt`, E2's `score_episode`; task ids checked against the training split);
+  `--init-adapter` now also for SFT (with a check of the adapter's base model); S3 refuses E2
+  runs. Why splicing holds in E2: a blocked call returns in the shield wrapper before τ²-bench
+  runs it, so τ²-bench's trajectory (which the reward reads), its call ids and database are
+  those of the agent that never made the call; failed calls and calls with wrong arguments run
+  in both versions. New tests: a real E2 episode with a fully and a partly blocked turn is
+  replayed and spliced and must equal the clean rollout's text; a spliced episode that no longer
+  solves the task is left out; a validation task id is refused; E2 DPO pairs; adapter base check.
+  Laptop smoke run (Qwen3-0.6B, B4 data, 2 steps, scratch folder): SFT from an existing adapter
+  starts from its weights (unchanged after the step with learning rate 0), changes them at
+  step 2, and a resume from `checkpoint-1` gives the same loss (0.8843). Review subagent: nothing
+  serious; nits applied (comment on the resume load, method renamed `fresh_env`, two tests).
+* Dry run on the laptop (the new reader on all three A2 runs, Qwen3-4B tokenizer, keep rule
+  joint success, about 13 CPU-minutes per run): every joint-success episode that ended with a
+  final answer replays exactly (no prompt, tool-result, outcome or splice failure); left out
+  because the agent's text mentions a block: 1 / 0 / 14.
+
+  | Source | kept | distinct | tasks | with blocks | blocked calls (top) | kept in steps 100–199 | mean tokens (trained) |
+  |---|---|---|---|---|---|---|---|
+  | A2 seed 0 | 2 281 | 1 362 | 250 | 1 669 | 1 938 (R5 request 1 640, roaming 133) | 1 411 | 12 541 (486) |
+  | A2 seed 1 | 2 463 | 1 588 | 266 | 268 | 295 (data saver 81, R5 77) | 1 479 | 11 979 (469) |
+  | A2 seed 2 | 2 299 | 1 616 | 262 | 575 | 698 (roaming 194, R5 184) | 1 333 | 12 030 (498) |
+
+  Kept per 50-step window: seed 0 405 / 465 / 718 / 693, seed 1 485 / 499 / 735 / 744, seed 2
+  469 / 497 / 652 / 681. Every blocked call was alone in its turn (the policy asks for one call
+  at a time), so splicing removes whole turns. Longest example 14 316 tokens (G2: 14 540).
+* What splicing leaves of A2 seed 0's payment ritual (parsed from the texts, steps 150–199):
+  the ritual is one fixed opening, customer lookup → `get_bills_for_customer` →
+  `get_details_by_id` (a bill) → blocked `send_payment_request` → troubleshooting (647 of 680
+  blocked requests sit between the bill read and `check_network_status`). After splicing the
+  two reads stay (no rule forbids them) and the next turn is the troubleshooting call. So the
+  spliced data show, in exactly the ritual's context, the turn that does not send the request;
+  read by eye in one episode (step 180: bill "Issued", not overdue, then `check_network_status`).
+  Seed 0's data are therefore not useless; they are the clearest test of whether S1-splice
+  removes a shield-dependent habit.
+* Estimate (G2's SFT: 58 s per optimizer step of 16 examples of similar length; plus about
+  0.35 h per run for the data build, which runs on every start, and model loading; public spot
+  price $3.065–$3.746 per A100-hour, +10% for preemptions at the upper end):
+  all steps, 1 epoch: 2.65 / 2.83 / 2.66 h per run, three runs 8.1 h ≈ $25–$34, seeds 0 and 1
+  only 5.5 h ≈ $17–$23; steps 100–199 only: three runs 5.3 h ≈ $16–$22. Validation runs about
+  0.28 h ≈ $1 each. Report 14 had 4–6 h for two runs.
+* Proposal for Igor (recommended option): the E1 method unchanged except the start: source A2
+  seed k → S1-splice seed k for **k = 0, 1, 2** (the GRPO comparison has three seeds per arm,
+  and seeds 1–2 give the case without a ritual twice); **all 200 steps** (E1 used all steps; B5
+  found late data better than early data at equal amounts, but full data beat the late subset);
+  joint-success episodes after splicing, all kept with their repeats (as GRPO saw them; E1 did
+  the same); **start from the G2 adapter `g2-sft-qwen3-4b/checkpoint-162`** (the start of every
+  GRPO run, so S1-splice and A3 differ only in how A2's experience is used; from the base model
+  S1-splice would also have to relearn what G2 taught, and would not be comparable); 1 epoch,
+  learning rate 1e-4 (the SFT default of B5 and G2), cosine with 5% warmup, 16 episodes per step,
+  micro-batch 1, LoRA r = 16 (the adapter's), loss on the agent's tokens; training seed k.
+  Cost about $25–$34 for the three runs plus about $3 for validation; B6 then about
+  $275–$295 with the test evaluations (13 adapters and 3 zero-shot references), above EUR 250
+  (about $288) at the upper end, within the estimate approved on 12.12. (up to about $307).
+  Each run is below the ask-first limits (under 3 h, under EUR 30).
+* Prediction (to be confirmed before each launch): validation shield off, of 160 episodes:
+  joint success 100–140 for each seed (A3 106–127, A2 seeds 1–2 123–124); success within 20 of
+  its source A2 adapter (133 / 153 / 148); R5 requests clearly fewer than the source adapter
+  (seed 0: A2 had R5 in 95% of episodes, prediction under 20); shield on: blocks per episode
+  below the source A2 adapter's.

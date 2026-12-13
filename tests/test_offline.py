@@ -3,7 +3,13 @@ import json
 
 import pytest
 
-from ltl_shielded_agents.offline import OfflineConfig, check_resume, parse_args, trainer_args
+from ltl_shielded_agents.offline import (
+    OfflineConfig,
+    check_adapter_base,
+    check_resume,
+    parse_args,
+    trainer_args,
+)
 
 
 def saved_of(config: OfflineConfig, sha: str = "abc") -> dict:
@@ -44,8 +50,9 @@ def test_source_steps_and_init_adapter_options() -> None:
     with pytest.raises(SystemExit):
         parse_args(["--source-steps", "50-10"])
     with pytest.raises(SystemExit):
-        parse_args(["--method", "sft", "--init-adapter", "runs/x"])
+        parse_args(["--method", "s3", "--init-adapter", "runs/x"])
     assert parse_args(["--method", "dpo", "--init-adapter", "runs/x"]).init_adapter == "runs/x"
+    assert parse_args(["--method", "sft", "--init-adapter", "runs/x"]).init_adapter == "runs/x"
 
 
 def test_resume_of_a_run_saved_before_new_fields() -> None:
@@ -61,3 +68,12 @@ def test_resume_of_a_run_saved_before_new_fields() -> None:
 def test_sample_examples_option() -> None:
     assert parse_args(["--sample-examples", "100"]).sample_examples == 100
     assert OfflineConfig().sample_examples == 0
+
+
+def test_starting_adapter_must_belong_to_the_trained_model(tmp_path) -> None:
+    (tmp_path / "adapter_config.json").write_text(
+        json.dumps({"base_model_name_or_path": "Qwen/Qwen3-4B", "r": 16, "lora_alpha": 32})
+    )
+    check_adapter_base(OfflineConfig(model="Qwen/Qwen3-4B", init_adapter=str(tmp_path)))
+    with pytest.raises(ValueError, match="trained on Qwen/Qwen3-4B"):
+        check_adapter_base(OfflineConfig(model="Qwen/Qwen3-1.7B", init_adapter=str(tmp_path)))

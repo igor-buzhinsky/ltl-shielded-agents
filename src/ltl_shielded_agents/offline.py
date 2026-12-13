@@ -1,4 +1,4 @@
-"""SFT, DPO and S3 with LoRA on data from a B4 run: the non-RL baselines of block B5.
+"""SFT, DPO and S3 with LoRA on data from a GRPO run: the non-RL baselines of B5 (and B6).
 
 The data come from the training episodes of a source run (`offline_data`): S1 is SFT on the
 clean joint-success episodes (`--splice` removes the blocked calls), S2 is DPO on the block
@@ -9,6 +9,9 @@ once over the data by default.
 
 E2 (block B6, G2): `--e2-source-runs` names the teacher's collection runs (`e2_sft_data`);
 the method is SFT on their successful episodes, with the loss on the teacher's tokens.
+E2 (block B6, S1-splice): `--source-run` may also be an E2 GRPO run; `offline_data` replays its
+episodes in E2. `--init-adapter` then lets SFT continue the adapter the GRPO run started from.
+S3 is E1 only (its loss uses E1's rules).
 
 Run folder `runs/<run_name>/`, as `lsa-train` writes it, so that `lsa-eval` and
 `scripts/gcp/eval_job.sh` work unchanged: `config.json` (configuration, data summary, git
@@ -83,9 +86,10 @@ class OfflineConfig:
         and no executed step violation; the end rule is ignored), see `offline_data`.
     :ivar source_steps: Use only the source run's training steps `A-B` (both included; empty:
         all).
-    :ivar init_adapter: DPO only: start from this LoRA adapter (a checkpoint folder, or a run
-        folder whose newest complete checkpoint is used) instead of a new one. The reference
-        model is then the model with this adapter (TRL keeps a frozen copy of it).
+    :ivar init_adapter: SFT and DPO: start from this LoRA adapter (a checkpoint folder, or a
+        run folder whose newest complete checkpoint is used) instead of a new one; its rank and
+        alpha replace `lora_r` and `lora_alpha`. For DPO the reference model is then the model
+        with this adapter (TRL keeps a frozen copy of it).
     :ivar s3_lambda: S3 only: weight of the S3 loss, `-log P(alpha)` (mean over episodes).
     :ivar s3_nll: S3 only: add the SFT loss of S1-splice (mean over agent tokens).
     :ivar s3_max_tokens: S3 only: token budget of one batch of perturbed episodes (memory).
@@ -178,11 +182,28 @@ def source_settings(source_run: Path) -> dict[str, Any]:
     """Prompt settings and model of the source run.
 
     :param source_run: The source run folder.
-    :returns: `model`, `rules_in_prompt`, `enable_thinking` and `run_name` from its
-        `config.json`.
+    :returns: `model`, `rules_in_prompt`, `enable_thinking`, `run_name` and `env` (`e1` if
+        missing, as in the B4 runs) from its `config.json`.
     """
     saved = json.loads((source_run / "config.json").read_text())["config"]
-    return {k: saved[k] for k in ("model", "rules_in_prompt", "enable_thinking", "run_name")}
+    keys = ("model", "rules_in_prompt", "enable_thinking", "run_name")
+    return {**{k: saved[k] for k in keys}, "env": saved.get("env", "e1")}
+
+
+def check_adapter_base(config: OfflineConfig) -> None:
+    """Checks that the starting adapter was trained on the model this run trains.
+
+    :param config: Our configuration (with `init_adapter`).
+    :raises ValueError: If the adapter's base model is another model.
+    """
+    saved = json.loads(
+        (Path(adapter_folder(config.init_adapter)) / "adapter_config.json").read_text()
+    )
+    if saved.get("base_model_name_or_path") != config.model:
+        raise ValueError(
+            f"The starting adapter was trained on {saved.get('base_model_name_or_path')}, "
+            f"this run trains {config.model}."
+        )
 
 
 def write_preview(path: Path, tokenizer: Any, examples: list[dict[str, Any]], n: int = 5) -> None:
@@ -400,6 +421,10 @@ def train_offline(config: OfflineConfig) -> dict[str, Any]:
         print(f"{config.run_name} is already done.", flush=True)
         return {"already_done": True}
     src = data_source(config)
+    if config.method == "s3" and src.get("env", "e1") != "e1":
+        raise ValueError("S3 uses E1's rules; its source run must be an E1 run.")
+    if config.init_adapter:
+        check_adapter_base(config)
     if src["model"] != config.model:
         print(f"Note: the source run used {src['model']}, this run trains {config.model}.")
     tokenizer = AutoTokenizer.from_pretrained(config.model)
@@ -455,9 +480,10 @@ def train_offline(config: OfflineConfig) -> dict[str, Any]:
     timer = CheckpointTimer(config.checkpoint_minutes)
     trainer = make_trainer(config, examples, tokenizer, timer)
     if checkpoint and config.init_adapter:
-        # The checkpoint keeps the trained adapter at its top level and TRL's frozen reference
-        # copy in `ref/`. On resume, transformers loads only the adapters in subfolders, so the
-        # trained one would keep the starting weights: load it here.
+        # DPO: the checkpoint keeps the trained adapter at its top level and TRL's frozen
+        # reference copy in `ref/`. On resume, transformers loads only the adapters in
+        # subfolders, so the trained one would keep the starting weights: load it here.
+        # SFT has no `ref/`; transformers loads the adapter itself, and this load repeats it.
         trainer.model.load_adapter(checkpoint, "default", is_trainable=True)
         trainer.model.set_adapter("default")
     old_handler = signal.signal(signal.SIGTERM, timer.request_stop)
@@ -522,8 +548,8 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
         p.error("--splice is for SFT only.")
     if config.s3_nll and config.method != "s3":
         p.error("--s3-nll is for S3 only.")
-    if config.init_adapter and config.method != "dpo":
-        p.error("--init-adapter is for DPO only.")
+    if config.init_adapter and config.method not in ("sft", "dpo"):
+        p.error("--init-adapter is for SFT and DPO only.")
     if config.e2_source_runs and (config.method != "sft" or config.splice):
         p.error("--e2-source-runs is for SFT without --splice.")
     if config.e2_source_runs and (

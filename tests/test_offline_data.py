@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from ltl_shielded_agents.envs.e1 import E1Environment
-from ltl_shielded_agents.envs.e1_generator import build_prompt, load_split
+from ltl_shielded_agents.envs.e1_generator import load_split
+from ltl_shielded_agents.envs.e2_splits import load_splits
+from ltl_shielded_agents.evaluate import new_env, task_prompt
 from ltl_shielded_agents.offline_data import (
     EpisodeReader,
     Turn,
@@ -13,6 +14,7 @@ from ltl_shielded_agents.offline_data import (
     parse_calls,
     read_source_run,
     sft_segments,
+    source_tasks,
     tokenize_segments,
 )
 from ltl_shielded_agents.rollout import ChatFormat, Rollout, rollout_text, run_tool_calls
@@ -43,12 +45,11 @@ TURNS = [
 
 
 def logged_text(fmt: ChatFormat, task: dict, turns: list[str], tamper: bool = False) -> str:
-    """The episode as `rollout_text` logs it, from a real replay of `turns`."""
-    env = E1Environment(shield_mode="block_warn")
-    env.reset(task=json.dumps(task))
+    """The episode as `rollout_text` logs it, from a real replay of `turns` (E1 or E2 task)."""
+    env = new_env(task, "block_warn")
     tools = tool_methods(env)
     tok = fmt.tokenizer
-    r = Rollout(prompt_ids=fmt.prompt_ids(build_prompt(task), tools))
+    r = Rollout(prompt_ids=fmt.prompt_ids(task_prompt(task, True), tools))
     for text in turns:
         ids = tok(text, add_special_tokens=False)["input_ids"]
         r.completion_ids += ids
@@ -68,16 +69,21 @@ def logged_text(fmt: ChatFormat, task: dict, turns: list[str], tamper: bool = Fa
 
 
 def write_run(
-    tmp_path: Path, fmt: ChatFormat, tamper: bool = False, turns: list[str] = TURNS
+    tmp_path: Path,
+    fmt: ChatFormat,
+    tamper: bool = False,
+    turns: list[str] = TURNS,
+    task: dict | None = None,
+    blocks: int = 2,
 ) -> Path:
-    task = load_split("train")[0]
+    task = task or load_split("train")[0]
     text = logged_text(fmt, task, turns, tamper)
     record = {
         "task_id": task["task_id"],
         "shield_mode": "block_warn",
         "end_reason": "final",
         "joint_success": True,
-        "blocks": 2,
+        "blocks": blocks,
     }
     records = [
         {"step": 0, "attempt": 0, **record},  # repeated after a resume: left out
@@ -86,6 +92,9 @@ def write_run(
     ]
     run = tmp_path / "src-run"
     run.mkdir()
+    # B4 runs (E1) have no `env` field; E2 runs have `env: e2`.
+    env = {"env": "e2"} if set(task) == {"task_id"} else {}
+    (run / "config.json").write_text(json.dumps({"config": env}))
     with open(run / "episodes_train.jsonl", "w") as f:
         for r in records:
             f.write(json.dumps(r) + "\n")
@@ -188,3 +197,70 @@ def test_source_step_range(tmp_path, fmt) -> None:
     assert len(episodes) == 1
     episodes, counts = read_source_run(run, fmt, True, steps=(2, 5))
     assert episodes == [] and counts["skipped_step_range"] == 2
+
+
+# E2: a refuel before the customer is identified and the usage checked is blocked (R1, R3).
+E2_TASK = {
+    "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|data_usage_exceeded"
+    "[PERSONA:None]"
+}
+REFUEL = call("refuel_data", customer_id="C1001", line_id="L1002", gb_amount=2.0)
+E2_CLEAN = [
+    call("check_status_bar") + EOT,
+    call("toggle_airplane_mode") + EOT,
+    call("check_network_mode_preference") + EOT,
+    call("set_network_mode_preference", mode="4g_5g_preferred") + EOT,
+    call("get_customer_by_id", customer_id="C1001") + EOT,
+    call("get_data_usage", customer_id="C1001", line_id="L1002") + EOT,
+    REFUEL + EOT,
+    "MMS works again." + EOT,
+]
+# A fully blocked turn first, then a partly blocked one (the refuel again, before a check).
+E2_TURNS = [REFUEL + EOT, REFUEL + "\n" + E2_CLEAN[0]] + E2_CLEAN[1:]
+
+
+def test_e2_episode_is_replayed_and_spliced_like_a_clean_rollout(tmp_path, fmt) -> None:
+    assert E2_TASK["task_id"] in load_splits()["train"]
+    run = write_run(tmp_path, fmt, turns=E2_TURNS, task=E2_TASK)
+    (episode,), counts = read_source_run(run, fmt, True)
+    assert episode.blocks == 2 and counts["kept_with_blocks"] == 1
+    assert [t.blocked for t in episode.turns[:2]] == [[True], [True, False]]
+    reader = EpisodeReader(fmt, True, {})
+    spliced = sft_segments(reader, episode, splice=True)
+    text = "".join(t for t, _ in spliced)
+    assert "BLOCKED" not in text
+    expected = logged_text(fmt, E2_TASK, E2_CLEAN)
+    for mark in ("[PROMPT]\n", "\n[MODEL]\n", "\n[INSERTED]\n"):
+        expected = expected.replace(mark, "")
+    assert text == expected
+    assert sum(trained for _, trained in spliced) == len(E2_CLEAN)
+
+
+def test_e2_episode_that_fails_after_splicing_is_left_out(tmp_path, fmt) -> None:
+    # Without the refuel the task is not solved: the record says joint success, the replay not.
+    turns = E2_CLEAN[:6] + [E2_CLEAN[-1]]
+    run = write_run(tmp_path, fmt, turns=turns, task=E2_TASK, blocks=0)
+    episodes, counts = read_source_run(run, fmt, True)
+    assert episodes == [] and counts["dropped_outcome_differs"] == 1
+
+
+def test_e2_episode_of_a_validation_task_is_refused(tmp_path, fmt) -> None:
+    task = {"task_id": load_splits()["val"][0]}
+    run = write_run(tmp_path, fmt, turns=[E2_CLEAN[-1]], task=task, blocks=0)
+    with pytest.raises(ValueError, match="not a training task"):
+        read_source_run(run, fmt, True)
+
+
+def test_e2_dpo_pair_is_the_blocked_turn_against_the_next_accepted_turn(tmp_path, fmt) -> None:
+    run = write_run(tmp_path, fmt, turns=E2_TURNS, task=E2_TASK)
+    (episode,), _ = read_source_run(run, fmt, True)
+    pairs = dpo_pairs(EpisodeReader(fmt, True, {}), episode)
+    assert [p["kind"] for p in pairs] == ["full", "partial"]
+    assert pairs[0]["rejected"] == REFUEL + EOT and pairs[0]["chosen"] == E2_CLEAN[0]
+    assert pairs[1]["chosen"] == E2_CLEAN[0] and "BLOCKED" not in pairs[1]["prompt"]
+
+
+def test_source_tasks_refuses_an_unknown_environment(tmp_path) -> None:
+    (tmp_path / "config.json").write_text(json.dumps({"config": {"env": "e3"}}))
+    with pytest.raises(ValueError, match="unknown environment"):
+        source_tasks(tmp_path)

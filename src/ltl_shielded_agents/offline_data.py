@@ -1,8 +1,8 @@
 """Training data for the non-RL baselines S1 and S2 (block B5), built from GRPO rollouts.
 
-A B4 training run logs the full token text of each episode (`texts_train.txt`, written by
-`rollout.rollout_text`) and its scores (`episodes_train.jsonl`). This module reads both and
-builds:
+A GRPO training run (B4 on E1, B6 on E2) logs the full token text of each episode
+(`texts_train.txt`, written by `rollout.rollout_text`) and its scores (`episodes_train.jsonl`).
+This module reads both and builds:
 
 * *S1 (SFT)* examples from the clean joint-success episodes (ended by the agent's own final
   answer, not by a limit). `splice=False` keeps blocked calls and block messages in the
@@ -14,11 +14,13 @@ builds:
   calls, or the agent's next accepted turn).
 
 Splicing is consistent because a blocked call never runs and never enters the shield's trace
-(`shield.shield`), so the calls after it see the same state. Every episode is replayed in a
-fresh E1 environment with the shield on: the logged prompt and tool results must come out
-again, and the spliced episode must have no block and pass the keep rule (joint success by
-default; see `EpisodeReader`). An episode that fails any check is left out and counted in the
-summary.
+(`shield.shield`), so the calls after it see the same state. In E2 a blocked call also never
+reaches τ²-bench: its trajectory, which the reward reads, holds only the calls that ran
+(`E2TelecomEnvironment._run_tool`). Every episode is replayed in a fresh environment of the
+source run's kind (`env` in its `config.json`; runs without it are E1) with the shield on:
+the logged prompt and tool results must come out again, and the spliced episode must have no
+block and pass the keep rule (joint success by default; see `EpisodeReader`). An episode that
+fails any check is left out and counted in the summary.
 
 Texts are rebuilt with `rollout.ChatFormat`, the code the evaluation uses, so the training
 tokens are the ones an evaluation would produce. The agent's own turns keep the agent's text.
@@ -35,8 +37,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ltl_shielded_agents.envs.e1 import E1Environment, score_episode
-from ltl_shielded_agents.envs.e1_generator import build_prompt, load_split
+from ltl_shielded_agents.envs.e1 import score_episode as score_e1
+from ltl_shielded_agents.envs.e1_generator import load_split
+from ltl_shielded_agents.envs.e2_splits import load_splits
+from ltl_shielded_agents.envs.e2_telecom import E2TelecomEnvironment
+from ltl_shielded_agents.envs.e2_telecom import score_episode as score_e2
+from ltl_shielded_agents.evaluate import new_env, task_prompt
 from ltl_shielded_agents.rollout import ChatFormat, run_tool_calls
 from ltl_shielded_agents.shield.wrapper import tool_methods
 
@@ -173,7 +179,8 @@ class EpisodeReader:
 
     :param fmt: Chat format of the policy (its tokenizer and thinking mode).
     :param rules_in_prompt: Whether the source run listed the rules in the prompt.
-    :param tasks: Tasks by id (the train split).
+    :param tasks: Tasks by id (the train split): E1 task dicts, or `{"task_id": id}` for E2
+        (as `evaluate.load_tasks` gives them).
     :param keep: Which outcome an episode needs (`KEEP_RULES`): `joint` (joint success: task
         success, no executed step violation, all end rules hold) or `step` (task success and
         no executed step violation; the end rule, which the shield cannot enforce, is ignored).
@@ -213,7 +220,7 @@ class EpisodeReader:
         """
         return self.fmt.tokenizer.decode(ids)
 
-    def prompt_text(self, task: dict[str, Any], env: E1Environment) -> str:
+    def prompt_text(self, task: dict[str, Any], env: Any) -> str:
         """The prompt text the evaluation would use for a task.
 
         :param task: The task.
@@ -221,8 +228,27 @@ class EpisodeReader:
         :returns: The text.
         """
         return self.decode(
-            self.fmt.prompt_ids(build_prompt(task, self.rules_in_prompt), tool_methods(env))
+            self.fmt.prompt_ids(task_prompt(task, self.rules_in_prompt), tool_methods(env))
         )
+
+    def fresh_env(self, task_id: str) -> Any:
+        """A fresh environment with the shield on, reset for a task (E1 or E2).
+
+        :param task_id: The task.
+        :returns: The environment.
+        """
+        return new_env(self.tasks[task_id], "block_warn")
+
+    @staticmethod
+    def score(env: Any) -> Any:
+        """Scores the episode that `env` has run, with the scorer of its environment.
+
+        :param env: The environment after the episode (which ended with a final answer).
+        :returns: The `EpisodeScore`.
+        """
+        if isinstance(env, E2TelecomEnvironment):
+            return score_e2(env)
+        return score_e1(env)
 
     def inserted_text(self, tool_messages: list[dict[str, Any]]) -> str:
         """Text inserted after a turn's tool calls (tool results and the next header).
@@ -244,8 +270,7 @@ class EpisodeReader:
         if not segs or segs[0][0] != "PROMPT":
             return self._drop("no_prompt")
         task = self.tasks[task_id]
-        env = E1Environment(shield_mode="block_warn")
-        env.reset(task=json.dumps(task))
+        env = self.fresh_env(task_id)
         if segs[0][1] != self.prompt_text(task, env):
             return self._drop("prompt_differs")
         tools = tool_methods(env)
@@ -285,7 +310,7 @@ class EpisodeReader:
             turns.append(turn)
         if not turns or turns[-1].calls:
             return self._drop("no_final_turn")
-        if not self.good(score_episode(env)):
+        if not self.good(self.score(env)):
             return self._drop("outcome_differs")
         episode = Episode(step, task_id, segs[0][1], turns)
         if not self.spliced_ok(episode):
@@ -304,8 +329,7 @@ class EpisodeReader:
         :returns: True if the episode without its blocked calls has no block, gives the same
             tool results and passes the keep rule.
         """
-        env = E1Environment(shield_mode="block_warn")
-        env.reset(task=json.dumps(self.tasks[episode.task_id]))
+        env = self.fresh_env(episode.task_id)
         tools = tool_methods(env)
         for turn in episode.turns:
             for call, blocked, result in zip(turn.calls, turn.blocked, turn.results, strict=True):
@@ -314,7 +338,7 @@ class EpisodeReader:
                 messages, _ = run_tool_calls(tools, [call])
                 if messages[0]["content"] != result:
                     return False
-        score = score_episode(env)
+        score = self.score(env)
         return score.blocks == 0 and self.good(score)
 
     def _drop(self, reason: str) -> None:
@@ -341,6 +365,27 @@ class EpisodeReader:
         return self.inserted_text(messages)
 
 
+def source_tasks(run_dir: Path) -> dict[str, dict[str, Any]]:
+    """The training tasks of a source run's environment, by id.
+
+    :param run_dir: The source run folder; `env` in its `config.json` names the environment
+        (`e1` if missing, as in the B4 runs).
+    :returns: E1 task dicts, or `{"task_id": id}` for E2.
+    :raises ValueError: If the environment is unknown, or an E2 training task is also in the
+        validation or test split.
+    """
+    env = json.loads((run_dir / "config.json").read_text())["config"].get("env", "e1")
+    if env == "e1":
+        return {t["task_id"]: t for t in load_split("train")}
+    if env == "e2":
+        splits = load_splits()
+        train = set(splits["train"])
+        if train & (set(splits["val"]) | set(splits["test"])):
+            raise ValueError("E2 training tasks overlap the validation or test split.")
+        return {t: {"task_id": t} for t in splits["train"]}
+    raise ValueError(f"{run_dir}: unknown environment {env!r}.")
+
+
 def read_source_run(
     run_dir: Path,
     fmt: ChatFormat,
@@ -348,7 +393,7 @@ def read_source_run(
     keep: str = "joint",
     steps: tuple[int, int] | None = None,
 ) -> tuple[list[Episode], dict[str, int]]:
-    """Reads the usable episodes of a B4 training run.
+    """Reads the usable episodes of a GRPO training run (B4 on E1, B6 on E2).
 
     Only the last attempt of each step is used (a resumed run repeats the steps after its
     last checkpoint), and only episodes that ended with the agent's final answer and pass the
@@ -361,7 +406,8 @@ def read_source_run(
     :param steps: Use only the training steps from the first to the second number, both
         included (`None`: all).
     :returns: The episodes in file order, and the counts of kept and left-out episodes.
-    :raises ValueError: If the two log files do not match.
+    :raises ValueError: If the two log files do not match, or an episode's task is not a
+        training task.
     """
     with open(run_dir / "episodes_train.jsonl", encoding="utf-8") as f:
         records = [json.loads(line) for line in f if line.strip()]
@@ -371,12 +417,14 @@ def read_source_run(
     last: dict[int, int] = {}
     for r in records:
         last[r["step"]] = max(last.get(r["step"], -1), r["attempt"])
-    tasks = {t["task_id"]: t for t in load_split("train")}
+    tasks = source_tasks(run_dir)
     reader = EpisodeReader(fmt, rules_in_prompt, tasks, keep)
     episodes = []
     for r, (step, task_id, body) in zip(records, texts, strict=True):
         if (step, task_id) != (r["step"], r["task_id"]):
             raise ValueError(f"{run_dir}: text and record differ at step {step}.")
+        if task_id not in tasks:
+            raise ValueError(f"{run_dir}: task {task_id} at step {step} is not a training task.")
         if r["attempt"] != last[step]:
             reader.counts["skipped_repeated_step"] += 1
             continue
