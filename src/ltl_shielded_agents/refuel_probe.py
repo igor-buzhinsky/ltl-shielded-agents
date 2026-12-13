@@ -6,8 +6,9 @@ with `get_data_usage` and then calls `refuel_data` in 433 of 447 such training e
 episode texts do not show why. This module measures the model directly:
 
 1. For each context (an episode's model input, cut right after the answer to the first
-   `get_data_usage` call, if it is over the limit, and the next assistant header), the probability that the next call is
-   `refuel_data`, the probability of the call the episode really made, and the five most likely
+   `get_data_usage` call, if it is over the limit, and the next assistant header), the
+   probability that the next call is `refuel_data`, the probability of the call the episode
+   really made next, and the five most likely
    first tokens of the tool name. Contexts come from validation and from late training, and each
    is scored with each adapter (A3 seed 2, and A2 seed 2 as a control that refuels on validation).
 2. For the validation contexts with the lowest refuel probability under the first adapter, the
