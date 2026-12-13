@@ -2759,7 +2759,8 @@ Template:
 ## 2026-12-13 B6: the A3 seed 2 refuel gap, from the episode files (laptop CPU, no GPU)
 
 * Goal (Igor, 13.12.): why A3 seed 2 (`b6-a3-s2/checkpoint-200`) reads 15.1 of 15.0 GB with
-  `get_data_usage` and then refuels in 9 of 48 validation episodes of the mms tasks with
+  `get_data_usage` and then refuels in 9 of the 40 validation episodes with that reading (9 of
+  48 in all) of the mms tasks with
   `data_usage_exceeded` but in 433 of 447 such training episodes (steps 100–199).
 * Done before this entry (direct counts, existing files): no training task shows the pattern
   (the worst training task in steps 100–199 refuels in 3 of 8; validation has three tasks at
@@ -2902,3 +2903,21 @@ Template:
   0.8, and P(`refuel_data`) at the refuel turns of the mobile-data group (8 of 8 refuelled) above
   0.5. If so, the probe reads training texts faithfully too; if not, the training-context results
   of Part IV do not stand.
+* Job `probe-refuel-b6-a3-s2-self`: `j-3mjds7xd9k` (commit `939ade3`), one attempt, job time
+  648 s ≈ 0.18 A100-hours ≈ $0.55–$0.67; `PROBE` lines saved to
+  `runs/probe-refuel-b6-a3-s2-self/probe.jsonl` (local), summarized in `probe.json`. Over 314
+  turns of its own 16 step-199 rollouts, `checkpoint-199` gives the real call a median probability
+  of 0.991 (mean 0.86, below 0.1 at 4 turns), and `refuel_data` 0.993–1.0 at the 8 refuel turns of
+  the mobile-data group. Prediction (median above 0.8, refuel above 0.5): as predicted. So the
+  probe reads training texts faithfully, and the training-context results stand.
+* Checked after the review: TB step = records step + 1; the largest logp difference at records
+  steps 192, 193, 196 is 1.25, 1.55, 1.69 (the review's 3.19 for step 192 was TB step 192), at
+  steps 151–156 0.25–1.02, up to 8.41 at step 195; refuel right after the reading in mms
+  data-usage groups 409 of 426 in steps 100–191, then 4 of 8, 7 of 8, 3 of 5 (steps 192, 193,
+  196); advantage sums of those rollouts +3.74, +2.47, +3.62; step 195's update has the largest
+  gradient norm of steps 100–199 (0.39).
+* Report 20 Part IV (added 13.12.) with the corrections of the review: training sets 151–156 and
+  191–196; column "next call was refuel"; the A2 row on A3's training contexts; the bound wording
+  for TRL's logp difference; "lost in the last few updates" as undecided (inference), with the
+  step-195 update as one candidate; "most mms contexts"; distinct prefixes in the caption.
+  Cost of the study: 0.27 + 0.18 + 0.18 A100-hours ≈ $1.95–$2.38. B6 so far about $232.

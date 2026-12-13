@@ -4,7 +4,9 @@ Reads the `probe.jsonl` files that `ltl_shielded_agents.refuel_probe` writes (he
 the job logs, whose `PROBE` lines they are) and writes, per adapter and context set, the number
 of contexts, the median and mean probability of `refuel_data` as the next call, the number of
 contexts above 0.5, the median probability of the call the episode really made, and how many of
-those calls were `refuel_data`; for the ablations, the median and maximum per label kind.
+those calls were `refuel_data` (the next call, not later in the episode); for the ablations, the
+median and maximum per label kind; for a self-check job, the probability of the real call at the
+scored turns and at the refuel turns.
 
 Usage::
 
@@ -33,14 +35,29 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     drops: list[float] = []
     lasts: dict[str, list[float]] = defaultdict(list)
+    own: list[float] = []
+    own_refuel: list[float] = []
     for r in rows:
-        if r["kind"] == "context":
+        if r["kind"] == "self":
+            own.append(r["p"][r["actual"]])
+            if r["actual"] == TARGET:
+                own_refuel.append(r["p"][TARGET])
+        elif r["kind"] == "context":
             groups[f"{r['adapter']}/{r['set']}"].append(r)
         elif r["label"].startswith("drop"):
             drops.append(r["p"][TARGET])
         else:
             lasts[r["label"]].append(r["p"][TARGET])
     out: dict[str, Any] = {"contexts": {}, "ablations": {}}
+    if own:
+        out["self_check"] = {
+            "turns": len(own),
+            "median_p_actual": statistics.median(own),
+            "mean_p_actual": statistics.mean(own),
+            "below_0.1": sum(p < 0.1 for p in own),
+            "refuel_turns": len(own_refuel),
+            "min_p_refuel_at_refuel_turns": min(own_refuel) if own_refuel else None,
+        }
     for key, rs in groups.items():
         ps = [r["p"][TARGET] for r in rs]
         actual = [r["p"][r["actual"]] for r in rs if r["actual"]]

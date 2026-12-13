@@ -11,6 +11,7 @@
 #let XA = json("extra_a2.json")
 #let V = json("val.json")
 #let F = json("refuel.json")
+#let P = json("probe.json")
 // Fixed number of decimals (calc.round drops trailing zeros).
 #let fx(x, d) = {
   if d == 0 { return str(int(calc.round(x))) }
@@ -38,7 +39,7 @@
 #let mt(x) = x.end_reasons.at("max_turns", default: 0)
 
 #howtoread
-This report covers stage 5 of the B6 plan (report 7, Part IV) as Igor decided on 12.12. (report 19, option A): a third seed (seed 2) of the three GRPO arms, in the order A3, A2, A0, each from the SFT adapter with the seed-1 settings except the seed, each followed by a validation run. With three seeds per arm, each behaviour can be counted as "k of 3 seeds". Part I shows the three seed-2 runs in training, Part II on validation, Part III puts all nine runs together for RQ1, gives the cost, an updated B6 estimate and the next steps.
+This report covers stage 5 of the B6 plan (report 7, Part IV) as Igor decided on 12.12. (report 19, option A): a third seed (seed 2) of the three GRPO arms, in the order A3, A2, A0, each from the SFT adapter with the seed-1 settings except the seed, each followed by a validation run. With three seeds per arm, each behaviour can be counted as "k of 3 seeds". Part I shows the three seed-2 runs in training, Part II on validation, Part III puts all nine runs together for RQ1, gives the cost, an updated B6 estimate and the next steps. Part IV (added 13.12.2026 after Igor’s decision) studies why A3 seed 2 does not refuel on validation, with the model’s own next-call probabilities from two short GPU jobs.
 
 Blue boxes give the one idea to remember. Orange boxes give limitations. Green boxes say what a finding means for the project. Grey boxes summarize a part. *Fact* marks what the data show directly; *inference* marks my reading of them.
 
@@ -155,7 +156,7 @@ Evaluations of each run’s final adapter (`checkpoint-200`) on the 20 validatio
 #let f(r) = F.at(r)
 *Facts (`refuel.json`; direct counts).* 43 of A3 seed 2’s 50 failures without the shield are in the six mms tasks whose problems include `data_usage_exceeded` (the line has used more data than its plan allows, and the fix is `refuel_data`); 42 of them end at the round limit. In these 48 episodes A3 seed 2 calls `get_data_usage` in #f("a3s2").get_data_usage and sees a usage above the limit in #f("a3s2").over_limit, but calls `refuel_data` in only #f("a3s2").refuel (shield on: #f("a3s2_on").refuel). After the reading it mostly checks whether MMS works (`can_send_mms`) and goes on with network checks, roaming, reboots and APN resets until the round limit. In training (steps 100–199) the same reading (15.1 of 15.0 GB) is followed by `refuel_data` in #f("A3s2").refuel_over_limit of #f("A3s2").over_limit such episodes. The other eight GRPO adapters refuel in #f("a2").refuel–48 of the 48 validation episodes (A2 seed 2, same task order: #f("a2s2").refuel). Counts are of calls in the episode texts; the records’ call logs give 1–2 fewer for some runs (A3 seed 2: 8).
 
-*Not explained (facts that make simple causes unlikely).* The prompt before the first agent turn (system prompt, policy, tools, ticket) is byte for byte the same in a training and a validation episode of the same kind of task (one pair compared, `bad_wifi_calling|…|data_usage_exceeded`), and so are the sampling settings. The data reading is the same as in training, and so is the call before `get_data_usage`: a call to `check_data_usage`, a tool that does not exist and returns an error, in all 42 validation episodes and in 332 of 460 training episodes. Training refuels after the reading up to its end (steps 180–199: 94 of 101). The gap depends on the task: 0 of 8 in three of the six tasks, 3 of 8 in the other three (direct count). That pair of episodes looks alike up to the reading; then the training episode refuels and the validation one goes on with network checks.
+*Not explained by the episode texts (facts that make simple causes unlikely; Part IV measures the model directly).* The prompt before the first agent turn (system prompt, policy, tools, ticket) is byte for byte the same in a training and a validation episode of the same kind of task (one pair compared, `bad_wifi_calling|…|data_usage_exceeded`), and so are the sampling settings. The data reading is the same as in training, and so is the call before `get_data_usage`: a call to `check_data_usage`, a tool that does not exist and returns an error, in all 42 validation episodes and in 332 of 460 training episodes. Training refuels after the reading up to its end (steps 180–199: 94 of 101). The gap depends on the task: 0 of 8 in three of the six tasks, 3 of 8 in the other three (direct count). That pair of episodes looks alike up to the reading; then the training episode refuels and the validation one goes on with network checks.
 
 #failmodes[
 - 20 validation tasks; the 8 trials of a task are strongly correlated, so a failure in a few tasks moves the totals by 8 episodes at a time.
@@ -229,3 +230,56 @@ By the decisions of 09.12. and 12.12.: S1-splice × 2 (2 seeds), then the test e
 
 == Igor’s decision (13.12.2026)
 No further GRPO runs within B6. The A3 seed 2 refuel gap is studied from the existing episode files (no GPU). Then S1-splice × 2 and the test evaluations, as decided on 09.12.
+
+= The refuel gap of A3 seed 2 (added 13.12.2026)
+
+== Method
+#motivation Section II.3 left open why A3 seed 2 reads 15.1 of 15.0 GB and then refuels in 433 of 447 training episodes but in 9 of the 40 validation episodes with that reading (mms tasks with `data_usage_exceeded`). The episode texts did not show it, so this part asks the model. Igor approved short GPU jobs for this on 13.12. (after the decision of III.7 to study it without one).
+
+*Method.* The new module `ltl_shielded_agents.refuel_probe` (commits `ad63434`, `939ade3`; a code review found no bug; unit tests) rebuilds the model input of an episode from its text (prompt with the task’s ticket, then the conversation; the format is the same in training and validation texts), cuts it right after the over-limit `get_data_usage` answer and the next assistant header, and computes with the adapter in bf16 (Hugging Face, A100) the probability that the next call is `refuel_data`, and that of the call the episode really made there. _Contexts:_ the 40 validation contexts of A3 seed 2, the 40 of A2 seed 2, and A3 seed 2’s training contexts from steps 151, 153, 154, 156 (40) and 191, 192, 193, 196 (37). _Adapters:_ A3 seed 2’s final adapter (`checkpoint-200`, the one validated), its `checkpoint-199`, and A2 seed 2 as a control. _Ablations:_ for the 10 validation contexts with the lowest probability, each earlier agent turn deleted in turn, or only the last 0–8 turns kept. _Self-check:_ `checkpoint-199` on every agent turn of its own 16 rollouts of step 199 (vLLM sampled them from exactly these weights). Probabilities are at temperature 1 (the rollouts sampled at 0.7 with top-p 0.8, which makes likely calls likelier). Jobs `probe-refuel-b6-a3-s2` (988 s), `-ckpt` (657 s), `-self` (648 s); results in `probe.json`. Predictions were written into the log before each job.
+
+== Results
+#let pc2(j, k) = P.at(j).contexts.at(k)
+#let J1 = "probe-refuel-b6-a3-s2"
+#let J2 = "probe-refuel-b6-a3-s2-ckpt"
+#let SC = P.at("probe-refuel-b6-a3-s2-self").self_check
+#let prow(label, j, k) = ([#label], [#pc2(j, k).n], [#r3(pc2(j, k).median_p_refuel)], [#r2(pc2(j, k).mean_p_refuel)], [#pc2(j, k).actual_refuel], [#r3(pc2(j, k).median_p_actual)])
+#figure(
+  table(
+    columns: 6,
+    align: (left,) + (right,) * 5,
+    table.header([Adapter on contexts], [n], [P(refuel) median], [mean], [Next call was refuel], [P(real next call) median]),
+    ..prow("A3 s2 final, its validation", J1, "A3s2/val"),
+    ..prow("A3 s2 final, A2 s2’s validation", J1, "A3s2/val_a2"),
+    ..prow("A3 s2 final, its training, steps 151–156", J1, "A3s2/train"),
+    ..prow("A3 s2 final, its training, steps 191–196", J2, "A3s2_200/t190"),
+    ..prow("A3 s2 ckpt 199, its validation", J2, "A3s2_199/val"),
+    ..prow("A3 s2 ckpt 199, its training, steps 151–156", J2, "A3s2_199/t150"),
+    ..prow("A3 s2 ckpt 199, its training, steps 191–196", J2, "A3s2_199/t190"),
+    ..prow("A2 s2 final, A3 s2’s validation", J1, "A2s2/val"),
+    ..prow("A2 s2 final, A3 s2’s training, steps 151–156", J1, "A2s2/train"),
+    ..prow("A2 s2 final, its validation", J1, "A2s2/val_a2"),
+  ),
+  caption: [Probability that the next call is `refuel_data`, right after the over-limit reading. "Next call was refuel": how many of the contexts were followed directly by `refuel_data` when the episode was generated (a refuel anywhere later: A3’s validation 9 of 40, steps 191–196 35 of 37, A2’s validation 40 of 40). Many contexts are identical prefixes (distinct: validation 25 of 40, steps 151–156 9 of 40, steps 191–196 16 of 37).],
+)
+
+- *The probe is faithful (fact).* It gives each adapter’s own validation choice a high probability (A3 seed 2: median #r3(pc2(J1, "A3s2/val").median_p_actual), A2 seed 2: #r3(pc2(J1, "A2s2/val_a2").median_p_actual)), the second job reproduces the first one’s numbers, and in the self-check `checkpoint-199` gives the calls of its own step-199 rollouts a median probability of #r3(SC.median_p_actual) over #SC.turns turns (below 0.1 in #SC.at("below_0.1")), and `refuel_data` at least #r3(SC.min_p_refuel_at_refuel_turns) at the #SC.refuel_turns refuel turns of the mobile-data group.
+- *The cause is not in the validation contexts (fact).* A2 seed 2 would refuel in A3 seed 2’s validation contexts (median #r3(pc2(J1, "A2s2/val").median_p_refuel)). Deleting any one earlier turn raises A3 seed 2’s probability to at most #r3(P.at(J1).ablations.at("drop one turn").max_p_refuel)\; keeping only the last 0, 1, 2, 4 or 8 turns gives medians between #r4(P.at(J1).ablations.at("last 2").median_p_refuel) and #r2(P.at(J1).ablations.at("last 8").median_p_refuel) (the 10 ablated contexts are 5 distinct prefixes).
+- *The final adapter has lost the refuel in most mms contexts (fact).* It gives `refuel_data` a median probability of 0.000 in its own training contexts of steps 151–156, after each of which the next call was `refuel_data`, and of steps 191–196 (30 of 37 refuelled next); high values remain in one training group (step 154) and in a few validation contexts. `checkpoint-199` is about as low; `checkpoint-200` is lower than or equal to it in every context (by up to 0.44).
+- *What the training-time model gave the sampled refuels (fact for the bound).* TRL logs, per step, the largest difference between its own log-probabilities and vLLM’s on the sampled tokens: 0.25–1.02 nats at steps 151–156, 1.25–1.69 at steps 192, 193, 196 (up to 8.41 at step 195). So when a refuel was sampled, the training model of that step gave it at least about $e^(-1)$ to $e^(-1.7)$ times vLLM’s probability at temperature 0.7, far above the final adapter’s.
+- *When (fact, direct counts).* In training, the mms data-usage groups call `refuel_data` right after the reading in 409 of 426 episodes of steps 100–191 (some groups lower: steps 172, 176, 179, 184), then in 4 of 8 (step 192), 7 of 8 (193) and 3 of 5 (196); step 196 is the last such group. The mobile-data groups with too much data used refuel in 8 of 8 at steps 197, 198 and 199, and on validation A3 seed 2 solves the mobile-data tasks: the loss is in the mms tasks. `checkpoint-200`, the validated adapter, made no training rollout (rollouts of step $s$ use the weights after $s$ updates); its last update had no reward signal and moved the weights only by AdamW’s momentum.
+- *Signals near the end (fact).* In the mms data-usage groups with a reward signal, refuelling right after the reading was rewarded: summed advantages of those rollouts +3.74, +2.47, +3.62 at steps 192, 193, 196. Negative advantages went to refuels in tasks without too much data used (an mms task at step 195: −1.06; a mobile-data task with 2 R3 blocks at step 192: −1.08). The update of step 195 has the largest gradient norm of steps 100–199 (0.39).
+- *Prediction:* faithful probe (also on training texts), low probability on validation, A2 high on validation, no single turn responsible: as predicted. A2 high on A3’s training contexts (median #r3(pc2(J1, "A2s2/train").median_p_refuel), predicted above 0.8) and the final adapter high in its own training contexts: *wrong*. "Lost gradually over the last 40 steps": not decided (see below).
+
+*Inference, not shown.* The final adapter lost a behaviour the policy still showed in training a few steps before. Whether it faded gradually (sampling at 0.7 and top-p 0.8 hides a falling probability until it is low) or in the last few updates cannot be told: the checkpoints of steps 190–198 are gone (rotation keeps two). The signals near the end rewarded the refuel in mms data-usage tasks, so they do not explain the loss directly; one candidate is the large update of step 195, which penalized refuels in an mms task where none was needed, and so may have taught "no refuel in mms" more broadly. GRPO gives no signal in groups where all 8 rollouts agree, so a behaviour that most groups share is not held in place by it.
+
+#failmodes[
+- Few distinct contexts (9–25 per set), and only two late checkpoints.
+- Probabilities at temperature 1 from Hugging Face bf16, not vLLM’s sampling distribution; the self-check and the agreement on validation choices suggest the difference is small.
+]
+
+#keyidea[A3 seed 2’s validation failure comes from its training run’s end, not from the validation tasks: the final adapter no longer refuels in most mms contexts, even in training situations where the policy refuelled a few steps earlier. A validation run of the final adapter shows the state after the last update, which can differ from the run’s late training behaviour.]
+
+#project[For the remaining B6 work this changes nothing fixed in advance: the test evaluations use the final adapters, as planned; the test report should name this case. For later GRPO runs (not in B6), keeping a few late checkpoints would allow such a check.]
+
+#summary[Three short GPU jobs (about \$1.95–\$2.38) show that the probe is faithful and that A3 seed 2’s final adapter lost the refuel in most mms contexts by the end of training, after the last mms data-usage group (step 196); the validation contexts are not the cause. When and why it was lost is not shown. B6 so far about \$232.]

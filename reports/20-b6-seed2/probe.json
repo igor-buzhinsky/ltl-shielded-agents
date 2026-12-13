@@ -134,5 +134,17 @@
    }
   },
   "ablations": {}
+ },
+ "probe-refuel-b6-a3-s2-self": {
+  "contexts": {},
+  "ablations": {},
+  "self_check": {
+   "turns": 314,
+   "median_p_actual": 0.9910845816612918,
+   "mean_p_actual": 0.8603085518886461,
+   "below_0.1": 4,
+   "refuel_turns": 8,
+   "min_p_refuel_at_refuel_turns": 0.9930687389991076
+  }
  }
 }
