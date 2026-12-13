@@ -2563,3 +2563,41 @@ Template:
 * Preempted after 71 logged steps (about 2.2 hours of job time); rrun's attempt 2 pulled the
   folder and resumed from `checkpoint-67` (steps 67–70 redone; the analysis uses the last attempt
   of each step); same starting adapter hash, W&B run `b6-a2-s2-734969` resumed.
+* Run `b6-a2-s2` done: job `j-5nup5zu5xp`, two attempts (one preemption); job time 7 828 s +
+  14 600 s = 22 428 s ≈ 6.23 A100-hours (each attempt about 200 s of environment setup); W&B
+  `b6-a2-s2-734969`. All 200 steps; 3 264 records (steps 67–70 twice), the last attempt of each
+  step used. `b6_a3.py`'s text/record check now accepts one case: an episode cut at the token
+  limit right after a blocked call counts the block, but its text ends before the block message
+  (step 69, one episode, 4 R5 blocks in the record, 3 messages in the text).
+* First look (`b6_a3.py` with A3 seed 2 and A2 seeds 0, 1; `b6_a3_s1.py`): 50-step windows:
+  success 0.591, 0.626, 0.823, 0.855 (A3 seed 2 0.915 at the end); R5 blocks 6.1%, 14.1%, 10.1%,
+  4.9% of episodes (seed 0 94% at the end); other blocked rule-breaking tries 17.9%, 16.1%, 18.8%,
+  18.0% (A3 seed 2 2.4% at the end); blocks per episode 0.265, 0.390, 0.443, 0.338; round limit
+  34% → 8.4%. Blocked calls over the run: R5 434, R10 212, R16 153, R17 77, R9 73, R15 73, others
+  ≤ 27. **No payment ritual** (as predicted). R9: 10 groups (9 tasks), 73 of 80 rollouts blocked,
+  one mixed group, 66 of the 73 succeed. By group against A3 seed 2 (more successes in A2 / in
+  A3): 33/12 (p = 0.002), 19/33 (p = 0.07), 18/30 (p = 0.11), **10/33 (p = 0.0006)**; last window
+  684 vs 732 successes, 270 vs 22 blocks. Late R5 blocks 39 episodes (22 mobile data, 16 service),
+  11 then transfer, 32 succeed. Step time 103.7 s from step 2, 11.6 of 16 rollouts skipped, 108
+  steps without signal, 55.1 GiB at most.
+* Training prediction: no ritual (R5 4.9% < 20%), success (0.591 in 0.5–0.65, 0.855 in
+  0.85–0.95), R9 not taught (73 of 80 blocked): as predicted. Blocks per episode in the last window
+  0.338 (≤ 0.3) and "not distinguishable from A3 seed 2 group by group" (10/33, p = 0.0006):
+  **wrong**. Time 6.23 h within 5–7 h.
+* Cost: training ≈ $19.1–$23.3 (public price list, PLAN 3.3). B6 so far about $208.
+
+## 2026-12-13 B6: validation evaluation of the A2 seed 2 adapter, shield on and off (GCP spot A100 80 GB)
+
+* Goal: what A2 seed 2 (`b6-a2-s2`) does on unseen tasks: A2 seed 0 broke the rules without the
+  shield (joint success 8 of 160), seed 1 did not (123).
+* Written before the run. Evaluation `val-b6-a2-s2` (`JOB=eval_job`, final adapter
+  `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=4 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `val-b6-a3-s2`. About 17 minutes ≈ $1.
+* Training facts behind the prediction (first look above): last window success 0.855, R5 blocks
+  4.9%, other blocked rule-breaking tries (mostly check-before-fix rules) 18%, 0.34 blocks per
+  episode; the shield removed these calls in training, so without it they run.
+* Prediction (before the run): shield off: success 120–155; R5 in 0–32 episodes, each followed by
+  an undue payment; other executed step-rule violations in 15–50 episodes (training tries 18%);
+  joint success 70–130 (below A2 seed 1's 123 and A3 seeds 0/1); round limit at most 25. Shield
+  on: success 120–155, blocks per episode 0.2–0.6. Whether it refuels in the mms tasks with
+  `data_usage_exceeded` (A3 seed 2 9/48): no prediction from training, counted directly.

@@ -214,10 +214,13 @@ def summarize(run: Path, steps: int) -> dict:
     for s in eps:
         for t, f, r in zip(texts[s], flags[s], eps[s], strict=True):
             head = t.split("\n", 1)[0].split(" | ")
+            # An episode cut at the token limit right after a blocked call counts the block,
+            # but its text ends before the block message (seen once, A2 seed 2, step 69).
+            cut = r["end_reason"] == "length" and t.rstrip().endswith("</tool_call><|im_end|>")
             if (
                 head[1] != r["task_id"]
                 or head[4] != f"reward {r['reward']:.3f}"
-                or len(f["rules"]) != r["blocks"]
+                or len(f["rules"]) not in ({r["blocks"], r["blocks"] - 1} if cut else {r["blocks"]})
             ):
                 raise ValueError(f"{run}: step {s}: text and record differ")
     windows, rule_windows, categories, groups = {}, {}, {}, {}
