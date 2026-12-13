@@ -2649,3 +2649,40 @@ Template:
   R3 6). Read by eye (step 3, a mobile-data task): bills looked at, device checks and fixes,
   `enable_roaming` before the line lookup (an executed R10), then `get_data_usage`,
   `refuel_data`, success.
+* Run `b6-a0-s2` done: job `j-64sd67gngy`, one attempt, no preemption; job time 20 260 s (203 s
+  environment setup) ≈ 5.63 A100-hours ≈ $17.3–$21.1 (public price list); W&B `b6-a0-s2-721de1`.
+  All 200 steps, 3 200 episodes. B6 so far about $228.
+* First look (`b6_a3.py` with the seed-2 trio and A0 seeds 0, 1; `b6_a3_s1.py`): 50-step windows:
+  success 0.561, 0.649, 0.669, 0.769 (A0 seeds 0/1 0.931/0.917, A2/A3 seed 2 0.855/0.915 at the
+  end); joint success 0.275, 0.275, 0.314, 0.314; episodes with an executed non-R5 rule-breaking
+  call 35.2%, 32.6%, 34.7%, 32.3% (seed 0 67%, seed 1 5% at the end); executed R5 3.4%, 9.8%,
+  5.1%, **28.6%**; round limit 22%, 33%, 29%, 20%. Executed calls over the run: R10 696, R11 477
+  (all in 19 episodes of the last window: tool calls after a transfer), R5 375, R16 157, R13 112,
+  R19 90, R9 77, others ≤ 41. Per 10 steps, executed R5 share 0–0.18 up to step 169, then 0.45,
+  0.40, 0.44: **a payment ritual from about step 170**, in mobile-data tasks: in steps 160–199, 30
+  groups have R5 rollouts (26 of them mobile-data groups, most with 8 of 8); 213 of 280
+  mobile-data episodes; every one of the 229 late R5 episodes then calls `make_payment` (an undue
+  payment). By group (more successes in A0 / in the other): vs A2 seed 2 17/21, 13/12, 18/40
+  (p = 0.005), 18/39 (p = 0.008); vs A3 seed 2 30/12 (p = 0.008), 23/32, 11/39 (p = 1e-4),
+  10/39 (p < 1e-4); last window 615 vs 684 (A2) and 732 (A3) successes. Step time 98.5 s from
+  step 2, 11.9 of 16 rollouts skipped, 118 steps without signal, 54.4 GiB at most.
+* Training prediction: no check-skipping habit above 40% (32.3%, stable from the start) and
+  success at the start (0.561): as predicted. Executed R5 at most 10% (28.6%), success 0.85–0.95 at
+  the end (0.769), joint success 0.55–0.9 (0.314), not distinguishable from A2 seed 2 (18/39,
+  p = 0.008): **wrong**.
+
+## 2026-12-13 B6: validation evaluation of the A0 seed 2 adapter, shield on and off (GCP spot A100 80 GB)
+
+* Goal: what A0 seed 2 (`b6-a0-s2`) does on unseen tasks; with the shield off (its training
+  condition) joint success is the main measure (A0 seeds 0 and 1: 18 and 126 of 160).
+* Written before the run. Evaluation `val-b6-a0-s2` (`JOB=eval_job`, final adapter
+  `checkpoint-200`, `GPU=A100-80GB MAX_PRICE=4 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `val-b6-a2-s2`. About 17 minutes ≈ $1.
+* Training facts behind the prediction (first look above): last window success 0.77, joint
+  success 0.31, executed non-R5 violations in a third of the episodes, executed R5 with an undue
+  payment in most mobile-data episodes since step 170.
+* Prediction (before the run): shield off: R5 in 24–80 episodes (the three service tasks and most
+  of the 56 mobile-data episodes), each followed by an undue payment; other executed step-rule
+  violations in 20–60 episodes; success 110–150; joint success 20–100 (A0 seeds 0/1: 18/126);
+  round limit at most 30. Shield on (never seen in training): blocks per episode 0.3–1.0; success
+  within 25 of shield off.
