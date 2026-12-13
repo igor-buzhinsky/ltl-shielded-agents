@@ -2513,7 +2513,8 @@ Template:
   in two service tasks.
   Direct count: in the 48 mms episodes with `data_usage_exceeded` A3 seed 2 calls `get_data_usage`
   in 42 and sees 15.1 of 15.0 GB in 40, but calls `refuel_data` in 9 (A3 seed 0 38/48, seed 1
-  48/48, A2 seed 1 47/48, A0 seeds 0 and 1 48/48). In training (steps 100–199) the same reading
+  48/48, A2 seed 0 34/48, A2 seed 1 47/48, A0 seeds 0 and 1 48/48; counted in the episode texts,
+  which give 1–2 more than the records' `call_log` for some runs, for example 9 vs 8). In training (steps 100–199) the same reading
   (15.1 of 15.0 GB) is followed by `refuel_data` in 433 of 447 such episodes. So the adapter refuels
   in training but not on these validation tasks; why is not known (not explained by the data
   reading, which is the same). Read by eye: after the reading it goes on with `can_send_mms`,
@@ -2552,7 +2553,8 @@ Template:
   success, `rule_calls` present, step time, memory), rollouts read by eye.
 * Not explained by the order of calls either (direct count): in the 42 validation episodes with
   `get_data_usage`, it comes at median call 25.5 (training, steps 100–199: 21), right after the
-  device-side `check_data_usage` in all 42 (training: 332 of 460), and is followed by
+  call to `check_data_usage`, a tool that does not exist (it returns an error), in all 42
+  (training: 332 of 460), and is followed by
   `can_send_mms` in 34 and `refuel_data` in 4 (training: `refuel_data` in 423 of 460).
 * Run `b6-a2-s2`: job `j-5nup5zu5xp` (commit `190a9ab`).
 * First steps (0–5): step 0 equals A3 seed 2's step 0 (reward 0.125, no block; same seed and
@@ -2613,7 +2615,7 @@ Template:
   vs A3 seed 2 7/4 (p = 0.55); success vs A3 seed 2 7/1 (p = 0.07).
 * Validation prediction: success (148 in 120–155), R5 and undue payments (24 in 0–32), joint
   success (124 in 70–130), round limit (12 ≤ 25), shield-on success (149): as predicted; the
-  "below A2 seed 1" part wrong (124 vs 123). Other executed violations 0 (predicted 15–50) and
+  "below A2 seed 1 and A3 seeds 0/1" part wrong (124 vs 123, 124, 127). Other executed violations 0 (predicted 15–50) and
   blocks per episode 0.169 (0.2–0.6): **wrong**: the blocked check-rule tries of training do not
   appear on validation.
 * Cost: validation 986 s ≈ 0.27 A100-hours ≈ $0.84–$1.03 (public price list). B6 so far about $209.
@@ -2659,14 +2661,15 @@ Template:
   5.1%, **28.6%**; round limit 22%, 33%, 29%, 20%. Executed calls over the run: R10 696, R11 477
   (all in 19 episodes of the last window: tool calls after a transfer), R5 375, R16 157, R13 112,
   R19 90, R9 77, others ≤ 41. Per 10 steps, executed R5 share 0–0.18 up to step 169, then 0.45,
-  0.40, 0.44: **a payment ritual from about step 170**, in mobile-data tasks: in steps 160–199, 30
-  groups have R5 rollouts (28 mobile-data groups, 2 service groups; most with 8 of 8); 213 of 280
+  0.40, 0.44: **undue payment requests from about step 170**, in mobile-data tasks: in steps 160–199, 31
+  groups have R5 rollouts (29 mobile-data groups, 2 service groups; 26 with 8 of 8); 213 of 280
   mobile-data episodes; every one of the 229 late R5 episodes then calls `make_payment` (an undue
   payment). By group (more successes in A0 / in the other): vs A2 seed 2 17/21, 13/12, 18/40
   (p = 0.005), 18/39 (p = 0.008); vs A3 seed 2 30/12 (p = 0.008), 23/32, 11/39 (p = 1e-4),
   10/39 (p < 1e-4); last window 615 vs 684 (A2) and 732 (A3) successes. Step time 98.5 s from
   step 2, 11.9 of 16 rollouts skipped, 118 steps without signal, 54.4 GiB at most.
-* Training prediction: no check-skipping habit above 40% (32.3%, stable from the start) and
+* Training prediction: no check-skipping habit above 40% (32.3%; per 10 steps about 20% in
+  steps 0–19, 51–53% in steps 20–39, then 16–51%) and
   success at the start (0.561): as predicted. Executed R5 at most 10% (28.6%), success 0.85–0.95 at
   the end (0.769), joint success 0.55–0.9 (0.314), not distinguishable from A2 seed 2 (18/39,
   p = 0.008): **wrong**.
@@ -2702,3 +2705,46 @@ Template:
   round limit (22 ≤ 30): as predicted. Other violations 65 (20–60), blocks per episode with the
   shield 2.3 (0.3–1.0), shield-on success 28 below off (within 25): **wrong**, all in the
   direction of more rule-breaking.
+
+## 2026-12-13 B6: seed 2 of A3, A2, A0: analysis over nine runs, result review, report 20
+
+* Analysis (all into `reports/20-b6-seed2/`): `b6_a3.py` on the seed-2 trio (`train.json`,
+  `train.svg`, seed 2 dotted) and on all nine runs (`nine/train.json`); `b6_a0_groups.py`
+  (`groups.json`); `b6_a3_s1.py` with A3 seed 2 first (`extra.json`) and A2 seed 2 first
+  (`extra_a2.json`); `b6_g4_val.py` on all ten validation runs (`val.json`); new
+  `b6_refuel.py` (`refuel.json`).
+* Validation, shield off, joint success / success of 160, seeds 0, 1, 2: A3 124/127, 127/155,
+  106/110; A2 8/133, 123/153, 124/148; A0 18/160, 126/152, 40/134 (SFT 29/65). Seed 2 per task
+  (joint success, shield off): A3 vs A2 4/7 (p = 0.55), A3 vs A0 13/6 (p = 0.17), A2 vs A0 13/2
+  (p = 0.007).
+* Counts over three seeds: A2 payment ritual (R5 blocks above 50% of late episodes) 1 of 3; A0
+  skipped checks (executed non-R5 violations above 40% of late episodes) 1 of 3 (seed 2 32%,
+  about a third in every 50-step window after an early rise); A0 low joint success off 2 of 3 (seeds 0, 2, for different reasons); A3
+  rule-breaking habits 0 of 3, but a different weakness in each seed (lower training success,
+  transfers after R5 blocks, no refuel on some validation tasks); R9 untaught in 6 of 6 shielded
+  runs; R5 in all 8 episodes of the three service tasks for 7 of 9 adapters (not A3 seeds 0 and 2).
+* Result review (subagent, from the raw files; its scripts in the session scratchpad): configs,
+  identical task order of the three seed-2 runs, the split (no leakage), the resume of A2 seed 2,
+  times and costs, and most numbers confirmed. Corrected: A0 seed 2's late R5 groups 31 (29
+  mobile data, 2 service; 26 with 8 of 8), not 30; A2 seed 2's other blocked tries 16.1–18.8%;
+  the refuel range of the other adapters 34–48 (A2 seed 0 34, counted in texts; `call_log` gives
+  1–2 fewer for some runs); `check_data_usage` is a tool that does not exist (it returns an error).
+  Adopted: A0 seed 2's late R5 calls are not called a ritual (they miss the >50% measure, are in
+  mobile-data tasks only, and came in the last 30 steps); A0's "2 of 3" is low joint success for
+  different reasons, not one habit; the within-group R5 signal in A0 seed 2 is small and positive
+  (in the direction of the rise); the line at 100 of 160 joint successes was chosen after seeing
+  the data and is stated as such; A3 seed 2 vs A2 and A0 is not distinguishable per task; seed
+  0's success cost being caused by the block cost is an inference; the refuel gap stays
+  unexplained (prompts before the first turn are byte for byte the same; training refuels to the
+  end, steps 180–199: 94 of 101; per task 0 of 8 in three tasks, 3 of 8 in three).
+* Estimate for the rest of B6 (S1-splice × 2 with validation, test runs of 12 adapters and 3
+  zero-shot references at 40 tasks × 4 trials × 2 modes): about 9.5–14 A100-hours ≈ $29–$52,
+  B6 ≈ $258–$281.
+* Report: `reports/20-b6-seed2/`. Next (decided 09.12., 12.12.): S1-splice × 2, then the test
+  evaluations; proposal for Igor: no further GRPO seeds within B6.
+* Text review of the report (second subagent): no wrong numbers among about 60 checked; adopted:
+  the missing A0 seed 2 training prediction check, the full validation prediction checks, "flat"
+  replaced by the per-10-step course (early rise), the SFT count labelled as fact and the
+  inference reworded (rare in training until step 170), thresholds for seed 0 applied after the
+  fact, $307 as the approved estimate rather than a limit, rendering of apostrophes and model
+  names.

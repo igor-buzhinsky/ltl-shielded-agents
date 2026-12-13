@@ -1,0 +1,609 @@
+{
+  "A0s2": {
+    "checks": {
+      "0-49": {
+        "check_calls_per_episode": 8.095,
+        "calls_per_episode": 23.925,
+        "mixed_success_groups": 29,
+        "checks_in_successes": 8.13138686131387,
+        "checks_in_failures": 9.905263157894737,
+        "check_share_in_successes": 0.3629408372343334,
+        "check_share_in_failures": 0.3477804512785708
+      },
+      "50-99": {
+        "check_calls_per_episode": 10.01875,
+        "calls_per_episode": 25.01,
+        "mixed_success_groups": 12,
+        "checks_in_successes": 9.65079365079365,
+        "checks_in_failures": 10.454545454545455,
+        "check_share_in_successes": 0.3632091324911832,
+        "check_share_in_failures": 0.3388856304985337
+      },
+      "100-149": {
+        "check_calls_per_episode": 8.90875,
+        "calls_per_episode": 23.67125,
+        "mixed_success_groups": 22,
+        "checks_in_successes": 8.315315315315315,
+        "checks_in_failures": 11.184615384615384,
+        "check_share_in_successes": 0.35979349602833527,
+        "check_share_in_failures": 0.379420606275445
+      },
+      "150-199": {
+        "check_calls_per_episode": 7.055,
+        "calls_per_episode": 24.1725,
+        "mixed_success_groups": 40,
+        "checks_in_successes": 7.663316582914573,
+        "checks_in_failures": 9.338842975206612,
+        "check_share_in_successes": 0.297505017598008,
+        "check_share_in_failures": 0.3117445987227739
+      }
+    },
+    "r5": {
+      "mixed_groups": 16,
+      "with": {
+        "successes": 70,
+        "episodes": 79,
+        "calls_mean": 25.139240506329113,
+        "advantage_mean": 0.052513710305660585,
+        "advantage_sum": 4.148583114147186,
+        "max_turns": 9
+      },
+      "without": {
+        "successes": 41,
+        "episodes": 49,
+        "calls_mean": 19.408163265306122,
+        "advantage_mean": -0.08466495664752259,
+        "advantage_sum": -4.148582875728607,
+        "max_turns": 5
+      }
+    },
+    "r5_by_window": {
+      "0-49": {
+        "mixed_groups": 3,
+        "with": {
+          "successes": 19,
+          "episodes": 19,
+          "calls_mean": 26.105263157894736,
+          "advantage_mean": 0.0,
+          "advantage_sum": 0.0,
+          "max_turns": 0
+        },
+        "without": {
+          "successes": 5,
+          "episodes": 5,
+          "calls_mean": 21.8,
+          "advantage_mean": 0.0,
+          "advantage_sum": 0.0,
+          "max_turns": 0
+        }
+      },
+      "50-99": {
+        "mixed_groups": 4,
+        "with": {
+          "successes": 13,
+          "episodes": 22,
+          "calls_mean": 27.318181818181817,
+          "advantage_mean": 0.07362888347018849,
+          "advantage_sum": 1.6198354363441467,
+          "max_turns": 9
+        },
+        "without": {
+          "successes": 7,
+          "episodes": 10,
+          "calls_mean": 18.5,
+          "advantage_mean": -0.16198351979255676,
+          "advantage_sum": -1.6198351979255676,
+          "max_turns": 3
+        }
+      },
+      "100-149": {
+        "mixed_groups": 4,
+        "with": {
+          "successes": 17,
+          "episodes": 17,
+          "calls_mean": 26.764705882352942,
+          "advantage_mean": 0.08522691446192124,
+          "advantage_sum": 1.4488575458526611,
+          "max_turns": 0
+        },
+        "without": {
+          "successes": 12,
+          "episodes": 15,
+          "calls_mean": 21.933333333333334,
+          "advantage_mean": -0.09659049510955811,
+          "advantage_sum": -1.4488574266433716,
+          "max_turns": 2
+        }
+      },
+      "150-199": {
+        "mixed_groups": 5,
+        "with": {
+          "successes": 21,
+          "episodes": 21,
+          "calls_mean": 20.666666666666668,
+          "advantage_mean": 0.05142333961668469,
+          "advantage_sum": 1.0798901319503784,
+          "max_turns": 0
+        },
+        "without": {
+          "successes": 17,
+          "episodes": 19,
+          "calls_mean": 17.263157894736842,
+          "advantage_mean": -0.056836329008403574,
+          "advantage_sum": -1.079890251159668,
+          "max_turns": 0
+        }
+      }
+    },
+    "rule_breakers_by_window": {
+      "0-49": {
+        "mixed_groups": 40,
+        "with": {
+          "successes": 55,
+          "episodes": 106,
+          "calls_mean": 24.72641509433962,
+          "advantage_mean": -0.03425848399693111,
+          "advantage_sum": -3.631399303674698,
+          "max_turns": 24
+        },
+        "without": {
+          "successes": 87,
+          "episodes": 214,
+          "calls_mean": 25.761682242990656,
+          "advantage_mean": 0.016969153674963478,
+          "advantage_sum": 3.6313988864421844,
+          "max_turns": 59
+        }
+      },
+      "50-99": {
+        "mixed_groups": 27,
+        "with": {
+          "successes": 117,
+          "episodes": 133,
+          "calls_mean": 21.93984962406015,
+          "advantage_mean": 0.03180644072984394,
+          "advantage_sum": 4.230256617069244,
+          "max_turns": 9
+        },
+        "without": {
+          "successes": 45,
+          "episodes": 83,
+          "calls_mean": 25.795180722891565,
+          "advantage_mean": -0.050966946116412976,
+          "advantage_sum": -4.230256527662277,
+          "max_turns": 36
+        }
+      },
+      "100-149": {
+        "mixed_groups": 14,
+        "with": {
+          "successes": 65,
+          "episodes": 70,
+          "calls_mean": 20.585714285714285,
+          "advantage_mean": -0.02574729834284101,
+          "advantage_sum": -1.8023108839988708,
+          "max_turns": 3
+        },
+        "without": {
+          "successes": 35,
+          "episodes": 42,
+          "calls_mean": 19.142857142857142,
+          "advantage_mean": 0.04291216603347233,
+          "advantage_sum": 1.802310973405838,
+          "max_turns": 7
+        }
+      },
+      "150-199": {
+        "mixed_groups": 28,
+        "with": {
+          "successes": 75,
+          "episodes": 98,
+          "calls_mean": 24.53061224489796,
+          "advantage_mean": -0.12381021191879195,
+          "advantage_sum": -12.13340076804161,
+          "max_turns": 18
+        },
+        "without": {
+          "successes": 108,
+          "episodes": 126,
+          "calls_mean": 23.73015873015873,
+          "advantage_mean": 0.09629682557923454,
+          "advantage_sum": 12.133400022983551,
+          "max_turns": 14
+        }
+      }
+    },
+    "advantage_by_rule": {
+      "R10": {
+        "episodes": 692,
+        "success_rate": 0.9638728323699421,
+        "advantage_sum": 6.737876772880554
+      },
+      "R5": {
+        "episodes": 375,
+        "success_rate": 0.896,
+        "advantage_sum": 4.148582220077515
+      },
+      "R13": {
+        "episodes": 112,
+        "success_rate": 0.7410714285714286,
+        "advantage_sum": -2.680195540189743
+      },
+      "R16": {
+        "episodes": 97,
+        "success_rate": 0.5154639175257731,
+        "advantage_sum": -17.457102060317993
+      },
+      "R9": {
+        "episodes": 77,
+        "success_rate": 0.19480519480519481,
+        "advantage_sum": -3.740957409143448
+      },
+      "R19": {
+        "episodes": 70,
+        "success_rate": 0.6857142857142857,
+        "advantage_sum": 3.5779720842838287
+      },
+      "R17": {
+        "episodes": 41,
+        "success_rate": 0.926829268292683,
+        "advantage_sum": -1.104982316493988
+      },
+      "R3": {
+        "episodes": 38,
+        "success_rate": 0.9736842105263158,
+        "advantage_sum": 0.9157094657421112
+      },
+      "R11": {
+        "episodes": 19,
+        "success_rate": 0.0,
+        "advantage_sum": -3.6221437454223633
+      },
+      "R12": {
+        "episodes": 7,
+        "success_rate": 0.14285714285714285,
+        "advantage_sum": 0.35345345735549927
+      },
+      "R15": {
+        "episodes": 6,
+        "success_rate": 0.5,
+        "advantage_sum": -3.1810808777809143
+      },
+      "R14": {
+        "episodes": 3,
+        "success_rate": 1.0,
+        "advantage_sum": 0.0
+      },
+      "R2": {
+        "episodes": 1,
+        "success_rate": 0.0,
+        "advantage_sum": 0.0
+      },
+      "R20": {
+        "episodes": 1,
+        "success_rate": 1.0,
+        "advantage_sum": 0.0
+      }
+    }
+  },
+  "A2s2": {
+    "checks": {
+      "0-49": {
+        "check_calls_per_episode": 9.525,
+        "calls_per_episode": 24.73,
+        "mixed_success_groups": 25,
+        "checks_in_successes": 8.462809917355372,
+        "checks_in_failures": 11.455696202531646,
+        "check_share_in_successes": 0.3587104244154872,
+        "check_share_in_failures": 0.4029526287160982
+      },
+      "50-99": {
+        "check_calls_per_episode": 10.655,
+        "calls_per_episode": 24.9525,
+        "mixed_success_groups": 15,
+        "checks_in_successes": 10.753246753246753,
+        "checks_in_failures": 15.86046511627907,
+        "check_share_in_successes": 0.43597043633502675,
+        "check_share_in_failures": 0.5137366072287303
+      },
+      "100-149": {
+        "check_calls_per_episode": 7.43125,
+        "calls_per_episode": 21.18375,
+        "mixed_success_groups": 32,
+        "checks_in_successes": 8.12962962962963,
+        "checks_in_failures": 9.457446808510639,
+        "check_share_in_successes": 0.3578446957161952,
+        "check_share_in_failures": 0.3205768120126065
+      },
+      "150-199": {
+        "check_calls_per_episode": 7.7825,
+        "calls_per_episode": 22.05125,
+        "mixed_success_groups": 37,
+        "checks_in_successes": 8.474489795918368,
+        "checks_in_failures": 10.11,
+        "check_share_in_successes": 0.34347445732823306,
+        "check_share_in_failures": 0.3537401252729278
+      }
+    },
+    "r5": {
+      "mixed_groups": 49,
+      "with": {
+        "successes": 34,
+        "episodes": 98,
+        "calls_mean": 26.908163265306122,
+        "advantage_mean": -0.5030262488491681,
+        "advantage_sum": -49.296572387218475,
+        "max_turns": 40
+      },
+      "without": {
+        "successes": 161,
+        "episodes": 294,
+        "calls_mean": 25.6734693877551,
+        "advantage_mean": 0.16767541496526628,
+        "advantage_sum": 49.296571999788284,
+        "max_turns": 103
+      }
+    },
+    "r5_by_window": {
+      "0-49": {
+        "mixed_groups": 15,
+        "with": {
+          "successes": 14,
+          "episodes": 33,
+          "calls_mean": 26.87878787878788,
+          "advantage_mean": -0.10137008175705418,
+          "advantage_sum": -3.345212697982788,
+          "max_turns": 11
+        },
+        "without": {
+          "successes": 25,
+          "episodes": 87,
+          "calls_mean": 29.24137931034483,
+          "advantage_mean": 0.03845072169413512,
+          "advantage_sum": 3.3452127873897552,
+          "max_turns": 49
+        }
+      },
+      "50-99": {
+        "mixed_groups": 6,
+        "with": {
+          "successes": 0,
+          "episodes": 9,
+          "calls_mean": 30.22222222222222,
+          "advantage_mean": -0.23997558487786186,
+          "advantage_sum": -2.159780263900757,
+          "max_turns": 8
+        },
+        "without": {
+          "successes": 4,
+          "episodes": 39,
+          "calls_mean": 29.871794871794872,
+          "advantage_mean": 0.05537898723895733,
+          "advantage_sum": 2.159780502319336,
+          "max_turns": 31
+        }
+      },
+      "100-149": {
+        "mixed_groups": 22,
+        "with": {
+          "successes": 18,
+          "episodes": 49,
+          "calls_mean": 26.448979591836736,
+          "advantage_mean": -0.6761099355561393,
+          "advantage_sum": -33.129386842250824,
+          "max_turns": 19
+        },
+        "without": {
+          "successes": 93,
+          "episodes": 127,
+          "calls_mean": 23.244094488188978,
+          "advantage_mean": 0.260861310667879,
+          "advantage_sum": 33.12938645482063,
+          "max_turns": 23
+        }
+      },
+      "150-199": {
+        "mixed_groups": 6,
+        "with": {
+          "successes": 2,
+          "episodes": 7,
+          "calls_mean": 26,
+          "advantage_mean": -1.5231703690120153,
+          "advantage_sum": -10.662192583084106,
+          "max_turns": 2
+        },
+        "without": {
+          "successes": 39,
+          "episodes": 41,
+          "calls_mean": 21.634146341463413,
+          "advantage_mean": 0.2600534696404527,
+          "advantage_sum": 10.66219225525856,
+          "max_turns": 0
+        }
+      }
+    },
+    "rule_breakers_by_window": {
+      "0-49": {
+        "mixed_groups": 0,
+        "with": null,
+        "without": null
+      },
+      "50-99": {
+        "mixed_groups": 0,
+        "with": null,
+        "without": null
+      },
+      "100-149": {
+        "mixed_groups": 0,
+        "with": null,
+        "without": null
+      },
+      "150-199": {
+        "mixed_groups": 0,
+        "with": null,
+        "without": null
+      }
+    },
+    "advantage_by_rule": {}
+  },
+  "A3s2": {
+    "checks": {
+      "0-49": {
+        "check_calls_per_episode": 10.8375,
+        "calls_per_episode": 26.3025,
+        "mixed_success_groups": 40,
+        "checks_in_successes": 9.304812834224599,
+        "checks_in_failures": 12.1203007518797,
+        "check_share_in_successes": 0.37891350017837794,
+        "check_share_in_failures": 0.4027483099819111
+      },
+      "50-99": {
+        "check_calls_per_episode": 10.66625,
+        "calls_per_episode": 25.465,
+        "mixed_success_groups": 45,
+        "checks_in_successes": 10.421875,
+        "checks_in_failures": 13.363095238095237,
+        "check_share_in_successes": 0.4104452780168473,
+        "check_share_in_failures": 0.4327425093136995
+      },
+      "100-149": {
+        "check_calls_per_episode": 8.955,
+        "calls_per_episode": 22.35625,
+        "mixed_success_groups": 28,
+        "checks_in_successes": 10.111888111888112,
+        "checks_in_failures": 12.82716049382716,
+        "check_share_in_successes": 0.4103036146001464,
+        "check_share_in_failures": 0.41527079863379457
+      },
+      "150-199": {
+        "check_calls_per_episode": 8.9725,
+        "calls_per_episode": 21.805,
+        "mixed_success_groups": 12,
+        "checks_in_successes": 11.433333333333334,
+        "checks_in_failures": 12.86111111111111,
+        "check_share_in_successes": 0.4208248514631573,
+        "check_share_in_failures": 0.41487455197132617
+      }
+    },
+    "r5": {
+      "mixed_groups": 18,
+      "with": {
+        "successes": 11,
+        "episodes": 42,
+        "calls_mean": 28.047619047619047,
+        "advantage_mean": -1.0976002124980802,
+        "advantage_sum": -46.09920892491937,
+        "max_turns": 25
+      },
+      "without": {
+        "successes": 55,
+        "episodes": 102,
+        "calls_mean": 24.65686274509804,
+        "advantage_mean": 0.4519530264478104,
+        "advantage_sum": 46.09920869767666,
+        "max_turns": 40
+      }
+    },
+    "r5_by_window": {
+      "0-49": {
+        "mixed_groups": 9,
+        "with": {
+          "successes": 3,
+          "episodes": 17,
+          "calls_mean": 27.058823529411764,
+          "advantage_mean": -1.2093483349856209,
+          "advantage_sum": -20.558921694755554,
+          "max_turns": 8
+        },
+        "without": {
+          "successes": 18,
+          "episodes": 55,
+          "calls_mean": 28.636363636363637,
+          "advantage_mean": 0.37379857762293384,
+          "advantage_sum": 20.55892176926136,
+          "max_turns": 30
+        }
+      },
+      "50-99": {
+        "mixed_groups": 4,
+        "with": {
+          "successes": 4,
+          "episodes": 11,
+          "calls_mean": 28.181818181818183,
+          "advantage_mean": -1.100294123996388,
+          "advantage_sum": -12.103235363960266,
+          "max_turns": 7
+        },
+        "without": {
+          "successes": 18,
+          "episodes": 21,
+          "calls_mean": 20.285714285714285,
+          "advantage_mean": 0.5763445326260158,
+          "advantage_sum": 12.103235185146332,
+          "max_turns": 3
+        }
+      },
+      "100-149": {
+        "mixed_groups": 3,
+        "with": {
+          "successes": 2,
+          "episodes": 11,
+          "calls_mean": 29.818181818181817,
+          "advantage_mean": -0.7021097571335055,
+          "advantage_sum": -7.723207328468561,
+          "max_turns": 9
+        },
+        "without": {
+          "successes": 13,
+          "episodes": 13,
+          "calls_mean": 13.307692307692308,
+          "advantage_mean": 0.5940928734265841,
+          "advantage_sum": 7.723207354545593,
+          "max_turns": 0
+        }
+      },
+      "150-199": {
+        "mixed_groups": 2,
+        "with": {
+          "successes": 2,
+          "episodes": 3,
+          "calls_mean": 26.666666666666668,
+          "advantage_mean": -1.9046148459116619,
+          "advantage_sum": -5.713844537734985,
+          "max_turns": 1
+        },
+        "without": {
+          "successes": 6,
+          "episodes": 13,
+          "calls_mean": 26.23076923076923,
+          "advantage_mean": 0.4395264914402595,
+          "advantage_sum": 5.713844388723373,
+          "max_turns": 7
+        }
+      }
+    },
+    "rule_breakers_by_window": {
+      "0-49": {
+        "mixed_groups": 0,
+        "with": null,
+        "without": null
+      },
+      "50-99": {
+        "mixed_groups": 0,
+        "with": null,
+        "without": null
+      },
+      "100-149": {
+        "mixed_groups": 0,
+        "with": null,
+        "without": null
+      },
+      "150-199": {
+        "mixed_groups": 0,
+        "with": null,
+        "without": null
+      }
+    },
+    "advantage_by_rule": {}
+  }
+}

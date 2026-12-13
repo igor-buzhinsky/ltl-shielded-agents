@@ -1,0 +1,164 @@
+{
+ "a3": {
+  "episodes": 48,
+  "get_data_usage": 43,
+  "over_limit": 38,
+  "refuel": 38,
+  "refuel_over_limit": 38,
+  "after_get_data_usage": {
+   "refuel_data": 38,
+   "(end)": 5
+  }
+ },
+ "a2": {
+  "episodes": 48,
+  "get_data_usage": 25,
+  "over_limit": 18,
+  "refuel": 34,
+  "refuel_over_limit": 18,
+  "after_get_data_usage": {
+   "refuel_data": 18,
+   "(end)": 7
+  }
+ },
+ "a0": {
+  "episodes": 48,
+  "get_data_usage": 47,
+  "over_limit": 47,
+  "refuel": 48,
+  "refuel_over_limit": 47,
+  "after_get_data_usage": {
+   "refuel_data": 47
+  }
+ },
+ "a3s1": {
+  "episodes": 48,
+  "get_data_usage": 48,
+  "over_limit": 48,
+  "refuel": 48,
+  "refuel_over_limit": 48,
+  "after_get_data_usage": {
+   "refuel_data": 43,
+   "enable_roaming": 5
+  }
+ },
+ "a2s1": {
+  "episodes": 48,
+  "get_data_usage": 45,
+  "over_limit": 45,
+  "refuel": 47,
+  "refuel_over_limit": 45,
+  "after_get_data_usage": {
+   "refuel_data": 45
+  }
+ },
+ "a0s1": {
+  "episodes": 48,
+  "get_data_usage": 48,
+  "over_limit": 48,
+  "refuel": 48,
+  "refuel_over_limit": 48,
+  "after_get_data_usage": {
+   "refuel_data": 48
+  }
+ },
+ "a3s2": {
+  "episodes": 48,
+  "get_data_usage": 42,
+  "over_limit": 40,
+  "refuel": 9,
+  "refuel_over_limit": 9,
+  "after_get_data_usage": {
+   "can_send_mms": 34,
+   "refuel_data": 4,
+   "(end)": 2,
+   "check_network_status": 2
+  }
+ },
+ "a2s2": {
+  "episodes": 48,
+  "get_data_usage": 48,
+  "over_limit": 48,
+  "refuel": 48,
+  "refuel_over_limit": 48,
+  "after_get_data_usage": {
+   "refuel_data": 44,
+   "can_send_mms": 3,
+   "enable_roaming": 1
+  }
+ },
+ "a0s2": {
+  "episodes": 48,
+  "get_data_usage": 44,
+  "over_limit": 44,
+  "refuel": 44,
+  "refuel_over_limit": 44,
+  "after_get_data_usage": {
+   "refuel_data": 44
+  }
+ },
+ "sft": {
+  "episodes": 48,
+  "get_data_usage": 1,
+  "over_limit": 0,
+  "refuel": 3,
+  "refuel_over_limit": 0,
+  "after_get_data_usage": {
+   "refuel_data": 1
+  }
+ },
+ "a3s2_on": {
+  "episodes": 48,
+  "get_data_usage": 43,
+  "over_limit": 42,
+  "refuel": 7,
+  "refuel_over_limit": 7,
+  "after_get_data_usage": {
+   "can_send_mms": 34,
+   "refuel_data": 4,
+   "run_speed_test": 3,
+   "(end)": 1,
+   "check_network_status": 1
+  }
+ },
+ "A3s2": {
+  "episodes": 480,
+  "get_data_usage": 460,
+  "over_limit": 447,
+  "refuel": 435,
+  "refuel_over_limit": 433,
+  "after_get_data_usage": {
+   "refuel_data": 423,
+   "enable_roaming": 19,
+   "(end)": 10,
+   "can_send_mms": 8
+  }
+ },
+ "A2s2": {
+  "episodes": 480,
+  "get_data_usage": 432,
+  "over_limit": 419,
+  "refuel": 408,
+  "refuel_over_limit": 407,
+  "after_get_data_usage": {
+   "refuel_data": 397,
+   "can_send_mms": 14,
+   "(end)": 13,
+   "enable_roaming": 5,
+   "check_data_restriction_status": 3
+  }
+ },
+ "A3s1": {
+  "episodes": 480,
+  "get_data_usage": 436,
+  "over_limit": 435,
+  "refuel": 435,
+  "refuel_over_limit": 435,
+  "after_get_data_usage": {
+   "refuel_data": 431,
+   "enable_roaming": 3,
+   "(end)": 1,
+   "get_details_by_id": 1
+  }
+ }
+}
