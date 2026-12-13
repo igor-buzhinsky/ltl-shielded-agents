@@ -2843,3 +2843,40 @@ Template:
   probabilities (one momentum step is small), both low on the step-151 contexts; on the step
   191–196 contexts, where the policy of that time refuelled in about 30 of 37, both lower than the
   rollouts' own rate, so the refuel was lost gradually in the last 40 steps, not in one update.
+* Job `probe-refuel-b6-a3-s2-ckpt`: `j-uv3hmmm7yk` (commit `41d8962`), one attempt, job time
+  657 s ≈ 0.18 A100-hours ≈ $0.56–$0.68; `PROBE` lines saved to
+  `runs/probe-refuel-b6-a3-s2-ckpt/probe.jsonl` (local). Both jobs summarized by the new
+  `scripts/plots/b6_refuel_probe_summary.py` → `reports/20-b6-seed2/probe.json`.
+  Median / mean P(`refuel_data` next): `checkpoint-199` on the validation contexts 0.010 / 0.15,
+  on the step-151–157 training contexts 0.000 / 0.19 (all 40 refuelled in training), on the step
+  191–196 contexts 0.000 / 0.083 (30 of 37 refuelled in training); `checkpoint-200` 0.002 / 0.10,
+  0.000 / 0.17, 0.000 / 0.036. `checkpoint-200` on the validation contexts gives the same numbers
+  as in the first job (reproducible). Single contexts differ by up to 0.44 between the two
+  checkpoints.
+* Other facts: TRL's per-step difference between its own log-probabilities and vLLM's sampling
+  log-probabilities stays small at the end (mean 0.001–0.004 nats, max 0.6–3.4 per step in steps
+  150–199), so the training model of each step agreed with the sampler on the refuel tokens it
+  sampled. In training, the mms data-usage groups refuel right after the reading in all or nearly
+  all rollouts up to step 191, then 4 of 8 (step 192), 7 of 8 (193), 3 of 5 (196); the last such
+  group is at step 196. The mobile-data groups with `data_usage_exceeded` at steps 197, 198, 199
+  refuel in 8 of 8 (so `checkpoint-197` to `-199` still refuel there; validation fails only the
+  mms tasks). Late groups with refuelling rollouts and a reward signal: summed advantage of the
+  refuelling rollouts +0.94 (step 192, mms), −1.08 (192, mobile data, 2 R3 blocks), −1.06 (195,
+  mms), +2.17 (196, mms), 0 (197, mobile data: the 3 R3-blocked refuels −1.21 each, the 5 others
+  +0.72 each).
+* Prediction check (second job): both checkpoints nearly the same and low on the step-151
+  contexts: as predicted (but they differ by up to 0.44 in single contexts); "lost gradually in
+  the last 40 steps": **wrong**: training still refuelled in mms up to step 191 and less at 192–196,
+  so the refuel after the reading in mms tasks was lost in the last few updates (between steps
+  about 191 and 199); `checkpoint-200` adds one momentum step that lowers it a little more.
+* Reading. Facts: the validation failure is not in the validation contexts (A2 seed 2 refuels
+  there, 0.99; deleting or shortening the history does not bring A3 back); the final adapter gives
+  the refuel a near-zero probability even in its own training contexts where the policy of that
+  time refuelled; in training the mms refuel faded only in the last steps, after the last mms
+  data-usage group at step 196 there was none to show it. Inference, not shown: a late drift of
+  the policy in a behaviour that GRPO's group comparison does not pin down (in most mms groups all
+  rollouts refuelled, so no signal), possibly helped by the R3 penalties on refuels (steps 192,
+  197); with the checkpoints of steps 190–198 gone (rotation keeps two), the update that did it
+  cannot be found. The validation result of A3 seed 2 therefore reflects the state of the final
+  update, not of the training run as a whole.
+* Cost of the study: 0.27 + 0.18 A100-hours ≈ $1.40–$1.71. B6 so far about $231.
