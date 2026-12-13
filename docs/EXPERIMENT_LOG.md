@@ -2560,3 +2560,6 @@ Template:
   entries for 23 blocks, all blocked (R9 8, R5 7, R16 5, R10 3). Read by eye (step 4, a
   mobile-data task): device fixes and speed tests, a payment request blocked by R5, then the line,
   `get_data_usage`, `refuel_data`, success.
+* Preempted after 71 logged steps (about 2.2 hours of job time); rrun's attempt 2 pulled the
+  folder and resumed from `checkpoint-67` (steps 67–70 redone; the analysis uses the last attempt
+  of each step); same starting adapter hash, W&B run `b6-a2-s2-734969` resumed.
