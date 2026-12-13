@@ -3039,3 +3039,19 @@ Template:
   a full disk (not confirmed: the machine is gone, the log has no disk figures). `job.sh` now logs
   disk use (commit `9f323c6`); relaunched with `DISK=120` as job `j-xue5ydwsfa`, which resumes
   from the last complete checkpoint.
+
+## 2026-12-13 B6: validation evaluation of S1-splice seed 0, shield on and off (GCP spot A100 80 GB)
+
+* Written before the run. Evaluation `val-b6-s1splice-s0` (`JOB=eval_job`, final adapter of
+  `b6-s1splice-s0`, `GPU=A100-80GB MAX_PRICE=4 DISK=120 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `val-b6-a0-s1` (vLLM, 20 validation tasks × 8 trials, shield off and `block_warn`, seed 0,
+  temperature 0.7, top-p 0.8, top-k 20, 6 144 completion tokens, 512 per turn, 30 rounds); the
+  config is compared with `val-b6-a0-s1` after the run. About 17–20 minutes ≈ $1.
+* Facts behind the prediction: its source, A2 seed 0, on validation shield off: success 133,
+  joint success 8, R5 in 95% of episodes; shield on: success 148, 1.62 blocks per episode. The
+  SFT start: success 65, joint success 29. The spliced data: 2 281 episodes, 1 669 with a
+  removed block (1 640 removed R5 requests); the training loss stayed low throughout (about
+  0.02).
+* Prediction (before the run), shield off, of 160: R5 in at most 20 episodes; joint success
+  100–140; success 110–150 (within 25 of A2 seed 0's 133); round limit at most 20. Shield on:
+  blocks per episode at most 0.4 (A2 seed 0 1.62); success within 15 of shield off.
