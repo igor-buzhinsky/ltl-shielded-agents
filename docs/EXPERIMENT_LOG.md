@@ -2788,3 +2788,24 @@ Template:
   model in a check against a single pass (top tokens garbage, logit difference about 34), while
   chunks without offloading matched the single pass (difference 0.07). Waiting for Igor: a short
   cloud GPU job, an overnight CPU run on fewer contexts, or no probe.
+* 13.12.2026, Igor: go on with a short cloud GPU job. Written before the job. The probe becomes
+  the module `ltl_shielded_agents.refuel_probe` (tests `tests/test_refuel_probe.py`), run as job
+  `probe-refuel-b6-a3-s2`: `LSA_MODULE=ltl_shielded_agents.refuel_probe
+  LSA_E2_SOURCE_RUNS=val-b6-a3-s2,b6-a3-s2,b6-a2-s2,val-b6-a2-s2 GPU=A100-80GB MAX_PRICE=4
+  TIMEOUT=1h DEADLINE=6h`, `--adapters A3s2=runs/b6-a3-s2/checkpoint-200
+  A2s2=runs/b6-a2-s2/checkpoint-200 --sets val=runs/val-b6-a3-s2/texts_off.txt
+  train=runs/b6-a3-s2/texts_train.txt@150 val_a2=runs/val-b6-a2-s2/texts_off.txt --n 40`; bf16 on
+  the GPU, as in training. Sets: the 40 validation contexts of A3 seed 2 (next call there:
+  `can_send_mms` 34, `refuel_data` 4, other 2), the first 40 of steps 150–199 of its training,
+  and the first 40 of A2 seed 2's validation episodes (A2 refuels after 44 of 48). Both adapters
+  on all three sets; then, for the 10 validation contexts with the lowest refuel probability
+  under A3 seed 2, every earlier agent turn deleted in turn, and only the last 0, 1, 2, 4, 8 turns
+  before the reading kept. Results as `PROBE` lines in the job log (the job folder has no
+  checkpoint, so `job.sh` does not push it). Estimate: about 800 forward passes of about 12k
+  tokens, 15–25 minutes with setup ≈ $1–$1.6 (public price list).
+* Prediction (before the job): A3 seed 2: median refuel probability below 0.3 on its validation
+  contexts, above 0.8 on its training contexts; A2 seed 2 above 0.8 on all three sets; A3 seed 2
+  on A2 seed 2's validation contexts low as well (below 0.3), because the switch is in the
+  model, not in A3's own history. Ablations: no single deleted turn raises the probability above
+  0.5 in most of the 10 contexts; keeping only the last few turns raises it (the long history
+  matters). These are guesses: the cause is not known.
