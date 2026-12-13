@@ -3019,3 +3019,14 @@ Template:
   its source A2 adapter (133 / 153 / 148); R5 requests clearly fewer than the source adapter
   (seed 0: A2 had R5 in 95% of episodes, prediction under 20); shield on: blocks per episode
   below the source A2 adapter's.
+* 13.12.2026, Igor's decision (decision log): the recommended option: three seeds, all steps,
+  from the G2 adapter, 1 epoch.
+* Launch plan (written before the runs), one run at a time, seed 0 first:
+  `LSA_MODULE=ltl_shielded_agents.offline LSA_SOURCE_RUN=b6-a2-s<k>
+  LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB MAX_PRICE=4 TIMEOUT=4h DEADLINE=12h
+  scripts/gcp/launch.sh b6-s1splice-s<k> --model Qwen/Qwen3-4B --method sft --splice --seed <k>
+  --epochs 1 --micro-batch 1 --report-to tensorboard,wandb`. Expected: 143 / 154 / 144 optimizer
+  steps, about 2.7–2.9 h each. Watch: the data summary must equal the dry run (kept 2 281 /
+  2 463 / 2 299), `init_adapter_used` the G2 checkpoint, first losses low (the G2 adapter
+  already fits A2-like text; G2's last epoch had loss 0.024 on the teacher's tokens) and no
+  crash in the first steps.
