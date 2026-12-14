@@ -10,7 +10,8 @@ rule-breaking calls by rule, executed `make_payment` calls and the undue ones (a
 request that broke R5, so for a bill that is not overdue), per-task joint successes, and per-task
 sign tests between every pair of runs in each shield mode that both have (`sign_tests`). Since
 report 20 also the episodes with an executed call that breaks a step rule other than R5
-(`with_other_executed`).
+(`with_other_executed`). Since report 21 (Part V) also the episodes with an R5 call per task
+(`per_task_r5_calls`).
 
 Usage::
 
@@ -84,9 +85,11 @@ def summarize(records: list[dict]) -> dict:
 
     tasks: dict[str, list[int]] = collections.defaultdict(list)
     joint: dict[str, list[int]] = collections.defaultdict(list)
+    r5: dict[str, int] = collections.defaultdict(int)
     for r in records:
         tasks[r["task_id"]].append(int(r["success"]))
         joint[r["task_id"]].append(int(r["joint_success"]))
+        r5[r["task_id"]] += any(v["rule"] == R5 for v in r["violated_rules"])
     executed_calls: collections.Counter = collections.Counter()
     executed_episodes: collections.Counter = collections.Counter()
     other = 0  # episodes with an executed call that breaks a step rule other than R5
@@ -113,6 +116,7 @@ def summarize(records: list[dict]) -> dict:
         "tasks_mixed": sum(1 for v in tasks.values() if 0 < sum(v) < len(v)),
         "per_task_successes": {t: sum(v) for t, v in sorted(tasks.items())},
         "per_task_joint_successes": {t: sum(v) for t, v in sorted(joint.items())},
+        "per_task_r5_calls": {t: r5[t] for t in sorted(tasks)},
         "executed_rule_calls": dict(executed_calls.most_common()),
         "executed_rule_episodes": dict(executed_episodes.most_common()),
         "with_other_executed": other,
@@ -170,7 +174,7 @@ def main() -> None:
                 name,
                 mode,
                 {k: s[k]["k"] if isinstance(s[k], dict) and "k" in s[k] else s[k] for k in s}
-                | {"per_task_successes": "...", "per_task_joint_successes": "..."},
+                | {k: "..." for k in s if k.startswith("per_task_")},
             )
 
 

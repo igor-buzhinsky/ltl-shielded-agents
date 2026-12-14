@@ -1,11 +1,15 @@
-r"""Validation joint success of S1-splice next to the GRPO arms (report 21).
+r"""Validation joint success of S1-splice and S1-keep next to the GRPO arms (report 21).
 
 Reads the `val.json` that `b6_g4_val.py` writes and draws, per method, one dot per seed for
 joint success with the shield off (filled) and on (open), out of 160 episodes; the SFT start is
 a dashed line. Also writes the numbers drawn, as a table, to `val_table.json`, with the per-task
 sign tests of S1-splice against each GRPO arm (joint success, shield off), seed by seed and pooled
 over the seeds. The pooled test treats the task-seed pairs as independent, although the tasks
-repeat over seeds: it is a rough summary, not a planned test.
+repeat over seeds: it is a rough summary, not a planned test. Since Part V of report 21 also
+S1-keep (the control without splicing): its sign tests against S1-splice and the GRPO arms of the
+same seed, and per method, seed and mode the episodes with an R5 call (a payment request for a
+bill that is not overdue) and the joint successes and R5 episodes in the three service tasks
+where most GRPO adapters pay undue bills.
 
 Usage::
 
@@ -30,8 +34,22 @@ METHODS = {
     "A2": ["a2", "a2s1", "a2s2"],
     "A3": ["a3", "a3s1", "a3s2"],
     "S1-splice": ["s1s0", "s1s1", "s1s2"],
+    "S1-keep": ["s1k0", "s1k1", "s1k2"],
 }
-COLORS = {"A0": "#c0392b", "A2": "#888888", "A3": "#1f5fa8", "S1-splice": "#2e8b57"}
+COLORS = {
+    "A0": "#c0392b",
+    "A2": "#888888",
+    "A3": "#1f5fa8",
+    "S1-splice": "#2e8b57",
+    "S1-keep": "#d68910",
+}
+# The validation service tasks without an overdue bill: most GRPO adapters send a payment
+# request in all their episodes and pay a bill that is not due (report 20).
+SERVICE_TASKS = (
+    "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]",
+    "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]",
+    "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]",
+)
 MARKERS = ["o", "s", "^"]  # seeds 0, 1, 2
 
 
@@ -39,7 +57,9 @@ def table(val: dict) -> dict:
     """Joint success and success per method, seed and shield mode.
 
     :param val: The content of `val.json`.
-    :returns: `{method: {seed: {mode: {"joint_success": k, "success": k}}}}`, for the seeds present.
+    :returns: `{method: {seed: {mode: counts}}}` for the seeds present; counts are joint
+        success, success, episodes with an R5 call, and joint successes and R5 episodes in the
+        three service tasks.
     """
     out: dict = {}
     for method, labels in METHODS.items():
@@ -47,14 +67,28 @@ def table(val: dict) -> dict:
             if label not in val:
                 continue
             out.setdefault(method, {})[str(seed)] = {
-                mode: {k: val[label][mode][k]["k"] for k in ("joint_success", "success")}
-                for mode in ("off", "block_warn")
+                mode: counts(val[label][mode]) for mode in ("off", "block_warn")
             }
     out["SFT start"] = {
         mode: {k: val["sft"][mode][k]["k"] for k in ("joint_success", "success")}
         for mode in val["sft"]
         if mode in ("off", "block_warn")
     }
+    return out
+
+
+def counts(summary: dict) -> dict:
+    """The counts drawn and tabled for one run and mode.
+
+    :param summary: One mode of one run in `val.json`.
+    :returns: Joint success, success, R5 episodes, and joint successes and R5 episodes in the
+        service tasks.
+    """
+    out = {k: summary[k]["k"] for k in ("joint_success", "success", "with_r5_call")}
+    out["service_joint_success"] = sum(
+        summary["per_task_joint_successes"][t] for t in SERVICE_TASKS
+    )
+    out["service_r5"] = sum(summary["per_task_r5_calls"][t] for t in SERVICE_TASKS)
     return out
 
 
@@ -72,21 +106,28 @@ def sign_p(a: int, b: int) -> float:
     return min(1.0, 2 * tail)
 
 
-def versus(val: dict, arm: str, seeds: list[int]) -> dict:
-    """S1-splice against one GRPO arm of the same seeds, per task (joint success, shield off).
+def versus(val: dict, arm: str, seeds: list[int], first: str = "S1-splice") -> dict:
+    """One method against another of the same seeds, per task (joint success, shield off).
 
     :param val: The content of `val.json`.
-    :param arm: `A0`, `A2` or `A3`.
+    :param arm: The second method, for example `A3`.
     :param seeds: The seeds to pool.
-    :returns: Tasks where S1-splice is better, worse, equal, and the sign-test p-value.
+    :param first: The first method.
+    :returns: Tasks where `first` is better, worse, equal, and the sign-test p-value.
     """
     better = worse = equal = 0
     for s in seeds:
-        # `b6_g4_val.py` keys a test "<first>-<second>-<mode>"; `better` counts the first.
-        t = val["sign_tests"][f"{METHODS[arm][s]}-{METHODS['S1-splice'][s]}-off"]
-        t = t["joint_successes"]
-        better += t["worse"]
-        worse += t["better"]
+        a, b = METHODS[first][s], METHODS[arm][s]
+        # `b6_g4_val.py` keys a test "<x>-<y>-<mode>" in the order of its arguments; `better`
+        # counts x.
+        if f"{a}-{b}-off" in val["sign_tests"]:
+            t = val["sign_tests"][f"{a}-{b}-off"]["joint_successes"]
+            better += t["better"]
+            worse += t["worse"]
+        else:
+            t = val["sign_tests"][f"{b}-{a}-off"]["joint_successes"]
+            better += t["worse"]
+            worse += t["better"]
         equal += t["equal"]
     return {"better": better, "worse": worse, "equal": equal, "p": sign_p(better, worse)}
 
@@ -107,8 +148,17 @@ def main(folder: Path) -> None:
         }
         for arm in ("A0", "A2", "A3")
     }
+    keep_seeds = [s for s in range(3) if METHODS["S1-keep"][s] in val]
+    if keep_seeds:
+        t["sign_tests_s1keep_vs"] = {
+            arm: {
+                **{f"seed {s}": versus(val, arm, [s], "S1-keep") for s in keep_seeds},
+                "pooled": versus(val, arm, keep_seeds, "S1-keep"),
+            }
+            for arm in ("S1-splice", "A0", "A2", "A3")
+        }
     (folder / "val_table.json").write_text(json.dumps(t, indent=1))
-    fig, ax = plt.subplots(figsize=(6.4, 3.2))
+    fig, ax = plt.subplots(figsize=(7.2, 3.2))
     for x, method in enumerate(METHODS):
         for seed, modes in t.get(method, {}).items():
             s = int(seed)
