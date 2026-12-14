@@ -3211,3 +3211,27 @@ Template:
   `send_payment_request` turn and its "BLOCKED by the safety shield … Rule R5" message stay in
   the context without loss marks; the bill reads before and the `check_network_status` after it
   are trained.
+* Laptop dry runs of seeds 1 and 2 (same settings): 2 463 and 2 299 examples (as S1-splice),
+  268 and 575 with a blocked turn, 1 594 and 1 626 distinct (S1-splice 1 588 and 1 617); trained
+  tokens 1 155 370 and 1 145 290.
+* Run `b6-s1keep-s0`, job `j-5e7a287f5r` (commit `a0f409c`, `DISK=120`): data on the VM as in
+  the dry run (2 281 examples, 1 369 distinct, 1 669 with a blocked turn), starting adapter the
+  G2 checkpoint; disk 40 GB used after the pulls, 47 GB after loading the model; loss 0.053 at
+  step 1 (S1-splice seed 0: 0.059), 0.025 at step 5.
+* Validation of seed 0, written before the run: `val-b6-s1keep-s0` (`JOB=eval_job`, final adapter,
+  `GPU=A100-80GB MAX_PRICE=4 DISK=120 TIMEOUT=2h DEADLINE=6h`), the settings of
+  `val-b6-s1splice-s0` (`--model Qwen/Qwen3-4B --env e2 --split val --n-tasks 20 --trials 8 --modes
+  off block_warn --max-turns 30 --max-new-tokens-per-turn 512 --max-completion-length 6144
+  --temperature 0.7 --top-p 0.8 --top-k 20 --batch-size 16 --seed 0 --backend vllm`); config
+  compared after the run. About 0.28 h ≈ $1.
+  Facts: S1-splice seed 0 had 0 R5 calls and joint success 146 off; its source A2 seed 0 had R5 in
+  152 of 160 episodes off (joint success 8); the SFT start had R5 in 48 (all 8 episodes of two of
+  the three service tasks), joint success 29. In S1-keep's data the 1 640 blocked requests stay
+  in the context, untrained; so the turn after the bill read in the ritual gets no loss at all
+  (S1-splice trains `check_network_status` there). Nothing in S1-keep's loss pushes the request
+  down; the trained turns after a block were all written after a blocked request. On E1, S1-keep
+  depended on the shield (report 6).
+  Prediction (shield off, of 160): R5 in 16–120 episodes (at least the SFT start's two service
+  tasks); joint success 30–130, below S1-splice seed 0 (146) by at least 15; success 110–155.
+  Shield on: blocks per episode 0.1–1.6 (S1-splice 0.019, A2 seed 0 1.62), joint success at
+  least 130. Per task, joint success off: S1-splice better in more tasks than S1-keep.
