@@ -3368,3 +3368,11 @@ Template:
   likely source (inference). (3) The key claim reworded from "the cut removes R5, the filter does
   not" to "SFT on the same episodes without the cut keeps R5; which part of the cut matters
   (context or trained turn in its place) is not separated". (4) The "never sending" wording above.
+* Text review of report 21 Part V (second subagent): all numbers in Part V and the front matter
+  match the data files, the log and report 6; cost and estimate confirmed. Adopted: the seed-2
+  case in the V.4 inference (there the turn right after the bill read is mostly unblocked, 42 of
+  53; the later blocked request differs); key idea worded as an observation ("with the cut they are
+  gone"); pointers in Part II's key idea and Part III's project box (S1-keep loses the ritual
+  outside the service tasks too, so that part comes from the choice of episodes); the shield-on
+  item marked in the V.2 list; apostrophes after digits; Table 5 headers shortened, blocks with two
+  digits; "without the shield" in the subtitle. Built PDF checked page by page.
