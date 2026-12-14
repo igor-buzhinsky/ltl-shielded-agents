@@ -3115,3 +3115,18 @@ Template:
   A100-hours ≈ $8.3–$10.1. Final adapter `checkpoint-144`. Validation launched: job
   `j-gpq7jpjzqf` (commit `c93e36c`, which adds the report-21 plot scripts
   `b6_s1splice_data.py` and `b6_s1splice_val.py`).
+* Run `val-b6-s1splice-s2`: job `j-gpq7jpjzqf` (commit `c93e36c`), adapter `checkpoint-144`, one
+  attempt, about 1 027 s ≈ 0.29 A100-hours ≈ $0.87–$1.07; config equals `val-b6-a0-s1`'s except
+  adapter and run name.
+* Validation result (`val.json` with all thirteen runs; `b6_refuel.py` → `refuel.json`; seed 2
+  off / on): success **131** / 137; joint success **129** / 137 (its source A2 seed 2 124, A3 seed
+  2 106; S1-splice seeds 0/1 146/149); no R5 call; executed violations in 2 episodes off (R10);
+  round limit **23** / 21, length limit 2 / 0; transfers 18 / 18; blocks per episode (on) 0.013;
+  refuel in 42 of the 48 mms data-usage episodes, every one in which it checked the usage (A3
+  seed 2 9, A2 seed 2 48). The failures are mostly at the round limit, in four mms tasks and two
+  service tasks (`airplane_mode_on|break_apn_settings` 2 of 8, with `overdue_bill_suspension` 4 of
+  8). Per task, shield off, joint success (seed 2 better / worse): vs A2 seed 2 6/7 (p = 1), vs A3
+  seed 2 8/5 (p = 0.58), vs A0 seed 2 17/1, vs S1-splice seeds 0 and 1 4/9 (p = 0.27) and 2/9
+  (p = 0.07).
+* Prediction check: joint success (129 in 125–155), R5 (0 ≤ 8), refuel (42 ≥ 40), blocks (0.013 ≤
+  0.2): as predicted. Success 131 below the predicted 135–160: **wrong** (round limit).
