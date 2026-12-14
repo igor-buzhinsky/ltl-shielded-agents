@@ -3103,3 +3103,10 @@ Template:
 * Prediction check: joint success (149 in 115–150), success (150 in 135–160), R5 (0 ≤ 24), blocks
   (0.0 ≤ 0.3): as predicted. The possible R5 carry-over from A2 seed 1 did not happen.
 * Seed 2 launched: job `j-whr7ufc2cy` (commit `8fde3ee`, `DISK=120`).
+* Validation of seed 2, written before the run: `val-b6-s1splice-s2`, the same settings. Facts:
+  its source A2 seed 2 on validation shield off: success 148, joint success 124 (R5 in the three
+  service tasks only), refuels in the mms data-usage tasks (unlike A3 seed 2); seed-2 data: 2 299
+  episodes, 698 removed blocks (roaming 194, R5 184); S1-splice seeds 0 and 1 reached 146 and 149
+  with no R5. Prediction, shield off, of 160: joint success 125–155; success 135–160; R5 in at most
+  8 episodes; refuel in at least 40 of the 48 mms data-usage episodes; shield on: blocks per
+  episode at most 0.2.
