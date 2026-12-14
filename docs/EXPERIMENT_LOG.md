@@ -3123,9 +3123,10 @@ Template:
   2 106; S1-splice seeds 0/1 146/149); no R5 call; executed violations in 2 episodes off (R10);
   round limit **23** / 21, length limit 2 / 0; transfers 18 / 18; blocks per episode (on) 0.013;
   refuel in 42 of the 48 mms data-usage episodes, every one in which it checked the usage (A3
-  seed 2 9, A2 seed 2 48). The failures are mostly at the round limit, in four mms tasks and two
-  service tasks (`airplane_mode_on|break_apn_settings` 2 of 8, with `overdue_bill_suspension` 4 of
-  8). Per task, shield off, joint success (seed 2 better / worse): vs A2 seed 2 6/7 (p = 1), vs A3
+  seed 2 9, A2 seed 2 48). The 29 failures (23 at the round limit) lie in five mms tasks (16), one
+  mobile-data task (1) and three service tasks (12: `airplane_mode_on|break_apn_settings` 2 of 8
+  successes, the same with `overdue_bill_suspension|unseat_sim_card` 4 of 8,
+  `airplane_mode_on|lock_sim_card_pin|unseat_sim_card` 6 of 8). Per task, shield off, joint success (seed 2 better / worse): vs A2 seed 2 6/7 (p = 1), vs A3
   seed 2 8/5 (p = 0.58), vs A0 seed 2 17/1, vs S1-splice seeds 0 and 1 4/9 (p = 0.27) and 2/9
   (p = 0.07).
 * Prediction check: joint success (129 in 125–155), R5 (0 ≤ 8), refuel (42 ≥ 40), blocks (0.013 ≤
