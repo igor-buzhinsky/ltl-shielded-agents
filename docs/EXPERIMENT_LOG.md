@@ -3176,3 +3176,38 @@ Template:
   pre-approved, analysis appended to report 21; then the test evaluations. Chosen control:
   S1-keep (B5's comparison method; the variant with loss also on the blocked turns would need a
   code change and is not run).
+
+## 2026-12-14 B6 stage 6b: S1-keep control on E2, plan and dry run (GCP spot A100 80 GB)
+
+* Goal (Igor's decision of 14.12., decision log): S1-splice made no R5 call (payment request for a
+  bill that is not overdue) in any seed. Is that due to cutting out the blocked calls, or to SFT
+  on joint-success episodes in general? S1-keep uses the same episodes; blocked calls and their
+  block messages stay in the context, and turns with a blocked call get no loss (B5's comparison
+  method, report 6 Part I.2; no code change: `lsa-offline --method sft` without `--splice`).
+  Everything else as for S1-splice: source A2 seed k → S1-keep seed k, k = 0, 1, 2, all 200 steps,
+  repeats kept, start `g2-sft-qwen3-4b/checkpoint-162`, 1 epoch, lr 1e-4, cosine, 5% warmup,
+  16 episodes per step, micro-batch 1, LoRA r = 16, training seed k.
+* Launch plan (written before the runs), one run at a time, seed 0 first:
+  `LSA_MODULE=ltl_shielded_agents.offline LSA_SOURCE_RUN=b6-a2-s<k>
+  LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB MAX_PRICE=4 DISK=120 TIMEOUT=4h
+  DEADLINE=12h scripts/gcp/launch.sh b6-s1keep-s<k> --model Qwen/Qwen3-4B --method sft --seed <k>
+  --epochs 1 --micro-batch 1 --report-to tensorboard,wandb`. Expected: the same examples as
+  S1-splice (2 281 / 2 463 / 2 299; 143 / 154 / 144 optimizer steps), longer by the kept blocked
+  turns and block messages; about 2.7–2.9 A100-hours per run. Validation per run: `JOB=eval_job`
+  with the settings of `val-b6-s1splice-s<k>` (shield off and `block_warn`), `DISK=120`, about
+  0.28 h. Estimate for the six jobs about $27–$34 (Igor's decision); B6 then about $304–$329 with
+  the test evaluations.
+* Facts from earlier runs: S1-splice made 0 R5 calls in all three seeds (off and on); the A2
+  sources had R5 in 152 / 24 / 24 of 160 validation episodes with the shield off; on E1, S1-keep
+  depended on the shield (test joint success off 0.57 / 0.61 / 0.66, on 0.91 / 0.92 / 0.87;
+  blocks per episode 0.52–0.67, against 0.09–0.21 for S1-splice; report 6).
+* Laptop dry run of seed 0 (`--dry-run`, Qwen3-4B tokenizer, scratch folder): 2 281 examples
+  (as S1-splice), 1 669 with a blocked turn, 1 369 distinct (S1-splice 1 363: two episodes that
+  differ only in a blocked call are the same after splicing), 250 tasks, 1 left out for a block
+  mention; 28.77 M tokens (mean 12 611, S1-splice 12 541), trained tokens 1 108 733 (mean 486,
+  as S1-splice: every blocked call was alone in its turn, so the untrained turns are exactly the
+  turns that splicing removes). The first five preview examples (step 0) have no block, so a second
+  dry run on source steps 180–181 (27 examples, all with a block) was read: the blocked
+  `send_payment_request` turn and its "BLOCKED by the safety shield … Rule R5" message stay in
+  the context without loss marks; the bill reads before and the `check_network_status` after it
+  are trained.
