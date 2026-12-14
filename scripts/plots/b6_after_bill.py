@@ -2,7 +2,8 @@ r"""What the agent does right after reading a bill (report 21, Part V).
 
 In E2 the payment ritual of A2 seed 0 sends a payment request right after the agent reads one
 bill's details (`get_details_by_id`). This script counts, per run, which call follows the first
-bill-detail read after `get_bills_for_customer`, split into the three validation service tasks
+bill-detail read after `get_bills_for_customer`, and how many episodes contain a payment request
+anywhere (blocked ones counted apart), split into the three validation service tasks
 without an overdue bill (and the training service tasks of the same kind: service tasks whose id
 does not contain `overdue`) and all other tasks.
 
@@ -111,13 +112,24 @@ def main() -> None:
             "service": collections.Counter(),
             "other": collections.Counter(),
         }
+        requests: dict[str, collections.Counter] = {
+            "service": collections.Counter(),
+            "other": collections.Counter(),
+        }
         for task_id, calls in episodes:
             counts[group(task_id)][after_bill(calls)] += 1
+            sent = [b for n, b in calls if n == "send_payment_request"]
+            if sent:
+                requests[group(task_id)]["blocked" if any(sent) else "executed"] += 1
         result[name] = {
-            g: {"episodes": sum(c.values()), "next": dict(c.most_common())}
+            g: {
+                "episodes": sum(c.values()),
+                "next": dict(c.most_common()),
+                "with_request": dict(requests[g]),
+            }
             for g, c in counts.items()
         }
-        print(name, {g: list(c.most_common(4)) for g, c in counts.items()})
+        print(name, {g: (list(c.most_common(4)), dict(requests[g])) for g, c in counts.items()})
     out.write_text(json.dumps(result, indent=1) + "\n")
 
 

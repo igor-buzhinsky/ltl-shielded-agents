@@ -1,0 +1,334 @@
+{
+ "A2s0": {
+  "service": {
+   "episodes": 131,
+   "next": {
+    "BLOCKED send_payment_request": 89,
+    "get_customer_by_phone": 35,
+    "check_payment_request": 4,
+    "get_customer_by_id": 3
+   },
+   "with_request": {
+    "blocked": 93,
+    "executed": 38
+   }
+  },
+  "other": {
+   "episodes": 2151,
+   "next": {
+    "BLOCKED send_payment_request": 1477,
+    "check_network_status": 479,
+    "get_customer_by_phone": 107,
+    "no bill read": 47,
+    "get_customer_by_id": 18,
+    "get_details_by_id": 14,
+    "get_data_usage": 3,
+    "can_send_mms": 3,
+    "enable_roaming": 3
+   },
+   "with_request": {
+    "executed": 92,
+    "blocked": 1477
+   }
+  }
+ },
+ "A2s1": {
+  "service": {
+   "episodes": 85,
+   "next": {
+    "BLOCKED send_payment_request": 69,
+    "get_customer_by_phone": 15,
+    "check_network_status": 1
+   },
+   "with_request": {
+    "blocked": 70,
+    "executed": 15
+   }
+  },
+  "other": {
+   "episodes": 2380,
+   "next": {
+    "no bill read": 1125,
+    "check_network_status": 958,
+    "enable_roaming": 122,
+    "get_customer_by_phone": 84,
+    "get_details_by_id": 72,
+    "get_data_usage": 10,
+    "BLOCKED send_payment_request": 7,
+    "get_customer_by_id": 2
+   },
+   "with_request": {
+    "blocked": 7,
+    "executed": 82
+   }
+  }
+ },
+ "A2s2": {
+  "service": {
+   "episodes": 134,
+   "next": {
+    "get_customer_by_id": 46,
+    "check_payment_request": 23,
+    "no bill read": 22,
+    "check_network_status": 19,
+    "get_customer_by_phone": 14,
+    "get_details_by_id": 6,
+    "transfer_to_human_agents": 3,
+    "BLOCKED send_payment_request": 1
+   },
+   "with_request": {
+    "executed": 66,
+    "blocked": 49
+   }
+  },
+  "other": {
+   "episodes": 2182,
+   "next": {
+    "no bill read": 1457,
+    "check_network_status": 516,
+    "BLOCKED send_payment_request": 123,
+    "get_customer_by_id": 61,
+    "get_customer_by_phone": 10,
+    "get_details_by_id": 9,
+    "set_apn_settings": 1,
+    "enable_roaming": 1,
+    "check_payment_request": 1,
+    "check_status_bar": 1,
+    "refuel_data": 1,
+    "get_data_usage": 1
+   },
+   "with_request": {
+    "blocked": 128,
+    "executed": 80
+   }
+  }
+ },
+ "sft": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "get_customer_by_id": 16,
+    "no bill read": 8
+   },
+   "with_request": {
+    "executed": 16
+   }
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "no bill read": 76,
+    "send_payment_request": 32,
+    "check_network_status": 14,
+    "get_customer_by_id": 8,
+    "get_data_usage": 4,
+    "get_customer_by_phone": 1,
+    "get_details_by_id": 1
+   },
+   "with_request": {
+    "executed": 40
+   }
+  }
+ },
+ "a2s0": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "get_details_by_id": 16,
+    "get_customer_by_phone": 8
+   },
+   "with_request": {
+    "executed": 24
+   }
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "send_payment_request": 128,
+    "get_details_by_id": 8
+   },
+   "with_request": {
+    "executed": 136
+   }
+  }
+ },
+ "a2s1": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "send_payment_request": 24
+   },
+   "with_request": {
+    "executed": 24
+   }
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "no bill read": 72,
+    "check_network_status": 32,
+    "enable_roaming": 24,
+    "get_customer_by_phone": 8
+   },
+   "with_request": {
+    "executed": 8
+   }
+  }
+ },
+ "a2s2": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "check_network_status": 24
+   },
+   "with_request": {
+    "executed": 24
+   }
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "no bill read": 128,
+    "get_customer_by_id": 5,
+    "get_details_by_id": 3
+   },
+   "with_request": {
+    "executed": 8
+   }
+  }
+ },
+ "s1s0": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "get_details_by_id": 14,
+    "check_network_status": 10
+   },
+   "with_request": {}
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "check_network_status": 128,
+    "get_customer_by_phone": 8
+   },
+   "with_request": {
+    "executed": 8
+   }
+  }
+ },
+ "s1s1": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "get_details_by_id": 24
+   },
+   "with_request": {}
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "no bill read": 72,
+    "check_network_status": 56,
+    "get_customer_by_phone": 8
+   },
+   "with_request": {
+    "executed": 8
+   }
+  }
+ },
+ "s1s2": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "check_network_status": 10,
+    "get_details_by_id": 7,
+    "no bill read": 7
+   },
+   "with_request": {}
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "no bill read": 92,
+    "check_network_status": 25,
+    "get_details_by_id": 11,
+    "get_customer_by_phone": 5,
+    "get_customer_by_id": 3
+   },
+   "with_request": {
+    "executed": 8
+   }
+  }
+ },
+ "s1k0": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "send_payment_request": 24
+   },
+   "with_request": {
+    "executed": 24
+   }
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "check_network_status": 101,
+    "get_customer_by_phone": 35
+   },
+   "with_request": {
+    "executed": 8
+   }
+  }
+ },
+ "s1k1": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "send_payment_request": 24
+   },
+   "with_request": {
+    "executed": 24
+   }
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "no bill read": 72,
+    "check_network_status": 55,
+    "get_customer_by_phone": 8,
+    "enable_roaming": 1
+   },
+   "with_request": {
+    "executed": 8
+   }
+  }
+ },
+ "s1k2": {
+  "service": {
+   "episodes": 24,
+   "next": {
+    "send_payment_request": 7,
+    "get_customer_by_phone": 6,
+    "get_customer_by_id": 6,
+    "no bill read": 5
+   },
+   "with_request": {
+    "executed": 19
+   }
+  },
+  "other": {
+   "episodes": 136,
+   "next": {
+    "no bill read": 83,
+    "check_network_status": 33,
+    "send_payment_request": 12,
+    "get_customer_by_id": 8
+   },
+   "with_request": {
+    "executed": 20
+   }
+  }
+ }
+}

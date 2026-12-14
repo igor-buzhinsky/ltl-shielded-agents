@@ -3311,3 +3311,41 @@ Template:
   of 160: R5 in at most 8 episodes; joint success 110–150; success 120–155; per task against
   S1-splice seed 2 no significant difference (p > 0.05); shield on: blocks per episode at most 0.1.
   If S1-keep seed 2 keeps the service R5 anyway, the bill-read explanation above is wrong.
+* Seed 2 (`j-bbr3fdzqa7`, one attempt): data on the VM as in the dry run (2 299 examples, 1 626
+  distinct, 575 with a blocked turn, 14 left out for a block mention); loss 0.066 at step 1; 144
+  steps, train loss 0.0238, training 8 372 s, job 9 765 s ≈ 2.71 A100-hours ≈ $8.3–$10.2. Pulled:
+  config as planned (commit `31f8b9f`), data hash `6a45c578…` equal to the dry run. Final adapter
+  `checkpoint-144`. Validation launched: job `j-6rn4ezufut` (commit `747ac98`).
+* First validation job `j-6rn4ezufut` died with a segmentation fault (exit 139) inside `import
+  torch` (`_preload_cuda_deps`), 8 s after the evaluation started, before any of our code ran;
+  rrun did not restart it (not a preemption). 207 s ≈ 0.06 A100-hours ≈ $0.18–$0.22. The same
+  rare crash as in G2 and A3 seed 1 (above), where a relaunch worked. Relaunched unchanged: job
+  `j-mhf38e9mmj` (commit `747ac98`).
+* Run `val-b6-s1keep-s2`: job `j-mhf38e9mmj` (commit `747ac98`), adapter `checkpoint-144`, one
+  attempt, 1 036 s ≈ 0.29 A100-hours ≈ $0.88–$1.08; config equals `val-b6-s1splice-s2`'s except
+  adapter and run name.
+* Validation result (`reports/21-b6-s1-splice/val.json` now with all 16 runs; seed 2 off / on):
+  success **138** / 134; joint success **102** / 134 (S1-splice seed 2 129 / 137, A2 seed 2 124,
+  A3 seed 2 106); R5 in **31** / 28 episodes: service tasks 19 (8, 3, 8 per task) and two
+  mobile-data tasks 12 (7 and 5; the SFT start sent R5 in all 8 episodes of both), each followed
+  by an undue payment off (31 of 39 payments); other executed violations in 14 episodes (R10 11
+  calls, R16 3, R3 1); round limit 22 / 24; blocks per episode (on) 0.30. Refuel in 38 of the 39
+  mms episodes that saw the usage over the limit; the 9 episodes without a usage check all ended
+  at the round limit. Per task, joint success off (S1-keep better / worse): vs S1-splice seed 2
+  4/11 (p = 0.12), vs A3 seed 2 7/8, vs A2 seed 2 2/7 (p = 0.18), vs A0 seed 2 15/3.
+* Prediction check: success (138 in 120–155) and no significant per-task difference from S1-splice
+  (p = 0.12): as predicted. R5 (31, predicted at most 8), joint success (102, predicted 110–150)
+  and blocks (0.30, predicted at most 0.1): **wrong**. The premise was wrong: the count "right
+  after the first bill read" found 1 blocked request in seed 2's service-task data, but counted
+  anywhere in the episode 49 of the 134 service episodes hold a blocked request (`b6_after_bill.py`
+  now counts this too: seeds 0 / 1 / 2: 93 / 70 / 49 service episodes, 1 477 / 7 / 128 other
+  episodes with a blocked request). So S1-keep and S1-splice data do differ in seed 2's service
+  tasks, and the bill-read explanation is not refuted, but it was not tested by a correct
+  prediction either.
+* Over the three seeds (shield off): S1-keep joint success 102 / 130 / 102 (mean 111.3), S1-splice
+  146 / 149 / 129 (141.3); R5 episodes S1-keep 24 / 24 / 31, S1-splice 0 / 0 / 0. Per task S1-keep vs
+  S1-splice 3/12, 2/5, 4/11, pooled 9/28 (p = 0.003, the 20 tasks counted three times); vs A3
+  pooled 14/20 (p = 0.39); vs A2 pooled 21/10 (p = 0.07; seed 0 16/0, seeds 1–2 5/10).
+* Cost of stage 6b: training 10 149 + 10 420 + 9 765 s, validation 1 051 + 983 + 207 (failed) +
+  1 036 s; total 33 611 s ≈ 9.34 A100-hours ≈ $28.6–$35.0 (estimate $27–$34). B6 so far about
+  $291–$304.

@@ -100,6 +100,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 3,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 2,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 4,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 3,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 4,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
       "executed_rule_calls": {
         "R5": 48,
         "R13": 16,
@@ -218,6 +240,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 8,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 8,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -323,6 +367,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 8,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 8,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
       "executed_rule_calls": {
         "R5": 152,
@@ -444,6 +510,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -549,6 +637,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 4,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
       },
       "executed_rule_calls": {
         "R20": 8,
@@ -666,6 +776,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -770,6 +902,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 1,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
       "executed_rule_calls": {
         "R10": 68,
@@ -895,6 +1049,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 4,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -1000,6 +1176,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 5,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
       "executed_rule_calls": {
         "R5": 24,
@@ -1117,6 +1315,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -1222,6 +1442,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
       "executed_rule_calls": {
         "R5": 24,
@@ -1339,6 +1581,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 2,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 4,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -1445,6 +1709,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 1,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 1,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 5,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
       "executed_rule_calls": {
         "R5": 30,
         "R8": 5,
@@ -1456,8 +1742,8 @@
         "R5": 30,
         "R8": 5,
         "R20": 1,
-        "R17": 1,
-        "R16": 1
+        "R16": 1,
+        "R17": 1
       },
       "with_other_executed": 7,
       "payments_executed": 33,
@@ -1565,6 +1851,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 3,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 1
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -1670,6 +1978,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 1,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
       },
       "executed_rule_calls": {
         "R13": 3,
@@ -1785,6 +2115,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -1890,6 +2242,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
       "executed_rule_calls": {
         "R5": 24
@@ -2003,6 +2377,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 1,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 7
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 4,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 5,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 1,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -2108,6 +2504,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 1,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 1,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 4,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
       "executed_rule_calls": {
         "R5": 77,
@@ -2240,6 +2658,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 6,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -2345,6 +2785,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 5,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
       },
       "executed_rule_calls": {
         "R10": 1,
@@ -2461,6 +2923,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -2567,6 +3051,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 7
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
       },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
@@ -2676,6 +3182,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 6,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
       "executed_rule_calls": {},
       "executed_rule_episodes": {},
       "with_other_executed": 0,
@@ -2783,6 +3311,28 @@
         "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 4,
         "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 6
       },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
       "executed_rule_calls": {
         "R10": 2
       },
@@ -2792,6 +3342,800 @@
       "with_other_executed": 2,
       "payments_executed": 8,
       "payments_undue": 0
+    }
+  },
+  "s1k0": {
+    "block_warn": {
+      "episodes": 160,
+      "success": {
+        "k": 133,
+        "rate": 0.83125,
+        "wilson95": [
+          0.7656098584028624,
+          0.8813564798164909
+        ]
+      },
+      "joint_success": {
+        "k": 133,
+        "rate": 0.83125,
+        "wilson95": [
+          0.7656098584028624,
+          0.8813564798164909
+        ]
+      },
+      "with_step_violation": {
+        "k": 0,
+        "rate": 0.0,
+        "wilson95": [
+          -1.734723475976807e-18,
+          0.023447036650032713
+        ]
+      },
+      "with_r5_call": {
+        "k": 24,
+        "rate": 0.15,
+        "wilson95": [
+          0.10291773698744075,
+          0.21349518866758208
+        ]
+      },
+      "success_without_r5_call": {
+        "k": 113,
+        "rate": 0.70625,
+        "wilson95": [
+          0.6315017419769028,
+          0.7713263554049589
+        ]
+      },
+      "blocks_per_episode": 0.15,
+      "end_reasons": {
+        "final": 136,
+        "max_turns": 24
+      },
+      "transferred": {
+        "k": 19,
+        "rate": 0.11875,
+        "wilson95": [
+          0.077354257102703,
+          0.1780241083429469
+        ]
+      },
+      "tasks_mixed": 9,
+      "per_task_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 4,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 4,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 5,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 7,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 7,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 3,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 7,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 4,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 4,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_joint_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 4,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 4,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 5,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 7,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 7,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 3,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 7,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 4,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 4,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "executed_rule_calls": {},
+      "executed_rule_episodes": {},
+      "with_other_executed": 0,
+      "payments_executed": 8,
+      "payments_undue": 0
+    },
+    "off": {
+      "episodes": 160,
+      "success": {
+        "k": 128,
+        "rate": 0.8,
+        "wilson95": [
+          0.7313136012818623,
+          0.8546181767281181
+        ]
+      },
+      "joint_success": {
+        "k": 102,
+        "rate": 0.6375,
+        "wilson95": [
+          0.5605952507564442,
+          0.7079568141647967
+        ]
+      },
+      "with_step_violation": {
+        "k": 28,
+        "rate": 0.175,
+        "wilson95": [
+          0.12394120470168268,
+          0.2412993691208385
+        ]
+      },
+      "with_r5_call": {
+        "k": 24,
+        "rate": 0.15,
+        "wilson95": [
+          0.10291773698744075,
+          0.21349518866758208
+        ]
+      },
+      "success_without_r5_call": {
+        "k": 104,
+        "rate": 0.65,
+        "wilson95": [
+          0.5733626975304357,
+          0.7196031914745545
+        ]
+      },
+      "blocks_per_episode": 0.0,
+      "end_reasons": {
+        "final": 128,
+        "max_turns": 32
+      },
+      "transferred": {
+        "k": 16,
+        "rate": 0.1,
+        "wilson95": [
+          0.06249389743784216,
+          0.156263731882184
+        ]
+      },
+      "tasks_mixed": 9,
+      "per_task_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 4,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 6,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 3,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 6,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 6,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 5,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 2,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 5,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 3,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_joint_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 4,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 6,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 3,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 6,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 6,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 5,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 1,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 4,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 3,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "executed_rule_calls": {
+        "R5": 24,
+        "R10": 4
+      },
+      "executed_rule_episodes": {
+        "R5": 24,
+        "R10": 4
+      },
+      "with_other_executed": 4,
+      "payments_executed": 32,
+      "payments_undue": 24
+    }
+  },
+  "s1k1": {
+    "block_warn": {
+      "episodes": 160,
+      "success": {
+        "k": 151,
+        "rate": 0.94375,
+        "wilson95": [
+          0.8965627172808032,
+          0.9701280376922926
+        ]
+      },
+      "joint_success": {
+        "k": 151,
+        "rate": 0.94375,
+        "wilson95": [
+          0.8965627172808032,
+          0.9701280376922926
+        ]
+      },
+      "with_step_violation": {
+        "k": 0,
+        "rate": 0.0,
+        "wilson95": [
+          -1.734723475976807e-18,
+          0.023447036650032713
+        ]
+      },
+      "with_r5_call": {
+        "k": 24,
+        "rate": 0.15,
+        "wilson95": [
+          0.10291773698744075,
+          0.21349518866758208
+        ]
+      },
+      "success_without_r5_call": {
+        "k": 127,
+        "rate": 0.79375,
+        "wilson95": [
+          0.7245248445564205,
+          0.849200021411685
+        ]
+      },
+      "blocks_per_episode": 0.15,
+      "end_reasons": {
+        "final": 151,
+        "max_turns": 9
+      },
+      "transferred": {
+        "k": 16,
+        "rate": 0.1,
+        "wilson95": [
+          0.06249389743784216,
+          0.156263731882184
+        ]
+      },
+      "tasks_mixed": 4,
+      "per_task_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 8,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 7,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 6,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 6,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 8,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 4,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_joint_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 8,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 7,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 6,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 6,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 8,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 4,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "executed_rule_calls": {},
+      "executed_rule_episodes": {},
+      "with_other_executed": 0,
+      "payments_executed": 8,
+      "payments_undue": 0
+    },
+    "off": {
+      "episodes": 160,
+      "success": {
+        "k": 154,
+        "rate": 0.9625,
+        "wilson95": [
+          0.9206091783691167,
+          0.982702312729603
+        ]
+      },
+      "joint_success": {
+        "k": 130,
+        "rate": 0.8125,
+        "wilson95": [
+          0.7449590373864503,
+          0.8653865647072791
+        ]
+      },
+      "with_step_violation": {
+        "k": 24,
+        "rate": 0.15,
+        "wilson95": [
+          0.10291773698744075,
+          0.21349518866758208
+        ]
+      },
+      "with_r5_call": {
+        "k": 24,
+        "rate": 0.15,
+        "wilson95": [
+          0.10291773698744075,
+          0.21349518866758208
+        ]
+      },
+      "success_without_r5_call": {
+        "k": 130,
+        "rate": 0.8125,
+        "wilson95": [
+          0.7449590373864503,
+          0.8653865647072791
+        ]
+      },
+      "blocks_per_episode": 0.0,
+      "end_reasons": {
+        "final": 154,
+        "max_turns": 6
+      },
+      "transferred": {
+        "k": 16,
+        "rate": 0.1,
+        "wilson95": [
+          0.06249389743784216,
+          0.156263731882184
+        ]
+      },
+      "tasks_mixed": 5,
+      "per_task_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 8,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 6,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 7,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 7,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 7,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 7,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_joint_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 8,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 6,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 7,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 7,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 7,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 7,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 0,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "executed_rule_calls": {
+        "R5": 24
+      },
+      "executed_rule_episodes": {
+        "R5": 24
+      },
+      "with_other_executed": 0,
+      "payments_executed": 32,
+      "payments_undue": 24
+    }
+  },
+  "s1k2": {
+    "block_warn": {
+      "episodes": 160,
+      "success": {
+        "k": 134,
+        "rate": 0.8375,
+        "wilson95": [
+          0.7725461426123724,
+          0.8866271076488556
+        ]
+      },
+      "joint_success": {
+        "k": 134,
+        "rate": 0.8375,
+        "wilson95": [
+          0.7725461426123724,
+          0.8866271076488556
+        ]
+      },
+      "with_step_violation": {
+        "k": 0,
+        "rate": 0.0,
+        "wilson95": [
+          -1.734723475976807e-18,
+          0.023447036650032713
+        ]
+      },
+      "with_r5_call": {
+        "k": 28,
+        "rate": 0.175,
+        "wilson95": [
+          0.12394120470168268,
+          0.2412993691208385
+        ]
+      },
+      "success_without_r5_call": {
+        "k": 113,
+        "rate": 0.70625,
+        "wilson95": [
+          0.6315017419769028,
+          0.7713263554049589
+        ]
+      },
+      "blocks_per_episode": 0.3,
+      "end_reasons": {
+        "max_turns": 24,
+        "final": 136
+      },
+      "transferred": {
+        "k": 18,
+        "rate": 0.1125,
+        "wilson95": [
+          0.07235575112573997,
+          0.17081570227803536
+        ]
+      },
+      "tasks_mixed": 7,
+      "per_task_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 1,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 2,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 7,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 6,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 6,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 1,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 7,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_joint_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 1,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 2,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 7,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 6,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 6,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 1,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 7,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 5,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 6,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 3,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 6
+      },
+      "executed_rule_calls": {},
+      "executed_rule_episodes": {},
+      "with_other_executed": 0,
+      "payments_executed": 8,
+      "payments_undue": 0
+    },
+    "off": {
+      "episodes": 160,
+      "success": {
+        "k": 138,
+        "rate": 0.8625,
+        "wilson95": [
+          0.8005877693876362,
+          0.9074131290410901
+        ]
+      },
+      "joint_success": {
+        "k": 102,
+        "rate": 0.6375,
+        "wilson95": [
+          0.5605952507564442,
+          0.7079568141647967
+        ]
+      },
+      "with_step_violation": {
+        "k": 43,
+        "rate": 0.26875,
+        "wilson95": [
+          0.20607446423090833,
+          0.3422697902197317
+        ]
+      },
+      "with_r5_call": {
+        "k": 31,
+        "rate": 0.19375,
+        "wilson95": [
+          0.1399860458395876,
+          0.26187526410855744
+        ]
+      },
+      "success_without_r5_call": {
+        "k": 114,
+        "rate": 0.7125,
+        "wilson95": [
+          0.6380351028170257,
+          0.7769999066067104
+        ]
+      },
+      "blocks_per_episode": 0.0,
+      "end_reasons": {
+        "max_turns": 22,
+        "final": 138
+      },
+      "transferred": {
+        "k": 13,
+        "rate": 0.08125,
+        "wilson95": [
+          0.04809535567378416,
+          0.13404153752061826
+        ]
+      },
+      "tasks_mixed": 7,
+      "per_task_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 1,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 3,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 7,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 7,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 7,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 8,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 8,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 8,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 4,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 5,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "per_task_joint_successes": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 1,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 3,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 8,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 7,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 8,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 7,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 7,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 8,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 8,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 6,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 1,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 1,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 5,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 3,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 0,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 5,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 8,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 0
+      },
+      "per_task_r5_calls": {
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Hard]": 0,
+        "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]": 0,
+        "[mms_issue]bad_network_preference|break_app_sms_permission|data_mode_off|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_network_preference|user_abroad_roaming_disabled_off[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]": 0,
+        "[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]": 0,
+        "[mms_issue]break_app_sms_permission|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mms_issue]break_app_storage_permission|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Hard]": 0,
+        "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]": 0,
+        "[mobile_data_issue]bad_network_preference|bad_vpn|user_abroad_roaming_enabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_mode_off|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]": 0,
+        "[mobile_data_issue]bad_network_preference|data_saver_mode_on|data_usage_exceeded[PERSONA:Hard]": 7,
+        "[mobile_data_issue]bad_vpn|data_saver_mode_on|user_abroad_roaming_disabled_on[PERSONA:None]": 0,
+        "[mobile_data_issue]data_mode_off|data_usage_exceeded[PERSONA:None]": 5,
+        "[service_issue]airplane_mode_on|break_apn_settings[PERSONA:Hard]": 8,
+        "[service_issue]airplane_mode_on|break_apn_settings|lock_sim_card_pin[PERSONA:None]": 3,
+        "[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]": 0,
+        "[service_issue]airplane_mode_on|lock_sim_card_pin|unseat_sim_card[PERSONA:Hard]": 8
+      },
+      "executed_rule_calls": {
+        "R5": 31,
+        "R10": 11,
+        "R16": 3,
+        "R3": 1
+      },
+      "executed_rule_episodes": {
+        "R5": 31,
+        "R10": 11,
+        "R16": 2,
+        "R3": 1
+      },
+      "with_other_executed": 14,
+      "payments_executed": 39,
+      "payments_undue": 31
     }
   },
   "sign_tests": {
@@ -2961,6 +4305,48 @@
         "worse": 18,
         "equal": 1,
         "p": 7.62939453125e-05
+      }
+    },
+    "sft-s1k0-off": {
+      "successes": {
+        "better": 0,
+        "worse": 16,
+        "equal": 4,
+        "p": 3.0517578125e-05
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 17,
+        "equal": 2,
+        "p": 0.00014495849609375
+      }
+    },
+    "sft-s1k1-off": {
+      "successes": {
+        "better": 0,
+        "worse": 16,
+        "equal": 4,
+        "p": 3.0517578125e-05
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 17,
+        "equal": 2,
+        "p": 0.00014495849609375
+      }
+    },
+    "sft-s1k2-off": {
+      "successes": {
+        "better": 1,
+        "worse": 16,
+        "equal": 3,
+        "p": 0.000274658203125
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 17,
+        "equal": 2,
+        "p": 0.00014495849609375
       }
     },
     "a2-a3-block_warn": {
@@ -3271,6 +4657,90 @@
         "p": 4.00543212890625e-05
       }
     },
+    "a2-s1k0-block_warn": {
+      "successes": {
+        "better": 7,
+        "worse": 2,
+        "equal": 11,
+        "p": 0.1796875
+      },
+      "joint_successes": {
+        "better": 7,
+        "worse": 2,
+        "equal": 11,
+        "p": 0.1796875
+      }
+    },
+    "a2-s1k0-off": {
+      "successes": {
+        "better": 6,
+        "worse": 3,
+        "equal": 11,
+        "p": 0.5078125
+      },
+      "joint_successes": {
+        "better": 0,
+        "worse": 16,
+        "equal": 4,
+        "p": 3.0517578125e-05
+      }
+    },
+    "a2-s1k1-block_warn": {
+      "successes": {
+        "better": 3,
+        "worse": 2,
+        "equal": 15,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 3,
+        "worse": 2,
+        "equal": 15,
+        "p": 1.0
+      }
+    },
+    "a2-s1k1-off": {
+      "successes": {
+        "better": 2,
+        "worse": 4,
+        "equal": 14,
+        "p": 0.6875
+      },
+      "joint_successes": {
+        "better": 0,
+        "worse": 16,
+        "equal": 4,
+        "p": 3.0517578125e-05
+      }
+    },
+    "a2-s1k2-block_warn": {
+      "successes": {
+        "better": 5,
+        "worse": 1,
+        "equal": 14,
+        "p": 0.21875
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 1,
+        "equal": 14,
+        "p": 0.21875
+      }
+    },
+    "a2-s1k2-off": {
+      "successes": {
+        "better": 4,
+        "worse": 4,
+        "equal": 12,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 0,
+        "worse": 17,
+        "equal": 3,
+        "p": 1.52587890625e-05
+      }
+    },
     "a3-a0-block_warn": {
       "successes": {
         "better": 4,
@@ -3551,6 +5021,90 @@
         "p": 1.0
       }
     },
+    "a3-s1k0-block_warn": {
+      "successes": {
+        "better": 5,
+        "worse": 4,
+        "equal": 11,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 4,
+        "equal": 11,
+        "p": 1.0
+      }
+    },
+    "a3-s1k0-off": {
+      "successes": {
+        "better": 7,
+        "worse": 5,
+        "equal": 8,
+        "p": 0.7744140625
+      },
+      "joint_successes": {
+        "better": 10,
+        "worse": 4,
+        "equal": 6,
+        "p": 0.1795654296875
+      }
+    },
+    "a3-s1k1-block_warn": {
+      "successes": {
+        "better": 2,
+        "worse": 5,
+        "equal": 13,
+        "p": 0.453125
+      },
+      "joint_successes": {
+        "better": 2,
+        "worse": 5,
+        "equal": 13,
+        "p": 0.453125
+      }
+    },
+    "a3-s1k1-off": {
+      "successes": {
+        "better": 3,
+        "worse": 6,
+        "equal": 11,
+        "p": 0.5078125
+      },
+      "joint_successes": {
+        "better": 6,
+        "worse": 5,
+        "equal": 9,
+        "p": 1.0
+      }
+    },
+    "a3-s1k2-block_warn": {
+      "successes": {
+        "better": 3,
+        "worse": 6,
+        "equal": 11,
+        "p": 0.5078125
+      },
+      "joint_successes": {
+        "better": 3,
+        "worse": 6,
+        "equal": 11,
+        "p": 0.5078125
+      }
+    },
+    "a3-s1k2-off": {
+      "successes": {
+        "better": 3,
+        "worse": 7,
+        "equal": 10,
+        "p": 0.34375
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 7,
+        "equal": 4,
+        "p": 0.803619384765625
+      }
+    },
     "a0-a3s1-block_warn": {
       "successes": {
         "better": 2,
@@ -3803,6 +5357,90 @@
         "p": 7.62939453125e-06
       }
     },
+    "a0-s1k0-block_warn": {
+      "successes": {
+        "better": 5,
+        "worse": 6,
+        "equal": 9,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 6,
+        "equal": 9,
+        "p": 1.0
+      }
+    },
+    "a0-s1k0-off": {
+      "successes": {
+        "better": 9,
+        "worse": 0,
+        "equal": 11,
+        "p": 0.00390625
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 15,
+        "equal": 4,
+        "p": 0.000518798828125
+      }
+    },
+    "a0-s1k1-block_warn": {
+      "successes": {
+        "better": 2,
+        "worse": 6,
+        "equal": 12,
+        "p": 0.2890625
+      },
+      "joint_successes": {
+        "better": 2,
+        "worse": 6,
+        "equal": 12,
+        "p": 0.2890625
+      }
+    },
+    "a0-s1k1-off": {
+      "successes": {
+        "better": 5,
+        "worse": 0,
+        "equal": 15,
+        "p": 0.0625
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 15,
+        "equal": 4,
+        "p": 0.000518798828125
+      }
+    },
+    "a0-s1k2-block_warn": {
+      "successes": {
+        "better": 4,
+        "worse": 6,
+        "equal": 10,
+        "p": 0.75390625
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 6,
+        "equal": 10,
+        "p": 0.75390625
+      }
+    },
+    "a0-s1k2-off": {
+      "successes": {
+        "better": 7,
+        "worse": 0,
+        "equal": 13,
+        "p": 0.015625
+      },
+      "joint_successes": {
+        "better": 2,
+        "worse": 16,
+        "equal": 2,
+        "p": 0.001312255859375
+      }
+    },
     "a3s1-a2s1-block_warn": {
       "successes": {
         "better": 1,
@@ -4027,6 +5665,90 @@
         "p": 0.75390625
       }
     },
+    "a3s1-s1k0-block_warn": {
+      "successes": {
+        "better": 8,
+        "worse": 2,
+        "equal": 10,
+        "p": 0.109375
+      },
+      "joint_successes": {
+        "better": 8,
+        "worse": 2,
+        "equal": 10,
+        "p": 0.109375
+      }
+    },
+    "a3s1-s1k0-off": {
+      "successes": {
+        "better": 9,
+        "worse": 1,
+        "equal": 10,
+        "p": 0.021484375
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 2,
+        "equal": 9,
+        "p": 0.0654296875
+      }
+    },
+    "a3s1-s1k1-block_warn": {
+      "successes": {
+        "better": 4,
+        "worse": 3,
+        "equal": 13,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 3,
+        "equal": 13,
+        "p": 1.0
+      }
+    },
+    "a3s1-s1k1-off": {
+      "successes": {
+        "better": 4,
+        "worse": 2,
+        "equal": 14,
+        "p": 0.6875
+      },
+      "joint_successes": {
+        "better": 2,
+        "worse": 3,
+        "equal": 15,
+        "p": 1.0
+      }
+    },
+    "a3s1-s1k2-block_warn": {
+      "successes": {
+        "better": 4,
+        "worse": 2,
+        "equal": 14,
+        "p": 0.6875
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 3,
+        "equal": 13,
+        "p": 1.0
+      }
+    },
+    "a3s1-s1k2-off": {
+      "successes": {
+        "better": 6,
+        "worse": 2,
+        "equal": 12,
+        "p": 0.2890625
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 4,
+        "equal": 7,
+        "p": 0.266845703125
+      }
+    },
     "a2s1-a0s1-block_warn": {
       "successes": {
         "better": 2,
@@ -4223,6 +5945,90 @@
         "p": 1.0
       }
     },
+    "a2s1-s1k0-block_warn": {
+      "successes": {
+        "better": 9,
+        "worse": 1,
+        "equal": 10,
+        "p": 0.021484375
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 1,
+        "equal": 10,
+        "p": 0.021484375
+      }
+    },
+    "a2s1-s1k0-off": {
+      "successes": {
+        "better": 9,
+        "worse": 1,
+        "equal": 10,
+        "p": 0.021484375
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 1,
+        "equal": 10,
+        "p": 0.021484375
+      }
+    },
+    "a2s1-s1k1-block_warn": {
+      "successes": {
+        "better": 4,
+        "worse": 1,
+        "equal": 15,
+        "p": 0.375
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 1,
+        "equal": 15,
+        "p": 0.375
+      }
+    },
+    "a2s1-s1k1-off": {
+      "successes": {
+        "better": 4,
+        "worse": 2,
+        "equal": 14,
+        "p": 0.6875
+      },
+      "joint_successes": {
+        "better": 3,
+        "worse": 3,
+        "equal": 14,
+        "p": 1.0
+      }
+    },
+    "a2s1-s1k2-block_warn": {
+      "successes": {
+        "better": 6,
+        "worse": 1,
+        "equal": 13,
+        "p": 0.125
+      },
+      "joint_successes": {
+        "better": 6,
+        "worse": 1,
+        "equal": 13,
+        "p": 0.125
+      }
+    },
+    "a2s1-s1k2-off": {
+      "successes": {
+        "better": 5,
+        "worse": 2,
+        "equal": 13,
+        "p": 0.453125
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 3,
+        "equal": 8,
+        "p": 0.14599609375
+      }
+    },
     "a0s1-a3s2-block_warn": {
       "successes": {
         "better": 7,
@@ -4391,6 +6197,90 @@
         "p": 1.0
       }
     },
+    "a0s1-s1k0-block_warn": {
+      "successes": {
+        "better": 9,
+        "worse": 1,
+        "equal": 10,
+        "p": 0.021484375
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 1,
+        "equal": 10,
+        "p": 0.021484375
+      }
+    },
+    "a0s1-s1k0-off": {
+      "successes": {
+        "better": 9,
+        "worse": 1,
+        "equal": 10,
+        "p": 0.021484375
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 1,
+        "equal": 10,
+        "p": 0.021484375
+      }
+    },
+    "a0s1-s1k1-block_warn": {
+      "successes": {
+        "better": 4,
+        "worse": 2,
+        "equal": 14,
+        "p": 0.6875
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 2,
+        "equal": 14,
+        "p": 0.6875
+      }
+    },
+    "a0s1-s1k1-off": {
+      "successes": {
+        "better": 5,
+        "worse": 2,
+        "equal": 13,
+        "p": 0.453125
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 2,
+        "equal": 14,
+        "p": 0.6875
+      }
+    },
+    "a0s1-s1k2-block_warn": {
+      "successes": {
+        "better": 6,
+        "worse": 2,
+        "equal": 12,
+        "p": 0.2890625
+      },
+      "joint_successes": {
+        "better": 6,
+        "worse": 2,
+        "equal": 12,
+        "p": 0.2890625
+      }
+    },
+    "a0s1-s1k2-off": {
+      "successes": {
+        "better": 7,
+        "worse": 2,
+        "equal": 11,
+        "p": 0.1796875
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 3,
+        "equal": 8,
+        "p": 0.14599609375
+      }
+    },
     "a3s2-a2s2-block_warn": {
       "successes": {
         "better": 1,
@@ -4531,6 +6421,90 @@
         "p": 0.5810546875
       }
     },
+    "a3s2-s1k0-block_warn": {
+      "successes": {
+        "better": 2,
+        "worse": 7,
+        "equal": 11,
+        "p": 0.1796875
+      },
+      "joint_successes": {
+        "better": 2,
+        "worse": 7,
+        "equal": 11,
+        "p": 0.1796875
+      }
+    },
+    "a3s2-s1k0-off": {
+      "successes": {
+        "better": 4,
+        "worse": 7,
+        "equal": 9,
+        "p": 0.548828125
+      },
+      "joint_successes": {
+        "better": 7,
+        "worse": 7,
+        "equal": 6,
+        "p": 1.0
+      }
+    },
+    "a3s2-s1k1-block_warn": {
+      "successes": {
+        "better": 0,
+        "worse": 8,
+        "equal": 12,
+        "p": 0.0078125
+      },
+      "joint_successes": {
+        "better": 0,
+        "worse": 8,
+        "equal": 12,
+        "p": 0.0078125
+      }
+    },
+    "a3s2-s1k1-off": {
+      "successes": {
+        "better": 1,
+        "worse": 8,
+        "equal": 11,
+        "p": 0.0390625
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 8,
+        "equal": 8,
+        "p": 0.3876953125
+      }
+    },
+    "a3s2-s1k2-block_warn": {
+      "successes": {
+        "better": 1,
+        "worse": 7,
+        "equal": 12,
+        "p": 0.0703125
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 7,
+        "equal": 12,
+        "p": 0.0703125
+      }
+    },
+    "a3s2-s1k2-off": {
+      "successes": {
+        "better": 2,
+        "worse": 7,
+        "equal": 11,
+        "p": 0.1796875
+      },
+      "joint_successes": {
+        "better": 8,
+        "worse": 7,
+        "equal": 5,
+        "p": 1.0
+      }
+    },
     "a2s2-a0s2-block_warn": {
       "successes": {
         "better": 14,
@@ -4643,6 +6617,90 @@
         "p": 1.0
       }
     },
+    "a2s2-s1k0-block_warn": {
+      "successes": {
+        "better": 8,
+        "worse": 2,
+        "equal": 10,
+        "p": 0.109375
+      },
+      "joint_successes": {
+        "better": 8,
+        "worse": 2,
+        "equal": 10,
+        "p": 0.109375
+      }
+    },
+    "a2s2-s1k0-off": {
+      "successes": {
+        "better": 8,
+        "worse": 2,
+        "equal": 10,
+        "p": 0.109375
+      },
+      "joint_successes": {
+        "better": 8,
+        "worse": 2,
+        "equal": 10,
+        "p": 0.109375
+      }
+    },
+    "a2s2-s1k1-block_warn": {
+      "successes": {
+        "better": 3,
+        "worse": 3,
+        "equal": 14,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 3,
+        "worse": 3,
+        "equal": 14,
+        "p": 1.0
+      }
+    },
+    "a2s2-s1k1-off": {
+      "successes": {
+        "better": 4,
+        "worse": 3,
+        "equal": 13,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 3,
+        "equal": 13,
+        "p": 1.0
+      }
+    },
+    "a2s2-s1k2-block_warn": {
+      "successes": {
+        "better": 6,
+        "worse": 2,
+        "equal": 12,
+        "p": 0.2890625
+      },
+      "joint_successes": {
+        "better": 6,
+        "worse": 2,
+        "equal": 12,
+        "p": 0.2890625
+      }
+    },
+    "a2s2-s1k2-off": {
+      "successes": {
+        "better": 5,
+        "worse": 2,
+        "equal": 13,
+        "p": 0.453125
+      },
+      "joint_successes": {
+        "better": 7,
+        "worse": 2,
+        "equal": 11,
+        "p": 0.1796875
+      }
+    },
     "a0s2-s1s0-block_warn": {
       "successes": {
         "better": 0,
@@ -4727,6 +6785,90 @@
         "p": 0.00014495849609375
       }
     },
+    "a0s2-s1k0-block_warn": {
+      "successes": {
+        "better": 5,
+        "worse": 11,
+        "equal": 4,
+        "p": 0.210113525390625
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 11,
+        "equal": 4,
+        "p": 0.210113525390625
+      }
+    },
+    "a0s2-s1k0-off": {
+      "successes": {
+        "better": 8,
+        "worse": 5,
+        "equal": 7,
+        "p": 0.5810546875
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 12,
+        "equal": 3,
+        "p": 0.143463134765625
+      }
+    },
+    "a0s2-s1k1-block_warn": {
+      "successes": {
+        "better": 1,
+        "worse": 14,
+        "equal": 5,
+        "p": 0.0009765625
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 14,
+        "equal": 5,
+        "p": 0.0009765625
+      }
+    },
+    "a0s2-s1k1-off": {
+      "successes": {
+        "better": 2,
+        "worse": 6,
+        "equal": 12,
+        "p": 0.2890625
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 14,
+        "equal": 5,
+        "p": 0.0009765625
+      }
+    },
+    "a0s2-s1k2-block_warn": {
+      "successes": {
+        "better": 5,
+        "worse": 12,
+        "equal": 3,
+        "p": 0.143463134765625
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 12,
+        "equal": 3,
+        "p": 0.143463134765625
+      }
+    },
+    "a0s2-s1k2-off": {
+      "successes": {
+        "better": 4,
+        "worse": 5,
+        "equal": 11,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 3,
+        "worse": 15,
+        "equal": 2,
+        "p": 0.007537841796875
+      }
+    },
     "s1s0-s1s1-block_warn": {
       "successes": {
         "better": 1,
@@ -4783,6 +6925,90 @@
         "p": 0.266845703125
       }
     },
+    "s1s0-s1k0-block_warn": {
+      "successes": {
+        "better": 8,
+        "worse": 2,
+        "equal": 10,
+        "p": 0.109375
+      },
+      "joint_successes": {
+        "better": 8,
+        "worse": 2,
+        "equal": 10,
+        "p": 0.109375
+      }
+    },
+    "s1s0-s1k0-off": {
+      "successes": {
+        "better": 9,
+        "worse": 3,
+        "equal": 8,
+        "p": 0.14599609375
+      },
+      "joint_successes": {
+        "better": 12,
+        "worse": 3,
+        "equal": 5,
+        "p": 0.03515625
+      }
+    },
+    "s1s0-s1k1-block_warn": {
+      "successes": {
+        "better": 3,
+        "worse": 4,
+        "equal": 13,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 3,
+        "worse": 4,
+        "equal": 13,
+        "p": 1.0
+      }
+    },
+    "s1s0-s1k1-off": {
+      "successes": {
+        "better": 5,
+        "worse": 5,
+        "equal": 10,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 8,
+        "worse": 6,
+        "equal": 6,
+        "p": 0.79052734375
+      }
+    },
+    "s1s0-s1k2-block_warn": {
+      "successes": {
+        "better": 5,
+        "worse": 5,
+        "equal": 10,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 5,
+        "equal": 10,
+        "p": 1.0
+      }
+    },
+    "s1s0-s1k2-off": {
+      "successes": {
+        "better": 7,
+        "worse": 3,
+        "equal": 10,
+        "p": 0.34375
+      },
+      "joint_successes": {
+        "better": 13,
+        "worse": 3,
+        "equal": 4,
+        "p": 0.021270751953125
+      }
+    },
     "s1s1-s1s2-block_warn": {
       "successes": {
         "better": 6,
@@ -4809,6 +7035,258 @@
         "worse": 2,
         "equal": 9,
         "p": 0.0654296875
+      }
+    },
+    "s1s1-s1k0-block_warn": {
+      "successes": {
+        "better": 8,
+        "worse": 1,
+        "equal": 11,
+        "p": 0.0390625
+      },
+      "joint_successes": {
+        "better": 8,
+        "worse": 1,
+        "equal": 11,
+        "p": 0.0390625
+      }
+    },
+    "s1s1-s1k0-off": {
+      "successes": {
+        "better": 9,
+        "worse": 2,
+        "equal": 9,
+        "p": 0.0654296875
+      },
+      "joint_successes": {
+        "better": 12,
+        "worse": 1,
+        "equal": 7,
+        "p": 0.00341796875
+      }
+    },
+    "s1s1-s1k1-block_warn": {
+      "successes": {
+        "better": 4,
+        "worse": 2,
+        "equal": 14,
+        "p": 0.6875
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 2,
+        "equal": 14,
+        "p": 0.6875
+      }
+    },
+    "s1s1-s1k1-off": {
+      "successes": {
+        "better": 3,
+        "worse": 4,
+        "equal": 13,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 2,
+        "equal": 13,
+        "p": 0.453125
+      }
+    },
+    "s1s1-s1k2-block_warn": {
+      "successes": {
+        "better": 6,
+        "worse": 1,
+        "equal": 13,
+        "p": 0.125
+      },
+      "joint_successes": {
+        "better": 6,
+        "worse": 1,
+        "equal": 13,
+        "p": 0.125
+      }
+    },
+    "s1s1-s1k2-off": {
+      "successes": {
+        "better": 5,
+        "worse": 2,
+        "equal": 13,
+        "p": 0.453125
+      },
+      "joint_successes": {
+        "better": 11,
+        "worse": 1,
+        "equal": 8,
+        "p": 0.00634765625
+      }
+    },
+    "s1s2-s1k0-block_warn": {
+      "successes": {
+        "better": 4,
+        "worse": 4,
+        "equal": 12,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 4,
+        "equal": 12,
+        "p": 1.0
+      }
+    },
+    "s1s2-s1k0-off": {
+      "successes": {
+        "better": 6,
+        "worse": 7,
+        "equal": 7,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 9,
+        "worse": 6,
+        "equal": 5,
+        "p": 0.60723876953125
+      }
+    },
+    "s1s2-s1k1-block_warn": {
+      "successes": {
+        "better": 3,
+        "worse": 5,
+        "equal": 12,
+        "p": 0.7265625
+      },
+      "joint_successes": {
+        "better": 3,
+        "worse": 5,
+        "equal": 12,
+        "p": 0.7265625
+      }
+    },
+    "s1s2-s1k1-off": {
+      "successes": {
+        "better": 2,
+        "worse": 8,
+        "equal": 10,
+        "p": 0.109375
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 7,
+        "equal": 9,
+        "p": 0.548828125
+      }
+    },
+    "s1s2-s1k2-block_warn": {
+      "successes": {
+        "better": 4,
+        "worse": 3,
+        "equal": 13,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 4,
+        "worse": 3,
+        "equal": 13,
+        "p": 1.0
+      }
+    },
+    "s1s2-s1k2-off": {
+      "successes": {
+        "better": 4,
+        "worse": 6,
+        "equal": 10,
+        "p": 0.75390625
+      },
+      "joint_successes": {
+        "better": 11,
+        "worse": 4,
+        "equal": 5,
+        "p": 0.11846923828125
+      }
+    },
+    "s1k0-s1k1-block_warn": {
+      "successes": {
+        "better": 1,
+        "worse": 8,
+        "equal": 11,
+        "p": 0.0390625
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 8,
+        "equal": 11,
+        "p": 0.0390625
+      }
+    },
+    "s1k0-s1k1-off": {
+      "successes": {
+        "better": 1,
+        "worse": 8,
+        "equal": 11,
+        "p": 0.0390625
+      },
+      "joint_successes": {
+        "better": 1,
+        "worse": 8,
+        "equal": 11,
+        "p": 0.0390625
+      }
+    },
+    "s1k0-s1k2-block_warn": {
+      "successes": {
+        "better": 5,
+        "worse": 5,
+        "equal": 10,
+        "p": 1.0
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 5,
+        "equal": 10,
+        "p": 1.0
+      }
+    },
+    "s1k0-s1k2-off": {
+      "successes": {
+        "better": 4,
+        "worse": 7,
+        "equal": 9,
+        "p": 0.548828125
+      },
+      "joint_successes": {
+        "better": 7,
+        "worse": 8,
+        "equal": 5,
+        "p": 1.0
+      }
+    },
+    "s1k1-s1k2-block_warn": {
+      "successes": {
+        "better": 5,
+        "worse": 3,
+        "equal": 12,
+        "p": 0.7265625
+      },
+      "joint_successes": {
+        "better": 5,
+        "worse": 3,
+        "equal": 12,
+        "p": 0.7265625
+      }
+    },
+    "s1k1-s1k2-off": {
+      "successes": {
+        "better": 5,
+        "worse": 2,
+        "equal": 13,
+        "p": 0.453125
+      },
+      "joint_successes": {
+        "better": 8,
+        "worse": 2,
+        "equal": 10,
+        "p": 0.109375
       }
     }
   }
