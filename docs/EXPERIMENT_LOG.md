@@ -3267,19 +3267,19 @@ Template:
   requests). Prediction, shield off, of 160: R5 in 16–32 episodes (the service tasks); joint
   success 105–140, below S1-splice seed 1 by at least 8; success 135–160; shield on: blocks per
   episode 0.05–0.3, joint success at least 135.
-* What follows the first bill-detail read (`get_details_by_id`) in the joint-success A2 training
-  episodes that ended with a final answer (parsed from `texts_train.txt`, last attempt of each
-  step; a scratch script, to become a plot script for the report; 2 282 / 2 465 / 2 316 episodes,
-  close to the reader's kept counts). Service tasks = training service tasks without an overdue
-  bill, as the three validation service tasks:
+* What follows the first bill-detail read (`get_details_by_id` after `get_bills_for_customer`) in
+  the joint-success A2 training episodes that ended with a final answer (`scripts/plots/
+  b6_after_bill.py`, from `texts_train.txt`, last attempt of each step; the header line gives
+  the outcome, so the counts are close to, not equal to, the reader's kept episodes). Service
+  tasks = training service tasks without an overdue bill, as the three validation service tasks:
   - A2 seed 0: service 131 episodes, blocked request 89, otherwise other reads (none goes on to
-    troubleshooting); other tasks 2 151, blocked request 1 475, `check_network_status` 487.
-  - A2 seed 1: service 85, blocked request 69, `get_customer_by_phone` 15; other tasks 2 380, no
-    blocked request in the top five (`get_details_by_id` 1 190, `check_network_status` 965).
-  - A2 seed 2: service 134, blocked request **1**; other tasks 2 182, blocked request 90,
-    `check_network_status` 513.
+    troubleshooting); other tasks 2 151, blocked request 1 477, `check_network_status` 479.
+  - A2 seed 1: service 85, blocked request 69, `get_customer_by_phone` 15; other tasks: mostly no
+    bill read (1 125), `check_network_status` 958.
+  - A2 seed 2: service 134, blocked request **1**; other tasks 2 182, no bill read 1 457,
+    `check_network_status` 516, blocked request 123.
   *Inference:* S1-keep trains the turn after the bill read only where A2 did not send the request
-  (487 troubleshooting turns in seed 0's other tasks, which matches S1-keep seed 0 going on to
+  (479 troubleshooting turns in seed 0's other tasks, which matches S1-keep seed 0 going on to
   `check_network_status` there in 101 of 136 validation episodes and never sending the request);
   in the service tasks of seed 0 no such turn exists, so S1-keep keeps the request of its SFT start,
   while splicing turns the 89 blocked turns into trained "go on" examples (S1-splice: no R5).
