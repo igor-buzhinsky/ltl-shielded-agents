@@ -3172,3 +3172,7 @@ Template:
   figure; the ask-first position of the test jobs. Added to next steps as an option: an unspliced
   control (about $8–$11 per seed, estimate).
 * Report: `reports/21-b6-s1-splice/` (built PDF checked page by page).
+* 14.12.2026, Igor's decision on report 21 (decision log): control runs without splicing first,
+  pre-approved, analysis appended to report 21; then the test evaluations. Chosen control:
+  S1-keep (B5's comparison method; the variant with loss also on the blocked turns would need a
+  code change and is not run).
