@@ -3110,3 +3110,8 @@ Template:
   with no R5. Prediction, shield off, of 160: joint success 125–155; success 135–160; R5 in at most
   8 episodes; refuel in at least 40 of the 48 mms data-usage episodes; shield on: blocks per
   episode at most 0.2.
+* Seed 2 finished (`j-whr7ufc2cy`, one attempt): data as in the dry run (2 299 examples, 14 left
+  out for a block mention), 144 steps, train loss 0.0263, training 8 313 s, job 9 743 s ≈ 2.71
+  A100-hours ≈ $8.3–$10.1. Final adapter `checkpoint-144`. Validation launched: job
+  `j-gpq7jpjzqf` (commit `c93e36c`, which adds the report-21 plot scripts
+  `b6_s1splice_data.py` and `b6_s1splice_val.py`).
