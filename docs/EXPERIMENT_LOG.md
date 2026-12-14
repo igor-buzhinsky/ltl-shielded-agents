@@ -3424,3 +3424,11 @@ Template:
   - Zero-shot: joint success Qwen3-4B at most 25, -8B at most 40, -14B at most 60, each below the
     SFT start's test joint success + 30; every trained adapter except possibly A2 seed 0 above
     Qwen3-4B zero-shot.
+* Runs are launched by a driver script in the session scratchpad (one job at a time; pulls each
+  run folder with `gcs_sync`). First job `test-b6-s1splice-s0` `j-qqwq72jhsg` (commit `676ff92`)
+  died with "Fatal Python error: Illegal instruction" (exit 132) in `import torch`
+  (`_preload_cuda_lib`), the same place as the segmentation fault of `j-6rn4ezufut` two hours
+  earlier, on another machine; 208 s ≈ $0.18–$0.22. Cause unknown: different machines each time,
+  and the failed `j-6rn4ezufut` had the same package install as the jobs that worked. The crash
+  comes before any evaluation, so the driver now relaunches a job up to twice after a "Fatal
+  Python error" and stops on any other failure.
