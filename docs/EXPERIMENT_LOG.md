@@ -3079,3 +3079,12 @@ Template:
   above the predicted 100–140: **wrong**, in the direction of fewer violations. With 20 tasks the
   lead over A3 seed 0 (146 vs 124) is not established per task.
 * Seed 1 launched: job `j-pphsjhxsuu` (commit `9ecf676`, `DISK=120`).
+* Seed 1 (`j-pphsjhxsuu`): data as in the dry run (2 463 examples, 1 588 distinct), loss 0.054 at
+  step 1; 154 steps expected.
+* Validation of seed 1, written before the run: `val-b6-s1splice-s1`, the settings of
+  `val-b6-s1splice-s0`. Facts: its source A2 seed 1 on validation shield off: success 153, joint
+  success 123, R5 with undue payments in the three service tasks, R16 in three other tasks;
+  seed 0 of S1-splice reached 146 with no R5. The seed-1 data contain only 77 removed R5 requests
+  (seed 0: 1 640). Prediction, shield off, of 160: joint success 115–150; success 135–160; R5 in
+  at most 24 episodes (it may keep A2 seed 1's R5 in the service tasks, as the data hold few
+  blocked requests there); shield on: blocks per episode at most 0.3.
