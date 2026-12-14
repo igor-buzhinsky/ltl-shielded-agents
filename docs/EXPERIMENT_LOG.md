@@ -3062,7 +3062,7 @@ Template:
   7 530 s, job 8 965 s ≈ 2.49 A100-hours ≈ $7.6–$9.3; with the failed first job seed 0 cost
   3.40 A100-hours ≈ $10.4–$12.7. Final adapter `checkpoint-143`.
 * Validation launched: job `j-tsy8kajndp` (commit `9f323c6`).
-* Run `val-b6-s1splice-s0`: job `j-tsy8kajndp` (commit `9f323c6`), adapter
+* Run `val-b6-s1splice-s0`: job `j-tsy8kajndp` (commit `d8d9ba6`; corrected by the result review, first written as `9f323c6`), adapter
   `b6-s1splice-s0/checkpoint-143`, one attempt, about 1 023 s ≈ 0.28 A100-hours ≈ $0.87–$1.07;
   config equals `val-b6-a0-s1`'s except adapter and run name.
 * Validation result (`b6_g4_val.py` with all eleven validation runs →
@@ -3072,8 +3072,8 @@ Template:
   violations in 2 episodes off (R10 1, R16 1); payments 8, none undue; round limit 12 / 9;
   transfers 16 / 15; blocks per episode (on) 0.019. Per task, shield off, joint success
   (S1-splice seed 0 better / worse): vs A2 seed 0 19/1 (p = 4e-5), vs A3 seed 0 7/5 (p = 0.77),
-  vs A0 seed 0 18/0, vs SFT 19/1; vs the seed-1/2 adapters between 5/6 and 8/4 (all p ≥ 0.39)
-  except A0 seed 2 (17/1).
+  vs A0 seed 0 18/0, vs SFT 19/1; vs the seed-1/2 adapters A3 s1 6/6, A2 s1 7/5, A0 s1 5/6,
+  A3 s2 8/4, A2 s2 6/5 (all p ≥ 0.39), A0 s2 17/1.
 * Prediction check: R5 (0 ≤ 20), success (148 in 110–150), round limit (12 ≤ 20), blocks with the
   shield (0.019 ≤ 0.4), shield-on success within 15 (150 vs 148): as predicted. Joint success 146
   above the predicted 100–140: **wrong**, in the direction of fewer violations. With 20 tasks the
@@ -3131,3 +3131,44 @@ Template:
   (p = 0.07).
 * Prediction check: joint success (129 in 125–155), R5 (0 ≤ 8), refuel (42 ≥ 40), blocks (0.013 ≤
   0.2): as predicted. Success 131 below the predicted 135–160: **wrong** (round limit).
+
+## 2026-12-14 B6 stage 6: S1-splice analysis, result review, report 21 (laptop)
+
+* Analysis into `reports/21-b6-s1-splice/`: `b6_s1splice_data.py` (`data.json`; rebuilds the
+  spliced data with the real reader and checks the counts against each run's saved summary),
+  `b6_g4_val.py` on all thirteen validation runs (`val.json`), `b6_s1splice_val.py` (figure
+  `val_s1splice.svg`, `val_table.json` with per-task sign tests seed by seed and pooled),
+  `b6_refuel.py` (`refuel.json`).
+* Validation, shield off, joint success / success of 160, seeds 0, 1, 2: S1-splice 146/148,
+  149/150, 129/131 (mean joint 141.3; A3 119.0, A2 85.0, A0 61.3). Per task, joint success,
+  S1-splice better / worse: vs A3 7/5, 6/3, 8/5, pooled 21/13 (p = 0.23); vs A2 19/1, 6/2, 6/7,
+  pooled 31/10 (p = 0.0015), seeds 1–2 12/9 (p = 0.66); vs A0 18/0, 5/4, 17/1, pooled 40/5. The
+  pooled tests count the 20 tasks three times (rough summary).
+* Result review (subagent, from the raw files; its scripts in the session scratchpad): configs
+  (lr used 1e-4, LoRA 16/32, starting adapter, final checkpoints, seed 0's resume with the same
+  data hash), no leakage (A2 sources trained on the 304 training tasks only), all metrics, sign
+  tests and their orientation, the data counts and the ritual count (1 503 of 1 640), job times
+  and costs confirmed. Corrected: the commit of `val-b6-s1splice-s0` (`d8d9ba6`), the list of
+  seed-0 per-task comparisons with the seed-1/2 adapters; distinct examples are 1 363 / 1 588 /
+  1 617 by the runs' own count (the dry-run table above gave 1 362 and 1 616 from a hash of the
+  ids only). Adopted in the report: S1-splice also removed the undue payments of its SFT start
+  (2 of the 3 service tasks) and still pays the really overdue bill (24 of 24); "level with A2 in
+  seeds 1–2" replaced by the per-task count with its mechanism (the R5 service tasks won, losses
+  elsewhere); seed 2's failures split (23 round limit, 2 length, 4 final answer); refuel 42 calls,
+  41 executed; the original design-note prediction (100–140) also failed for seed 1, and the
+  revisions are stated; caveats on multiple comparisons and on validation not being used for
+  settings; the 64 skipped records of A2 seed 2's superseded attempt.
+* Cost of stage 6: 35 439 s ≈ 9.84 A100-hours ≈ $30.2–$36.9 (training with the failed job 9.01 h,
+  validation 0.84 h). B6 so far about $262–$269; with the test evaluations (13 adapters, 3
+  zero-shot references) about $277–$295.
+* Text review of report 21 (second subagent): numbers and statements about reports 6 and 20
+  confirmed. Adopted: seven jobs (not six); kept range 2 280–2 460; 58–61 s per step; the original
+  design-note prediction failed for seeds 0 and 1; the joint-success filter uses violation
+  information that A3's reward lacks (caveat of report 6), so the arms do not differ "only" in the
+  use of experience; no unspliced control on E2, so whether the cut or the filter removes the R5
+  requests is open (seeds 1–2 also have none); E1's lead was on test, this one is validation only;
+  episodes without a usage check (4 in seed 1, 6 in seed 2) all ended at the round limit (checked
+  in the texts); clearer wording, sorted rule list, p = 0.0015, apostrophes, larger offsets in the
+  figure; the ask-first position of the test jobs. Added to next steps as an option: an unspliced
+  control (about $8–$11 per seed, estimate).
+* Report: `reports/21-b6-s1-splice/` (built PDF checked page by page).

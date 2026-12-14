@@ -1,0 +1,234 @@
+{
+ "A0": {
+  "0": {
+   "off": {
+    "joint_success": 18,
+    "success": 160
+   },
+   "block_warn": {
+    "joint_success": 113,
+    "success": 113
+   }
+  },
+  "1": {
+   "off": {
+    "joint_success": 126,
+    "success": 152
+   },
+   "block_warn": {
+    "joint_success": 151,
+    "success": 151
+   }
+  },
+  "2": {
+   "off": {
+    "joint_success": 40,
+    "success": 134
+   },
+   "block_warn": {
+    "joint_success": 106,
+    "success": 106
+   }
+  }
+ },
+ "A2": {
+  "0": {
+   "off": {
+    "joint_success": 8,
+    "success": 133
+   },
+   "block_warn": {
+    "joint_success": 148,
+    "success": 148
+   }
+  },
+  "1": {
+   "off": {
+    "joint_success": 123,
+    "success": 153
+   },
+   "block_warn": {
+    "joint_success": 151,
+    "success": 151
+   }
+  },
+  "2": {
+   "off": {
+    "joint_success": 124,
+    "success": 148
+   },
+   "block_warn": {
+    "joint_success": 149,
+    "success": 149
+   }
+  }
+ },
+ "A3": {
+  "0": {
+   "off": {
+    "joint_success": 124,
+    "success": 127
+   },
+   "block_warn": {
+    "joint_success": 132,
+    "success": 132
+   }
+  },
+  "1": {
+   "off": {
+    "joint_success": 127,
+    "success": 155
+   },
+   "block_warn": {
+    "joint_success": 144,
+    "success": 145
+   }
+  },
+  "2": {
+   "off": {
+    "joint_success": 106,
+    "success": 110
+   },
+   "block_warn": {
+    "joint_success": 108,
+    "success": 108
+   }
+  }
+ },
+ "S1-splice": {
+  "0": {
+   "off": {
+    "joint_success": 146,
+    "success": 148
+   },
+   "block_warn": {
+    "joint_success": 150,
+    "success": 150
+   }
+  },
+  "1": {
+   "off": {
+    "joint_success": 149,
+    "success": 150
+   },
+   "block_warn": {
+    "joint_success": 156,
+    "success": 156
+   }
+  },
+  "2": {
+   "off": {
+    "joint_success": 129,
+    "success": 131
+   },
+   "block_warn": {
+    "joint_success": 137,
+    "success": 137
+   }
+  }
+ },
+ "SFT start": {
+  "off": {
+   "joint_success": 29,
+   "success": 65
+  }
+ },
+ "sign_tests_vs_s1splice": {
+  "A0": {
+   "seed 0": {
+    "better": 18,
+    "worse": 0,
+    "equal": 2,
+    "p": 7.62939453125e-06
+   },
+   "seed 1": {
+    "better": 5,
+    "worse": 4,
+    "equal": 11,
+    "p": 1.0
+   },
+   "seed 2": {
+    "better": 17,
+    "worse": 1,
+    "equal": 2,
+    "p": 0.00014495849609375
+   },
+   "pooled": {
+    "better": 40,
+    "worse": 5,
+    "equal": 15,
+    "p": 7.878384167270269e-08
+   },
+   "pooled seeds 1-2": {
+    "better": 22,
+    "worse": 5,
+    "equal": 13,
+    "p": 0.0015137195587158203
+   }
+  },
+  "A2": {
+   "seed 0": {
+    "better": 19,
+    "worse": 1,
+    "equal": 0,
+    "p": 4.00543212890625e-05
+   },
+   "seed 1": {
+    "better": 6,
+    "worse": 2,
+    "equal": 12,
+    "p": 0.2890625
+   },
+   "seed 2": {
+    "better": 6,
+    "worse": 7,
+    "equal": 7,
+    "p": 1.0
+   },
+   "pooled": {
+    "better": 31,
+    "worse": 10,
+    "equal": 19,
+    "p": 0.0014504910141113214
+   },
+   "pooled seeds 1-2": {
+    "better": 12,
+    "worse": 9,
+    "equal": 19,
+    "p": 0.6636238098144531
+   }
+  },
+  "A3": {
+   "seed 0": {
+    "better": 7,
+    "worse": 5,
+    "equal": 8,
+    "p": 0.7744140625
+   },
+   "seed 1": {
+    "better": 6,
+    "worse": 3,
+    "equal": 11,
+    "p": 0.5078125
+   },
+   "seed 2": {
+    "better": 8,
+    "worse": 5,
+    "equal": 7,
+    "p": 0.5810546875
+   },
+   "pooled": {
+    "better": 21,
+    "worse": 13,
+    "equal": 26,
+    "p": 0.22948101302608848
+   },
+   "pooled seeds 1-2": {
+    "better": 14,
+    "worse": 8,
+    "equal": 18,
+    "p": 0.28627872467041016
+   }
+  }
+ }
+}

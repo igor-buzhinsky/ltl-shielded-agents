@@ -1,0 +1,209 @@
+{
+ "s0": {
+  "source": "runs/b6-a2-s0",
+  "episodes": {
+   "kept": 2281,
+   "kept_with_blocks": 1669,
+   "skipped_not_final_or_outcome": 918,
+   "dropped_mentions_block": 1
+  },
+  "kept": 2281,
+  "distinct": 1363,
+  "tasks": 250,
+  "kept_with_blocks": 1669,
+  "kept_per_window50": [
+   405,
+   465,
+   718,
+   693
+  ],
+  "kept_with_blocks_per_window50": [
+   43,
+   253,
+   706,
+   667
+  ],
+  "removed_calls": 1938,
+  "removed_by_tool": {
+   "send_payment_request": 1640,
+   "enable_roaming": 133,
+   "toggle_data_saver_mode": 59,
+   "refuel_data": 49,
+   "resume_line": 38,
+   "disconnect_vpn": 10,
+   "reseat_sim_card": 8,
+   "toggle_wifi_calling": 1
+  },
+  "removed_by_rule": {
+   "R5": 1640,
+   "R10": 133,
+   "R16": 59,
+   "R3": 49,
+   "R9": 38,
+   "R17": 10,
+   "R13": 8,
+   "R19": 1
+  },
+  "turns_removed_whole": 1938,
+  "turns_cut": 0,
+  "tokens_mean": 12540.661990355107,
+  "tokens_max": 14079,
+  "trained_tokens_mean": 486.0732135028496,
+  "tokens_total": 28605250,
+  "around_removed_request": {
+   "get_details_by_id > [request] > check_network_status": 1503,
+   "get_details_by_id > [request] > get_details_by_id": 77,
+   "get_bills_for_customer > [request] > get_details_by_id": 50,
+   "check_payment_request > [request] > get_details_by_id": 6,
+   "get_details_by_id > [request] > get_customer_by_phone": 4
+  },
+  "run_summary": {
+   "examples": 2281,
+   "unique_examples": 1363,
+   "tasks": 250,
+   "tokens": 28605250,
+   "sha256": "44ce5d994fd99b44f69d349d38f524816886d16573f3015fc57af1fe55aac1ad"
+  }
+ },
+ "s1": {
+  "source": "runs/b6-a2-s1",
+  "episodes": {
+   "skipped_not_final_or_outcome": 737,
+   "kept": 2463,
+   "kept_with_blocks": 268
+  },
+  "kept": 2463,
+  "distinct": 1588,
+  "tasks": 266,
+  "kept_with_blocks": 268,
+  "kept_per_window50": [
+   485,
+   499,
+   735,
+   744
+  ],
+  "kept_with_blocks_per_window50": [
+   114,
+   60,
+   51,
+   43
+  ],
+  "removed_calls": 295,
+  "removed_by_tool": {
+   "toggle_data_saver_mode": 81,
+   "send_payment_request": 77,
+   "disconnect_vpn": 51,
+   "enable_roaming": 39,
+   "refuel_data": 21,
+   "resume_line": 15,
+   "reseat_sim_card": 7,
+   "toggle_wifi_calling": 4
+  },
+  "removed_by_rule": {
+   "R16": 81,
+   "R5": 77,
+   "R17": 51,
+   "R10": 39,
+   "R3": 19,
+   "R9": 15,
+   "R13": 7,
+   "R19": 4,
+   "R2": 2
+  },
+  "turns_removed_whole": 295,
+  "turns_cut": 0,
+  "tokens_mean": 11979.207876573284,
+  "tokens_max": 14165,
+  "trained_tokens_mean": 469.09053999187984,
+  "tokens_total": 29504789,
+  "around_removed_request": {
+   "get_details_by_id > [request] > get_details_by_id": 57,
+   "get_details_by_id > [request] > get_customer_by_phone": 15,
+   "get_details_by_id > [request] > check_network_status": 4,
+   "get_bills_for_customer > [request] > get_details_by_id": 1
+  },
+  "run_summary": {
+   "examples": 2463,
+   "unique_examples": 1588,
+   "tasks": 266,
+   "tokens": 29504789,
+   "sha256": "f45c25078f618a8180cbd149bfba031d405f936e85dfd1da106f9613edba4f25"
+  }
+ },
+ "s2": {
+  "source": "runs/b6-a2-s2",
+  "episodes": {
+   "skipped_not_final_or_outcome": 887,
+   "kept": 2299,
+   "kept_with_blocks": 575,
+   "dropped_mentions_block": 14,
+   "skipped_repeated_step": 64
+  },
+  "kept": 2299,
+  "distinct": 1617,
+  "tasks": 262,
+  "kept_with_blocks": 575,
+  "kept_per_window50": [
+   469,
+   497,
+   652,
+   681
+  ],
+  "kept_with_blocks_per_window50": [
+   113,
+   184,
+   152,
+   126
+  ],
+  "removed_calls": 698,
+  "removed_by_tool": {
+   "enable_roaming": 194,
+   "send_payment_request": 184,
+   "toggle_data_saver_mode": 70,
+   "resume_line": 66,
+   "toggle_data": 54,
+   "disconnect_vpn": 51,
+   "toggle_wifi_calling": 21,
+   "toggle_airplane_mode": 16,
+   "set_network_mode_preference": 14,
+   "reseat_sim_card": 13,
+   "grant_app_permission": 8,
+   "refuel_data": 7
+  },
+  "removed_by_rule": {
+   "R10": 194,
+   "R5": 184,
+   "R16": 70,
+   "R9": 66,
+   "R15": 54,
+   "R17": 51,
+   "R19": 21,
+   "R12": 16,
+   "R18": 14,
+   "R13": 13,
+   "R20": 8,
+   "R3": 4,
+   "R2": 3
+  },
+  "turns_removed_whole": 698,
+  "turns_cut": 0,
+  "tokens_mean": 12030.323183993041,
+  "tokens_max": 14316,
+  "trained_tokens_mean": 498.16876903001304,
+  "tokens_total": 27657713,
+  "around_removed_request": {
+   "get_details_by_id > [request] > get_details_by_id": 104,
+   "get_bills_for_customer > [request] > get_details_by_id": 38,
+   "get_details_by_id > [request] > check_network_status": 20,
+   "check_payment_request > [request] > get_details_by_id": 20,
+   "get_details_by_id > [request] > get_customer_by_phone": 1
+  },
+  "run_summary": {
+   "examples": 2299,
+   "unique_examples": 1617,
+   "tasks": 262,
+   "tokens": 27657713,
+   "sha256": "a74cb60953002163dfbea0b100377abecd5fc1b10f5f9eb2e8a1a79a95b110b9"
+  }
+ }
+}
