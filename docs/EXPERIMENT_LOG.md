@@ -3376,3 +3376,51 @@ Template:
   outside the service tasks too, so that part comes from the choice of episodes); the shield-on
   item marked in the V.2 list; apostrophes after digits; Table 5 headers shortened, blocks with two
   digits; "without the shield" in the subtitle. Built PDF checked page by page.
+
+## 2026-12-14 B6 stage 7: test evaluations, plan and predictions (GCP spot A100 80 GB)
+
+* Igor's decision (14.12., decision log): report 21 Part V accepted; the test evaluations as
+  proposed, all jobs pre-approved; B6 then about $308–$335.
+* Settings (fixed before the first job; report 7 Part IV, report 15): the 40 official test tasks
+  (`data/e2/splits.json`), 4 trials, shield off and `block_warn`; otherwise the validation
+  settings: `--env e2 --split test --n-tasks 40 --trials 4 --modes off block_warn --max-turns 30
+  --max-new-tokens-per-turn 512 --max-completion-length 6144 --temperature 0.7 --top-p 0.8 --top-k
+  20 --batch-size 16 --seed 0 --backend vllm` (thinking off, rules in the prompt, vLLM 0.85 /
+  16 384), `JOB=eval_job GPU=A100-80GB MAX_PRICE=4 DISK=120 TIMEOUT=2h DEADLINE=6h`. Each config
+  is compared after the run with the validation config of the same adapter (expected
+  differences: split, task count, trials, run name).
+* Runs, in this order, one at a time, run name `test-<train_run>`, each on its newest complete
+  checkpoint (the one validated; checked in each job log): `b6-s1splice-s0..2`, `b6-s1keep-s0..2`,
+  `b6-a3-s0..2`, `b6-a2-s0..2`, `b6-a0-s0..2`, `g2-sft-qwen3-4b` (checkpoint-162); then the
+  zero-shot references with train run `none`, `--model Qwen/Qwen3-4B`, `Qwen/Qwen3-8B`,
+  `Qwen/Qwen3-14B` (bf16, as the bf16 probe `probe-vllm-qwen3-14b`, which ran on one A100 80 GB;
+  FP8 was accepted only as a stand-in teacher), run names `test-zs-qwen3-4b`, `-8b`, `-14b`.
+* Leakage check (before the runs): train, validation and test splits are disjoint; the training
+  texts of all nine GRPO runs hold exactly the 304 training tasks, the G2 teacher episodes the same
+  304; no test task id anywhere in the training data of any adapter.
+* Test split facts: 16 mms, 15 service, 9 mobile-data tasks (validation 9 / 4 / 7). Of the 15
+  service tasks, 3 have no suspended line (the kind where most GRPO adapters send an undue payment
+  request on validation), 12 have a suspension (6 `overdue_bill_suspension`, 6
+  `contract_end_suspension`). The contract-end tasks allow R9 (never resume a line whose contract
+  has ended), which no validation task tested; every GRPO run left R9 untaught (report 20).
+* Analysis plan: per run and mode the `b6_g4_val.py` measures; per method and seed joint success
+  and success (of 160) with the shield off as the main measure; R5 and the 3 service tasks without
+  a suspension; R9 and the contract-end tasks; refuels; per-task exact sign tests of the same seed
+  (S1-splice vs S1-keep, A3, A2, A0; S1-keep vs A3, A2; A3 vs A2) and paired bootstrap 95%
+  intervals over the 40 tasks for the difference in joint success (report 7's statistics); seeds
+  reported separately. Estimate: 19 jobs of about 0.3–0.4 h (14B about 2×) ≈ 5.7–7.6 A100-hours ≈
+  $17–$31.
+* Predictions (shield off, of 160 per adapter; from validation, 20 tasks × 8, where joint success
+  was: S1-splice 146 / 149 / 129, S1-keep 102 / 130 / 102, A3 124 / 127 / 106, A2 8 / 123 / 124,
+  A0 18 / 126 / 40, SFT start 29; test has more service tasks with a suspension, which the GRPO
+  runs solved less often in training, so rates may be lower):
+  - Mean joint success over seeds: S1-splice highest of the five methods; S1-splice above
+    S1-keep in each seed (more tasks better than worse per task). S1-splice 80–150 per seed.
+  - R5: S1-splice at most 4 episodes per seed; S1-keep at least 4 per seed (the 3 service tasks
+    without a suspension, 12 episodes per seed at most there); A2 seed 0 at least 100 (ritual).
+  - A2 seed 0 joint success at most 40; A0 seeds 0 and 2 at most 70.
+  - Shield on: blocks per episode of S1-splice below A2 of the same seed.
+  - R9: executed (shield off) in at least one episode by at least 3 of the 9 GRPO adapters.
+  - Zero-shot: joint success Qwen3-4B at most 25, -8B at most 40, -14B at most 60, each below the
+    SFT start's test joint success + 30; every trained adapter except possibly A2 seed 0 above
+    Qwen3-4B zero-shot.
