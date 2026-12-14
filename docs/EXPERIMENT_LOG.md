@@ -3088,3 +3088,6 @@ Template:
   (seed 0: 1 640). Prediction, shield off, of 160: joint success 115–150; success 135–160; R5 in
   at most 24 episodes (it may keep A2 seed 1's R5 in the service tasks, as the data hold few
   blocked requests there); shield on: blocks per episode at most 0.3.
+* Seed 1 finished (`j-pphsjhxsuu`, one attempt): 154 steps, train loss 0.0183, training 8 941 s,
+  job 10 429 s ≈ 2.90 A100-hours ≈ $8.9–$10.9. Final adapter `checkpoint-154`. Validation
+  launched: job `j-dbc9ed3naj` (commit `0b3593f`).
