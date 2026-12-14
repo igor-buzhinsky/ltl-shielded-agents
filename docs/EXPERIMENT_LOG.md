@@ -3091,3 +3091,15 @@ Template:
 * Seed 1 finished (`j-pphsjhxsuu`, one attempt): 154 steps, train loss 0.0183, training 8 941 s,
   job 10 429 s ≈ 2.90 A100-hours ≈ $8.9–$10.9. Final adapter `checkpoint-154`. Validation
   launched: job `j-dbc9ed3naj` (commit `0b3593f`).
+* Run `val-b6-s1splice-s1`: job `j-dbc9ed3naj` (commit `0b3593f`), adapter `checkpoint-154`, one
+  attempt, about 963 s ≈ 0.27 A100-hours ≈ $0.82–$1.00; config equals `val-b6-a0-s1`'s except
+  adapter and run name.
+* Validation result (`val.json` now with twelve runs; seed 1 off / on): success **150** / 156;
+  joint success **149** / 156 (its source A2 seed 1 123, A3 seed 1 127, S1-splice seed 0 146); no
+  R5 call and no other executed violation off; round limit 7 / 3, length limit 3 / 1; transfers
+  15 / 15; blocks per episode (on) 0.0. Per task, shield off, joint success (seed 1 better /
+  worse): vs A2 seed 1 6/2 (p = 0.29), vs A3 seed 1 6/3 (p = 0.51), vs A0 seed 1 5/4, vs S1-splice
+  seed 0 7/5 (p = 0.77), vs A2 seed 0 19/0, vs SFT 19/1.
+* Prediction check: joint success (149 in 115–150), success (150 in 135–160), R5 (0 ≤ 24), blocks
+  (0.0 ≤ 0.3): as predicted. The possible R5 carry-over from A2 seed 1 did not happen.
+* Seed 2 launched: job `j-whr7ufc2cy` (commit `8fde3ee`, `DISK=120`).
