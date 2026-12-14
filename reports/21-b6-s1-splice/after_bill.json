@@ -1,57 +1,52 @@
 {
  "A2s0": {
   "service": {
-   "episodes": 131,
+   "episodes": 93,
    "next": {
     "BLOCKED send_payment_request": 89,
-    "get_customer_by_phone": 35,
-    "check_payment_request": 4,
-    "get_customer_by_id": 3
+    "check_payment_request": 4
    },
    "with_request": {
-    "blocked": 93,
-    "executed": 38
+    "blocked": 93
    }
   },
   "other": {
-   "episodes": 2151,
+   "episodes": 2189,
    "next": {
     "BLOCKED send_payment_request": 1477,
     "check_network_status": 479,
-    "get_customer_by_phone": 107,
+    "get_customer_by_phone": 142,
     "no bill read": 47,
-    "get_customer_by_id": 18,
+    "get_customer_by_id": 21,
     "get_details_by_id": 14,
     "get_data_usage": 3,
     "can_send_mms": 3,
     "enable_roaming": 3
    },
    "with_request": {
-    "executed": 92,
+    "executed": 130,
     "blocked": 1477
    }
   }
  },
  "A2s1": {
   "service": {
-   "episodes": 85,
+   "episodes": 70,
    "next": {
     "BLOCKED send_payment_request": 69,
-    "get_customer_by_phone": 15,
     "check_network_status": 1
    },
    "with_request": {
-    "blocked": 70,
-    "executed": 15
+    "blocked": 70
    }
   },
   "other": {
-   "episodes": 2380,
+   "episodes": 2395,
    "next": {
     "no bill read": 1125,
     "check_network_status": 958,
     "enable_roaming": 122,
-    "get_customer_by_phone": 84,
+    "get_customer_by_phone": 99,
     "get_details_by_id": 72,
     "get_data_usage": 10,
     "BLOCKED send_payment_request": 7,
@@ -59,37 +54,33 @@
    },
    "with_request": {
     "blocked": 7,
-    "executed": 82
+    "executed": 97
    }
   }
  },
  "A2s2": {
   "service": {
-   "episodes": 134,
+   "episodes": 53,
    "next": {
-    "get_customer_by_id": 46,
     "check_payment_request": 23,
-    "no bill read": 22,
     "check_network_status": 19,
-    "get_customer_by_phone": 14,
-    "get_details_by_id": 6,
+    "no bill read": 7,
     "transfer_to_human_agents": 3,
     "BLOCKED send_payment_request": 1
    },
    "with_request": {
-    "executed": 66,
     "blocked": 49
    }
   },
   "other": {
-   "episodes": 2182,
+   "episodes": 2263,
    "next": {
-    "no bill read": 1457,
+    "no bill read": 1472,
     "check_network_status": 516,
     "BLOCKED send_payment_request": 123,
-    "get_customer_by_id": 61,
-    "get_customer_by_phone": 10,
-    "get_details_by_id": 9,
+    "get_customer_by_id": 107,
+    "get_customer_by_phone": 24,
+    "get_details_by_id": 15,
     "set_apn_settings": 1,
     "enable_roaming": 1,
     "check_payment_request": 1,
@@ -99,7 +90,7 @@
    },
    "with_request": {
     "blocked": 128,
-    "executed": 80
+    "executed": 146
    }
   }
  },

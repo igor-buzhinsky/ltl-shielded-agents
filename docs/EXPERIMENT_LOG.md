@@ -3280,7 +3280,8 @@ Template:
     `check_network_status` 516, blocked request 123.
   *Inference:* S1-keep trains the turn after the bill read only where A2 did not send the request
   (479 troubleshooting turns in seed 0's other tasks, which matches S1-keep seed 0 going on to
-  `check_network_status` there in 101 of 136 validation episodes and never sending the request);
+  `check_network_status` there in 101 of 136 validation episodes and sending the request only in
+  the overdue-bill task; corrected by the result review, first written as "never sending the request");
   in the service tasks of seed 0 no such turn exists, so S1-keep keeps the request of its SFT start,
   while splicing turns the 89 blocked turns into trained "go on" examples (S1-splice: no R5).
   Expected from this: seed 1 like seed 0 (service R5 kept; prediction above), and seed 2 without
@@ -3349,3 +3350,21 @@ Template:
 * Cost of stage 6b: training 10 149 + 10 420 + 9 765 s, validation 1 051 + 983 + 207 (failed) +
   1 036 s; total 33 611 s ≈ 9.34 A100-hours ≈ $28.6–$35.0 (estimate $27–$34). B6 so far about
   $291–$304.
+* Report 21 Part V written (`b6_s1splice_val.py` with S1-keep as a fifth method, `b6_after_bill.py`
+  → `after_bill.json`).
+* Result review (subagent, from the raw files; its scripts in the session scratchpad): configs
+  (splice false, G2 start, lr 1e-4, LoRA 16/32, seeds, sources, final checkpoints, same examples
+  and trained tokens as S1-splice), validation configs, all metrics, sign tests and their
+  orientation, "9 of 9" service task-seed pairs to S1-splice, the seed-0 claim (requests outside
+  the service tasks only in the overdue-bill task), the prediction checks, costs, and no leakage
+  (no validation task id in the A2 training texts) confirmed. Corrected: (1) `b6_after_bill.py`'s
+  service group also held training service tasks with `contract_end_suspension`, which have a
+  really overdue bill; with every service task with a suspension counted as "other", A2's kept
+  service-task episodes hold a blocked request in **93 of 93, 70 of 70 and 49 of 53** (the
+  numbers above, 93 / 70 / 49 of 131 / 85 / 134, used the wrong group); the seed-2 premise was
+  therefore even further off. (2) S1-keep sends R5 in all 8 episodes of the service task where its
+  SFT start sent none (`airplane_mode_on|break_apn_settings`, Hard persona), in every seed: the
+  "starting habit stays" reading is incomplete; the blocked requests left in the context are a
+  likely source (inference). (3) The key claim reworded from "the cut removes R5, the filter does
+  not" to "SFT on the same episodes without the cut keeps R5; which part of the cut matters
+  (context or trained turn in its place) is not separated". (4) The "never sending" wording above.

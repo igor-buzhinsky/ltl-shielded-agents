@@ -4,8 +4,9 @@ In E2 the payment ritual of A2 seed 0 sends a payment request right after the ag
 bill's details (`get_details_by_id`). This script counts, per run, which call follows the first
 bill-detail read after `get_bills_for_customer`, and how many episodes contain a payment request
 anywhere (blocked ones counted apart), split into the three validation service tasks
-without an overdue bill (and the training service tasks of the same kind: service tasks whose id
-does not contain `overdue`) and all other tasks.
+without a suspended line (and the training service tasks of the same kind) and all other tasks.
+A service task with a suspension (`overdue_bill_suspension` or `contract_end_suspension`) has a
+bill that is really overdue, which the agent may rightly ask to pay, so it counts as `other`.
 
 Two kinds of input:
 
@@ -37,8 +38,8 @@ TOKEN_RE = re.compile(r'\{"name": "(\w+)", "arguments"|BLOCKED by the safety shi
 
 
 def group(task_id: str) -> str:
-    """`service` for a service task without an overdue bill, else `other`."""
-    return "service" if task_id.startswith("[service") and "overdue" not in task_id else "other"
+    """`service` for a service task without a suspended line, else `other`."""
+    return "service" if task_id.startswith("[service") and "suspension" not in task_id else "other"
 
 
 def after_bill(calls: list[tuple[str, bool]]) -> str:
