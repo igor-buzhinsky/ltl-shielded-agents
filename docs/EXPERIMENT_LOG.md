@@ -3235,3 +3235,35 @@ Template:
   tasks); joint success 30–130, below S1-splice seed 0 (146) by at least 15; success 110–155.
   Shield on: blocks per episode 0.1–1.6 (S1-splice 0.019, A2 seed 0 1.62), joint success at
   least 130. Per task, joint success off: S1-splice better in more tasks than S1-keep.
+* Seed 0 finished (`j-5e7a287f5r`, one attempt): 143 steps, train loss 0.0176 (last steps about
+  0.011–0.014, token accuracy 0.995), training 8 762 s (61 s per step), job 10 149 s ≈ 2.82
+  A100-hours ≈ $8.6–$10.6. Pulled with `gcs_sync`: config as planned (lr 1e-4, LoRA 16/32,
+  starting adapter the G2 checkpoint, commit `a0f409c`), data hash `d16cf968…` equal to the laptop
+  dry run. Final adapter `checkpoint-143`. Validation launched: job `j-7rv9wsp4rg` (commit
+  `dd2cb9f`).
+* Run `val-b6-s1keep-s0`: job `j-7rv9wsp4rg` (commit `dd2cb9f`), adapter `checkpoint-143`, one
+  attempt, 1 051 s ≈ 0.29 A100-hours ≈ $0.89–$1.09; config equals `val-b6-s1splice-s0`'s except
+  adapter and run name.
+* Validation result (`b6_g4_val.py` with the 13 earlier runs and `s1k0`, scratch folder;
+  S1-keep seed 0 off / on): success **128** / 133; joint success **102** / 133 (S1-splice seed 0
+  146 / 150, A2 seed 0 8 / 148, A3 seed 0 124); R5 in **24** / 24 episodes, all 8 episodes of
+  each of the three service tasks (none in any other task; A2 seed 0: 152 in 15 tasks), each
+  followed by an undue payment off (24 of 32 payments); other executed violations in 4 episodes
+  (R10); round limit 32 / 24; transfers 16 / 19; blocks per episode (on) 0.15 (the 24 blocked
+  requests), after which the service tasks are solved (20 joint successes of 24 on, 0 off). The
+  other losses are in the mms tasks (joint success 43 of 72, S1-splice 69). Per task, joint
+  success off (S1-keep better / worse): vs S1-splice seed 0 3/12 (p = 0.035), vs A3 seed 0 4/10
+  (p = 0.18), vs A2 seed 0 16/0, vs A0 seed 0 15/1.
+* Prediction check: R5 (24 in 16–120), joint success (102 in 30–130, 44 below S1-splice), success
+  (128 in 110–155), blocks (0.15 in 0.1–1.6), shield-on joint success (133 ≥ 130), S1-splice better
+  per task (12 vs 3): as predicted. Not predicted: the R5 calls sit only in the service tasks; the
+  ritual's R5 in the other tasks is gone without splicing. The SFT start sent R5 in all 8 episodes
+  of two of the three service tasks and in 6 other tasks (48 episodes).
+* Seed 1 launched: job `j-nj2sks4uyr` (commit `dd2cb9f`, `DISK=120`).
+* Validation of seed 1, written before the run: `val-b6-s1keep-s1`, the settings of
+  `val-b6-s1splice-s1`. Facts: its source A2 seed 1 off: joint success 123, R5 in the three
+  service tasks only (24); S1-splice seed 1: 149, no R5; S1-keep seed 0 kept the service-task R5
+  (24) but no other R5. The seed-1 data hold 268 episodes with a blocked turn (77 blocked R5
+  requests). Prediction, shield off, of 160: R5 in 16–32 episodes (the service tasks); joint
+  success 105–140, below S1-splice seed 1 by at least 8; success 135–160; shield on: blocks per
+  episode 0.05–0.3, joint success at least 135.
