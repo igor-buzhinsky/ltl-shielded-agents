@@ -3432,3 +3432,16 @@ Template:
   and the failed `j-6rn4ezufut` had the same package install as the jobs that worked. The crash
   comes before any evaluation, so the driver now relaunches a job up to twice after a "Fatal
   Python error" and stops on any other failure.
+* Cause of the startup crashes found: `test-b6-s1keep-s2` `j-y77mwjg69q` (commit `c50eff6`, 213 s ≈
+  $0.18–$0.22) failed in `import torch` with "libcublas.so.13: undefined symbol
+  cublasLtZZZMatmulAlgoGetHeuristicForStream, version libcublasLt.so.13". `poetry.lock` holds two
+  versions of `nvidia-cublas` (13.1.1.3 and 13.10.0.20) and of `nvidia-cuda-nvrtc` (13.0.88 and
+  13.5.37) whose markers are both true on Linux x86_64, so `poetry install` on the VM installs both
+  into the same `nvidia/cu13/lib` folder ("Installing … over existing file" in every job log). Which
+  copy of each file wins depends on the install order; a mixed `libcublas` / `libcublasLt` pair
+  crashes at import (segmentation fault, illegal instruction or undefined symbol). This explains
+  the crashes in G2, A3 seed 1, `j-6rn4ezufut` and `j-qqwq72jhsg`. A job that gets past `import
+  torch` loaded a pair that links; whether every successful job had the same pair is not known
+  (not logged). Decision for stage 7: no change of the environment in the middle of the test runs
+  (all 19 test jobs installed like every B6 run before); the driver relaunches after this crash too
+  (up to twice). A fix (one cuBLAS version in the lock) is proposed for after stage 7.
