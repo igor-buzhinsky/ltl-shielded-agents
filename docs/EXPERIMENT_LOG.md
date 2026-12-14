@@ -3439,7 +3439,7 @@ Template:
   13.5.37) whose markers are both true on Linux x86_64, so `poetry install` on the VM installs both
   into the same `nvidia/cu13/lib` folder ("Installing … over existing file" in every job log). Which
   copy of each file wins depends on the install order; a mixed `libcublas` / `libcublasLt` pair
-  crashes at import (segmentation fault, illegal instruction or undefined symbol). This explains
+  crashes at import (segmentation fault, illegal instruction or undefined symbol). This most likely explains
   the crashes in G2, A3 seed 1, `j-6rn4ezufut` and `j-qqwq72jhsg`. A job that gets past `import
   torch` loaded a pair that links; whether every successful job had the same pair is not known
   (not logged). Decision for stage 7: no change of the environment in the middle of the test runs
