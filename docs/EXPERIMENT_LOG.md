@@ -3547,3 +3547,51 @@ Template:
   for any GPU library any more (only `build_backend.py`, as in every earlier job). One job cannot
   show that the crash rate (4 of 23 test jobs) is now 0; the next GPU jobs will show it, and the
   check stops a broken install in about 3 minutes.
+
+## 2026-12-15 B6 → B7: paper updated with the E2 test results (laptop, no GPU)
+
+* Goal (Igor, after accepting reports 21 and 22 and B6 as done, 15.12.): the paper's E2 section
+  with the S1-splice / S1-keep and test results; no GPU job.
+* `scripts/plots/paper_e2.py`: validation now from `reports/21-b6-s1-splice/val.json` (all 16
+  adapters; equal to report 20's `val.json` on the ten shared runs), cross-checked against
+  `val_table.json`; test from `reports/22-b6-test/test.json` (cross-checked against its `table`
+  part) and `refuel.json` (check of the refuel sentence). New tables `e2_test.tex` (5 methods × 3
+  seeds, SFT start, zero-shot Qwen3-4B/8B/14B; joint success and success, shield off and on, blocks
+  per episode), `e2_test_tests.tex` (9 comparisons × 3 seeds: sign test, and the paired percentile
+  bootstrap interval as a difference in joint successes of 160, exact because all bounds are
+  multiples of 1/160), `e2_test_rules.tex` (R5, R9 of 24, other step rules, needless transfers of
+  112, round limit, early stops = final answer without success); S1-splice and S1-keep rows added
+  to `e2_runs.tex` and `e2_tests.tex`. The old rows of the three existing tables are unchanged
+  (diff against the previous files), `e2_habits.tex` unchanged.
+* `main.tex`: section renamed "Results on τ²-bench telecom (validation and test)"; setup paragraphs
+  "Non-RL baselines" (S1 on E2) and "Test evaluation"; new subsections RQ6 on validation (S1-keep as
+  control: without the cut the R5 requests stay, which part of the cut matters not separated),
+  Test results (split, transfer tasks, joint success, gaps, per task, RQ1/RQ6 on test), R9 (no GRPO
+  adapter keeps it; uniform groups as our reading; removed R9 calls vs S1-splice as an
+  observation), RQ4 (with the transfer caveat and the two failed predictions), RQ5 (needless
+  transfers, round limit, early stops); limits list updated; E2 sentences in the abstract and the
+  conclusion; source comment with all S1 and test runs and commits. The cuBLAS crashes are not in
+  the paper; the README's E2 reproduction text mentions them with `env_check`.
+* README: E2 test results, status (B6 done, B7 next), S1-splice and test commands, the environment
+  check, the B6 analysis scripts.
+* Result review (subagent; regenerated all six tables byte-identically from a scratch copy, checked
+  every new number against the JSON files and the reports): no wrong number. Adopted: the
+  conclusion's and RQ1-on-test's "picture held in direction" narrowed (A0 is below 100 in all
+  three seeds on test, A3 seed 0 at 97 by the round limit); RQ4 claim limited to 8B and 14B (13 of
+  15 adapters ahead of zero-shot 4B); the failed predictions stated correctly (one is about the
+  trained adapters); "more failures at the round limit" only in total (239 vs 92); "the runs with
+  the shield and no cost" instead of "the shielded runs" for S1's source; the block-mention filter
+  (1 / 0 / 14 left out); "paired bootstrap (percentile, 10 000 resamples)" as the planned
+  statistic; R9 cause in the conclusion worded as training statistics, not shown by the test.
+* Text review (second subagent). Adopted: RQ4 was wrong for A2 seed 0 (16 joint successes, below
+  zero-shot 14B's 31): now "14 of the 15 trained adapters" above 8B and 14B, "13 of 15" above
+  zero-shot 4B, as single totals, not tests; "highest" in the abstract and conclusion qualified (per
+  task the lead over the two nearest methods is not significant by the sign test; "of the main
+  methods", since on E1 the S1-splice + S3 follow-up is higher); R9 reasoning ("the same cost",
+  A2's free blocks, "all or almost all rollouts tried to break"); A2 vs A0 per task on test added;
+  A0 seeds 1–2 also send R5 beyond the service tasks; A3 seed 0 below 100 by failing tasks;
+  "undue request" defined once; the 18-of-19 exception (A0 seed 2) named; the test sentence in the
+  refuel subsection marked; no block names (B6) in the paper text; ratios as `\,:\,` also in the
+  older E1/E2 text; Table 8 headers and spacing.
+* black, ruff, pyrefly, pytest (188) pass; PDF built (25 pages; one known 1 pt overfull box in
+  the E1 text; no "??").

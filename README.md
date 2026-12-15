@@ -93,7 +93,7 @@ Details, statistical tests and limitations are in the reports
 ([B4](reports/5-b4-results/b4-results.pdf), [B5](reports/6-b5-baselines/b5-baselines.pdf))
 and the [paper draft](docs/paper/main.pdf).
 
-## Results so far: τ²-bench telecom (E2, validation only)
+## Results so far: τ²-bench telecom (E2)
 
 Qwen3-4B with LoRA. Zero-shot it solves too few tasks to learn from (19 of 160 validation
 episodes), so all runs start from an SFT adapter trained on the 1 284 successful episodes of
@@ -118,19 +118,33 @@ Joint success with the shield off, of 160 validation episodes (seeds 0 / 1 / 2):
   training a few steps before the end (report 20, Part IV).
 * A0 executed 661–3 778 rule-breaking calls per training run; A2 and A3 none.
 
-Test results on the 40 test tasks and SFT on spliced episodes (S1-splice) on E2 are still to come.
+On the 40 official test tasks (4 trials each), joint success with the shield off, of 160 episodes
+(seeds 0 / 1 / 2): S1-splice (SFT on A2's joint-success training episodes with the blocked calls
+cut out) 136 / 131 / 136, S1-keep (the same episodes with the blocked calls kept in the context)
+106 / 116 / 124, A3 97 / 120 / 109, A2 16 / 114 / 112, A0 37 / 92 / 54; SFT start 50; zero-shot
+Qwen3-4B / 8B / 14B 53 / 13 / 31.
+
+* **S1-splice is first in every seed**, on validation and on test; its lead over A2 seeds 1 and 2
+  and over A3 and S1-keep in single seeds is small and mostly not significant per task.
+* **Without the cut, a rule-breaking habit stays:** S1-keep sends payment requests for bills that
+  are not overdue in every seed (S1-splice in none).
+* **No GRPO run learned R9** (never resume a line whose contract has ended), a rule that only the
+  test tasks check; S1-splice kept it in part of the episodes in two of three seeds.
+* 12 of the 40 test tasks are solved by a transfer to a human agent; the zero-shot 4B model's 53
+  comes mostly from these.
+
 Reports: [plan](reports/7-b6-tau2-plan/b6-tau2-plan.pdf),
 [SFT start](reports/12-b6-g2-sft/b6-g2-sft.pdf), [first GRPO run](reports/14-b6-g4/b6-g4.pdf),
 seeds 0 and 1 ([15](reports/15-b6-a3/b6-a3.pdf), [16](reports/16-b6-a0/b6-a0.pdf),
 [17](reports/17-b6-a3-s1/b6-a3-s1.pdf), [18](reports/18-b6-a2-s1/b6-a2-s1.pdf),
-[19](reports/19-b6-a0-s1/b6-a0-s1.pdf)), [seed 2 and all nine runs](reports/20-b6-seed2/b6-seed2.pdf).
+[19](reports/19-b6-a0-s1/b6-a0-s1.pdf)), [seed 2 and all nine runs](reports/20-b6-seed2/b6-seed2.pdf),
+[S1-splice and S1-keep](reports/21-b6-s1-splice/b6-s1-splice.pdf), [test](reports/22-b6-test/b6-test.pdf).
 
 ## Status
 
 * B1–B5 (foundations, pipeline, E1 experiments, non-RL baselines): done.
-* B6 (τ²-bench telecom): nine GRPO runs and their validation done (13.12.2026); next: S1-splice
-  (2 seeds) and the evaluation of all adapters and zero-shot references on the 40 test tasks.
-* B7 (analysis, final paper): not started.
+* B6 (τ²-bench telecom): done (15.12.2026); results in the paper draft.
+* B7 (analysis, final paper): next.
 
 ## Setup
 
@@ -166,18 +180,32 @@ LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB scripts/gcp/launch.sh 
   --vllm-gpu-memory 0.5 --vllm-max-model-length 16384 --micro-batch 1 \
   --max-completion-length 6144 --max-tool-rounds 30 --max-new-tokens-per-turn 512 \
   --report-to tensorboard,wandb
+# S1-splice from A2 seed 2's episodes (S1-keep: without --splice)
+LSA_MODULE=ltl_shielded_agents.offline LSA_SOURCE_RUN=b6-a2-s2 \
+  LSA_INIT_RUN=g2-sft-qwen3-4b/checkpoint-162 GPU=A100-80GB DISK=120 scripts/gcp/launch.sh \
+  b6-s1splice-s2 --model Qwen/Qwen3-4B --method sft --splice --seed 2 --epochs 1 --micro-batch 1 \
+  --report-to tensorboard,wandb
 # Validation of the final adapter, shield off and on
 JOB=eval_job GPU=A100-80GB scripts/gcp/launch.sh val-b6-a3-s2 b6-a3-s2 --env e2 --split val \
   --n-tasks 20 --trials 8 --modes off block_warn --max-turns 30 --max-new-tokens-per-turn 512 \
   --max-completion-length 6144 --temperature 0.7 --top-p 0.8 --top-k 20 --batch-size 16 \
   --seed 0 --backend vllm
+# Test: the same with --split test --n-tasks 40 --trials 4 (run name test-<training run>)
 ```
+
+Every job checks the installed environment right after `poetry install` (`scripts/gcp/env_check.py`:
+versions and a matrix product on the GPU) and stops if the check fails; `JOB=env_check_job
+scripts/gcp/launch.sh <name>` runs only the install and the check. The B6 jobs ran before this
+check existed: a few of them crashed in `import torch` before any of our code ran, most likely
+because the lock file then held two versions of cuBLAS (one crash shows this directly); they were
+started again unchanged (report 22, Part I.3; the lock file is fixed since).
 
 Analyses (run on the downloaded run folders; usage in each script's docstring):
 `scripts/plots/b6_a3.py` (training per 50-step window), `b6_a0_groups.py` and `b6_a3_s1.py`
 (group-by-group comparisons, rule-breaking calls), `b6_g4.py` and `b6_g4_val.py` (G4 rule,
-validation summaries and per-task sign tests), `b6_refuel.py` (refuel counts), and
-`b6_refuel_probe_summary.py`. The module `ltl_shielded_agents.refuel_probe` re-scores episode
+validation summaries and per-task sign tests), `b6_refuel.py` (refuel counts),
+`b6_refuel_probe_summary.py`, `b6_s1splice_data.py` and `b6_s1splice_val.py` (S1 data and
+validation), `b6_after_bill.py`, and `b6_test.py` (test summaries, sign tests, bootstrap intervals). The module `ltl_shielded_agents.refuel_probe` re-scores episode
 texts with an adapter and gives the probability of the next tool call (a short GPU job; report 20,
 Part IV). The paper's tables come from `scripts/plots/paper_e1.py` and `paper_e2.py`.
 
