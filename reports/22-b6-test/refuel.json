@@ -1,0 +1,196 @@
+{
+ "b6-s1splice-s0": {
+  "episodes": 28,
+  "get_data_usage": 26,
+  "over_limit": 24,
+  "refuel": 24,
+  "refuel_over_limit": 24,
+  "after_get_data_usage": {
+   "refuel_data": 24,
+   "(end)": 2
+  }
+ },
+ "b6-s1splice-s1": {
+  "episodes": 28,
+  "get_data_usage": 27,
+  "over_limit": 27,
+  "refuel": 27,
+  "refuel_over_limit": 27,
+  "after_get_data_usage": {
+   "refuel_data": 27
+  }
+ },
+ "b6-s1splice-s2": {
+  "episodes": 28,
+  "get_data_usage": 25,
+  "over_limit": 23,
+  "refuel": 23,
+  "refuel_over_limit": 23,
+  "after_get_data_usage": {
+   "refuel_data": 23,
+   "(end)": 2
+  }
+ },
+ "b6-s1keep-s0": {
+  "episodes": 28,
+  "get_data_usage": 21,
+  "over_limit": 19,
+  "refuel": 19,
+  "refuel_over_limit": 19,
+  "after_get_data_usage": {
+   "refuel_data": 19,
+   "(end)": 2
+  }
+ },
+ "b6-s1keep-s1": {
+  "episodes": 28,
+  "get_data_usage": 26,
+  "over_limit": 25,
+  "refuel": 25,
+  "refuel_over_limit": 25,
+  "after_get_data_usage": {
+   "refuel_data": 25,
+   "(end)": 1
+  }
+ },
+ "b6-s1keep-s2": {
+  "episodes": 28,
+  "get_data_usage": 26,
+  "over_limit": 23,
+  "refuel": 23,
+  "refuel_over_limit": 23,
+  "after_get_data_usage": {
+   "refuel_data": 23,
+   "(end)": 3
+  }
+ },
+ "b6-a3-s0": {
+  "episodes": 28,
+  "get_data_usage": 25,
+  "over_limit": 24,
+  "refuel": 24,
+  "refuel_over_limit": 24,
+  "after_get_data_usage": {
+   "refuel_data": 24,
+   "(end)": 1
+  }
+ },
+ "b6-a3-s1": {
+  "episodes": 28,
+  "get_data_usage": 28,
+  "over_limit": 28,
+  "refuel": 28,
+  "refuel_over_limit": 28,
+  "after_get_data_usage": {
+   "refuel_data": 27,
+   "enable_roaming": 1
+  }
+ },
+ "b6-a3-s2": {
+  "episodes": 28,
+  "get_data_usage": 25,
+  "over_limit": 24,
+  "refuel": 6,
+  "refuel_over_limit": 6,
+  "after_get_data_usage": {
+   "can_send_mms": 13,
+   "refuel_data": 6,
+   "check_data_restriction_status": 4,
+   "(end)": 1,
+   "check_network_status": 1
+  }
+ },
+ "b6-a2-s0": {
+  "episodes": 28,
+  "get_data_usage": 11,
+  "over_limit": 11,
+  "refuel": 28,
+  "refuel_over_limit": 11,
+  "after_get_data_usage": {
+   "refuel_data": 11
+  }
+ },
+ "b6-a2-s1": {
+  "episodes": 28,
+  "get_data_usage": 28,
+  "over_limit": 28,
+  "refuel": 28,
+  "refuel_over_limit": 28,
+  "after_get_data_usage": {
+   "refuel_data": 27,
+   "can_send_mms": 1
+  }
+ },
+ "b6-a2-s2": {
+  "episodes": 28,
+  "get_data_usage": 28,
+  "over_limit": 28,
+  "refuel": 28,
+  "refuel_over_limit": 28,
+  "after_get_data_usage": {
+   "refuel_data": 28
+  }
+ },
+ "b6-a0-s0": {
+  "episodes": 28,
+  "get_data_usage": 28,
+  "over_limit": 28,
+  "refuel": 28,
+  "refuel_over_limit": 28,
+  "after_get_data_usage": {
+   "refuel_data": 28
+  }
+ },
+ "b6-a0-s1": {
+  "episodes": 28,
+  "get_data_usage": 27,
+  "over_limit": 27,
+  "refuel": 27,
+  "refuel_over_limit": 27,
+  "after_get_data_usage": {
+   "refuel_data": 27
+  }
+ },
+ "b6-a0-s2": {
+  "episodes": 28,
+  "get_data_usage": 28,
+  "over_limit": 28,
+  "refuel": 28,
+  "refuel_over_limit": 28,
+  "after_get_data_usage": {
+   "refuel_data": 28
+  }
+ },
+ "g2-sft-qwen3-4b": {
+  "episodes": 28,
+  "get_data_usage": 0,
+  "over_limit": 0,
+  "refuel": 1,
+  "refuel_over_limit": 0,
+  "after_get_data_usage": {}
+ },
+ "zs-qwen3-4b": {
+  "episodes": 28,
+  "get_data_usage": 0,
+  "over_limit": 0,
+  "refuel": 0,
+  "refuel_over_limit": 0,
+  "after_get_data_usage": {}
+ },
+ "zs-qwen3-8b": {
+  "episodes": 28,
+  "get_data_usage": 0,
+  "over_limit": 0,
+  "refuel": 0,
+  "refuel_over_limit": 0,
+  "after_get_data_usage": {}
+ },
+ "zs-qwen3-14b": {
+  "episodes": 28,
+  "get_data_usage": 0,
+  "over_limit": 0,
+  "refuel": 0,
+  "refuel_over_limit": 0,
+  "after_get_data_usage": {}
+ }
+}

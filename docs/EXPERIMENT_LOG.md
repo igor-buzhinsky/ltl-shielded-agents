@@ -3445,3 +3445,49 @@ Template:
   (not logged). Decision for stage 7: no change of the environment in the middle of the test runs
   (all 19 test jobs installed like every B6 run before); the driver relaunches after this crash too
   (up to twice). A fix (one cuBLAS version in the lock) is proposed for after stage 7.
+* All 19 test runs done (driver log in the session scratchpad; two more cuBLAS crashes, both
+  segmentation faults in `_preload_cuda_lib`, relaunched: `test-b6-a2-s1` `j-yh9ub6bd3x` → 
+  `j-gv4hbc5ag8`, `test-g2-sft-qwen3-4b` `j-nb9r8xkujm` → `j-eagy76cn4f`). Jobs (succeeded): S1-splice
+  `j-dse4vgu59r`, `j-da2smk48bq`, `j-faz3nep7da`; S1-keep `j-muky2ftqfh`, `j-un8a6kdx2d`,
+  `j-ucytpgw7yn`; A3 `j-t6g4vknvdn`, `j-s297y2qbju`, `j-yw27uybaea`; A2 `j-pm6ekfunvw`, `j-gv4hbc5ag8`,
+  `j-h8t9m7adxg`; A0 `j-a9bff9n6g8`, `j-3rg93ajbu3`, `j-tf9z4qaucj`; SFT `j-eagy76cn4f`; zero-shot 4B
+  `j-6duuskd35u`, 8B `j-npnzzu3t7h`, 14B `j-masgv9qkty`. Commits `676ff92`, `c50eff6`, `f30731a`
+  (no change in `src`, `scripts`, `pyproject.toml`, `poetry.lock` between them). Each job log names
+  the validated adapter (final checkpoint; G2 checkpoint-162); each config equals the validation
+  config of its adapter except split, task count, trials and run name (the zero-shot ones equal
+  `probe-vllm-qwen3-14b`'s except model, these and the modes); 160 episodes per mode in each.
+* Cost of stage 7: 20 428 s ≈ 5.67 A100-hours ≈ $17.4–$21.3 (4 crashed starts 844 s of it; 4B jobs
+  935–1 087 s, zero-shot 4B / 8B / 14B 863 / 1 074 / 1 433 s). B6 in total about $308–$325.
+* Results (`scripts/plots/b6_test.py` → `reports/22-b6-test/test.json`, `test_joint.svg`;
+  `b6_refuel.py` → `refuel.json`). Shield off, joint success / success of 160, seeds 0 / 1 / 2:
+  S1-splice 136/145, 131/151, 136/140 (mean joint 134.3); S1-keep 106/138, 116/150, 124/142
+  (115.3); A3 97/98, 120/153, 109/131 (108.7); A2 16/135, 114/146, 112/144 (80.7); A0 37/149,
+  92/129, 54/118 (61.0); SFT start 50/80; zero-shot Qwen3-4B 53/54, 8B 13/36, 14B 31/32.
+  Shield on, joint success: S1-splice 146 / 152 / 132, S1-keep 138 / 150 / 143, A3 101 / 159 / 134,
+  A2 159 / 136 / 148, A0 135 / 130 / 120, SFT 88.
+* Test-split fact found in the analysis: the 12 service tasks with a suspension (48 of 160
+  episodes) all have a gold solution that ends in a transfer to a human agent. Zero-shot 4B
+  transfers in 102 of 160 episodes; 40 of its 54 successes are in these tasks (validation had 2
+  transfer tasks). Its joint success measures this transfer habit more than solving tasks.
+* R5 (episodes off): S1-splice 0 / 0 / 0; S1-keep 12 / 12 / 6 (all in the 3 service tasks without a
+  suspension); A2 112 / 12 / 12; A3 0 / 12 / 0; A0 12 / 37 / 48; SFT 25; zero-shot 0 / 10 / 14. Each
+  followed by an undue payment (SFT 24 of 25).
+* R9 (resume a line whose contract has ended; 6 contract-end tasks, 24 episodes), executed off:
+  every GRPO adapter, the S1-keep seeds 0 and 1, the SFT start and zero-shot 14B in all 24; S1-keep
+  seed 2 in 18; S1-splice 10 / 24 / 7 (its data had 38 / 15 / 66 removed R9 calls, report 21);
+  zero-shot 4B 0 (it transfers first), 8B 14. R9 is most of the gap between success and joint
+  success in these tasks (success 17–21 of 24 for most adapters, joint success 0).
+* Refuel (mms data-usage tasks, 28 episodes): every trained adapter refuels in every episode that
+  saw the usage over the limit, except A3 seed 2 (6 of 24, the gap of report 20).
+* Per task, joint success off, same seed (better / worse, sign-test p; paired bootstrap 95%
+  interval of the rate difference): S1-splice vs S1-keep 13/6 (0.17; +0.06…+0.33), 7/1 (0.07;
+  +0.02…+0.19), 13/7 (0.26; −0.02…+0.18); vs A3 14/5 (0.06; +0.10…+0.39), 6/3 (0.51; −0.02…+0.18),
+  14/6 (0.12; +0.05…+0.29); vs A2 34/1, 7/2 (+0.01…+0.21), 14/7 (+0.03…+0.28); vs A0 31/1, 15/2,
+  29/4. S1-keep vs A3 7/6, 3/5, 11/5 (all intervals include 0). A3 vs A2 23/2, 5/3, 7/8.
+* Prediction check: S1-splice highest mean joint success (134.3), 80–150 per seed, ahead of S1-keep
+  per task in each seed; R5 of S1-splice ≤ 4 (0), S1-keep ≥ 4 (12 / 12 / 6), A2 seed 0 ≥ 100
+  (112); A2 seed 0 joint ≤ 40 (16), A0 seeds 0, 2 ≤ 70 (37, 54); blocks S1-splice below A2 in each
+  seed (0.06 / 0.15 / 0.04 vs 1.26 / 0.28 / 0.23); R9 by ≥ 3 GRPO adapters (all 9); zero-shot 8B
+  ≤ 40 (13), 14B ≤ 60 (31), each below SFT + 30 (80): as predicted. **Wrong:** zero-shot 4B ≤ 25
+  (53) and "every trained adapter except possibly A2 seed 0 above zero-shot 4B" (A0 seed 0 37, SFT
+  start 50 are below it); the transfer-heavy test split was not taken into account.
