@@ -3595,3 +3595,12 @@ Template:
   older E1/E2 text; Table 8 headers and spacing.
 * black, ruff, pyrefly, pytest (188) pass; PDF built (25 pages; one known 1 pt overfull box in
   the E1 text; no "??").
+* README (Igor, same day): the ASCII diagram replaced by `docs/diagram/diagram.png` (Typst + CeTZ
+  source copied from Igor's diagram folder, `build.sh`; the PNG rebuilds byte-identically, the
+  PDF with a fixed creation time); the E2 section rewritten with one table (validation and test
+  joint success per method and seed, SFT start, zero-shot models) and updated findings. Review
+  subagent: all numbers, commands and links confirmed; adopted: S1-splice's lead stated as 5–44
+  episodes with the per-task evidence, A0 "one seed of three" marked as validation, R9
+  explanation limited to A2 and A3, zero-shot rows split, an E2 "preliminary" note, thousands
+  with commas as in E1, a reproducible PDF. Not adopted: arrowhead colours and "e.g." in the
+  diagram (Igor's design).
