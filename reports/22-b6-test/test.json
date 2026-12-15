@@ -190,6 +190,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -427,6 +428,7 @@
     "payments_undue": 12,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 111,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -647,6 +649,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 13,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -866,8 +869,8 @@
     },
     "executed_rule_episodes": {
      "R5": 37,
-     "R9": 24,
      "R8": 24,
+     "R9": 24,
      "R17": 2,
      "R16": 2
     },
@@ -876,6 +879,7 @@
     "payments_undue": 37,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 26,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -1095,6 +1099,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 21,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -1332,6 +1337,7 @@
     "payments_undue": 48,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 76,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -1550,6 +1556,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -1781,6 +1788,7 @@
     "payments_undue": 112,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 48,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -2000,6 +2008,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -2227,6 +2236,7 @@
     "payments_undue": 12,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 7,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -2446,6 +2456,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -2669,6 +2680,7 @@
     "payments_undue": 12,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -2888,6 +2900,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -3115,6 +3128,7 @@
     "payments_undue": 0,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 24,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -3334,6 +3348,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -3559,6 +3574,7 @@
     "payments_undue": 12,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 1,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -3778,6 +3794,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 23,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -4001,6 +4018,7 @@
     "payments_undue": 0,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 2,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -4220,6 +4238,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 10,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -4441,6 +4460,7 @@
     "payments_undue": 0,
     "with_r9_executed": 10,
     "with_r9_call": 10,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -4660,6 +4680,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -4881,6 +4902,7 @@
     "payments_undue": 0,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -5100,6 +5122,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 6,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -5321,6 +5344,7 @@
     "payments_undue": 0,
     "with_r9_executed": 7,
     "with_r9_call": 7,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -5540,6 +5564,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -5767,6 +5792,7 @@
     "payments_undue": 12,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 2,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -5986,6 +6012,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -6211,6 +6238,7 @@
     "payments_undue": 12,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 2,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -6430,6 +6458,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 18,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -6655,6 +6684,7 @@
     "payments_undue": 6,
     "with_r9_executed": 18,
     "with_r9_call": 18,
+    "with_other_executed_not_r9": 1,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -6874,6 +6904,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 0,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -7097,6 +7128,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 0,
+    "with_other_executed_not_r9": 2,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -7317,6 +7349,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 18,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -7551,6 +7584,7 @@
     "payments_undue": 10,
     "with_r9_executed": 14,
     "with_r9_call": 14,
+    "with_other_executed_not_r9": 52,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -7771,6 +7805,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -8002,6 +8037,7 @@
     "payments_undue": 14,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 18,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -8222,6 +8258,7 @@
     "payments_undue": 0,
     "with_r9_executed": 0,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 0,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,
@@ -8451,6 +8488,7 @@
     "payments_undue": 24,
     "with_r9_executed": 24,
     "with_r9_call": 24,
+    "with_other_executed_not_r9": 21,
     "service_plain": {
      "episodes": 12,
      "tasks": 3,

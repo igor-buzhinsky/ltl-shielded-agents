@@ -85,6 +85,16 @@ def extra(records: list[dict]) -> dict:
             any(R9 in c["violated"] and not c["blocked"] for c in r["call_log"]) for r in records
         ),
         "with_r9_call": sum(any(v["rule"] == R9 for v in r["violated_rules"]) for r in records),
+        # Episodes with an executed call that breaks a step rule other than R5 and R9.
+        "with_other_executed_not_r9": sum(
+            any(
+                x not in ("R5", R9)
+                for c in r["call_log"]
+                if not c["blocked"] and not c["failed"]
+                for x in c["violated"]
+            )
+            for r in records
+        ),
     }
     for g in ("service_plain", "contract_end"):
         out[g] = group_counts([r for r in records if group(r["task_id"]) == g])
