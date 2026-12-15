@@ -25,23 +25,23 @@
   box((6.8, 0), "shield", "Shield", "temporal-logic monitor", red)
   box((13.6, 0), "env", "Environment", "tools, database", green)
 
-  let arr = (end: ">", fill: black, scale: 0.8)
+  let arr(col) = (end: ">", fill: col, stroke: col, scale: 0.8)
 
   // Tool call and allowed call.
-  line((1.9, 0.3), (4.9, 0.3), mark: arr, stroke: 1pt)
+  line((1.9, 0.3), (4.9, 0.3), mark: arr(black), stroke: 1pt)
   content((3.4, 0.62), text(size: 9pt, "tool call"))
-  line((8.7, 0.3), (11.7, 0.3), mark: arr, stroke: 1pt + green)
+  line((8.7, 0.3), (11.7, 0.3), mark: arr(green), stroke: 1pt + green)
   content((10.2, 0.62), text(size: 9pt, fill: green, "allowed"))
 
   // Blocked call: back to the agent with the reason.
-  line((4.9, -0.3), (1.9, -0.3), mark: arr, stroke: 1pt + red)
+  line((4.9, -0.3), (1.9, -0.3), mark: arr(red), stroke: 1pt + red)
   content((3.4, -0.65), text(size: 9pt, fill: red, [blocked + reason]))
 
   // Tool result: from the environment back to the agent.
-  line((13.6, -0.75), (13.6, -1.6), (0, -1.6), (0, -0.75), mark: arr, stroke: 1pt + grey)
+  line((13.6, -0.75), (13.6, -1.6), (0, -1.6), (0, -0.75), mark: arr(grey), stroke: 1pt + grey)
   content((6.8, -1.88), text(size: 9pt, fill: grey, "tool result"))
 
   // Specification feeding the shield.
-  content((6.8, 1.44), align(center, text(size: 9pt, fill: grey, [rules in temporal logic,\ e.g. "verify the customer before a refund"])), anchor: "south")
-  line((6.8, 1.39), (6.8, 0.78), mark: arr, stroke: (paint: grey, thickness: 0.8pt, dash: "dashed"))
+  content((6.8, 1.44), align(center, text(size: 9pt, fill: grey, [rules in temporal logic,\ for example "verify the customer before a refund"])), anchor: "south")
+  line((6.8, 1.39), (6.8, 0.78), mark: arr(grey), stroke: (paint: grey, thickness: 0.8pt, dash: "dashed"))
 })

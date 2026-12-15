@@ -3602,5 +3602,5 @@ Template:
   subagent: all numbers, commands and links confirmed; adopted: S1-splice's lead stated as 5–44
   episodes with the per-task evidence, A0 "one seed of three" marked as validation, R9
   explanation limited to A2 and A3, zero-shot rows split, an E2 "preliminary" note, thousands
-  with commas as in E1, a reproducible PDF. Not adopted: arrowhead colours and "e.g." in the
-  diagram (Igor's design).
+  with commas as in E1, a reproducible PDF. Then, by Igor: arrowheads in the colour of their
+  line, "for example" instead of "e.g." in the diagram.
