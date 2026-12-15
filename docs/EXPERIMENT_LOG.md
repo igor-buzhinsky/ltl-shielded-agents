@@ -3491,3 +3491,20 @@ Template:
   ≤ 40 (13), 14B ≤ 60 (31), each below SFT + 30 (80): as predicted. **Wrong:** zero-shot 4B ≤ 25
   (53) and "every trained adapter except possibly A2 seed 0 above zero-shot 4B" (A0 seed 0 37, SFT
   start 50 are below it); the transfer-heavy test split was not taken into account.
+* Report 22 written (`reports/22-b6-test/`; `b6_test.py` now also counts the gold-transfer tasks
+  and the episodes with an executed violation of a step rule other than R5 and R9; the first draft
+  of the table subtracted R9 episodes from "other than R5" episodes, which undercounted).
+* Result review (subagent, recomputed from the raw episodes; its scripts in the session
+  scratchpad): configs, adapters, 160 episodes over 40 test ids per mode, no leakage (GRPO and G2
+  training data hold only the 304 training ids), R9 = `no_resume_expired`, all metrics, the 27 sign
+  tests and bootstrap intervals, the prediction checks, the validation–test comparison, costs
+  ($17.39–$21.25; B6 $308–$325) and the two cuBLAS and nvrtc versions in the lock confirmed.
+  Corrected: (1) the transfer tasks are the 12 service tasks with `lock_sim_card_pin` (6
+  contract-end, 3 of the 6 overdue-bill, the 3 without a suspension), not "the 12 service tasks with
+  a suspension" as written above; the other 3 overdue-bill tasks are solved by paying and
+  resuming; (2) success equals transfer in these tasks for 18 of 19 runs, not A0 seed 2 (42
+  transfers, 17 successes); (3) "most of the gap is R9 and R5" does not hold for A0 seeds 0 and 2;
+  (4) the lead over A2 seeds 1 and 2 is narrow (bootstrap lower bounds +0.01, +0.03), not "clear";
+  (5) the subtitle now says no *GRPO* adapter learned R9 (S1-keep seed 2 avoids it in 6 of 24);
+  (6) the R9-vs-removed-calls link worded as an observation on three seeds; (7) the cuBLAS cause
+  split into fact (the undefined-symbol crash shows a mixed pair) and inference (the other crashes).

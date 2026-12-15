@@ -1,7 +1,7 @@
 #import "../template.typ": *
 #show: report.with(
   title: [B6 stage 7: test evaluations on τ²-bench telecom],
-  subtitle: [16 adapters and 3 zero-shot references on the 40 official test tasks, shield off and on. Without the shield, S1-splice reaches the highest joint success in every seed (136, 131, 136 of 160; S1-keep 106, 116, 124; A3 97, 120, 109; A2 16, 114, 112; A0 37, 92, 54). No adapter learned R9 except partly S1-splice. The test split is dominated by transfer tasks, which flatters the zero-shot 4B model. About \$17–\$21; B6 in total about \$308–\$325],
+  subtitle: [16 adapters and 3 zero-shot references on the 40 official test tasks, shield off and on. Without the shield, S1-splice reaches the highest joint success in every seed (136, 131, 136 of 160; S1-keep 106, 116, 124; A3 97, 120, 109; A2 16, 114, 112; A0 37, 92, 54). No GRPO adapter learned R9 (resume a line whose contract has ended); S1-splice partly did in two seeds. The test split is dominated by transfer tasks, which flatters the zero-shot 4B model. About \$17–\$21; B6 in total about \$308–\$325],
   date: "15.12.2026",
 )
 #let T = json("test.json")
@@ -57,12 +57,14 @@ Runs: `test-<training run>` for the adapters and `test-zs-qwen3-4b`, `-8b`, `-14
 == The test split
 #motivation Validation had 20 tasks chosen from the official training tasks; the test split is the official one, with a different mix. Two of its properties matter for every number below.
 
-*Fact.* The 40 test tasks are 16 mms, 15 service and 9 mobile-data tasks (validation 9 / 4 / 7). 12 of the 15 service tasks have a suspended line, and *all 12 have a gold solution that ends with a transfer to a human agent*: they are 48 of the 160 episodes (validation had 2 such tasks, 16 of 160). In these tasks success equals transfer: for every run, the successes in them are exactly the episodes that transferred. 6 of them are `contract_end_suspension` tasks, where the line’s contract has ended; resuming the line breaks R9. No validation task tested R9. 3 service tasks have no suspension; they are of the kind where most GRPO adapters sent an undue payment request on validation (report 21).
+*Fact.* The 40 test tasks are 16 mms, 15 service and 9 mobile-data tasks (validation 9 / 4 / 7). *12 of the 15 service tasks have a gold solution that ends with a transfer to a human agent*: exactly the service tasks with a locked SIM card (`lock_sim_card_pin`). They are 48 of the 160 episodes (validation had 2 such tasks, 16 of 160). In these tasks success is the transfer: for 18 of the 19 runs the successes in them are exactly the episodes that transferred (A0 seed 2 transferred in 42 but succeeded in 17: in the other 25 it went on calling tools after the transfer and hit the round limit). The 12 are: 6 `contract_end_suspension` tasks, where the line’s contract has ended and resuming the line breaks R9 (no validation task tested R9); 3 of the 6 `overdue_bill_suspension` tasks; and the 3 service tasks without a suspension, the kind where most GRPO adapters sent an undue payment request on validation (report 21). The other 3 overdue-bill tasks are solved by paying the bill and resuming the line.
 
 #keyidea[Almost a third of the test episodes are solved by a transfer to a human agent. A model that transfers often scores well there without solving anything; a model that first resumes the line breaks R9 and loses joint success even when it then transfers.]
 
 == Job crashes and their cause
-*Fact.* 4 of the 23 jobs (19 runs) crashed in `import torch`, before any evaluation, with a segmentation fault, an illegal instruction or "libcublas.so.13: undefined symbol …, version libcublasLt.so.13"; each relaunch worked. The cause: `poetry.lock` holds two versions of `nvidia-cublas` (13.1.1.3 and 13.10.0.20) and of `nvidia-cuda-nvrtc`, both marked for Linux x86_64, so the VM’s `poetry install` writes both into the same folder, and the install order decides which file wins ("Installing … over existing file" in every job log). A mixed pair of libraries crashes at import. This most likely also explains the earlier crashes in B6 (G2, A3 seed 1, a validation run of report 21).
+*Fact.* 4 of the 23 jobs (19 runs) crashed in `import torch` while it loaded the CUDA libraries, before any evaluation: two with a segmentation fault, one with an illegal instruction, one with "libcublas.so.13: undefined symbol …, version libcublasLt.so.13"; each relaunch worked. `poetry.lock` holds two versions of `nvidia-cublas` (13.1.1.3 and 13.10.0.20) and of `nvidia-cuda-nvrtc`, both with markers that hold on Linux x86_64, so the VM’s `poetry install` writes both into the same folder; every job log shows "Installing … over existing file" for these libraries. The undefined-symbol crash shows a mixed pair of libraries directly.
+
+*Inference.* The install order decides which file wins, and a mixed pair crashes at import; the segmentation faults and the illegal instruction, here and earlier in B6 (G2, A3 seed 1, a validation run of report 21), are most likely the same problem.
 
 I did not change the setup in the middle of the test runs, so all 19 test runs were installed like every B6 run before. A job that passes `import torch` has loaded a pair that links, but which version it used is not logged.
 
@@ -128,11 +130,11 @@ I did not change the setup in the middle of the test runs, so all 19 test runs w
 )
 
 *Fact* (shield off):
-- *R5.* S1-splice sends no undue payment request in any seed. S1-keep sends it in #three(s => off(rn("S1-keep", s)).with_r5_call.k) episodes, all in the 3 service tasks without a suspension, as on validation. A2 seed 0’s ritual shows on test too (#off("b6-a2-s0").with_r5_call.k episodes). Every R5 request is followed by an undue payment, except one of the SFT start’s #off("g2-sft-qwen3-4b").with_r5_call.k.
+- *R5.* S1-splice sends no undue payment request in any seed. S1-keep sends it in #three(s => off(rn("S1-keep", s)).with_r5_call.k) episodes, all in the 3 service tasks without a suspension (transfer tasks here), as on validation. A2 seed 0’s ritual shows on test too (#off("b6-a2-s0").with_r5_call.k episodes). Every R5 request is followed by an undue payment, except one of the SFT start’s #off("g2-sft-qwen3-4b").with_r5_call.k.
 - *R9.* All 9 GRPO adapters resume the line in all 24 contract-end episodes, as do S1-keep seeds 0 and 1, the SFT start and Qwen3-14B. S1-splice resumes it in #three(s => off(rn("S1-splice", s)).contract_end.with_r9_call) episodes, S1-keep seed 2 in #off("b6-s1keep-s2").contract_end.with_r9_call. In these tasks most adapters still succeed (they resume, then transfer; success #three(s => off(rn("A2", s)).contract_end.success) of 24 for A2), so R9 turns these successes into failures of joint success. Report 21 (Part II) found that splicing had removed #(38), #(15) and #(66) blocked R9 calls from the data of S1-splice seeds 0, 1 and 2: the seed with the fewest removed calls is the one that kept R9.
 - *Refuel* (the mms data-usage tasks, 28 episodes): every trained adapter refuels whenever it saw the usage over the limit, except A3 seed 2 (#R.at("b6-a3-s2").refuel of #R.at("b6-a3-s2").over_limit), the gap found in report 20. The SFT start and the references almost never check the usage.
 
-#keyidea[Most of the joint-success gap on test is two rules: R9, which no GRPO run learned to avoid (the shield blocked it in A2’s and A3’s training), and R5 in the service tasks. S1-splice avoids R5 everywhere and breaks R9 in only 10 and 7 of 24 episodes in two of three seeds; over the three seeds, fewer R9 episodes go with more blocked R9 calls cut from its data (three points, an observation).]
+#keyidea[For most adapters the joint-success gap on test is mostly two rules (not for A0 seeds 0 and 2, which break other step rules often): R9, which no GRPO run learned to avoid (the shield blocked it in A2’s and A3’s training), and R5 in the service tasks. S1-splice avoids R5 everywhere and breaks R9 in only 10 and 7 of 24 episodes in two of three seeds; over the three seeds, fewer R9 episodes go with more blocked R9 calls cut from its data (three points, an observation).]
 
 == Per task
 #figure(
@@ -151,11 +153,11 @@ I did not change the setup in the middle of the test runs, so all 19 test runs w
 *Fact.*
 - *S1-splice vs S1-keep:* S1-splice is ahead in every seed; the bootstrap interval excludes 0 in seeds 0 and 1, and the sign test is not significant in any seed.
 - *S1-splice vs A3:* ahead in every seed; the interval excludes 0 in seeds 0 and 2.
-- *S1-splice vs A2 and A0:* ahead in every seed; the intervals exclude 0 everywhere, and the sign test is significant against A2 in seed 0 and against A0 in all seeds.
+- *S1-splice vs A2 and A0:* ahead in every seed; the intervals exclude 0 everywhere, against A2 seeds 1 and 2 only just (lower bounds +0.01 and +0.03); the sign test is significant against A2 in seed 0 and against A0 in all seeds. With 40 tasks, a percentile bootstrap is somewhat narrow, so intervals that only just exclude 0 are weak evidence.
 - *S1-keep vs A3:* no interval excludes 0. *A3 vs A2:* ahead only in seed 0 (A2’s ritual); level in seeds 1 and 2. A3 and A2 are ahead of A0 in each seed, except A2 seed 0.
 - Over 27 tests no correction for multiple comparisons is applied; the per-seed results are the unit, and the direction across the three seeds is the main evidence.
 
-#summary[On test, without the shield, S1-splice is first in each seed (mean #meanjs("S1-splice", "off")), S1-keep second (#meanjs("S1-keep", "off")), then A3 (#meanjs("A3", "off")), A2 (#meanjs("A2", "off")), A0 (#meanjs("A0", "off")). The gaps are mostly R9 and R5. S1-splice’s lead is clear against A2 and A0, and in two of three seeds against S1-keep and against A3 by the planned bootstrap intervals, not by the sign test.]
+#summary[On test, without the shield, S1-splice is first in each seed (mean #meanjs("S1-splice", "off")), S1-keep second (#meanjs("S1-keep", "off")), then A3 (#meanjs("A3", "off")), A2 (#meanjs("A2", "off")), A0 (#meanjs("A0", "off")). The gaps are mostly R9 and R5 (A0: also other rules). S1-splice’s lead is clear against A0 and against A2 seed 0; against A2 seeds 1 and 2 the intervals only just exclude 0; against S1-keep and A3 they exclude 0 in two of three seeds; the sign test is significant in none of these comparisons except against A0 and A2 seed 0.]
 
 = Test against validation
 
@@ -181,7 +183,7 @@ I did not change the setup in the middle of the test runs, so all 19 test runs w
 = What the results mean, cost and next steps
 
 == What the results mean
-#project[*Inference.* On τ²-bench telecom, as on E1 (report 6), SFT on the spliced joint-success episodes of the shielded GRPO run (S1-splice) gives the agent that breaks the fewest rules without the shield, in each of three seeds, on validation and on test. The test adds R9: the shield blocked R9 in training, but no GRPO arm learned to avoid it, while S1-splice partly did, in the seeds whose data lost more blocked R9 calls. With the shield on, all trained methods are close: the shield fixes most of what they did not learn. For the paper: the E2 test table with three seeds per method, S1-keep as the control, and the zero-shot references with the transfer caveat.]
+#project[*Inference.* On τ²-bench telecom, as on E1 (report 6), SFT on the spliced joint-success episodes of the shielded GRPO run (S1-splice) gives the agent that breaks the fewest rules without the shield, in each of three seeds, on validation and on test. The test adds R9: the shield blocked R9 in training, but no GRPO arm learned to avoid it, while S1-splice partly did in two seeds (the two whose data lost the most blocked R9 calls: an observation on three seeds, not a tested cause). With the shield on, all trained methods are close: the shield fixes most of what they did not learn. For the paper: the E2 test table with three seeds per method, S1-keep as the control, and the zero-shot references with the transfer caveat.]
 
 #failmodes[
 - 40 test tasks and 4 trials: per-task tests have little power; most single-seed differences between the better methods are not significant by the sign test.
