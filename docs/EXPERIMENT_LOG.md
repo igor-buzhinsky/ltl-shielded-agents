@@ -3518,3 +3518,25 @@ Template:
   the estimate's source; a "Decisions for Igor" line. PLAN's cloud-spend line brought up to date
   (B6 in total about $308–$325). Built PDF checked page by page.
 * End of session (15.12.2026): B6 stages 6b and 7 done; reports 21 (Part V) and 22 wait for Igor.
+
+## 2026-12-15 Lock-file fix: one cuBLAS version (laptop; short GCP check job)
+
+* Igor's decision (15.12., decision log): report 22 accepted, B6 done; fix the lock file.
+* Cause (report 22, Part I.3): `poetry.lock` held `nvidia-cublas` 13.1.1.3 and 13.10.0.20 and
+  `nvidia-cuda-nvrtc` 13.0.88 and 13.5.37, both versions with markers true on Linux x86_64 (torch's
+  `cuda-toolkit 13.0.3` pins the older ones; `nvidia-cudnn-cu13`, `nvidia-cusolver` and
+  `humming-kernels` accept any version, and Poetry locked a newer one for them).
+* Fix: `pyproject.toml` pins `nvidia-cublas==13.1.1.3` and `nvidia-cuda-nvrtc==13.0.88` on Linux
+  (the versions torch 2.13.0 asks for); `poetry lock` changed only these two packages (cuBLAS now
+  one version; nvrtc 13.5.37 is left for macOS only); no other package has two versions that can
+  both be installed on Linux (`protobuf` has two, split on s390x). `setup.sh` now runs
+  `scripts/gcp/env_check.py` right after the install (versions; fp32 and bf16 matrix product on
+  the GPU, bf16 through cuBLASLt) and stops the job with "environment check failed" if it fails;
+  `scripts/gcp/env_check_job.sh` (`JOB=env_check_job scripts/gcp/launch.sh <name>`) runs only
+  the install and the check. Laptop: the install downgraded cuBLAS 13.10.0.20 → 13.1.1.3 and nvrtc
+  13.5.37 → 13.0.88 (the laptop had the newer pair); the check passes on the RTX 3050 Ti; black,
+  ruff, pyrefly and pytest (188) pass. Review subagent: no problems; adopted: the fault handler
+  for the check, a full docstring.
+* Effect on earlier runs: the laptop and every successful GCP job ran with whichever pair the
+  install left; results are not recomputed (a pair that links gives the same results up to
+  floating-point details; not checked).

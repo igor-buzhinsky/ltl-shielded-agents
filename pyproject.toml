@@ -10,7 +10,11 @@ requires-python = ">=3.12,<3.13"
 # trl is pinned exactly: its multi-turn API is experimental (docs/PLAN.md, 3.1). torch and
 # transformers follow vLLM 0.32.0 (the newest vLLM that trl 1.17.1 accepts; it pins torch
 # 2.13.0 and transformers < 5.20), so that the laptop and the GPU machines run the same versions.
-dependencies = ["torch (==2.13.0)", "transformers (>=5.16.1,<5.20)", "trl (==1.17.1)", "peft (>=0.21.2,<0.22.0)", "bitsandbytes (>=0.50.2,<0.51.0)", "wandb (>=0.31.0,<0.32.0)", "tensorboard (>=2.21.0,<3.0.0)", "google-cloud-storage (>=3,<4)"]
+# nvidia-cublas and nvidia-cuda-nvrtc are pinned to the versions torch 2.13.0 asks for (through
+# cuda-toolkit 13.0.3): without the pin the lock held a second, newer version of each (for
+# packages that accept any version), both were installed into the same folder, and a mixed pair
+# of cuBLAS libraries crashed `import torch` on some GCP machines (report 22, Part I.3).
+dependencies = ["torch (==2.13.0)", "nvidia-cublas (==13.1.1.3) ; platform_system == 'Linux'", "nvidia-cuda-nvrtc (==13.0.88) ; platform_system == 'Linux'", "transformers (>=5.16.1,<5.20)", "trl (==1.17.1)", "peft (>=0.21.2,<0.22.0)", "bitsandbytes (>=0.50.2,<0.51.0)", "wandb (>=0.31.0,<0.32.0)", "tensorboard (>=2.21.0,<3.0.0)", "google-cloud-storage (>=3,<4)"]
 
 [project.scripts]
 lsa-train = "ltl_shielded_agents.train:main"

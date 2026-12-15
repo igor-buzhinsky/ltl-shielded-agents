@@ -19,6 +19,9 @@ if [ -z "${LSA_LOCAL_TEST:-}" ]; then
     poetry env use "$(uv python find 3.12)" >/dev/null
     poetry install --without dev --with vllm,tau2 --no-interaction >/dev/null
 fi
+PY=.venv/bin/python
+# Versions and a GPU matrix product (bf16 through cuBLASLt): a broken install fails here.
+$PY -X faulthandler scripts/gcp/env_check.py || { stamp "environment check failed"; exit 1; }
 stamp "environment ready after $(( $(date +%s) - T0 )) s"
 
 [ -n "${LSA_LOCAL_TEST:-}" ] || export HF_HOME=$PWD/hf  # a laptop test keeps its model cache
@@ -33,4 +36,3 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 export PYTHONUNBUFFERED=1
 # A segmentation fault prints the Python stack (job j-ew9qde6ens died with exit 139 and no trace).
 export PYTHONFAULTHANDLER=1
-PY=.venv/bin/python
