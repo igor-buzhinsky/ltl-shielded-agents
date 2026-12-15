@@ -25,7 +25,7 @@
   box((6.8, 0), "shield", "Shield", "temporal-logic monitor", red)
   box((13.6, 0), "env", "Environment", "tools, database", green)
 
-  let arr(col) = (end: ">", fill: col, stroke: col, scale: 0.8)
+  let arr(col) = (end: ">", fill: col, stroke: (paint: col, dash: "solid"), scale: 0.8)
 
   // Tool call and allowed call.
   line((1.9, 0.3), (4.9, 0.3), mark: arr(black), stroke: 1pt)
