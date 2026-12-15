@@ -3540,3 +3540,10 @@ Template:
 * Effect on earlier runs: the laptop and every successful GCP job ran with whichever pair the
   install left; results are not recomputed (a pair that links gives the same results up to
   floating-point details; not checked).
+* GCP check: job `env-check-lock-fix` `j-zydj5hrbqw` (commit `462e5aa`, `JOB=env_check_job
+  GPU=A100-80GB DISK=120`), 198 s ≈ 0.055 A100-hours ≈ $0.17–$0.21: installed `nvidia-cublas`
+  13.1.1.3 and `nvidia-cuda-nvrtc` 13.0.88 only (one dist-info each), vllm 0.32.0, torch 2.13.0;
+  fp32 and bf16 matrix products pass on the A100; the install log has no "over existing file" line
+  for any GPU library any more (only `build_backend.py`, as in every earlier job). One job cannot
+  show that the crash rate (4 of 23 test jobs) is now 0; the next GPU jobs will show it, and the
+  check stops a broken install in about 3 minutes.
