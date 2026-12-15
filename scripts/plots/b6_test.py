@@ -4,9 +4,10 @@ Reads the `lsa-eval --split test` run folders `runs/test-<train_run>` and `runs/
 writes `test.json` and the figure `test_joint.svg` into the given report folder:
 
 * per run and mode the measures of `b6_g4_val.py` (`summarize`), plus R9 (never resume a line
-  whose contract has ended) and the counts in two task groups: the service tasks without a
-  suspended line (where most GRPO adapters sent undue payment requests on validation) and the
-  service tasks with `contract_end_suspension` (where R9 can be broken);
+  whose contract has ended) and the counts in three task groups: the service tasks without a
+  suspended line (where most GRPO adapters sent undue payment requests on validation), the
+  service tasks with `contract_end_suspension` (where R9 can be broken), and the tasks whose
+  gold solution ends with a transfer to a human agent (`gold_transfer`);
 * per method and seed joint success and success (of 160 episodes: 40 tasks × 4 trials);
 * per-task comparisons of two methods of the same seed (joint success, shield off): exact sign
   test over the tasks where they differ, and a paired bootstrap 95% interval over the 40 tasks
@@ -86,15 +87,22 @@ def extra(records: list[dict]) -> dict:
         "with_r9_call": sum(any(v["rule"] == R9 for v in r["violated_rules"]) for r in records),
     }
     for g in ("service_plain", "contract_end"):
-        rs = [r for r in records if group(r["task_id"]) == g]
-        out[g] = {
-            "episodes": len(rs),
-            "success": sum(bool(r["success"]) for r in rs),
-            "joint_success": sum(bool(r["joint_success"]) for r in rs),
-            "with_r5_call": sum(any(v["rule"] == "R5" for v in r["violated_rules"]) for r in rs),
-            "with_r9_call": sum(any(v["rule"] == R9 for v in r["violated_rules"]) for r in rs),
-        }
+        out[g] = group_counts([r for r in records if group(r["task_id"]) == g])
+    out["gold_transfer"] = group_counts([r for r in records if r["gold_transfers"]])
     return out
+
+
+def group_counts(rs: list[dict]) -> dict:
+    """Counts of one group of episodes."""
+    return {
+        "episodes": len(rs),
+        "tasks": len({r["task_id"] for r in rs}),
+        "transferred": sum(bool(r["transferred"]) for r in rs),
+        "success": sum(bool(r["success"]) for r in rs),
+        "joint_success": sum(bool(r["joint_success"]) for r in rs),
+        "with_r5_call": sum(any(v["rule"] == "R5" for v in r["violated_rules"]) for r in rs),
+        "with_r9_call": sum(any(v["rule"] == R9 for v in r["violated_rules"]) for r in rs),
+    }
 
 
 def load(name: str) -> dict:

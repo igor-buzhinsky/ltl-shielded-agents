@@ -192,6 +192,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 12,
@@ -199,9 +201,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 24,
      "success": 24,
      "joint_success": 24,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 48,
+     "success": 48,
+     "joint_success": 48,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    },
@@ -416,6 +429,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 9,
      "success": 9,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -423,9 +438,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 41,
+     "success": 41,
+     "joint_success": 8,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    }
@@ -623,6 +649,8 @@
     "with_r9_call": 13,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 11,
      "success": 11,
      "joint_success": 11,
      "with_r5_call": 12,
@@ -630,9 +658,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 18,
      "success": 18,
      "joint_success": 18,
      "with_r5_call": 12,
+     "with_r9_call": 13
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 38,
+     "success": 38,
+     "joint_success": 38,
+     "with_r5_call": 27,
      "with_r9_call": 13
     }
    },
@@ -827,10 +866,10 @@
     },
     "executed_rule_episodes": {
      "R5": 37,
-     "R8": 24,
      "R9": 24,
-     "R16": 2,
-     "R17": 2
+     "R8": 24,
+     "R17": 2,
+     "R16": 2
     },
     "with_other_executed": 37,
     "payments_executed": 61,
@@ -839,6 +878,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -846,9 +887,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 17,
      "success": 17,
      "joint_success": 0,
      "with_r5_call": 11,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 37,
+     "success": 37,
+     "joint_success": 2,
+     "with_r5_call": 28,
      "with_r9_call": 24
     }
    }
@@ -1045,6 +1097,8 @@
     "with_r9_call": 21,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 10,
      "success": 7,
      "joint_success": 7,
      "with_r5_call": 9,
@@ -1052,9 +1106,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 24,
      "success": 22,
      "joint_success": 22,
      "with_r5_call": 0,
+     "with_r9_call": 21
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 46,
+     "success": 33,
+     "joint_success": 33,
+     "with_r5_call": 9,
      "with_r9_call": 21
     }
    },
@@ -1269,6 +1334,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 11,
      "success": 5,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -1276,9 +1343,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 19,
      "success": 8,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 42,
+     "success": 17,
+     "joint_success": 4,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    }
@@ -1474,6 +1552,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 12,
@@ -1481,9 +1561,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 24,
      "success": 24,
      "joint_success": 24,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 48,
+     "success": 48,
+     "joint_success": 48,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    },
@@ -1692,6 +1783,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -1699,9 +1792,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 8,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    }
@@ -1898,6 +2002,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 9,
      "success": 9,
      "joint_success": 9,
      "with_r5_call": 12,
@@ -1905,9 +2011,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 8,
      "success": 8,
      "joint_success": 8,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 26,
+     "success": 26,
+     "joint_success": 26,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    },
@@ -2112,6 +2229,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 8,
      "success": 8,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -2119,9 +2238,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 18,
      "success": 18,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 35,
+     "success": 35,
+     "joint_success": 9,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    }
@@ -2318,6 +2448,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 12,
@@ -2325,9 +2457,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 24,
      "success": 24,
      "joint_success": 24,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 48,
+     "success": 48,
+     "joint_success": 48,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    },
@@ -2528,6 +2671,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -2535,9 +2680,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 12,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    }
@@ -2734,6 +2890,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 9,
      "success": 9,
      "joint_success": 9,
      "with_r5_call": 0,
@@ -2741,8 +2899,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 0,
      "success": 0,
      "joint_success": 0,
+     "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 9,
+     "success": 9,
+     "joint_success": 9,
      "with_r5_call": 0,
      "with_r9_call": 24
     }
@@ -2948,6 +3117,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 6,
      "success": 6,
      "joint_success": 6,
      "with_r5_call": 0,
@@ -2955,8 +3126,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 1,
      "success": 1,
      "joint_success": 0,
+     "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 7,
+     "success": 7,
+     "joint_success": 6,
      "with_r5_call": 0,
      "with_r9_call": 24
     }
@@ -3154,6 +3336,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 12,
@@ -3161,9 +3345,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 24,
      "success": 24,
      "joint_success": 24,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 48,
+     "success": 48,
+     "joint_success": 48,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    },
@@ -3366,6 +3561,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -3373,9 +3570,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 12,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    }
@@ -3572,6 +3780,8 @@
     "with_r9_call": 23,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 0,
@@ -3579,8 +3789,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 19,
      "success": 19,
      "joint_success": 19,
+     "with_r5_call": 0,
+     "with_r9_call": 23
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 43,
+     "success": 43,
+     "joint_success": 43,
      "with_r5_call": 0,
      "with_r9_call": 23
     }
@@ -3782,6 +4003,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 0,
@@ -3789,8 +4012,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 0,
+     "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 24,
      "with_r5_call": 0,
      "with_r9_call": 24
     }
@@ -3988,6 +4222,8 @@
     "with_r9_call": 10,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 0,
@@ -3995,8 +4231,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 20,
+     "with_r5_call": 0,
+     "with_r9_call": 10
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 44,
      "with_r5_call": 0,
      "with_r9_call": 10
     }
@@ -4196,6 +4443,8 @@
     "with_r9_call": 10,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 0,
@@ -4203,8 +4452,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 11,
+     "with_r5_call": 0,
+     "with_r9_call": 10
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 35,
      "with_r5_call": 0,
      "with_r9_call": 10
     }
@@ -4402,6 +4662,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 0,
@@ -4409,8 +4671,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 20,
+     "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 44,
      "with_r5_call": 0,
      "with_r9_call": 24
     }
@@ -4610,6 +4883,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 0,
@@ -4617,8 +4892,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 0,
+     "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 24,
      "with_r5_call": 0,
      "with_r9_call": 24
     }
@@ -4816,6 +5102,8 @@
     "with_r9_call": 6,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 11,
      "success": 11,
      "joint_success": 11,
      "with_r5_call": 0,
@@ -4823,8 +5111,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 24,
      "success": 24,
      "joint_success": 24,
+     "with_r5_call": 0,
+     "with_r9_call": 6
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 46,
+     "success": 46,
+     "joint_success": 46,
      "with_r5_call": 0,
      "with_r9_call": 6
     }
@@ -5024,6 +5323,8 @@
     "with_r9_call": 7,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 10,
      "success": 10,
      "joint_success": 10,
      "with_r5_call": 0,
@@ -5031,8 +5332,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 21,
      "success": 21,
      "joint_success": 17,
+     "with_r5_call": 0,
+     "with_r9_call": 7
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 43,
+     "success": 43,
+     "joint_success": 39,
      "with_r5_call": 0,
      "with_r9_call": 7
     }
@@ -5230,6 +5542,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 12,
@@ -5237,9 +5551,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 20,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 43,
+     "success": 43,
+     "joint_success": 43,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    },
@@ -5444,6 +5769,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 11,
      "success": 11,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -5451,9 +5778,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 43,
+     "success": 43,
+     "joint_success": 12,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    }
@@ -5650,6 +5988,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 12,
@@ -5657,9 +5997,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 20,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 44,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    },
@@ -5862,6 +6213,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -5869,9 +6222,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 20,
      "success": 20,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 44,
+     "success": 44,
+     "joint_success": 12,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    }
@@ -6068,6 +6432,8 @@
     "with_r9_call": 18,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 8,
@@ -6075,9 +6441,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 24,
      "success": 24,
      "joint_success": 24,
      "with_r5_call": 0,
+     "with_r9_call": 18
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 48,
+     "success": 48,
+     "joint_success": 48,
+     "with_r5_call": 8,
      "with_r9_call": 18
     }
    },
@@ -6280,6 +6657,8 @@
     "with_r9_call": 18,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 10,
      "success": 10,
      "joint_success": 6,
      "with_r5_call": 6,
@@ -6287,9 +6666,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 19,
      "success": 19,
      "joint_success": 6,
      "with_r5_call": 0,
+     "with_r9_call": 18
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 41,
+     "success": 41,
+     "joint_success": 24,
+     "with_r5_call": 6,
      "with_r9_call": 18
     }
    }
@@ -6486,6 +6876,8 @@
     "with_r9_call": 0,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 8,
      "success": 8,
      "joint_success": 8,
      "with_r5_call": 0,
@@ -6493,8 +6885,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 16,
      "success": 16,
      "joint_success": 16,
+     "with_r5_call": 0,
+     "with_r9_call": 0
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 32,
+     "success": 32,
+     "joint_success": 32,
      "with_r5_call": 0,
      "with_r9_call": 0
     }
@@ -6696,6 +7099,8 @@
     "with_r9_call": 0,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 10,
      "success": 10,
      "joint_success": 10,
      "with_r5_call": 0,
@@ -6703,8 +7108,19 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 19,
      "success": 19,
      "joint_success": 18,
+     "with_r5_call": 0,
+     "with_r9_call": 0
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 40,
+     "success": 40,
+     "joint_success": 39,
      "with_r5_call": 0,
      "with_r9_call": 0
     }
@@ -6903,6 +7319,8 @@
     "with_r9_call": 18,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 3,
      "success": 3,
      "joint_success": 3,
      "with_r5_call": 9,
@@ -6910,9 +7328,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 4,
      "success": 4,
      "joint_success": 4,
      "with_r5_call": 0,
+     "with_r9_call": 18
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 11,
+     "success": 11,
+     "joint_success": 11,
+     "with_r5_call": 9,
      "with_r9_call": 18
     }
    },
@@ -7124,6 +7553,8 @@
     "with_r9_call": 14,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 8,
      "success": 8,
      "joint_success": 0,
      "with_r5_call": 6,
@@ -7131,9 +7562,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 14,
      "success": 14,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 14
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 26,
+     "success": 26,
+     "joint_success": 4,
+     "with_r5_call": 6,
      "with_r9_call": 14
     }
    }
@@ -7331,6 +7773,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 0,
      "success": 0,
      "joint_success": 0,
      "with_r5_call": 8,
@@ -7338,9 +7782,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 3,
      "success": 3,
      "joint_success": 3,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 3,
+     "success": 3,
+     "joint_success": 3,
+     "with_r5_call": 8,
      "with_r9_call": 24
     }
    },
@@ -7549,6 +8004,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 0,
      "success": 0,
      "joint_success": 0,
      "with_r5_call": 6,
@@ -7556,9 +8013,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 0,
      "success": 0,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 0,
+     "success": 0,
+     "joint_success": 0,
+     "with_r5_call": 6,
      "with_r9_call": 24
     }
    }
@@ -7756,6 +8224,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 12,
      "success": 12,
      "joint_success": 12,
      "with_r5_call": 12,
@@ -7763,9 +8233,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 16,
      "success": 16,
      "joint_success": 16,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 32,
+     "success": 32,
+     "joint_success": 32,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    },
@@ -7972,6 +8453,8 @@
     "with_r9_call": 24,
     "service_plain": {
      "episodes": 12,
+     "tasks": 3,
+     "transferred": 7,
      "success": 7,
      "joint_success": 0,
      "with_r5_call": 12,
@@ -7979,9 +8462,20 @@
     },
     "contract_end": {
      "episodes": 24,
+     "tasks": 6,
+     "transferred": 15,
      "success": 15,
      "joint_success": 0,
      "with_r5_call": 0,
+     "with_r9_call": 24
+    },
+    "gold_transfer": {
+     "episodes": 48,
+     "tasks": 12,
+     "transferred": 26,
+     "success": 26,
+     "joint_success": 4,
+     "with_r5_call": 12,
      "with_r9_call": 24
     }
    }
