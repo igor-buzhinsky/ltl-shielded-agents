@@ -3508,3 +3508,13 @@ Template:
   (5) the subtitle now says no *GRPO* adapter learned R9 (S1-keep seed 2 avoids it in 6 of 24);
   (6) the R9-vs-removed-calls link worded as an observation on three seeds; (7) the cuBLAS cause
   split into fact (the undefined-symbol crash shows a mixed pair) and inference (the other crashes).
+* Text review of report 22 (second subagent): numbers spot-checked against `test.json`, consistent
+  with the log and PLAN Status. Adopted: Table 3 printed negative differences as "+−" (fixed, two
+  decimals); "large gap" named for A2 and A0 only (A3 smaller); subtitle ("12 of the 40 test tasks
+  …", "learned to keep R9"); "transfer task" and A2 seed 0's "payment ritual" defined; the
+  bootstrap named as percentile in Part I; the validation S1-keep/A3 swap tied to report 21's
+  per-task tests; the project box says "highest joint success", not "fewest rules"; limitations
+  add the narrow bootstrap, the 27 uncorrected tests and the single-run references; D8 explained;
+  the estimate's source; a "Decisions for Igor" line. PLAN's cloud-spend line brought up to date
+  (B6 in total about $308–$325). Built PDF checked page by page.
+* End of session (15.12.2026): B6 stages 6b and 7 done; reports 21 (Part V) and 22 wait for Igor.
