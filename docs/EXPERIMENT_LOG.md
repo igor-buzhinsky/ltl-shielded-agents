@@ -3826,3 +3826,28 @@ Loop) are not close (abstract level, recorded).
   ("a sign test across three seeds cannot reach p < 0.25") was already right and is unchanged.
   No other text of the paper changed; its provisional parts still wait for the rewrite.
 * Build: `docs/paper/build.sh` and `reports/25-options-review/build.sh`.
+
+## 2026-12-17 B7: added runs decided (laptop, no GPU; nothing launched)
+
+* Igor's decision (17.12., decision log): the E1 batch of report 25 Part IV in its refined form.
+  Seeds 3, 4, 5 of A2 and A3; S1-splice and S1-keep from the new A2 runs; one control on all six
+  seeds (S1-splice with no loss on the turns that took the place of a blocked turn); evaluation
+  of the 18 new adapters as for seeds 0–2. No A0 seeds.
+* To be fixed in a committed log entry before the first launch (the next session writes it):
+  primary measures P1 (gap of S1-keep minus gap of S1-splice) and P2 (joint success without the
+  shield, A3 minus A2) on E1 test; a paired interval over six seeds, the three new seeds also
+  alone, and the count of agreeing seeds; "repeated" = same sign of the new seeds' mean and a
+  six-seed 95% interval that excludes zero; the control's prediction and its reading for both
+  outcomes; no further seeds after the results; every run reported; a rerun only after an
+  infrastructure failure, with the same seed.
+* Conditional follow-up on E2 (not approved): seeds 3–5 of A2 with S1-splice and S1-keep, no A3.
+  The reviewer's view: worth its time if P1 does not repeat on E1; if it repeats, the three
+  existing E2 seeds are enough for a second environment. The E1 session gives a recommendation;
+  Igor decides.
+* Decisions 2–5, 7 and 8 of report 24 are postponed until these results.
+* Open points for the E1 session: whether the episode files of A2 seeds 0–2 are still in the
+  bucket (the control needs them); the control needs a change of the loss mask, with a test and a
+  code review; the 28-minute evaluation time behind the estimates was measured for a
+  validation-only job (log, 25.11.), so the time of a validation-and-test evaluation must be taken
+  from the B4/B5 job records before the cost is stated. Estimate until then (not measured):
+  about 35–50 L4-hours.
