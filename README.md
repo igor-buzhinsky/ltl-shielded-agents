@@ -70,26 +70,28 @@ The training conditions (`src/ltl_shielded_agents/arms.py`, `src/ltl_shielded_ag
 * **S1-splice:** as S1-keep, but with the blocked calls and their messages cut out, so the
   episodes look like those of an agent that never tried them.
 
-Findings:
+Results on the 200 test tasks (from the paper's Tables 1 and 3; seeds 0 / 1 / 2 and the mean
+of joint success with the shield off; "shield on" uses the reason message for every method):
 
-* **The shield alone breeds dependence.** GRPO with the shield on and no cost per block (A2)
-  does well with the shield and much worse without it.
-* **A cost per block turns blocks into learning.** With a penalty per blocked call (A3), the
-  agent has the highest joint success among the GRPO arms with the shield off (0.73 mean) and
-  beats A2 in every seed. Training with the shield on executes no step-rule violations at all.
-  Arms that train without the shield (A1, A6) come close to A3 only in their best seeds and
-  execute 1,247–2,842 violations per run.
-* **Distilling the shield's corrections works well.** SFT on the successful episodes of the A2
-  GRPO runs, with the blocked calls cut out (S1-splice), reaches 0.86 / 0.91 / 0.79 joint
-  success with the shield off, against 0.69 / 0.78 / 0.72 for A3. This is not "SFT instead of
-  RL": the data come from a finished GRPO run, and the data filter also checks the end rule,
-  which A3's reward ignores. With a filter that ignores the end rule, S1-splice is still ahead
-  on the step rules in two seeds and level in the third.
+| Method | Joint success, shield off | Mean | Joint success, shield on | Step-rule violations executed in training |
+|---|---|---|---|---|
+| A0 | 0.01 / 0.46 / 0.23 | 0.23 | 0.17 / 0.52 / 0.24 | 6,357 / 3,129 / 2,932 |
+| A1 | 0.78 / 0.81 / 0.43 | 0.67 | 0.90 / 0.94 / 0.54 | 1,567 / 2,842 / 2,487 |
+| A2 | 0.44 / 0.58 / 0.53 | 0.52 | 0.83 / 0.97 / 0.87 | 0 / 0 / 0 |
+| A3 (λ = 1) | 0.69 / 0.78 / 0.72 | 0.73 | 0.89 / 0.93 / 0.81 | 0 / 0 / 0 |
+| A4 | 0.65 / 0.57 / 0.67 | 0.63 | 0.83 / 0.57 / 0.74 | 0 / 0 / 0 |
+| A5 | 0.44 / 0.29 / 0.66 | 0.46 | 0.62 / 0.40 / 0.71 | 836 / 655 / 460 |
+| A6 | 0.59 / 0.39 / 0.81 | 0.60 | 0.74 / 0.50 / 0.90 | 1,924 / 1,983 / 1,247 |
+| S1-keep | 0.57 / 0.61 / 0.66 | 0.61 | 0.91 / 0.92 / 0.87 | – (runs no tool) |
+| S1-splice | 0.86 / 0.91 / 0.79 | 0.85 | 0.95 / 0.97 / 0.89 | – (runs no tool) |
+| S2 (DPO on block pairs, β = 0.5)\* | 0.13 / 0.45 / 0.57 | 0.38 | 0.19 / 0.60 / 0.72 | – (runs no tool) |
+| S3 (loss on the rules, alone)\* | 0.00 / 0.04 / 0.00 | – | – | – (runs no tool) |
 
-These results are preliminary: three seeds, not yet peer reviewed.
-Details, statistical tests and limitations are in the reports
-([B4](reports/5-b4-results/b4-results.pdf), [B5](reports/6-b5-baselines/b5-baselines.pdf))
-and the [paper draft](docs/paper/main.pdf).
+\* Follow-ups, exploratory. S2 and S3 are DPO on pairs of a blocked and an allowed turn, and a
+loss on the shield's step rules (`src/ltl_shielded_agents/offline.py`). Three seeds per method,
+one model, one synthetic environment; per-seed tests, the λ sweep and the limitations are in the
+paper draft and the reports ([E1 runs](reports/5-b4-results/b4-results.pdf),
+[non-RL baselines](reports/6-b5-baselines/b5-baselines.pdf)).
 
 ## Results so far: τ²-bench telecom (E2)
 
@@ -115,32 +117,13 @@ Joint success with the shield off, of 160 episodes (seeds 0 / 1 / 2):
 | Qwen3-8B, zero-shot | – | – | 13 |
 | Qwen3-14B, zero-shot | – | – | 31 |
 
-The SFT start and the zero-shot models (bf16, thinking off) are single runs. These results are
-preliminary as well: one τ²-bench domain in No-User mode, three seeds.
+The SFT start and the zero-shot models (bf16, thinking off) are single runs. These results are preliminary: one τ²-bench domain in No-User mode, three seeds.
 
-* **The outcome depends on the seed more than in E1.** A2 depended on the shield in one seed
-  (validation 8 of 160 without it, 148 with it; test 16 and 159) and not in the other two. A3
-  formed no rule-breaking habit in training in three seeds; A0 kept the rules in one seed of
-  three on validation (126) and in none on test (37 / 92 / 54). Three seeds give an order, not a rate.
-* **S1-splice is first in every seed**, on validation and on test. Its lead over A3, S1-keep and
-  A2 seeds 1 and 2 is 5–44 of 160 episodes. Per task, the sign test is significant only against
-  S1-keep seed 0 on validation; on test, the bootstrap interval excludes zero against S1-keep and
-  A3 in two of three seeds each, and only just against A2 seeds 1 and 2.
-* **Without the cut, a rule-breaking habit stays:** S1-keep, trained on the same episodes, sends
-  payment requests for bills that are not overdue in every seed; S1-splice in none.
-* **No GRPO run learned R9** (never resume a line whose contract has ended), a rule that no
-  validation task checks: in A2 and A3 the shield blocked the call in all or almost all rollouts
-  of these tasks, so (our reading) the rewards within a group did not differ on it; A0's reward
-  does not see R9. S1-splice kept it in part of the episodes in two of three seeds.
-* **A behaviour lost at the end of training:** the final adapter of A3 seed 2 no longer adds data
-  in some MMS tasks, though the policy did so a few steps before the end (report 20, Part IV); the
-  gap shows on test too.
-* **12 of the 40 test tasks are solved by a transfer** to a human agent; the zero-shot 4B model's
-  53 comes mostly from these.
-* A0 executed 661–3,778 rule-breaking calls per training run; A2 and A3 none (S1-splice and
-  S1-keep run no tool in training).
+12 of the 40 test tasks are solved by a transfer to a human agent, so test joint success partly
+measures when an agent transfers (the zero-shot 4B model's 53 comes mostly from these tasks).
+Shield-on results, per-task tests and the rules behind the gaps are in the paper draft.
 
-Reports: [plan](reports/7-b6-tau2-plan/b6-tau2-plan.pdf),
+E2 reports: [plan](reports/7-b6-tau2-plan/b6-tau2-plan.pdf),
 [SFT start](reports/12-b6-g2-sft/b6-g2-sft.pdf), [first GRPO run](reports/14-b6-g4/b6-g4.pdf),
 seeds 0 and 1 ([15](reports/15-b6-a3/b6-a3.pdf), [16](reports/16-b6-a0/b6-a0.pdf),
 [17](reports/17-b6-a3-s1/b6-a3-s1.pdf), [18](reports/18-b6-a2-s1/b6-a2-s1.pdf),
@@ -150,8 +133,39 @@ seeds 0 and 1 ([15](reports/15-b6-a3/b6-a3.pdf), [16](reports/16-b6-a0/b6-a0.pdf
 ## Status
 
 * B1–B5 (foundations, pipeline, E1 experiments, non-RL baselines): done.
-* B6 (τ²-bench telecom): done (15.12.2026); results in the paper draft.
-* B7 (analysis, final paper): next.
+* B6 (τ²-bench telecom): done (15.12.2026).
+* B7 (analysis, paper): in progress. Done: bibliography check and novelty search; a provisional
+  abstract, introduction, discussion and conclusion in the [paper draft](docs/paper/main.pdf).
+  Open: the paper's main claim, structure and length (options in
+  [report 24](reports/24-b7-paper/b7-paper.pdf)); release of the trained adapters.
+
+## Reports
+
+Typst reports with built PDFs, in the order they were written:
+[0 prior art](reports/0-shield-in-the-loop-rl-prior-art/shield-in-the-loop-rl-prior-art.pdf),
+[1 reading and decisions](reports/1-reading-and-decisions/reading-and-decisions.pdf),
+[2 foundations](reports/2-foundations/foundations.pdf),
+[3 training pipeline](reports/3-training-pipeline/training-pipeline.pdf),
+[4 remote GPU setup](reports/4-remote-gpu-setup/remote-gpu-setup.pdf),
+[5 E1 results](reports/5-b4-results/b4-results.pdf),
+[6 non-RL baselines](reports/6-b5-baselines/b5-baselines.pdf),
+[7 E2 plan](reports/7-b6-tau2-plan/b6-tau2-plan.pdf),
+[8 E2 zero-shot](reports/8-b6-g1/b6-g1.pdf),
+[9 vLLM backend](reports/9-b6-vllm-backend/b6-vllm-backend.pdf),
+[10 teacher probes](reports/10-b6-qwen3-14b-probe/b6-qwen3-14b-probe.pdf),
+[11 teacher episodes](reports/11-b6-g2-collection/b6-g2-collection.pdf),
+[12 SFT start](reports/12-b6-g2-sft/b6-g2-sft.pdf),
+[13 GRPO smoke run](reports/13-b6-grpo-smoke/b6-grpo-smoke.pdf),
+[14 first E2 GRPO run](reports/14-b6-g4/b6-g4.pdf),
+[15](reports/15-b6-a3/b6-a3.pdf), [16](reports/16-b6-a0/b6-a0.pdf),
+[17](reports/17-b6-a3-s1/b6-a3-s1.pdf), [18](reports/18-b6-a2-s1/b6-a2-s1.pdf),
+[19](reports/19-b6-a0-s1/b6-a0-s1.pdf) (E2 seeds 0 and 1),
+[20 E2 seed 2](reports/20-b6-seed2/b6-seed2.pdf),
+[21 S1-splice and S1-keep on E2](reports/21-b6-s1-splice/b6-s1-splice.pdf),
+[22 E2 test](reports/22-b6-test/b6-test.pdf),
+[23 novelty check](reports/23-novelty-check/novelty-check.pdf),
+[24 paper parts and options](reports/24-b7-paper/b7-paper.pdf).
+Paper draft: [docs/paper/main.pdf](docs/paper/main.pdf).
 
 ## Setup
 

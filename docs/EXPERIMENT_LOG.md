@@ -3721,3 +3721,52 @@ Loop) are not close (abstract level, recorded).
   Adopted: contribution 2 claims the comparison, not the counting itself (see above); "a call the
   gate would deny" (rollouts are gate-off); PLAN Status wording.
 * Build: no "??", no BibTeX warning.
+
+## 2026-12-17 B7 part 1: provisional paper parts, README, report 24 (laptop, no GPU)
+
+* Goal (Igor's task for B7, part 1): resolve the `\todo{}`s of `main.tex` with provisional text
+  that restates the results sections in their order (no main claim chosen, no new numbers), a
+  README with results tables, and a report with options for the next sessions. No GPU job.
+* arXiv's limit for the abstract field: 1 920 characters ("abstracts longer than 1920
+  characters will not be accepted", https://info.arxiv.org/help/prep.html, read 17.12.2026).
+* `main.tex`: abstract in the past tense (1 896 characters as plain text; E1 dependence and cost
+  per block, training-time violations, S1-splice and S1-keep, S2 and S3; E2 seed dependence, test
+  ranking, S1-keep, R9; the repository URL instead of `\todo{URL}`, adapters not named since
+  they are not published); paragraph "What we found" before the contributions; contributions
+  rewritten from what was done; new section "Discussion and limitations" (what holds on both
+  environments, what differs, threats to validity, open parts of RQ2–RQ5); conclusion without
+  `\todo`. Fixes in the results text: a comma splice (E1 RQ5) and "main B5 runs" → "main
+  baseline runs" (E1 limitations). The old conclusion's "most joint successes … in each seed" on
+  both environments was wrong for E1 seed 2 (A6 0.81, S1-splice 0.79); now "highest mean" with
+  "in each seed" only for E2. Build: 28 pages, no "??", the known 1 pt overfull box.
+* `scripts/plots/paper_e2.py`: also writes `reports/24-b7-paper/e2_joint.svg` (test joint
+  success off and on, per method and seed; report only), byte-identical on rebuild; the six
+  tables unchanged (diffed).
+* README: E1 and E2 findings bullets replaced by results tables (numbers from the paper's
+  tables and text), Status (B7 in progress), a Reports section with all 25 reports and the paper.
+* Report `reports/24-b7-paper/`: claims C1–C9 with evidence and limits, changes, the E2 figure,
+  an AI-use statement draft (facts from the history: 272 commits, 270 with the Claude
+  co-author trailer; Igor's own checks marked as his to confirm), options a–g with
+  recommendations (main claim "what happens to the blocked attempts"; structure by finding; 8–9
+  pages plus appendix; three more E1 seeds of A2, A3, S1-splice and S1-keep, about $14–$26,
+  estimate from measured run times and public prices, not launched), eleven decisions for Igor,
+  prepared (not run) release commands for the adapters and a pre-check for making W&B public.
+* Result review (subagent, every claim and number of the new parts against the results sections,
+  tables and data files): no wrong number; adopted all 13 findings (S1-splice's lead over A3 on E1
+  qualified; "again" → "as on validation"; S3 "used alone"; R9 stated as one rule and only for A2
+  and A3; A3 and A0 below 100 on test named in the conclusion; A3 seed 1's undue R5 requests in
+  three validation service tasks; DPO tried in two forms; RQ3's three-seed λ evidence;
+  "joint-success episodes"; an unsupported sentence removed; the block name in the E1 text).
+* Text review (second subagent: whole paper, README diff, report 24, the script; rebuilt the paper,
+  reran `paper_e2.py`, checked links and the history counts). Adopted all 20 findings: the
+  discussion's "switching the shield off cost A3 less than A2" was wrong for E2 test seed 1 (A3
+  159 → 120, A2 136 → 114), now limited to E1 and E2 validation with the exception named; the
+  end rule explains S1-splice's E1 lead only in seed 2; R9 as "no validation task checks", its
+  blocks only in the shielded runs; "in training" for the E2 habits; joint success defined in
+  the abstract; the conclusion matched to E1's RQ2 reading; the out-of-date status comment
+  "Sections to be written later" removed from `main.tex`; README "as well" dropped; in report
+  24, option 2's evidence and recommendation corrected (A3 and A2 level on E2 in seeds 1 and 2),
+  one p-value phrase, the option-4 cost ($161–$285), days, the ask-first reason, and the history
+  counts (as of `4a7f2eb`; 41 of 52 decision rows name Igor; review count dropped).
+* black, ruff, pyrefly, pytest (188) pass; paper 28 pages, no "??", the known 1 pt overfull box;
+  report 24 built and its pages checked as PNG.

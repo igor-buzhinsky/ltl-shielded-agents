@@ -32,6 +32,9 @@ and the zero-shot reference runs on validation of report 12 (`ref_base_4b.json`,
 * `e2_test_rules.tex`: rule-breaking (R5, R9, other step rules), transfers and episode ends on
   test, shield off.
 
+It also writes `reports/24-b7-paper/e2_joint.svg`: joint success on the test tasks with the
+shield off and on, one dot per seed, for report 24 only (the paper does not include it).
+
 No number is typed by hand.
 
 Usage::
@@ -42,8 +45,16 @@ Usage::
 from __future__ import annotations
 
 import json
+import statistics
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("svg")
+# A fixed salt for the SVG ids, so that the figure rebuilds byte for byte.
+matplotlib.rcParams["svg.hashsalt"] = "paper_e2"
+import matplotlib.pyplot as plt  # noqa: E402  (after the backend choice)
 
 ROOT = Path(__file__).resolve().parents[2]
 R20 = ROOT / "reports/20-b6-seed2"
@@ -57,6 +68,9 @@ REFUEL = R22 / "refuel.json"
 BASE = ROOT / "reports/12-b6-g2-sft/ref_base_4b.json"
 TEACHER = ROOT / "reports/12-b6-g2-sft/ref_teacher_14b_fp8.json"
 OUT = ROOT / "docs/paper/tables"
+FIGURE = ROOT / "reports/24-b7-paper/e2_joint.svg"
+# The colours of the E1 figure (`paper_e1.py`), so that the two figures read alike.
+COLORS = {"off": "#2a78d6", "block_warn": "#eb6834"}
 ARMS = ("A0", "A2", "A3")
 SFT_METHODS = ("S1-splice", "S1-keep")
 METHODS = ARMS + SFT_METHODS
@@ -638,8 +652,57 @@ def check_refuel(refuel: dict) -> None:
                 raise ValueError(f"Refuel statement does not hold for {method} seed {seed}.")
 
 
+def joint_figure(test: dict, path: Path) -> None:
+    """Joint success on test with the shield off and on, one dot per seed, a line at the mean.
+
+    The trained methods have three seeds each; the SFT start and the zero-shot models are single
+    runs (diamonds, no mean line).
+
+    :param test: Contents of `test.json`.
+    :param path: Output SVG.
+    """
+    groups: list[tuple[str, list[dict]]] = [
+        (m, [test_run(test, test_key(m, s)) for s in SEEDS]) for m in METHODS
+    ]
+    groups += [
+        (label.replace(", zero-shot", "\nzero-shot"), [test_run(test, name)])
+        for name, label, _ in TEST_SINGLES
+    ]
+    fig, ax = plt.subplots(figsize=(7.2, 2.8))
+    for j, mode in enumerate(COLORS):
+        for i, (_, runs) in enumerate(groups):
+            vals = [r[mode]["joint_success"]["k"] for r in runs]
+            x = i + (j - 0.5) * 0.3
+            single = len(vals) == 1
+            ax.scatter(
+                [x] * len(vals),
+                vals,
+                s=18 if single else 14,
+                marker="D" if single else "o",
+                color=COLORS[mode],
+                zorder=3,
+            )
+            if not single:
+                ax.hlines(statistics.mean(vals), x - 0.12, x + 0.12, color=COLORS[mode], lw=2)
+    for edge in (len(ARMS) - 0.5, len(METHODS) - 0.5):
+        ax.axvline(edge, color="#999999", lw=0.6, ls="--")
+    ax.set_xticks(range(len(groups)), [g for g, _ in groups], fontsize=7)
+    ax.set_ylim(0, TEST_EPISODES + 8)  # room above the dots at 159-160
+    ax.set_yticks(range(0, TEST_EPISODES + 1, 40))
+    ax.set_ylabel("joint success (test, of 160)")
+    ax.scatter([], [], color=COLORS["off"], label="shield off at test")
+    ax.scatter([], [], color=COLORS["block_warn"], label="shield on at test")
+    ax.legend(frameon=False, loc="lower left", fontsize=7)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.grid(axis="y", color="#dddddd", lw=0.6)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, metadata={"Date": None})
+    plt.close(fig)
+
+
 def main() -> None:
-    """Writes the six tables."""
+    """Writes the six tables and the report figure."""
     train = json.loads(TRAIN.read_text())
     val = json.loads(VAL.read_text())
     val_table = json.loads(VAL_TABLE.read_text())
@@ -662,7 +725,8 @@ def main() -> None:
     (OUT / "e2_test.tex").write_text(header.format(TEST.name) + test_table(test))
     (OUT / "e2_test_tests.tex").write_text(header.format(TEST.name) + test_tests_table(test))
     (OUT / "e2_test_rules.tex").write_text(header.format(TEST.name) + test_rules_table(test))
-    print(f"Wrote {OUT}/e2_*.tex")
+    joint_figure(test, FIGURE)
+    print(f"Wrote {OUT}/e2_*.tex and {FIGURE}")
 
 
 if __name__ == "__main__":
