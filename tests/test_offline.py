@@ -36,6 +36,10 @@ def test_method_defaults_and_options() -> None:
     assert parse_args(["--method", "sft", "--splice"]).splice
     with pytest.raises(SystemExit):
         parse_args(["--method", "dpo", "--splice"])
+    assert parse_args(["--method", "sft", "--splice", "--nofix"]).nofix
+    assert not parse_args(["--method", "sft", "--splice"]).nofix
+    with pytest.raises(SystemExit):
+        parse_args(["--method", "sft", "--nofix"])
     with pytest.raises(ValueError):
         trainer_args(OfflineConfig(batch_size=16, micro_batch=3))
     assert trainer_args(OfflineConfig())["gradient_accumulation_steps"] == 8

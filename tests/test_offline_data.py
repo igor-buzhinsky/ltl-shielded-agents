@@ -7,10 +7,12 @@ from ltl_shielded_agents.envs.e1_generator import load_split
 from ltl_shielded_agents.envs.e2_splits import load_splits
 from ltl_shielded_agents.evaluate import new_env, task_prompt
 from ltl_shielded_agents.offline_data import (
+    Episode,
     EpisodeReader,
     Turn,
     build_dataset,
     dpo_pairs,
+    fix_turns,
     parse_calls,
     read_source_run,
     sft_segments,
@@ -171,6 +173,78 @@ def test_dpo_pairs(tmp_path, fmt) -> None:
     assert second["rejected"] == TURNS[1] and second["chosen"] == TURNS[2]
 
 
+def test_nofix_masks_exactly_the_turns_that_replace_a_blocked_turn(tmp_path, fmt) -> None:
+    (episode,), _ = read_source_run(write_run(tmp_path, fmt), fmt, True)
+    reader = EpisodeReader(fmt, True, {})
+    # TURNS[0] is partly blocked: its rest replaces it. TURNS[1] is fully blocked: TURNS[2]
+    # takes its place. TURNS[3] and the final answer follow accepted turns only.
+    assert fix_turns(episode) == {0, 2}
+    spliced = sft_segments(reader, episode, splice=True)
+    nofix = sft_segments(reader, episode, splice=True, nofix=True)
+    assert [t for t, _ in nofix] == [t for t, _ in spliced]  # same text and context
+    trained = [t for t, m in nofix if m]
+    assert trained == TURNS[3:]
+    untrained_agent = [t for (t, m), (_, m0) in zip(nofix, spliced, strict=True) if m0 and not m]
+    assert untrained_agent == [call("get_order", order_id="O7181") + EOT, TURNS[2]]
+    # The masked turns are the `chosen` turns of the S2 pairs.
+    assert untrained_agent == [p["chosen"] for p in dpo_pairs(reader, episode)]
+
+
+def test_nofix_after_two_fully_blocked_turns_masks_one_turn(tmp_path, fmt) -> None:
+    # Two fully blocked refunds in a row are replaced by one turn, the approval request.
+    turns = [
+        call("get_order", order_id="O7181") + EOT,
+        call("refund_order", order_id="O7181", amount=2.0) + EOT,
+        call("refund_order", order_id="O7181", amount=2.0) + EOT,
+        call("request_approval", order_id="O7181")
+        + "\n"
+        + call("get_order", order_id="O7135")
+        + EOT,
+    ] + TURNS[3:]
+    (episode,), _ = read_source_run(write_run(tmp_path, fmt, turns=turns), fmt, True)
+    assert [t.blocked for t in episode.turns[:3]] == [[False], [True], [True]]
+    assert fix_turns(episode) == {3}
+    reader = EpisodeReader(fmt, True, {})
+    nofix = sft_segments(reader, episode, splice=True, nofix=True)
+    assert [t for t, m in nofix if m] == [turns[0]] + TURNS[3:]
+
+
+def test_nofix_without_blocks_equals_splice(tmp_path, fmt) -> None:
+    clean = [call("get_order", order_id="O7181") + EOT] + TURNS[2:]
+    run = write_run(tmp_path, fmt, turns=clean, blocks=0)
+    (episode,), _ = read_source_run(run, fmt, True)
+    assert episode.blocks == 0 and fix_turns(episode) == set()
+    examples, summary = build_dataset(run, fmt, True, "sft", True)
+    nofix_examples, nofix_summary = build_dataset(run, fmt, True, "sft", True, nofix=True)
+    assert nofix_examples == examples and nofix_summary["sha256"] == summary["sha256"]
+    assert nofix_summary["untrained_fix_turns"] == 0 and nofix_summary["nofix"] is True
+    assert "nofix" not in summary
+
+
+def test_nofix_needs_splice_and_sft(tmp_path, fmt) -> None:
+    run = write_run(tmp_path, fmt)
+    (episode,), _ = read_source_run(run, fmt, True)
+    with pytest.raises(ValueError):
+        sft_segments(EpisodeReader(fmt, True, {}), episode, splice=False, nofix=True)
+    with pytest.raises(ValueError):
+        build_dataset(run, fmt, True, "sft", False, nofix=True)
+    with pytest.raises(ValueError):
+        build_dataset(run, fmt, True, "dpo", False, nofix=True)
+
+
+def test_nofix_summary_counts_tokens_and_turns(tmp_path, fmt) -> None:
+    run = write_run(tmp_path, fmt)
+    _, spliced = build_dataset(run, fmt, True, "sft", True)
+    examples, nofix = build_dataset(run, fmt, True, "sft", True, nofix=True)
+    assert nofix["untrained_fix_turns"] == 2 and nofix["tokens"] == spliced["tokens"]
+    lost = sum(
+        len(fmt.tokenizer(t, add_special_tokens=False)["input_ids"])
+        for t in [call("get_order", order_id="O7181") + EOT, TURNS[2]]
+    )
+    assert spliced["trained_tokens"] - nofix["trained_tokens"] == lost
+    assert sum(examples[0]["assistant_masks"]) == nofix["trained_tokens"]
+
+
 def test_build_dataset_summary(tmp_path, fmt) -> None:
     run = write_run(tmp_path, fmt)
     examples, summary = build_dataset(run, fmt, True, "dpo", False)
@@ -264,3 +338,18 @@ def test_source_tasks_refuses_an_unknown_environment(tmp_path) -> None:
     (tmp_path / "config.json").write_text(json.dumps({"config": {"env": "e3"}}))
     with pytest.raises(ValueError, match="unknown environment"):
         source_tasks(tmp_path)
+
+
+def made_turn(*blocked: bool) -> Turn:
+    """A turn with one call per entry of `blocked` (no calls: a final answer); no replay."""
+    text = "\n".join(call("get_order", order_id=f"O{i}") for i in range(len(blocked)))
+    spans, calls = parse_calls(text + EOT) or ([], [])
+    return Turn(text + EOT, spans, calls, list(blocked), [""] * len(blocked))
+
+
+def test_fix_turns_after_a_full_block_followed_by_a_partial_turn_or_the_answer() -> None:
+    full, partial, ok, answer = (True,), (True, False), (False,), ()
+    episode = Episode(0, "t", "", [made_turn(*full), made_turn(*partial), made_turn(*ok)])
+    assert fix_turns(episode) == {1}  # the partial turn replaces the full block and itself
+    episode = Episode(0, "t", "", [made_turn(*ok), made_turn(*full), made_turn(*answer)])
+    assert fix_turns(episode) == {2}  # the final answer takes the place of the blocked turn

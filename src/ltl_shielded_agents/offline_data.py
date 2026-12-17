@@ -8,6 +8,8 @@ This module reads both and builds:
   answer, not by a limit). `splice=False` keeps blocked calls and block messages in the
   context and gives the turns with a blocked call no loss. `splice=True` removes the blocked
   calls and their block messages; a turn whose calls were all blocked disappears.
+  `nofix=True` (with `splice`, the control S1-nofix of B7) keeps S1-splice's text and gives no
+  loss to the turns that take the place of a turn with a blocked call (`fix_turns`).
 * *S2 (DPO)* pairs from the same episodes: for each turn with a blocked call, the prompt is
   the spliced conversation before it, `rejected` is the turn as the agent wrote it, and
   `chosen` is the next turn of the spliced conversation (the same turn without its blocked
@@ -445,26 +447,58 @@ def read_source_run(
     return episodes, dict(reader.counts)
 
 
-def sft_segments(reader: EpisodeReader, episode: Episode, splice: bool) -> list[tuple[str, bool]]:
+def fix_turns(episode: Episode) -> set[int]:
+    """The turns that take the place of a turn with a blocked call once the blocks are spliced.
+
+    A turn in which only some calls were blocked stays, without those calls: it is its own
+    replacement. A turn in which every call was blocked disappears, and the next turn that
+    stays takes its place (after several such turns in a row, the same next turn). These are
+    the `chosen` turns of `dpo_pairs`.
+
+    :param episode: The episode.
+    :returns: Indices into `episode.turns` (never a turn whose calls were all blocked).
+    """
+    out: set[int] = set()
+    after_removed = False  # a fully blocked turn was removed just before this one
+    for i, turn in enumerate(episode.turns):
+        if turn.has_block and not turn.without_blocked():
+            after_removed = True
+            continue
+        if turn.has_block or after_removed:
+            out.add(i)
+        after_removed = False
+    return out
+
+
+def sft_segments(
+    reader: EpisodeReader, episode: Episode, splice: bool, nofix: bool = False
+) -> list[tuple[str, bool]]:
     """The text of one S1 example as `(text, trained)` segments.
 
     :param reader: The reader that read the episode (for the inserted texts).
     :param episode: The episode.
     :param splice: Remove blocked calls and their messages (S1-splice), or keep them in the
         context without loss (S1-keep).
+    :param nofix: With `splice`: no loss on the turns that take the place of a turn with a
+        blocked call (`fix_turns`), the control S1-nofix. The text is that of S1-splice.
     :returns: Segments in order: the prompt and inserted texts are not trained, the agent's
-        turns are (except, without splicing, the turns with a blocked call).
+        turns are (except, without splicing, the turns with a blocked call, and with `nofix`,
+        the turns of `fix_turns`).
+    :raises ValueError: If `nofix` is set without `splice`.
     """
+    if nofix and not splice:
+        raise ValueError("nofix needs splice.")
+    untrained = fix_turns(episode) if nofix else set()
     out: list[tuple[str, bool]] = [(episode.prompt, False)]
-    for turn in episode.turns:
+    for i, turn in enumerate(episode.turns):
         if splice and turn.has_block:
             text = turn.without_blocked()
             if not text:
                 continue  # every call of the turn was blocked
-            out.append((text, True))
+            out.append((text, i not in untrained))
             out.append((reader.results_text(turn, keep_blocked=False), False))
             continue
-        out.append((turn.text, not turn.has_block))
+        out.append((turn.text, not turn.has_block and i not in untrained))
         if turn.calls:
             out.append((reader.results_text(turn, keep_blocked=True), False))
     return out
@@ -531,6 +565,7 @@ def build_dataset(
     splice: bool,
     keep: str = "joint",
     steps: tuple[int, int] | None = None,
+    nofix: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Builds the S1 or S2 examples of a source run.
 
@@ -541,20 +576,26 @@ def build_dataset(
     :param splice: For `sft`: S1-splice instead of S1-keep.
     :param keep: The keep rule (`EpisodeReader`).
     :param steps: Range of source training steps (`read_source_run`).
+    :param nofix: For `sft` with `splice`: the control S1-nofix (`sft_segments`).
     :returns: The examples (SFT: `input_ids`, `assistant_masks`; DPO: `prompt`, `chosen`,
         `rejected`), and a summary with counts and a hash of the examples.
-    :raises ValueError: If `method` is unknown.
+    :raises ValueError: If `method` is unknown, or `nofix` is set for another method or
+        without `splice`.
     """
+    if nofix and (method != "sft" or not splice):
+        raise ValueError("nofix is for SFT with splice only.")
     episodes, counts = read_source_run(run_dir, fmt, rules_in_prompt, keep, steps)
     reader = EpisodeReader(fmt, rules_in_prompt, {})
     examples: list[dict[str, Any]] = []
     if method == "sft":
         for e in episodes:
-            ex = tokenize_segments(fmt.tokenizer, sft_segments(reader, e, splice))
+            ex = tokenize_segments(fmt.tokenizer, sft_segments(reader, e, splice, nofix))
             examples.append({"task_id": e.task_id, "step": e.step, **ex})
         tokens = sum(len(x["input_ids"]) for x in examples)
         trained = sum(sum(x["assistant_masks"]) for x in examples)
         sizes = {"tokens": tokens, "trained_tokens": trained}
+        if nofix:
+            sizes["untrained_fix_turns"] = sum(len(fix_turns(e)) for e in episodes)
     elif method == "dpo":
         for e in episodes:
             examples += [{"task_id": e.task_id, "step": e.step, **p} for p in dpo_pairs(reader, e)]
@@ -562,6 +603,8 @@ def build_dataset(
     else:
         raise ValueError(f"Unknown method {method!r}.")
     settings = {"source_run": str(run_dir), "method": method, "splice": splice, "keep": keep}
+    if nofix:  # only then, so that the summaries of the other methods stay as they were
+        settings["nofix"] = True
     return examples, summarize(examples, settings, steps, sizes, counts)
 
 

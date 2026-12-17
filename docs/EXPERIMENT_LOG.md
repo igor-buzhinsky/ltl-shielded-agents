@@ -3851,3 +3851,139 @@ Loop) are not close (abstract level, recorded).
   validation-only job (log, 25.11.), so the time of a validation-and-test evaluation must be taken
   from the B4/B5 job records before the cost is stated. Estimate until then (not measured):
   about 35–50 L4-hours.
+
+## 2026-12-17 B7 added E1 runs: checks and the frame fixed before launch (laptop; nothing launched)
+
+This entry is the frame of the added E1 runs (decision log, 17.12., decision 6). It is committed
+before the first job; nothing below is changed after the results.
+
+**Checks (step 1).**
+
+* Code then and now. Seeds 0–2 ran at `efa36ca`, `c7c84e5`, `b307554`, `f5a9b56` (GRPO; their
+  configs record pre-rewrite hashes, mapped by `docs/commit-map.txt`; no change under `src/`
+  between them except `gcs_sync.py`), `5e17d92`/`185ae93` (S1, same `src/`), `6ff0f84`,
+  `185ae93`, `578c3f8` (evaluations). Since then: (1) `lsa-train` skips zero-advantage rollouts in
+  the training pass by default (`1d33a86`; same loss and gradients up to floating-point order,
+  report 13); the new runs use `--no-skip-zero-advantage`, which calls TRL's own loss as in B4.
+  (2) Logging and timing only (episode `advantage`, `rule_calls`, `completion_tokens`, timers).
+  (3) E2 code paths, not reached with `--env e1` (default). (4) `poetry.lock`: torch 2.13.0,
+  transformers 5.19.0, trl 1.17.1, peft, vllm 0.32.0 and flashinfer unchanged; the τ²-bench group
+  and its dependencies added; the duplicate `nvidia-cublas` 13.10 and `nvidia-cusparse` 12.9 dropped
+  (15.12.; B4 used whichever pair the install left). (5) VM setup: `VLLM_USE_FLASHINFER_SAMPLER=0`
+  since 06.12. (vLLM's own top-k/top-p sampler; same distribution, other random stream). The B4
+  job logs do not show vLLM's log lines, so which sampler B4's training used cannot be read from
+  the records; kept as it is and named here as a known difference. (6) The environment check
+  after install (15.12.). E1 tasks, rules, shield and arms: no change (`data/e1`, `envs/e1*.py`,
+  `arms.py`, `shield/shield.py` unchanged since `f5a9b56`).
+* Config diffs. Dry run of `lsa-train` with the new commands against the saved `config.json` of
+  `b4-1.7b-A2-s1` and `b4-1.7b-A3-l1.0-s1`: only `run_name`, `seed`, `dry_run` and three new fields
+  (`env` e1, `init_adapter` empty, `skip_zero_advantage` false) differ; the arm settings are equal.
+  `lsa-eval` arguments against `b4-eval-1.7b-A2-s1` and `b4-test-1.7b-A2-s1`: only `run_name`,
+  `adapter` and new fields at their E1/HF defaults (`backend` hf, `env` e1, `trials` 1,
+  `task_offset` 0, `save_token_ids` false; the vLLM fields are unused with HF). Seeding,
+  batching and task order of the HF path are unchanged (code diff read).
+* SFT data reproduce. `lsa-offline --dry-run` at today's code on the bucket copies of A2 seeds
+  0–2 gives the same data hash as the saved runs: S1-splice s0 `2edc5526…`, S1-keep s0
+  `343ab346…`, S1-splice s1 `1c23df03…`, S1-keep s1 `26576aa9…`, S1-splice s2
+  `c36bf09c…`, S1-keep s2 `1f7306a8…` (all six equal to the hashes in the B5 run folders).
+* Episode files: `texts_train.txt` and `episodes_train.jsonl` of `b4-1.7b-A2-s0`, `-s1`, `-s2`
+  are in the bucket (downloaded, read above).
+
+**The control: S1-nofix.** S1-splice with no loss on the turns that took the place of a turn
+with a blocked call; same data, text, context and settings as S1-splice; only the loss mask
+differs (`lsa-offline --splice --nofix`, `offline_data.fix_turns`). Rule: a turn in which only
+some calls were blocked stays without them and is its own replacement: the whole remaining turn
+gets no loss. A turn in which every call was blocked disappears; the next turn that stays takes
+its place and gets no loss (after several such turns in a row, that one turn). Why the whole
+partial turn: S1-keep's mask is per turn too (no loss on a turn with a blocked call), so at the
+point of the wrong call S1-nofix and S1-keep both have no loss and differ only in the context;
+and the blocked call can stand anywhere in a turn, so a token-level cut would need its own
+definition of "the point". The masked turns are exactly the `chosen` turns of S2's pairs
+(tested). With no blocked turn the examples equal S1-splice's (tested). Data on A2 seed 0:
+1 626 of 17 034 trained agent turns lose their loss (9.5%; 248 remainders of partial turns,
+1 378 turns after a fully blocked turn; in 1 481 of 3 452 episodes); trained tokens 619 647 →
+565 882 (−53 765, 8.7%); all tokens 5 141 094, as S1-splice. Seed 1: 1 166 turns, 770 497 →
+737 979 tokens (−4.2%); seed 2: 1 077 turns, 626 669 → 559 723 (−10.7%). Code review (subagent):
+no bug; it checked 781 made-up episodes against `dpo_pairs` and a separate version of the rule;
+adopted its suggestion of a test for a full block followed by a partial turn or by the answer.
+
+**Runs** (Qwen3-1.7B, E1, spot L4 via `scripts/gcp/launch.sh`, one GPU at a time, commit of
+this entry or a later one with no change under `src/`; names keep the B4/B5 pattern so that
+`b4_results.py` and `b5_results.py` read them):
+
+1. GRPO, k = 3, 4, 5: `b4-1.7b-A2-s<k>`: `--model Qwen/Qwen3-1.7B --arm A2 --seed <k>
+   --max-steps 300 --vllm --report-to tensorboard,wandb --no-skip-zero-advantage`;
+   `b4-1.7b-A3-l1.0-s<k>`: the same with `--arm A3 --block-penalty 1.0`.
+2. SFT, k = 3, 4, 5, `LSA_MODULE=ltl_shielded_agents.offline LSA_SOURCE_RUN=b4-1.7b-A2-s<k>`:
+   `b5-1.7b-S1splice-s<k>` (`--method sft --splice --seed <k> --report-to tensorboard,wandb`),
+   `b5-1.7b-S1keep-s<k>` (without `--splice`).
+3. Control, k = 0, …, 5: `b5-1.7b-S1nofix-s<k>` (`--method sft --splice --nofix --seed <k>
+   --report-to tensorboard,wandb`, source A2 seed k).
+4. Evaluations of the 18 new adapters (final checkpoint), HF generate, T 0.7, top-p 0.8, top-k
+   20, eval seed 0, batch 16, shield off and `block_warn`: `JOB=eval_job … <prefix>-eval-1.7b-<stem>
+   <train run> --split val --modes off block_warn` (100 tasks) and `<prefix>-test-1.7b-<stem>
+   <train run> --split test --n-tasks 200 --modes off block_warn`.
+
+Job settings: `MAX_PRICE=0.65`, `TIMEOUT=8h` (GRPO) or `4h` (SFT, evaluation), a `DEADLINE` on
+every job. Order: S1-nofix s0–s2, then A2 s3–s5, A3 s3–s5, the SFT runs, the evaluations; the
+first job's first minutes are checked before the rest is queued.
+
+**Time and cost (estimate, not a measurement).** VM time of the B4/B5 jobs of the same kinds
+(rrun's events, all attempts counted): A2 training 225–278 min (mean 251), A3 173–206 (186),
+S1 47–63 (55, nine runs), validation 18–41 (29, twelve jobs), test 32–96 (50, fifteen jobs); one
+evaluation (validation and test) 49–121 min, mean 79 (the 28-minute figure of 25.11. was
+validation only). Batch: 3 × 251 + 3 × 186 + 12 × 55 + 18 × 79 min ≈ 57 L4-hours (44–73 with
+the shortest and longest of each kind), about $31–$36 at the public g2-standard-8 spot prices
+($0.538/h and $0.632/h; range $24–$46), about EUR 27–31. Above the 35–50 L4-hours of the decision
+row, because an evaluation takes 79 min, not 28. No single job is near an ask-first limit
+(longest: an A2 run, about 4.6 h, about $3).
+
+**Primary measures (E1 test split, 200 tasks).** Joint success = task success, no executed step
+violation, all end rules hold (as in reports 5 and 6). Gap = joint success with the shield
+(`block_warn`) minus without it.
+
+* P1 = gap of S1-keep minus gap of S1-splice, per seed k (both from A2 seed k).
+* P2 = joint success without the shield, A3 seed k minus A2 seed k.
+
+**Statistic.** For each of P1 and P2: the six seed values, their mean and the paired 95%
+t-interval (t₀.₉₇₅,₅ = 2.571); the new seeds 3–5 alone, mean and 95% t-interval (t₀.₉₇₅,₂ =
+4.303), as a replication; beside it the count of seeds whose value has the sign of the seed 0–2
+mean (of 6 and of the new 3). No sign test as the main frame. Per-task exact McNemar tests per
+seed as in reports 5 and 6 (task sampling only), as before.
+
+**"Repeated".** A measure repeated if the mean of seeds 3–5 has the same sign as the mean of
+seeds 0–2 *and* the six-seed 95% interval excludes zero. Otherwise the report says "did not
+repeat". Seeds 0–2 on test: P1 0.250, 0.255, 0.110 (mean 0.205); P2 0.250, 0.205, 0.185 (mean
+0.213); both positive.
+
+**Secondary measures** (named as secondary in the report): S1-splice minus A3 without the
+shield, in joint success and in the step-rule measure (task success and no executed step
+violation); gap of A2 minus gap of A3; all measures on the validation split (100 tasks); the
+seeds 0–2 values for reference.
+
+**Control, reading fixed in advance.** Per seed k (0–5): D_k = gap(S1-nofix) − (gap(S1-keep) +
+gap(S1-splice)) / 2, on test; the line is the midpoint between S1-keep and S1-splice. Six-seed
+mean of D and its paired 95% t-interval:
+* interval above zero: S1-nofix is near S1-keep. Reading: with S1-splice's clean context but
+  no loss at the place of the wrong call, the agent depends on the shield as S1-keep does; the
+  target at the point of the wrong call is what separates S1-splice from S1-keep, not the block
+  messages in the context.
+* interval below zero: near S1-splice. Reading: the clean context is what matters; the loss on
+  the replacement turns adds little.
+* interval contains zero: between, not decided by six seeds; reported as such with the mean.
+The same three readings are stated with seeds 0–2 and 3–5 apart, as description only.
+Prediction: S1-nofix near S1-keep; six-seed mean gap of S1-nofix about 0.25 (S1-keep 0.29,
+S1-splice 0.08 on seeds 0–2), mean D about +0.07, interval above zero; my confidence about 60%.
+Reason: in S1-keep and S1-nofix nothing is trained at the place of the wrong call; in S1-splice
+the corrected call is trained there, and the A2 episodes with blocks are the ones that carry the
+hard decisions (1 481 of 3 452 in seed 0).
+
+**Predictions for the new seeds** (seeds 3–5, test): P1 positive in each seed, each between 0.05
+and 0.35, mean about 0.20; repeated (confidence about 80%). P2 positive in each seed, each
+between 0.10 and 0.30, mean about 0.20; repeated (about 90%).
+
+**Rules.** No further seeds after the results. Every run is reported, including failed ones.
+A run is repeated only after an infrastructure failure (preemption loop, VM or install error,
+bucket error), with the same seed and settings; not because of its result. The test split was
+already used for seeds 0–2 and for the B5 follow-ups on E1, so these numbers are not a fresh
+held-out test of choices made on test; no setting of this batch is chosen on any result.
