@@ -3604,3 +3604,104 @@ Template:
   explanation limited to A2 and A3, zero-shot rows split, an E2 "preliminary" note, thousands
   with commas as in E1, a reproducible PDF. Then, by Igor: arrowheads in the colour of their
   line, "for example" instead of "e.g." in the diagram.
+
+## 2026-12-17 B7 part 0: bibliography check and novelty search (laptop, no GPU)
+
+* Goal (Igor's task for B7, part 0): check every entry of `references.bib` against the paper
+  itself, every cited sentence of `main.tex` against the cited text, and rerun the novelty search
+  for work since 10.11.2026. No GPU job.
+* Sources: arXiv API (all arXiv ids), Crossref DOI records, PMLR (v80, v267, v306), OpenReview,
+  the IJCAI 2013 PDF, the LIPIcs page of CONCUR 2020, the MLSys 2024 PDF. DBLP refused automated
+  access (bot check) and Semantic Scholar returned nothing; neither was used.
+
+Bibliography (33 entries; every entry points to the right paper):
+
+| Entry | Checked | Source | Result |
+|---|---|---|---|
+| degiacomo2013ltlf | authors, title, venue, pages | IJCAI PDF (pp. 854–860 printed; the IJCAI index page says 854–859) | correct; pages kept as printed |
+| bauer2011runtime | all | Crossref 10.1145/2000799.2000800 | correct; DOI added |
+| schneider2000enforceable | all | Crossref 10.1145/353323.353382 | correct |
+| ligatti2005edit | all | Crossref 10.1007/s10207-004-0046-8 | correct |
+| alshiekh2018safe | all | arXiv 1708.08611, Crossref 10.1609/aaai.v32i1.11797 | volume 32 and DOI added |
+| jansen2020safe | all | LIPIcs page (DOI 10.4230/LIPIcs.CONCUR.2020.3) | title suffix "(Invited Paper)", author "Alex Serban" as printed, LIPIcs 171, 3:1–3:16 |
+| carr2023safe | all | arXiv 2204.00755, Crossref | volume 37, pp. 14748–14756, DOI added |
+| yang2023pls | all | Crossref 10.24963/ijcai.2023/637 | pp. 5739–5749, DOI added |
+| waga2022dynamic | all | Crossref 10.1007/978-3-031-19992-9_2 | pp. 25–41, DOI added (LNCS volume not given by Crossref; left out) |
+| huang2022closer | all | arXiv 2006.14171v3 journal_ref, Crossref | correct; DOI added |
+| icarte2022reward | all | Crossref 10.1613/jair.1.12440 | correct |
+| shao2024deepseekmath | all | arXiv 2402.03300v3, OpenReview (CoRR only) | correct, no venue version |
+| jin2025searchr1 | all | Crossref 10.52202/087201-0039 | now COLM 2025, pp. 1073–1103 |
+| dai2024saferlhf | all | OpenReview (ICLR 2024 spotlight) | correct |
+| modecrua2026multiturn | all | arXiv 2604.02869v1 | correct, no venue version |
+| sha2025agent | all | arXiv 2507.08270v1, OpenReview (ICLR 2027 withdrawn) | correct, no venue version |
+| elkoussy2026agentltl | all | arXiv 2607.02599v1, OpenReview (ICLR 2027 submission) | correct, no venue version |
+| xiao2026contragent | all | arXiv 2609.18128 (v2 is still the latest) | correct |
+| wang2025agentspec | all | arXiv journal_ref, Crossref 10.1145/3744916.3764546 | now ICSE 2026, pp. 2938–2950 |
+| wang2025probguard | all | arXiv journal_ref, Crossref 10.1145/3832783.3837413 | now ASE 2026, pp. 1470–1482 |
+| chen2025shieldagent | all | PMLR 267 index | PMLR 267:8313–8344 added |
+| xiang2024guardagent | all | PMLR 267 index, OpenReview | now ICML 2025, venue title "GuardAgent: Safeguard LLM Agents via Knowledge-Enabled Reasoning", PMLR 267:68316–68342 |
+| yang2023safetychip | all | Crossref 10.1109/icra57147.2024.10611447 | now ICRA 2024, pp. 14435–14442 |
+| yao2024taubench | all | OpenReview (ICLR 2025 poster) | now ICLR 2025 |
+| barres2025tau2 | all | PMLR 306 index, ICML PDF | now ICML 2026, PMLR 306:6736–6782; author "Karthik R. Narasimhan" as printed |
+| debenedetti2024agentdojo | all | Crossref 10.52202/079017-2636 | pp. 82895–82920 added |
+| xu2018semantic | all | PMLR v80 page | PMLR 80:5502–5511 added |
+| ahmed2023pseudo | all | arXiv 2312.03905v2, Crossref 10.52202/075280-0806 | pp. 18325–18340 added |
+| calanzone2025loco | all | OpenReview (ICLR 2025 poster) | correct |
+| yang2023formal | all | OpenReview (AAAI 2024 NuCLeaR workshop), MLSys 2024 PDF | now MLSys 2024 with its title "…: A Use Case in Autonomous Systems" (same authors) |
+| chen2026agenticdpo | all | arXiv 2607.10601v1; OpenReview has an ICLR 2027 submission with a different title, not confirmed to be the same paper | kept as arXiv |
+| zhou2026silr | all | arXiv 2609.04629v1 | correct, no venue version |
+| anand2026mentor | all | arXiv 2610.17039v1, OpenReview (ICLR 2027 submission) | correct, no venue version |
+| havelund2002synthesizing | all | Crossref 10.1007/3-540-46002-0_24 | correct (was from memory); DOI added |
+
+Cited sentences (every `\citep`/`\citet` in `main.tex`; readings recorded in `docs/LITERATURE.md`):
+
+| Sentence | Source read | Result |
+|---|---|---|
+| Intro: GPT-4.1-mini retail pass⁴ 39%, joint⁴ 13%; Claude 3.7 pass⁴ 25–60%, joint⁴ 0%, text and tool call in the same turn | ContrAgent v2 Table 9, §6.4 | correct |
+| Intro / related work: SOPBench 32 → 98, 91 → 90; AgentDojo replay 47.7 → 11.1; ALTLf; reward machines as future work | ContrAgent v2 Table 2, §6.2, §3, §7 | correct |
+| AgentLTL: FO-LTL reward with correctness and trace distance; harness not active in training, trained model not evaluated under it; re-issued call let through | AgentLTL §4.2–4.3, §5.2, App. | correct |
+| Alshiekh: shield kept after training (both variants), "no punishment" variant | §5.2 | correct |
+| Huang & Ontañón: masking removed degrades, executes many invalid actions | Table 2 (a_null), discussion | correct |
+| Carr et al.: 27 vs 1867, 5 vs 502; smooth switch-off with penalty | Table 1, §4.3 (verified 10.11.) | correct |
+| Schneider: "enforce exactly the safety properties" | §2, §4 | **wrong** (only one direction holds); fixed |
+| Ligatti: suppress and insert; Bauer: three-valued verdicts | abstract, §1; LTL3 definition | correct |
+| Jansen, Yang (PLS), Waga, Carr: extensions of shields | method sections | correct |
+| Reward machines: "any LTLf formula yields one" | Icarte §3, §8; De Giacomo & Vardi abstract, §1 | right but not stated by Icarte alone; citation of De Giacomo & Vardi added |
+| Safe RLHF: penalizes expected cost (CMDP) | §3 | correct |
+| Modecrua: "does not check the procedure at all" | §2.1, §4.1 | **inexact** (per-turn rewards compare with gold calls); fixed: no policy rule checked, outcome reward still paid |
+| Sha et al.: penalizes unsafe behavior after it happens, in a sandbox | §3.2–3.4 | correct |
+| AgentSpec, ProbGuard, Safety Chip, MENTOR | §3–4; §3.2–3.3; method; §1 | correct |
+| ShieldAgent and GuardAgent: "LLM-based reasoning over extracted rules" | ShieldAgent §3; GuardAgent §4.1 | **inexact for GuardAgent** (rules are given requests, turned into code); fixed |
+| Semantic loss; pseudo-semantic loss | Xu Def. 1; Ahmed (full, 02.12.) | correct |
+| LoCo-LMs: "factual consistency" | §3 | **inexact** (logical consistency with facts and rules); fixed |
+| Yang et al.: fine-tune on automaton-based controllers ranked by a checker | MLSys abstract, §1 | correct |
+| Agentic-DPO: "the corrected step as the preferred one" | §3.1–3.2 | **inexact** (expert step vs. a sampled wrong step); fixed |
+| GRPO no value network; Search-R1 masking | DeepSeekMath §4.1; Search-R1 §3.1 | correct |
+| SiLR | §1, GRPO section, Table 6 (10.11.) | correct |
+| τ-bench, τ²-bench (No-User mode in the ICML version) | §3; ICML PDF | correct |
+| Havelund & Roşu: one bit per subformula, one update per event | algorithm section | correct |
+
+Novelty search (queries and results in `docs/LITERATURE.md`, 17.12.2026): seven WebSearch
+queries (extended), 14 arXiv API queries for 01.11.–17.12.2026, OpenReview. No paper trains an
+LLM agent with RL while a shield blocks calls in the rollouts and compares with training without
+it, and none counts executed violations during training. **Found: PVST (Yu, arXiv 2610.19372,
+14.10.2026), read in full**: offline SFT and DPO from a compiled policy gate's replayed verdicts
+on gate-off rollouts (Qwen3-8B, AgentDojo; on τ²-bench airline, a boundary case with one run per row, also SFT on gate-on rollouts), evaluated with the gate off and on; online RL against
+the live gate left open (§8). It was published before the search of 10.11.2026 and was missed
+then. It contradicts contribution 2's "compliance with the shield removed" as a measurement not
+found in prior work on LLM agents, and overlaps RQ6 (S1, S2). As the task required, the paper's
+claims, the introduction's search date and the related work are unchanged; report
+`reports/23-novelty-check/` gives Igor the facts and three options (recommended: narrow
+contribution 2, cite PVST in two sentences, update the search date). Other new papers (LeanGuard,
+Soteria, NOMOS, learned safety games, Rollout-Time Intervention, RLVP, RePolicy, The Refusal
+Loop) are not close (abstract level, recorded).
+
+* Build: `docs/paper/build.sh`, 26 pages (25 before; longer bibliography), no "??", no undefined
+  citation, no BibTeX warning (two "volume and number" warnings fixed by dropping `number` for the
+  AAAI entries).
+* Review subagent (bib and sentence diff against LITERATURE.md, report 23 against PVST's text):
+  all six changed sentences and all bib changes confirmed against the sources (Crossref, DataCite,
+  PMLR, NeurIPS, OpenReview); all PVST numbers and quotes confirmed. Adopted: PVST's τ² track
+  trains (SFT) on gate-on rollouts, now stated in the report, LITERATURE.md and here; its rules
+  depend on history; the gate-on table covers four arms, seed 0; the DPO cut is after the first
+  assistant turn with a denied call. Not adopted: an MLSys volume number (not on the PDF we read).

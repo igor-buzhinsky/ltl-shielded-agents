@@ -169,28 +169,31 @@ our agents are LLMs that read the shield's explanation.
 
 \paragraph{Specifications as rewards.}
 Reward machines~\citep{icarte2022reward} represent non-Markovian rewards as automata, and any
-LTLf formula yields one. For LLM agents, AgentLTL~\citep{elkoussy2026agentltl} scores a tool-call
+LTLf formula yields one, since LTLf describes regular languages~\citep{degiacomo2013ltlf}. For LLM agents, AgentLTL~\citep{elkoussy2026agentltl} scores a tool-call
 trace against a layered first-order LTL specification and uses the score as a GRPO reward
 (with answer correctness and distance to a gold trace), training Qwen3-4B with LoRA; its harness
 can also block calls at inference time, but it is not active during training, and the trained
 model is not evaluated under it. Constrained-MDP
-formulations such as Safe RLHF~\citep{dai2024saferlhf} penalize expected cost. Outcome-reward RL
-for tool-calling agents on $\tau$-bench~\citep{modecrua2026multiturn} does not check the
-procedure at all, so it can reward an agent that succeeds by violating it. RL-based safety
+formulations such as Safe RLHF~\citep{dai2024saferlhf} penalize expected cost. RL for tool-calling agents on
+$\tau$-bench~\citep{modecrua2026multiturn} rewards the final database state and, per turn, agreement
+with the gold tool calls; it checks no rule of the domain policy, so an episode that reaches the right
+state by breaking a rule still receives the outcome reward. RL-based safety
 alignment of agents~\citep{sha2025agent} penalizes unsafe behavior after it happens, in a
 sandbox. Our work keeps the specification as a reward where needed (for
 liveness parts) but moves the safety part into a shield during training.
 
 \paragraph{Runtime enforcement for LLM agents.}
-Runtime enforcement has a long theory: security automata truncate a run before a violating
-action and enforce exactly the safety properties~\citep{schneider2000enforceable}; edit automata
+Runtime enforcement has a long theory: security automata stop a run before a violating
+action and can enforce only safety properties (though not every safety
+property)~\citep{schneider2000enforceable}; edit automata
 can also suppress and insert actions~\citep{ligatti2005edit}; LTL monitors give three-valued
 verdicts on prefixes~\citep{bauer2011runtime}. For LLM agents, AgentSpec~\citep{wang2025agentspec}
 provides a rule language with triggers, predicates and enforcement actions; the Safety
 Chip~\citep{yang2023safetychip} monitors an LLM robot planner with LTL; ProbGuard~\citep{wang2025probguard}
 predicts the probability of reaching an unsafe state from a learned Markov chain; ShieldAgent and
-GuardAgent~\citep{chen2025shieldagent,xiang2024guardagent} use LLM-based reasoning over extracted
-rules; MENTOR~\citep{anand2026mentor} autoformalizes a procedural manual into a history-dependent
+GuardAgent~\citep{chen2025shieldagent,xiang2024guardagent} use an LLM to check actions against rules,
+extracted from policy documents (ShieldAgent) or given as requests and turned into guardrail code
+(GuardAgent); MENTOR~\citep{anand2026mentor} autoformalizes a procedural manual into a history-dependent
 shield that also guides the agent towards its open obligations. ContrAgent~\citep{xiao2026contragent} compiles assume-guarantee contracts in arithmetic LTLf
 into automata that block calls online; on SOPBench it reaches high safety at almost unchanged
 task success, and on replayed AgentDojo~\citep{debenedetti2024agentdojo} runs it lowers the
@@ -202,10 +205,10 @@ future work. We study the effect of the shield on training.
 A specification can also reach the weights through supervised data or losses. The semantic
 loss~\citep{xu2018semantic} maximizes the probability that an output satisfies a logical
 constraint; its pseudo-likelihood version approximates this probability around one model
-sample, which makes it tractable for autoregressive models~\citep{ahmed2023pseudo}, and LoCo-LMs apply it to factual consistency of
-LLMs~\citep{calanzone2025loco}. Yang et al.~\citep{yang2023formal} fine-tune language models on
-automaton-based controllers ranked by a formal checker. Step-level preference optimization on expert agent trajectories, with the corrected step as
-the preferred one~\citep{chen2026agenticdpo}, uses no shield, but its step-level format fits
+sample, which makes it tractable for autoregressive models~\citep{ahmed2023pseudo}, and LoCo-LMs apply the semantic loss to make LLMs
+logically consistent with a set of facts and rules~\citep{calanzone2025loco}. Yang et al.~\citep{yang2023formal} fine-tune language models on
+automaton-based controllers ranked by a formal checker. Step-level preference optimization on expert agent trajectories, with the expert step
+preferred over a wrong step sampled from the model~\citep{chen2026agenticdpo}, uses no shield, but its step-level format fits
 blocked-versus-allowed call pairs. We use SFT and DPO on shield-generated data, and a variant of the pseudo-semantic loss on the shield's rules, as baselines for shield-in-the-loop RL.
 
 \paragraph{Training tool-using agents with RL.}

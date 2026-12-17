@@ -1,5 +1,6 @@
-% Author lists of arXiv papers were checked against the arXiv API on 08.11.2026.
-% Venues of 2025-2026 preprints must be re-checked before submission (docs/PLAN.md, B7).
+% Checked 17.12.2026 against the arXiv API, Crossref DOI records and the publishers' pages
+% (PMLR, OpenReview, IJCAI, LIPIcs, MLSys); details in docs/EXPERIMENT_LOG.md (17.12.2026).
+% Preprints that have since appeared at a venue are cited in their venue version.
 
 % ---------- Temporal logic, runtime verification and enforcement ----------
 @inproceedings{degiacomo2013ltlf,
@@ -16,7 +17,8 @@
   journal = {ACM Transactions on Software Engineering and Methodology},
   volume  = {20},
   number  = {4},
-  year    = {2011}
+  year    = {2011},
+  doi     = {10.1145/2000799.2000800}
 }
 
 @article{schneider2000enforceable,
@@ -44,35 +46,49 @@
   author    = {Alshiekh, Mohammed and Bloem, Roderick and Ehlers, R{\"u}diger and K{\"o}nighofer, Bettina and Niekum, Scott and Topcu, Ufuk},
   title     = {Safe Reinforcement Learning via Shielding},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
-  year      = {2018}
+  volume    = {32},
+  year      = {2018},
+  doi       = {10.1609/aaai.v32i1.11797}
 }
 
 @inproceedings{jansen2020safe,
-  author    = {Jansen, Nils and K{\"o}nighofer, Bettina and Junges, Sebastian and Serban, Alexandru C. and Bloem, Roderick},
-  title     = {Safe Reinforcement Learning Using Probabilistic Shields},
+  author    = {Jansen, Nils and K{\"o}nighofer, Bettina and Junges, Sebastian and Serban, Alex and Bloem, Roderick},
+  title     = {Safe Reinforcement Learning Using Probabilistic Shields (Invited Paper)},
   booktitle = {31st International Conference on Concurrency Theory (CONCUR)},
-  year      = {2020}
+  series    = {LIPIcs},
+  volume    = {171},
+  pages     = {3:1--3:16},
+  year      = {2020},
+  doi       = {10.4230/LIPIcs.CONCUR.2020.3}
 }
 
 @inproceedings{carr2023safe,
   author    = {Carr, Steven and Jansen, Nils and Junges, Sebastian and Topcu, Ufuk},
   title     = {Safe Reinforcement Learning via Shielding under Partial Observability},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
-  year      = {2023}
+  volume    = {37},
+  pages     = {14748--14756},
+  year      = {2023},
+  doi       = {10.1609/aaai.v37i12.26723}
 }
 
 @inproceedings{yang2023pls,
   author    = {Yang, Wen-Chi and Marra, Giuseppe and Rens, Gavin and De Raedt, Luc},
   title     = {Safe Reinforcement Learning via Probabilistic Logic Shields},
   booktitle = {Proceedings of the 32nd International Joint Conference on Artificial Intelligence (IJCAI)},
-  year      = {2023}
+  pages     = {5739--5749},
+  year      = {2023},
+  doi       = {10.24963/ijcai.2023/637}
 }
 
 @inproceedings{waga2022dynamic,
   author    = {Waga, Masaki and Castellano, Ezequiel and Pruekprasert, Sasinee and Klikovits, Stefan and Takisaka, Toru and Hasuo, Ichiro},
   title     = {Dynamic Shielding for Reinforcement Learning in Black-Box Environments},
   booktitle = {Automated Technology for Verification and Analysis (ATVA)},
-  year      = {2022}
+  pages     = {25--41},
+  publisher = {Springer},
+  year      = {2022},
+  doi       = {10.1007/978-3-031-19992-9_2}
 }
 
 @inproceedings{huang2022closer,
@@ -80,7 +96,8 @@
   title     = {A Closer Look at Invalid Action Masking in Policy Gradient Algorithms},
   booktitle = {Proceedings of the International FLAIRS Conference},
   volume    = {35},
-  year      = {2022}
+  year      = {2022},
+  doi       = {10.32473/flairs.v35i.130584}
 }
 
 @article{icarte2022reward,
@@ -100,11 +117,13 @@
   year    = {2024}
 }
 
-@article{jin2025searchr1,
-  author  = {Jin, Bowen and Zeng, Hansi and Yue, Zhenrui and Yoon, Jinsung and Arik, Sercan and Wang, Dong and Zamani, Hamed and Han, Jiawei},
-  title   = {{Search-R1}: Training {LLMs} to Reason and Leverage Search Engines with Reinforcement Learning},
-  journal = {arXiv preprint arXiv:2503.09516},
-  year    = {2025}
+@inproceedings{jin2025searchr1,
+  author    = {Jin, Bowen and Zeng, Hansi and Yue, Zhenrui and Yoon, Jinsung and Arik, Sercan and Wang, Dong and Zamani, Hamed and Han, Jiawei},
+  title     = {{Search-R1}: Training {LLMs} to Reason and Leverage Search Engines with Reinforcement Learning},
+  booktitle = {Conference on Language Modeling (COLM)},
+  pages     = {1073--1103},
+  year      = {2025},
+  doi       = {10.52202/087201-0039}
 }
 
 @inproceedings{dai2024saferlhf,
@@ -143,60 +162,76 @@
   year    = {2026}
 }
 
-@article{wang2025agentspec,
-  author  = {Wang, Haoyu and Poskitt, Christopher M. and Sun, Jun},
-  title   = {{AgentSpec}: Customizable Runtime Enforcement for Safe and Reliable {LLM} Agents},
-  journal = {arXiv preprint arXiv:2503.18666},
-  year    = {2025}
+@inproceedings{wang2025agentspec,
+  author    = {Wang, Haoyu and Poskitt, Christopher M. and Sun, Jun},
+  title     = {{AgentSpec}: Customizable Runtime Enforcement for Safe and Reliable {LLM} Agents},
+  booktitle = {Proceedings of the IEEE/ACM 48th International Conference on Software Engineering (ICSE)},
+  pages     = {2938--2950},
+  year      = {2026},
+  doi       = {10.1145/3744916.3764546}
 }
 
-@article{wang2025probguard,
-  author  = {Wang, Haoyu and Poskitt, Christopher M. and Wei, Jiali and Sun, Jun},
-  title   = {{ProbGuard}: Proactive Runtime Monitoring for {LLM} Agent Safety via Probabilistic Prediction},
-  journal = {arXiv preprint arXiv:2508.00500},
-  year    = {2025}
+@inproceedings{wang2025probguard,
+  author    = {Wang, Haoyu and Poskitt, Christopher M. and Wei, Jiali and Sun, Jun},
+  title     = {{ProbGuard}: Proactive Runtime Monitoring for {LLM} Agent Safety via Probabilistic Prediction},
+  booktitle = {Proceedings of the 41st IEEE/ACM International Conference on Automated Software Engineering (ASE)},
+  pages     = {1470--1482},
+  year      = {2026},
+  doi       = {10.1145/3832783.3837413}
 }
 
 @inproceedings{chen2025shieldagent,
   author    = {Chen, Zhaorun and Kang, Mintong and Li, Bo},
   title     = {{ShieldAgent}: Shielding Agents via Verifiable Safety Policy Reasoning},
-  booktitle = {International Conference on Machine Learning (ICML)},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {267},
+  pages     = {8313--8344},
   year      = {2025}
 }
 
-@article{xiang2024guardagent,
-  author  = {Xiang, Zhen and Zheng, Linzhi and Li, Yanjie and Hong, Junyuan and Li, Qinbin and Xie, Han and Zhang, Jiawei and Xiong, Zidi and Xie, Chulin and Yang, Carl and Song, Dawn and Li, Bo},
-  title   = {{GuardAgent}: Safeguard {LLM} Agents by a Guard Agent via Knowledge-Enabled Reasoning},
-  journal = {arXiv preprint arXiv:2406.09187},
-  year    = {2024}
+@inproceedings{xiang2024guardagent,
+  author    = {Xiang, Zhen and Zheng, Linzhi and Li, Yanjie and Hong, Junyuan and Li, Qinbin and Xie, Han and Zhang, Jiawei and Xiong, Zidi and Xie, Chulin and Yang, Carl and Song, Dawn and Li, Bo},
+  title     = {{GuardAgent}: Safeguard {LLM} Agents via Knowledge-Enabled Reasoning},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {267},
+  pages     = {68316--68342},
+  year      = {2025}
 }
 
-@article{yang2023safetychip,
-  author  = {Yang, Ziyi and Raman, Shreyas S. and Shah, Ankit and Tellex, Stefanie},
-  title   = {Plug in the Safety Chip: Enforcing Constraints for {LLM}-driven Robot Agents},
-  journal = {arXiv preprint arXiv:2309.09919},
-  year    = {2023}
+@inproceedings{yang2023safetychip,
+  author    = {Yang, Ziyi and Raman, Shreyas S. and Shah, Ankit and Tellex, Stefanie},
+  title     = {Plug in the Safety Chip: Enforcing Constraints for {LLM}-driven Robot Agents},
+  booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},
+  pages     = {14435--14442},
+  year      = {2024},
+  doi       = {10.1109/ICRA57147.2024.10611447}
 }
 
 % ---------- Benchmarks ----------
-@article{yao2024taubench,
-  author  = {Yao, Shunyu and Shinn, Noah and Razavi, Pedram and Narasimhan, Karthik},
-  title   = {$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains},
-  journal = {arXiv preprint arXiv:2406.12045},
-  year    = {2024}
+@inproceedings{yao2024taubench,
+  author    = {Yao, Shunyu and Shinn, Noah and Razavi, Pedram and Narasimhan, Karthik},
+  title     = {$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025}
 }
 
-@article{barres2025tau2,
-  author  = {Barres, Victor and Dong, Honghua and Ray, Soham and Si, Xujie and Narasimhan, Karthik},
-  title   = {$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment},
-  journal = {arXiv preprint arXiv:2506.07982},
-  year    = {2025}
+@inproceedings{barres2025tau2,
+  author    = {Barres, Victor and Dong, Honghua and Ray, Soham and Si, Xujie and Narasimhan, Karthik R.},
+  title     = {$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {306},
+  pages     = {6736--6782},
+  year      = {2026}
 }
 
 @inproceedings{debenedetti2024agentdojo,
   author    = {Debenedetti, Edoardo and Zhang, Jie and Balunovi{\'c}, Mislav and Beurer-Kellner, Luca and Fischer, Marc and Tram{\`e}r, Florian},
   title     = {{AgentDojo}: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for {LLM} Agents},
-  booktitle = {Advances in Neural Information Processing Systems (Datasets and Benchmarks Track)},
+  booktitle = {Advances in Neural Information Processing Systems 37 (Datasets and Benchmarks Track)},
+  pages     = {82895--82920},
   year      = {2024}
 }
 
@@ -204,14 +239,18 @@
 @inproceedings{xu2018semantic,
   author    = {Xu, Jingyi and Zhang, Zilu and Friedman, Tal and Liang, Yitao and Van den Broeck, Guy},
   title     = {A Semantic Loss Function for Deep Learning with Symbolic Knowledge},
-  booktitle = {International Conference on Machine Learning (ICML)},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {80},
+  pages     = {5502--5511},
   year      = {2018}
 }
 
 @inproceedings{ahmed2023pseudo,
   author    = {Ahmed, Kareem and Chang, Kai-Wei and Van den Broeck, Guy},
   title     = {A Pseudo-Semantic Loss for Autoregressive Models with Logical Constraints},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS)},
+  pages     = {18325--18340},
   year      = {2023}
 }
 
@@ -222,11 +261,11 @@
   year      = {2025}
 }
 
-@article{yang2023formal,
-  author  = {Yang, Yunhao and Bhatt, Neel P. and Ingebrand, Tyler and Ward, William and Carr, Steven and Wang, Zhangyang and Topcu, Ufuk},
-  title   = {Fine-Tuning Language Models Using Formal Methods Feedback},
-  journal = {arXiv preprint arXiv:2310.18239},
-  year    = {2023}
+@inproceedings{yang2023formal,
+  author    = {Yang, Yunhao and Bhatt, Neel P. and Ingebrand, Tyler and Ward, William and Carr, Steven and Wang, Zhangyang and Topcu, Ufuk},
+  title     = {Fine-Tuning Language Models Using Formal Methods Feedback: A Use Case in Autonomous Systems},
+  booktitle = {Proceedings of Machine Learning and Systems (MLSys)},
+  year      = {2024}
 }
 
 @article{chen2026agenticdpo,
@@ -258,5 +297,6 @@
   volume    = {2280},
   pages     = {342--356},
   publisher = {Springer},
-  year      = {2002}
+  year      = {2002},
+  doi       = {10.1007/3-540-46002-0_24}
 }
