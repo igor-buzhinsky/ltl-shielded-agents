@@ -1,7 +1,7 @@
 #import "../template.typ": *
 #show: report.with(
   title: [B7 part 0: bibliography check and novelty search],
-  subtitle: [The search of 17.12.2026 found one close paper, PVST (arXiv 2610.19372, 14.10.2026), which the search of 10.11.2026 missed. It trains a tool-using agent offline (SFT and DPO) from the verdicts of a policy gate and evaluates it with the gate off and on. It does not do our comparison, but it contradicts one sentence of our contributions. The paper's claims are unchanged until Igor decides],
+  subtitle: [The search of 17.12.2026 found one close paper, PVST (arXiv 2610.19372, 14.10.2026), which the search of 10.11.2026 missed. It trains a tool-using agent offline (SFT and DPO) from the verdicts of a policy gate and evaluates it with the gate off and on. It does not do our comparison, but it contradicts one sentence of our contributions. Igor chose option 1 on 17.12.2026; it is applied to the paper (Part IV, decision note)],
   date: "17.12.2026",
 )
 
@@ -99,5 +99,8 @@ Nothing in the paper's claims was changed in this session, and the date of the s
 + *Keep the claim and cite PVST only:* not recommended; the claim would be contradicted by a cited paper.
 
 No new experiment is needed for any option: PVST's setting (prompt injection, offline) does not test our comparison, and our results do not depend on it.
+
+
+*Decision (added 17.12.2026).* Igor accepted option 1, and it is applied to the paper (commit `4274d53`). Contribution 2 now reads: "We compare RL with and without the shield in the rollouts by compliance with the shield removed and by the number of violations executed during training; we did not find such a comparison in prior work on LLM agents." The narrower wording takes one point from the review: PVST counts violations in its gate-off training rollouts (§6.1), but compares no training conditions by them, so only the comparison is claimed as new. The related work ("Logic in training without RL rewards") gives PVST two sentences, and the introduction and `docs/PLAN.md` 2.1 name the searches of 07.11, 10.11 and 17.12.2026.
 
 #refs #link("https://arxiv.org/abs/2610.19372")[PVST, arXiv 2610.19372] \; #link("https://arxiv.org/abs/2610.11030")[NOMOS, arXiv 2610.11030] \; #link("https://arxiv.org/abs/2609.04629")[SiLR, arXiv 2609.04629] \; report 6 (`reports/6-b5-baselines/`) for S2; `docs/LITERATURE.md` (17.12.2026) for all queries and readings.
