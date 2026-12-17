@@ -3705,3 +3705,19 @@ Loop) are not close (abstract level, recorded).
   trains (SFT) on gate-on rollouts, now stated in the report, LITERATURE.md and here; its rules
   depend on history; the gate-on table covers four arms, seed 0; the DPO cut is after the first
   assistant turn with a denied call. Not adopted: an MLSys volume number (not on the PDF we read).
+
+## 2026-12-17 B7: report 23 decided, novelty statement updated (laptop, no GPU)
+
+* Igor's decision (17.12., decision log): option 1 of report 23.
+* `main.tex`: contribution 2 now claims as not found in prior work on LLM agents only the
+  comparison of RL with and without the shield in the rollouts, by compliance with the shield
+  removed and by the number of violations executed during training (PVST counts violations in its
+  gate-off training rollouts, §6.1, but compares no training conditions by them) (before: "compliance with the shield removed"
+  as a measurement on its own, which PVST already makes). Related work ("Logic in training without
+  RL rewards"): two sentences on PVST (arXiv 2610.19372; new bib entry `yu2026pvst`, checked
+  against the arXiv API). Introduction: searches of 07.11, 10.11 and 17.12.2026. `docs/PLAN.md`
+  2.1: the same date.
+* Review subagent (PVST full text, SiLR row, arXiv API): PVST sentences and bib entry confirmed.
+  Adopted: contribution 2 claims the comparison, not the counting itself (see above); "a call the
+  gate would deny" (rollouts are gate-off); PLAN Status wording.
+* Build: no "??", no BibTeX warning.

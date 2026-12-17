@@ -98,8 +98,8 @@ environment with real side effects (a database, a payment system, a robot) it do
 
 Classic safe RL has an answer for this: \emph{shielded learning}~\citep{alshiekh2018safe}, where
 the shield is active during training so that the specification holds throughout. The same line
-of work raises a question that, as far as we found (literature searches of 07.11 and
-10.11.2026), has not been studied systematically for LLM agents: what does an agent learn when
+of work raises a question that, as far as we found (literature searches of 07.11, 10.11 and
+17.12.2026), has not been studied systematically for LLM agents: what does an agent learn when
 its unsafe actions are always prevented? Alshiekh et al.\ keep the shield active after training
 because the learned policy may still propose unsafe actions; agents trained under an action mask
 execute many invalid actions when the mask is removed~\citep{huang2022closer}; and shields that are
@@ -139,9 +139,10 @@ Secondary questions:
         penalty $\lambda \in \{\ldots\}$, shield with allowed-call hints, shield annealing) on a
         synthetic procedural benchmark, and of three of them (no shield, shield without and
         with a penalty) on the telecom domain of $\tau^2$-bench~\citep{barres2025tau2} with 23
-        rules from its policy and manual, three seeds per condition, with two
-        measurements that we did not find in prior work on LLM agents: compliance with the shield removed, and
-        violations executed during training.
+        rules from its policy and manual, three seeds per condition. We compare RL with and
+        without the shield in the rollouts by compliance with the shield removed and by the
+        number of violations executed during training; we did not find such a comparison in
+        prior work on LLM agents.
   \item A comparison with non-RL baselines that use the same shield: supervised fine-tuning on
         shield-corrected traces, DPO on blocked-versus-allowed call pairs, and a loss on the
         shield's rules.
@@ -209,7 +210,11 @@ sample, which makes it tractable for autoregressive models~\citep{ahmed2023pseud
 logically consistent with a set of facts and rules~\citep{calanzone2025loco}. Yang et al.~\citep{yang2023formal} fine-tune language models on
 automaton-based controllers ranked by a formal checker. Step-level preference optimization on expert agent trajectories, with the expert step
 preferred over a wrong step sampled from the model~\citep{chen2026agenticdpo}, uses no shield, but its step-level format fits
-blocked-versus-allowed call pairs. We use SFT and DPO on shield-generated data, and a variant of the pseudo-semantic loss on the shield's rules, as baselines for shield-in-the-loop RL.
+blocked-versus-allowed call pairs. PVST~\citep{yu2026pvst} trains a tool-using agent offline from
+the verdicts of a policy gate replayed on its own rollouts, mostly collected with the gate off:
+SFT on successes with no call the gate would deny, and DPO against rollouts cut after the first
+turn with such a call; it evaluates the agent with the gate off and on, and leaves online RL against the live gate
+open. We use SFT and DPO on shield-generated data, and a variant of the pseudo-semantic loss on the shield's rules, as baselines for shield-in-the-loop RL.
 
 \paragraph{Training tool-using agents with RL.}
 GRPO~\citep{shao2024deepseekmath} estimates advantages by comparing a group of rollouts for the
