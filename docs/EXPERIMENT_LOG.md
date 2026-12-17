@@ -3770,3 +3770,47 @@ Loop) are not close (abstract level, recorded).
   counts (as of `4a7f2eb`; 41 of 52 decision rows name Igor; review count dropped).
 * black, ruff, pyrefly, pytest (188) pass; paper 28 pages, no "??", the known 1 pt overfull box;
   report 24 built and its pages checked as PNG.
+
+## 2026-12-17 B7: independent review of the options of report 24 (laptop, no GPU)
+
+* Goal (Igor's task): a review of decisions 1–8 of report 24 by a reviewer that did not write
+  them (this session ran on Claude Fable 5.2; the paper, the reports and the options were written
+  in Claude Opus 5.5 sessions). No GPU job; `docs/paper/`, `README.md` and reports 23 and 24 not
+  edited.
+* Order: plan, log and the whole paper first; the reviewer's own notes on the defensible claims
+  were written before reports 23 and 24 were opened (`reports/25-options-review/notes-before.typ`,
+  included unchanged in the report); then the options; then the data files (`b4_data_test.json`,
+  `b4_data_val.json`, `b5_data.json`, report 21 `val.json`, report 22 `test.json`, report 20
+  `nine/train.json`).
+* Evidence check: every number that report 24 quotes in V.a and V.f is right. Problems in what
+  is concluded: (1) the recommended claim's "it did not in any seed" (A3, S1-splice) fails on E2
+  test: A3 runs the R9 call in 24 of 24 contract-end episodes without the shield in every seed
+  and has it blocked with the shield, and the on-off gaps of A3 seed 1 (39) and S1-splice seed 1
+  (21) are as large as A2's in seeds 1 and 2 (22, 36); (2) "hold in every seed on both
+  environments" for S1-splice above A3 does not hold on E1 validation seed 1 (0.88 against
+  0.91); (3) a six-seed sign test is not an honest test, since the direction comes from the
+  first three seeds; (4) the 12-hour ask-first limit is per job; (5)–(7) three inexact wordings.
+  In the paper (not edited): "With three seeds, no test across seeds can be significant" is
+  wrong as a general statement (a paired t-test over the three E1 seed differences of A3 − A2
+  gives p = 0.008; it assumes normal differences).
+* Added without GPU (computed from the data files, in the report): seed-level t-intervals for the
+  main contrasts; the on-off gap of S1-keep is above S1-splice's in all twelve seed-by-split
+  cells; pooled per-task sign tests over the three seeds on E2.
+* Literature: the reward and Table 6 of SiLR and the filter and comparison sections of PVST were
+  read again from the arXiv HTML pages through a fetch agent (quotations in the report). SiLR
+  has a penalty per rejected step in every arm and still reports gate-dependent behaviour in
+  two of three; PVST has no comparison of the same trajectories with denied calls kept and
+  removed.
+* Verdicts (report, Part VIII): main claim, disagree with the wording of option 2 (two claims
+  and a stated limit proposed); added runs, agree with a change (interval frame fixed in writing
+  before launch; a cheap E1 control for the S1 contrast named); structure, AI-use statement,
+  title: agree with changes; length, research questions, names: agree.
+* Review subagent (numbers and quotations of report 25 against the data files and report 24
+  only): no number about our runs wrong against the data files; all recomputed statistics
+  confirmed. Applied all 10 findings: two quotations of report 24 made verbatim, t = 11.1 (was
+  11.2), 0.75% for A3 seed 0's late R5 rate, the cost ends, the hours of a second evaluation
+  pass, the date of the 28-minute log line, A2's starting block rate (not in report 5, sentence
+  reworded), A5 named beside the range of executed violations, one elision marked, one heading
+  quoted as a heading. The SiLR and PVST quotations could not be checked by it (not fetched).
+* Build: `reports/25-options-review/build.sh`; pages checked as PNG. Decisions wait for Igor.
+
