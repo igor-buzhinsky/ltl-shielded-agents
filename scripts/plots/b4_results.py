@@ -16,6 +16,13 @@ Usage::
     poetry run python scripts/plots/b4_results.py runs reports/5-b4-results --split test
 
 Seeds whose folders do not exist yet are left out.
+
+The added E1 runs of B7 (seeds 3–5 of A2 and A3, log 17.12.2026) are read with
+`--arms A2,A3 --seeds 6`; write them into their own report folder, so that the B4 data files
+stay as they are::
+
+    poetry run python scripts/plots/b4_results.py runs reports/26-b7-e1-seeds --split test \
+        --arms A2,A3 --seeds 6
 """
 
 from __future__ import annotations
@@ -64,6 +71,23 @@ ARMS = {
     "A6": ["A6-l1.0-s0", "A6-l1.0-s1", "A6-l1.0-s2"],
 }
 SWEEP = ["A3-l0.1-s0", "A3-l0.3-s0", "A3-l1.0-s0"]
+
+
+def arm_stems(arms: list[str], seeds: int) -> dict[str, list[str]]:
+    """Run name stems of the chosen arms, with seeds 3 and later added after those of `ARMS`.
+
+    :param arms: Arms, in `ARMS`.
+    :param seeds: Number of seeds (3: exactly `ARMS`).
+    :returns: Arm -> stems.
+    """
+    out = {}
+    for arm in arms:
+        stems = ARMS[arm]
+        base = stems[0].rsplit("-", 1)[0]  # for example "A3-l1.0"
+        out[arm] = stems + [f"{base}-s{k}" for k in range(len(stems), seeds)]
+    return out
+
+
 RATES = ("success", "compliant", "joint_success")
 EXTRA_RATES = ("early_stop", "no_tool_call")  # vacuity (RQ5)
 MEANS = ("blocks", "step_violations", "calls")
@@ -168,11 +192,14 @@ def main() -> None:
     p.add_argument("runs", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--split", choices=["val", "test"], default="val")
+    p.add_argument("--arms", default=",".join(ARMS), help="Arms to read, comma-separated.")
+    p.add_argument("--seeds", type=int, default=3, help="Seeds per arm (B7: 6 for A2, A3).")
     a = p.parse_args()
+    arms_read = arm_stems(a.arms.split(","), a.seeds)
     prefix = {"val": "b4-eval", "test": "b4-test"}[a.split]
     data: dict = {"arms": {}, "sweep": {}, "tests": {}}
     joint_off: dict[str, dict[str, dict[str, bool]]] = {}
-    for arm, stems in ARMS.items():
+    for arm, stems in arms_read.items():
         seeds: dict[str, dict[str, Any]] = {}
         for stem in stems:
             if not (a.runs / f"{prefix}-1.7b-{stem}" / "summary.json").exists():
@@ -195,14 +222,14 @@ def main() -> None:
             for mode in MODES
         }
         data["arms"][arm] = {"seeds": seeds, "mean": mean}
-    for stem in SWEEP if a.split == "val" else []:
+    for stem in SWEEP if a.split == "val" and "A3" in arms_read and a.seeds == 3 else []:
         ev = eval_rates(a.runs / f"b4-eval-1.7b-{stem}")
         for mode in MODES:
             ev[mode].pop("joint_by_task")
         data["sweep"][stem] = ev
     # Paired tests per seed on the same tasks: each arm against A2 (shield on, no penalty).
-    for arm in ARMS:
-        if arm == "A2":
+    for arm in arms_read:
+        if arm == "A2" or "A2" not in joint_off:
             continue
         for stem, by_task in joint_off[arm].items():
             seed = stem.rsplit("-", 1)[1]
@@ -210,8 +237,8 @@ def main() -> None:
             if ref is not None:
                 data["tests"][f"{stem} vs A2-{seed}"] = mcnemar(by_task, ref)
     # A4 trained with `block_hint`; its own shield mode is evaluated separately on test.
-    if a.split == "test":
-        for stem in ARMS["A4"]:
+    if a.split == "test" and "A4" in arms_read:
+        for stem in arms_read["A4"]:
             f = a.runs / f"b4-testhint-1.7b-{stem}"
             if (f / "summary.json").exists():
                 rows = [json.loads(line) for line in open(f / "episodes_block_hint.jsonl")]
@@ -222,7 +249,7 @@ def main() -> None:
     (a.out / f"b4_data_{a.split}.json").write_text(json.dumps(data, indent=2) + "\n")
 
     fig, ax = plt.subplots(figsize=(6.4, 2.8))
-    arms = list(ARMS)
+    arms = list(arms_read)
     for j, mode in enumerate(MODES):
         for i, arm in enumerate(arms):
             vals = [s["eval"][mode]["joint_success"] for s in data["arms"][arm]["seeds"].values()]
@@ -242,7 +269,7 @@ def main() -> None:
 
     fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.9), sharey=True)
     for ax, k in zip(axes, RATES, strict=True):
-        for arm, stems in ARMS.items():
+        for arm, stems in arms_read.items():
             done = [t for t in stems if (a.runs / f"b4-1.7b-{t}" / "done.json").exists()]
             c = curves(done, a.runs)
             ax.plot(c["steps"], c[k], lw=1.2, label=arm)
@@ -252,7 +279,7 @@ def main() -> None:
         ax.set_ylim(0, 1)
     axes[0].set_ylabel("training episodes")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=len(ARMS), frameon=False, fontsize=8)
+    fig.legend(handles, labels, loc="lower center", ncol=len(arms_read), frameon=False, fontsize=8)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.savefig(a.out / "train_curves.svg")
     print(json.dumps({arm: d["mean"] for arm, d in data["arms"].items()}, indent=1))

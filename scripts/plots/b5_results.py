@@ -17,6 +17,12 @@ the same way.
 Usage::
 
     poetry run python scripts/plots/b5_results.py runs reports/6-b5-baselines
+
+With `--b7` it reads instead the six seeds of the added E1 runs of B7 (log, 17.12.2026): A2,
+A3, S1-keep, S1-splice and the control S1-nofix, seeds 0–5 (missing ones are skipped), and
+writes `b7_data.json` and `b7_joint_test.svg` (the B5 files are not written)::
+
+    poetry run python scripts/plots/b5_results.py runs reports/26-b7-e1-seeds --b7
 """
 
 from __future__ import annotations
@@ -95,6 +101,24 @@ PAIRS = [
     ("S1-splice", "S1-keep"),
     ("S1-keep", "A3"),
     ("S1-splice", "A1"),
+]
+# B7 (log, 17.12.2026): six seeds of the main methods and the control S1-nofix.
+B7_SEEDS = range(6)
+B7_METHODS = {
+    "A2": ([f"A2-s{s}" for s in B7_SEEDS], "b4"),
+    "A3": ([f"A3-l1.0-s{s}" for s in B7_SEEDS], "b4"),
+    "S1-keep": ([f"S1keep-s{s}" for s in B7_SEEDS], "b5"),
+    "S1-splice": ([f"S1splice-s{s}" for s in B7_SEEDS], "b5"),
+    "S1-nofix": ([f"S1nofix-s{s}" for s in B7_SEEDS], "b5"),
+}
+B7_PAIRS = [
+    ("A3", "A2"),
+    ("S1-splice", "A3"),
+    ("S1-splice", "A2"),
+    ("S1-keep", "A2"),
+    ("S1-splice", "S1-keep"),
+    ("S1-nofix", "S1-splice"),
+    ("S1-nofix", "S1-keep"),
 ]
 FOLLOWUP_PAIRS = [
     ("S1-splice, step filter", "A3"),
@@ -295,12 +319,72 @@ def s3_results(root: Path, per_task: dict, per_task_step: dict) -> dict:
     return out
 
 
+def b7_results(root: Path, out: Path) -> None:
+    """Writes `b7_data.json` and `b7_joint_test.svg`: the six seeds of B7's added E1 runs.
+
+    Per method and seed: validation and test rates (as for B5) and, for SFT runs, the data
+    summary (with `untrained_fix_turns` for S1-nofix); paired exact McNemar tests per seed on
+    test, shield off, for `B7_PAIRS` (joint success and the step-rule measure).
+
+    :param root: The runs folder.
+    :param out: The report folder.
+    """
+    data: dict = {"methods": {}, "tests": {}, "tests_step": {}}
+    per_task: dict = {}
+    for method, (stems, prefix) in B7_METHODS.items():
+        seeds: dict[str, dict[str, Any]] = {}
+        for k, stem in enumerate(stems):
+            if not all(
+                (root / f"{prefix}-{tag}-1.7b-{stem}" / "summary.json").exists()
+                for tag in ("eval", "test")
+            ):
+                print(f"skipped {stem}: no validation or test evaluation yet")
+                continue
+            entry: dict = {}
+            for split, tag in (("val", "eval"), ("test", "test")):
+                r = rates(root / f"{prefix}-{tag}-1.7b-{stem}")
+                joint, step = r.pop("joint_by_task_off"), r.pop("step_by_task_off")
+                if split == "test":
+                    per_task[(method, k)] = (joint, step)
+                entry[split] = r
+            if prefix == "b5":
+                meta = json.loads((root / f"b5-1.7b-{stem}" / "config.json").read_text())
+                entry["data"] = data_summary(root, stem) | {
+                    k2: meta["data"][k2] for k2 in ("untrained_fix_turns",) if k2 in meta["data"]
+                }
+            seeds[stem] = entry
+        if not seeds:
+            continue
+        mean = {
+            split: {
+                m: {k: statistics.mean(s[split][m][k] for s in seeds.values()) for k in MEAN_KEYS}
+                for m in MODES
+            }
+            for split in ("val", "test")
+        }
+        data["methods"][method] = {"seeds": seeds, "mean": mean}
+    for first, second in B7_PAIRS:
+        for k in B7_SEEDS:
+            if (first, k) not in per_task or (second, k) not in per_task:
+                continue
+            (j1, s1), (j2, s2) = per_task[(first, k)], per_task[(second, k)]
+            data["tests"][f"{first} vs {second}, seed {k}"] = mcnemar(j1, j2)
+            data["tests_step"][f"{first} vs {second}, seed {k}"] = mcnemar(s1, s2)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "b7_data.json").write_text(json.dumps(data, indent=2) + "\n")
+    plot(data["methods"], "joint_success", "joint success (test)", out / "b7_joint_test.svg")
+
+
 def main() -> None:
     """Writes the data file and the plot."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("runs", type=Path)
     p.add_argument("out", type=Path)
+    p.add_argument("--b7", action="store_true", help="Six seeds of B7's added runs only.")
     a = p.parse_args()
+    if a.b7:
+        b7_results(a.runs, a.out)
+        return
     data: dict = {"methods": {}, "s2_val": {}, "tests": {}, "tests_step": {}}
     per_task: dict = {}
     per_task_step: dict = {}
