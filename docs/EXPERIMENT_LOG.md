@@ -4008,3 +4008,22 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   evaluation engine (`vllm_rollout.py`, vLLM's default `raw_logprobs`, no sampling mask) did on
   06.12.
 * Effect on the frame: known difference (5) is removed; nothing else changes.
+
+## 2026-12-17 B7 added E1 runs: launches (GCP spot L4)
+
+* Igor's go and cost approval (17.12., after the frame and its addendum were pushed). All jobs
+  from commit `6a5a2f1` (clean; `src/` as in `2dde718`, the frame commit), `MAX_PRICE=0.65`,
+  a `DEADLINE` and a `TIMEOUT` on every job (8 h GRPO, 4 h SFT and evaluations).
+* First job checked before the rest: `b5-1.7b-S1nofix-s0` (`j-tprc2z5qph`): environment ready
+  after 215 s; the data built on the VM have the hash of the laptop dry run (`c9e89285…`, 1 626
+  turns without loss, 565 882 trained tokens); first losses 0.095, 0.117 (S1-splice seed 0 starts
+  alike). Expected about 55 min.
+* Queued after it, in this order: `b5-1.7b-S1nofix-s1` (`j-sjaa9wk8td`), `-s2` (`j-q3sgg3kudv`),
+  `b4-1.7b-A2-s3` (`j-m2hvrex8ts`), `-s4` (`j-nkpaeh9kw6`), `-s5` (`j-28jy5d4c3g`),
+  `b4-1.7b-A3-l1.0-s3` (`j-347ade9j5e`), `-s4` (`j-jqzqt34vyn`), `-s5` (`j-fjr6kdpnu4`). Expected
+  about 55 min per SFT run, 4.2 h per A2 run, 3.1 h per A3 run.
+* Follow-up jobs are launched by a small polling script on the laptop when the job they depend
+  on has succeeded: S1-splice, S1-keep and S1-nofix of seed k after A2 seed k (the SFT data need
+  the finished episode files), and each adapter's validation and test evaluation after its
+  training. So evaluations of finished runs are queued as they become possible, not all at the
+  end; the order of training runs is as in the frame. Job ids and times follow in the next entry.
