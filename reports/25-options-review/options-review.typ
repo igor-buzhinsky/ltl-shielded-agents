@@ -286,6 +286,8 @@ _"The options for the paper's main claim were reviewed in a separate session by 
   caption: [One line per decision. Decisions 9–11 are out of scope.],
 )
 
+*Decision (added 17.12.2026).* Igor accepted the reviewer's version of the main claim (decision 1), refined in chat after this report: claim 1 leads with the gap (the loss in joint success when the shield is removed is smaller with the blocked calls cut out than with them kept, in every seed on E1 test, E2 validation and E2 test), with "highest mean joint success without the shield" as a secondary sentence only\; claim 2 is the E1 contrast of free blocks and a cost per block\; the E2 limit (one seed of three\; R9) stands in the same paragraph and in the abstract\; no mechanism in the claims. Recorded in the decision log of `docs/PLAN.md`. Decisions 2–8 stay open. In the paper, the sentence "no test across seeds can be significant" was corrected on the same day (Part II, warning box)\; the paper's provisional parts are not yet rewritten around the claim.
+
 #failmodes[
 - I reviewed options and evidence, not the code or the runs\; a wrong number inside a data file would pass this review.
 - The seed-level intervals and the "three agree" estimates rest on three values each and on normality\; they show orders of size.

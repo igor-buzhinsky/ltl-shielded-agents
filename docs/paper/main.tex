@@ -447,9 +447,10 @@ also evaluated with its own message type.
 \paragraph{Statistics.} For one seed, two runs are compared on the same 200 tasks with an exact
 McNemar test on joint success; we report the number of tasks where only the first run succeeds,
 the number where only the second does, and the $p$-value. This test covers the randomness of the
-tasks and of the sampling, not the differences between training runs. With three seeds, no test
-across seeds can be significant (a two-sided sign test gives $p \ge 0.25$), so ``in every seed'' describes
-the data and is not a test. We state as findings only the comparisons that go the same way in
+tasks and of the sampling, not the differences between training runs. With three seeds, a
+sign test across seeds cannot be significant (two-sided, $p \ge 0.25$), and a test on the size of the
+seed differences would rest on an assumption about their distribution that three seeds cannot
+check; so ``in every seed'' describes the data and is not a test. We state as findings only the comparisons that go the same way in
 all three seeds.
 
 \subsection{E2: \texorpdfstring{$\tau^2$}{tau2}-bench telecom}

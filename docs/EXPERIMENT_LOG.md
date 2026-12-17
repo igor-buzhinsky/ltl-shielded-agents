@@ -3814,3 +3814,15 @@ Loop) are not close (abstract level, recorded).
   quoted as a heading. The SiLR and PVST quotations could not be checked by it (not fetched).
 * Build: `reports/25-options-review/build.sh`; pages checked as PNG. Decisions wait for Igor.
 
+## 2026-12-17 B7: main claim decided; statistics sentence of the paper corrected (laptop, no GPU)
+
+* Igor's decision (17.12., decision log): decision 1 of report 24, the two claims and the limit of
+  report 25 in the refined form (the gap first; "highest mean" only as a secondary sentence; E1
+  claim with the E2 limit beside it; no mechanism in the claims). Dated note added to report 25.
+* `main.tex`, Experimental setup, Statistics: "With three seeds, no test across seeds can be
+  significant" was wrong as a general statement (report 25, Part II). Now: a sign test across
+  seeds cannot be significant, and a test on the size of the seed differences would rest on an
+  assumption about their distribution that three seeds cannot check. The discussion's sentence
+  ("a sign test across three seeds cannot reach p < 0.25") was already right and is unchanged.
+  No other text of the paper changed; its provisional parts still wait for the rewrite.
+* Build: `docs/paper/build.sh` and `reports/25-options-review/build.sh`.
