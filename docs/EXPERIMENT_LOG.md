@@ -3987,3 +3987,24 @@ A run is repeated only after an infrastructure failure (preemption loop, VM or i
 bucket error), with the same seed and settings; not because of its result. The test split was
 already used for seeds 0–2 and for the B5 follow-ups on E1, so these numbers are not a fresh
 held-out test of choices made on test; no setting of this batch is chosen on any result.
+
+## 2026-12-17 Addendum to the frame: the sampler difference does not exist (laptop; source read)
+
+* Question (Igor): which top-k/top-p sampler did B4's GRPO rollouts use, given that the VM setup
+  sets `VLLM_USE_FLASHINFER_SAMPLER=0` since 06.12. (frame, check (5))? Answered from the source
+  of vLLM 0.32.0 (sdist from PyPI) and of TRL 1.17.1 (installed); no GPU job.
+* TRL's colocated engine (`trl/generation/vllm_generation.py`) is built with
+  `logprobs_mode="processed_logprobs"`, asks for `logprobs=0` on every request, and with the
+  default `vllm_importance_sampling_correction=True`, top-k 20, top-p 0.8, temperature 0.7 and
+  vLLM ≥ 0.28 it sets `return_sampling_mask=True` (`grpo_trainer.py`).
+* vLLM 0.32.0 picks FlashInfer's sampler only if all its conditions hold. V1 runner
+  (`v1/sample/ops/topk_topp_sampler.py`): not with a processed logprobs mode, which is checked
+  before the environment variable is read. V2 runner, the default here
+  (`v1/worker/gpu/sample/sampler.py`): not when `return_sampling_mask` is set (checked first), and
+  per step not when processed logprobs are returned. So in TRL's training engine FlashInfer is
+  never used, with or without the variable: B4 and the new runs use the same vLLM-native sampler.
+  The variable does not reach the training path at all, and E1 evaluations use HF generate.
+* This also explains why B4's training never hit the FlashInfer compile, while our own
+  evaluation engine (`vllm_rollout.py`, vLLM's default `raw_logprobs`, no sampling mask) did on
+  06.12.
+* Effect on the frame: known difference (5) is removed; nothing else changes.
