@@ -16,8 +16,23 @@ if [ -z "${LSA_LOCAL_TEST:-}" ]; then
     uv python install 3.12 >/dev/null
     uv tool install "poetry==$POETRY_VERSION" >/dev/null
     export POETRY_VIRTUALENVS_IN_PROJECT=true
-    poetry env use "$(uv python find 3.12)" >/dev/null
-    poetry install --without dev --with vllm,tau2 --no-interaction >/dev/null
+    # The install's output goes to a file, printed only if the install fails, and a failed
+    # install is tried once more: 3 of 18 job attempts of 17.-18.12.2026 stopped here with
+    # exit 1 and no message (the output was discarded).
+    install_env() {
+        poetry env use "$(uv python find 3.12)" && \
+            poetry install --without dev --with vllm,tau2 --no-interaction
+    }
+    if ! install_env >install.log 2>&1; then
+        stamp "install failed; its last lines:"
+        tail -n 50 install.log
+        stamp "trying the install once more"
+        if ! install_env >install.log 2>&1; then
+            stamp "install failed again; its last lines:"
+            tail -n 50 install.log
+            exit 1
+        fi
+    fi
 fi
 PY=.venv/bin/python
 # Versions and a GPU matrix product (bf16 through cuBLASLt): a broken install fails here.

@@ -4027,3 +4027,13 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   the finished episode files), and each adapter's validation and test evaluation after its
   training. So evaluations of finished runs are queued as they become possible, not all at the
   end; the order of training runs is as in the frame. Job ids and times follow in the next entry.
+* 17.–18.12.: three job attempts stopped with exit 1 about a minute into `poetry install` on a
+  fresh VM, before anything was trained or evaluated (no folder in the bucket):
+  `b4-1.7b-A2-s4` (`j-nkpaeh9kw6`), `b4-1.7b-A3-l1.0-s4` (`j-jqzqt34vyn`; no checkpoint had been
+  saved) and `b5-eval-1.7b-S1nofix-s2` (`j-s5av2584ec`). Infrastructure failures under the
+  frame's rule: relaunched with the same name, seed and settings after Igor's word
+  (`j-gv4pdn4ucc`, `j-x9fkjdcypv`, `j-6985a9zyr8`). The cause is not known: the
+  install output was discarded. `scripts/gcp/setup.sh` now keeps it, prints its last 50 lines if
+  the install fails, and tries the install once more (tested with stub commands); the same lock
+  file installs the same versions and the environment check still runs. Jobs launched from now on
+  record the commit of this change; `src/` is unchanged.
