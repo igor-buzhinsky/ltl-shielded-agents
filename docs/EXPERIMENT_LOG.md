@@ -4041,7 +4041,7 @@ held-out test of choices made on test; no setting of this batch is chosen on any
 ## 2026-12-20 B7 added E1 runs: results, result review, report 26 (GCP spot L4; laptop analysis)
 
 * All 18 training runs and 36 evaluations succeeded (rrun status, 20.12.); job ids and the
-  relaunches above. Commits `6a5a2f1` (7 jobs), `3d05cb4` (20), `8aadfb2` (27), all clean, `src/`
+  relaunches above. Commits `6a5a2f1` (7 jobs), `3d05cb4` (20), `9951bfc` (27, recorded in the run folders as `8aadfb2`, its hash before a rewording of the log text on 20.12.; `docs/commit-map.txt`), all clean, `src/`
   as in the frame commit `2dde718`. Every new config differs from its seed-1 counterpart only in
   seed, source run, `nofix` and new fields at their defaults; every evaluation used the final
   checkpoint (checked by script and by the review subagent).
@@ -4056,12 +4056,12 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   breaks the order rules (76% of episodes off). Because S1 keeps only episodes that end with a
   final answer, S1-splice, S1-keep and S1-nofix seed 5 trained on 158 examples (34 tasks, 10
   steps; 108 of them from the first 20 source steps); other seeds 2 489–3 677.
-* A fourth install failure (`b5-1.7b-S1nofix-s3`, `j-842xs5rda4`, launched before `8aadfb2`) was
+* A fourth install failure (`b5-1.7b-S1nofix-s3`, `j-842xs5rda4`, launched before `9951bfc`) was
   relaunched under Igor's standing rule of 18.12. (install failures are relaunched without asking,
   same name and settings): `j-nhs5w9esjs`. Later jobs' ids are in rrun's records; each run folder's
   `config.json` names its commit.
 * Analysis (`b5_results.py --b7`, `b4_results.py --arms A2,A3 --seeds 6`, `b7_frame.py`, commit
-  `d8ac18f` and the report commit) into `reports/26-b7-e1-seeds/`; without the new options the
+  `e616e21` and the report commit) into `reports/26-b7-e1-seeds/`; without the new options the
   scripts still rebuild the data files of reports 5 and 6 byte for byte. Test, per seed 0–5:
   P1 0.250, 0.255, 0.110, 0.110, 0.160, 0.115, six-seed mean 0.167 [0.094, 0.239], seeds 3–5
   0.128 [0.060, 0.197]: **repeated**. P2 0.250, 0.205, 0.185, 0.110, 0.695, 0.460, mean 0.318

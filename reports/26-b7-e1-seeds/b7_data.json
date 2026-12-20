@@ -1062,7 +1062,7 @@
             "tasks": 355,
             "tokens": 3787211,
             "trained_tokens": 416757,
-            "git": "8aadfb2"
+            "git": "9951bfc"
           }
         },
         "S1keep-s5": {
@@ -1490,7 +1490,7 @@
             "tasks": 355,
             "tokens": 3653218,
             "trained_tokens": 432995,
-            "git": "8aadfb2"
+            "git": "9951bfc"
           }
         },
         "S1splice-s5": {
@@ -1858,7 +1858,7 @@
             "tasks": 411,
             "tokens": 4372402,
             "trained_tokens": 526527,
-            "git": "8aadfb2",
+            "git": "9951bfc",
             "untrained_fix_turns": 741
           }
         },
@@ -1922,7 +1922,7 @@
             "tasks": 355,
             "tokens": 3653218,
             "trained_tokens": 391207,
-            "git": "8aadfb2",
+            "git": "9951bfc",
             "untrained_fix_turns": 1161
           }
         },
