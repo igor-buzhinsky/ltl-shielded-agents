@@ -4116,3 +4116,12 @@ held-out test of choices made on test; no setting of this batch is chosen on any
 * README: findings and results sections with the new names and six E1 seeds (nothing else).
 * Report `reports/27-b7-paper-rewrite/` (changes, name mapping, numbers with sources, reviews,
   three title drafts, open points).
+
+## 2026-12-20 B7: related work trimmed (laptop, no GPU)
+
+* Igor's decision on report 27, open point 1: trim the related work by about 200 words, cutting
+  the approaches least central to the findings. Done: 896 → 723 words, all citations kept, the
+  descriptions of AgentLTL, ContrAgent, PVST and SiLR, and the shield-removal results of Carr
+  et al. and of Huang and Ontañón, kept. Carr et al.'s violation counts were dropped, and the
+  SiLR sentence now names the cost per block. Main text about 9.4 pages (was 9.75); the build
+  has no "??" and no overfull boxes. Dated note in report 27.

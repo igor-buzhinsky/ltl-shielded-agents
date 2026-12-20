@@ -140,16 +140,13 @@ Alshiekh et al.~\citep{alshiekh2018safe} synthesize a shield from a safety LTL s
 an abstraction of the environment, by solving a safety game, and place it either before the
 learner (restricting the available actions) or after it (replacing unsafe actions). When an action
 is replaced, the learner may or may not receive a penalty for it; in both variants the shield is
-kept after training. Later work extends shields to stochastic
-environments~\citep{jansen2020safe}, to differentiable probabilistic-logic
-shields~\citep{yang2023pls}, to partial observability~\citep{carr2023safe}, and to environments
-without a model, where the shield is learned by automata learning during
-training~\citep{waga2022dynamic}. Closest to our RQ1, Carr et al.~\citep{carr2023safe} remove the
-shield after training and find that gradual removal leaves far fewer violations than abrupt
-removal (averaged over six partially observable grid domains, 27 vs.\ 1867 violations during
-the rest of training and 5 vs.\ 502 after it), and Huang and Onta\~n\'on~\citep{huang2022closer} show that agents trained with invalid-action
-masking degrade when the mask is removed. These studies use small policies over symbolic actions;
-our agents are LLMs that read the shield's explanation.
+kept after training. Later work extends shields to stochastic environments~\citep{jansen2020safe},
+probabilistic logic~\citep{yang2023pls}, partial observability~\citep{carr2023safe} and shields
+learned during training~\citep{waga2022dynamic}. Closest to our RQ1, Carr et
+al.~\citep{carr2023safe} remove the shield after training and find that gradual removal leaves far
+fewer violations than abrupt removal, and Huang and Onta\~n\'on~\citep{huang2022closer} show that
+agents trained with invalid-action masking degrade when the mask is removed. These studies use
+small policies over symbolic actions; our agents are LLMs that read the shield's explanation.
 
 \paragraph{Specifications as rewards.}
 Reward machines~\citep{icarte2022reward} represent non-Markovian rewards as automata, and any
@@ -157,28 +154,23 @@ LTLf formula yields one, since LTLf describes regular languages~\citep{degiacomo
 trace against a layered first-order LTL specification and uses the score as a GRPO reward
 (with answer correctness and distance to a gold trace), training Qwen3-4B with LoRA; its harness
 can also block calls at inference time, but it is not active during training, and the trained
-model is not evaluated under it. Constrained-MDP
-formulations such as Safe RLHF~\citep{dai2024saferlhf} penalize expected cost. RL for tool-calling agents on
-$\tau$-bench~\citep{modecrua2026multiturn} rewards the final database state and, per turn, agreement
-with the gold tool calls; it checks no rule of the domain policy, so an episode that reaches the right
-state by breaking a rule still receives the outcome reward. RL-based safety
-alignment of agents~\citep{sha2025agent} penalizes unsafe behavior after it happens, in a
-sandbox. Our work keeps the specification as a reward where needed (for
-liveness parts) but moves the safety part into a shield during training.
+model is not evaluated under it. Other approaches penalize expected cost~\citep{dai2024saferlhf}
+or unsafe behaviour after it happens, in a sandbox~\citep{sha2025agent}, or, as RL for
+tool-calling agents on $\tau$-bench~\citep{modecrua2026multiturn}, reward the final state and the
+gold calls without checking the domain policy. Our work keeps the specification as a reward where
+needed (for liveness parts) but moves the safety part into a shield during training.
 
 \paragraph{Runtime enforcement for LLM agents.}
-Runtime enforcement has a long theory: security automata stop a run before a violating
-action and can enforce only safety properties (though not every safety
-property)~\citep{schneider2000enforceable}; edit automata
-can also suppress and insert actions~\citep{ligatti2005edit}; LTL monitors give three-valued
-verdicts on prefixes~\citep{bauer2011runtime}. For LLM agents, AgentSpec~\citep{wang2025agentspec}
-provides a rule language with triggers, predicates and enforcement actions; the Safety
-Chip~\citep{yang2023safetychip} monitors an LLM robot planner with LTL; ProbGuard~\citep{wang2025probguard}
-predicts the probability of reaching an unsafe state from a learned Markov chain; ShieldAgent and
-GuardAgent~\citep{chen2025shieldagent,xiang2024guardagent} use an LLM to check actions against rules,
-extracted from policy documents (ShieldAgent) or given as requests and turned into guardrail code
-(GuardAgent); MENTOR~\citep{anand2026mentor} autoformalizes a procedural manual into a history-dependent
-shield that also guides the agent towards its open obligations. ContrAgent~\citep{xiao2026contragent} compiles assume-guarantee contracts in arithmetic LTLf
+Security automata stop a run before a violating action and can enforce only safety
+properties~\citep{schneider2000enforceable}, edit automata can also suppress and insert
+actions~\citep{ligatti2005edit}, and LTL monitors give three-valued verdicts on
+prefixes~\citep{bauer2011runtime}. For LLM agents, enforcement layers include a rule language with
+triggers and enforcement actions (AgentSpec~\citep{wang2025agentspec}), LTL monitors of a robot
+planner (Safety Chip~\citep{yang2023safetychip}), predicted risk from a learned Markov chain
+(ProbGuard~\citep{wang2025probguard}), LLM checkers of rules from policies or requests
+(ShieldAgent, GuardAgent~\citep{chen2025shieldagent,xiang2024guardagent}), and a shield
+autoformalized from a procedural manual that also guides the agent
+(MENTOR~\citep{anand2026mentor}). ContrAgent~\citep{xiao2026contragent} compiles assume-guarantee contracts in arithmetic LTLf
 into automata that block calls online; on SOPBench it reaches high safety at almost unchanged
 task success, and on replayed AgentDojo~\citep{debenedetti2024agentdojo} runs it lowers the
 attack success rate from 47.7\% to 11.1\%. All of these protect an agent whose
@@ -186,18 +178,17 @@ weights are fixed; ContrAgent names compiling contracts into reward machines for
 future work. We study the effect of the shield on training.
 
 \paragraph{Logic in training without RL rewards.}
-A specification can also reach the weights through supervised data or losses. The semantic
-loss~\citep{xu2018semantic} maximizes the probability that an output satisfies a logical
-constraint; its pseudo-likelihood version approximates this probability around one model
-sample, which makes it tractable for autoregressive models~\citep{ahmed2023pseudo}, and LoCo-LMs apply the semantic loss to make LLMs
-logically consistent with a set of facts and rules~\citep{calanzone2025loco}. Yang et al.~\citep{yang2023formal} fine-tune language models on
-automaton-based controllers ranked by a formal checker. Step-level preference optimization on expert agent trajectories, with the expert step
-preferred over a wrong step sampled from the model~\citep{chen2026agenticdpo}, uses no shield, but its step-level format fits
-blocked-versus-allowed call pairs. PVST~\citep{yu2026pvst} trains a tool-using agent offline from
+A specification can also reach the weights through supervised data or losses: the semantic
+loss~\citep{xu2018semantic} and its pseudo-likelihood version for autoregressive
+models~\citep{ahmed2023pseudo}, LoCo-LMs~\citep{calanzone2025loco}, fine-tuning on automaton-based
+controllers ranked by a formal checker~\citep{yang2023formal}, and step-level preference
+optimization on expert agent trajectories~\citep{chen2026agenticdpo}. PVST~\citep{yu2026pvst}, the
+closest work to our Finding~1, trains a tool-using agent offline from
 the verdicts of a policy gate replayed on its own rollouts, mostly collected with the gate off:
 SFT on successes with no call the gate would deny, and DPO against rollouts cut after the first
 turn with such a call; it evaluates the agent with the gate off and on, and leaves online RL against the live gate
-open. We use SFT and DPO on shield-generated data, and a variant of the pseudo-semantic loss on the shield's rules, as baselines for shield-in-the-loop RL.
+open. We use SFT and DPO on shield-generated data, and a variant of the pseudo-semantic loss, as
+baselines for shield-in-the-loop RL.
 
 \paragraph{Training tool-using agents with RL.}
 GRPO~\citep{shao2024deepseekmath} estimates advantages by comparing a group of rollouts for the
@@ -206,12 +197,11 @@ environment (tool results, retrieved text) are masked from the loss~\citep{jin20
 the same masking for the shield's messages. SiLR~\citep{zhou2026silr} is the closest training
 setup we found: GRPO with a gate in the rollouts of a power-grid recovery agent, evaluated with
 and without the gate, to compare reward signals. We instead compare training with and without
-a temporal-logic shield, the penalty for a block, and the content of the block message. Benchmarks with policy documents and simulated users,
+a temporal-logic shield, and with and without a cost per block. Benchmarks with policy documents and simulated users,
 $\tau$-bench~\citep{yao2024taubench} and $\tau^2$-bench~\citep{barres2025tau2}, check the final
 database state. ContrAgent~\citep{xiao2026contragent} added procedural checks to recorded
 $\tau^2$-bench traces with temporal contracts; we use such checks during training, and we
 evaluate trained agents with and without the shield.
-
 
 % =====================================================================
 \section{Problem formulation}
