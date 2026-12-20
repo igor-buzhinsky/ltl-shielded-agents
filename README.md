@@ -158,20 +158,13 @@ The E2 reports are numbers 7–22 in [`reports/`](reports/).
 
 ## Status
 
-* B1–B5 (foundations, pipeline, E1 experiments, non-RL baselines): done.
-* B6 (τ²-bench telecom): done (15.12.2026).
-* B7 (analysis, paper): in progress. Done:
-  * the bibliography check and the novelty search;
-  * the main claim and the paper's structure (decided 17.12. and 20.12.2026);
-  * three more E1 seeds and the S1-nofix check
-    ([report 26](reports/26-b7-e1-seeds/b7-e1-seeds.pdf));
-  * the [paper draft](docs/paper/main.pdf), rewritten around the two findings
-    ([report 27](reports/27-b7-paper-rewrite/b7-paper-rewrite.pdf)).
-
-  Open:
-  * the title and the AI-use statement;
-  * a novelty search before release;
-  * a copy for arXiv;
+* B1–B6 (foundations, training pipeline, E1 experiments, non-RL baselines, τ²-bench telecom):
+  done.
+* B7 (analysis, paper): in progress; the [paper draft](docs/paper/main.pdf) is written.
+  Remaining:
+  * a final novelty search before release;
+  * a small revision of the AI disclosure statement;
+  * a copy of the paper for arXiv;
   * the release of the trained adapters.
 
 ## Reports
