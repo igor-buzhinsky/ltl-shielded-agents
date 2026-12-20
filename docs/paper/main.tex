@@ -9,6 +9,9 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{graphicx}
+\usepackage{etoolbox}
+% Table captions stand above the table: leave a small gap between caption and top rule.
+\AtBeginEnvironment{table}{\setlength{\belowcaptionskip}{5pt}}
 % Primitive \input: expandable, so a generated table body can be followed by \bottomrule.
 \makeatletter\let\inputrows\@@input\makeatother
 \usepackage[numbers,sort&compress]{natbib}
