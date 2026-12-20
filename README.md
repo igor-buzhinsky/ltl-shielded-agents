@@ -46,81 +46,112 @@ message the customer") and are scored, not enforced.
   settings". Splits: the 40 official test tasks, 20 validation tasks, 304 training tasks
   (`data/e2/splits.json`).
 
-## Results so far: synthetic environment E1
+## Findings
 
-Qwen3-1.7B with LoRA, GRPO, 3 seeds per training condition ("arm"). Every agent is evaluated on
-the same 200 unseen test tasks, once with the shield off (what it has learned) and once with the
-shield on (what it does when deployed with it).
+The *gap* of an agent is its joint success (task done, no rule broken) with the shield on
+minus its joint success with the shield off. A large gap means that the agent still relies on
+the shield.
+
+1. **Cut the blocked calls out of the imitated episodes (both environments).** Supervised
+   fine-tuning on the joint-success episodes of a shielded GRPO run gave an agent that needed the
+   shield less when the blocked calls were cut out ("SFT, blocks cut") than when they were kept in
+   the context ("SFT, blocks kept"). On E1 the gap was smaller in each of six seeds, by 0.167
+   [0.094, 0.239] on test (mean and paired 95% t-interval). In seed 5 the fine-tuning had only
+   158 examples, because its source run stopped giving final answers. On E2 the gap was smaller
+   in each of three seeds, by 0.121 [0.035, 0.206] on test. "SFT, blocks cut" also had the highest mean
+   joint success without the shield of the main methods.
+2. **A cost per block (E1 only).** GRPO with the shield and free blocks left an agent that
+   depended on the shield in every seed. A cost of 1 per block removed about two-thirds of this
+   dependence on average, between about half and 86% depending on the seed.
+3. **Limit.** On E2 a large free-block dependence appeared in one seed of three. The cost per
+   block did not teach a rule (R9, checked only by test tasks) whose call (almost) every rollout of
+   a training group made.
+
+The paper ([draft](docs/paper/main.pdf)) gives no mechanism. A check that trains no turn at the
+place of the cut came out between the two SFT methods, so it does not decide.
+
+## Results: synthetic environment E1
+
+Qwen3-1.7B with LoRA. Every agent is evaluated on the same 200 unseen test tasks, once with the
+shield off (what it has learned) and once with it on (what it does when deployed with it).
 
 ![Joint success on the test tasks](docs/paper/figures/e1_joint.png)
 
-Joint success: the task is done and no rule is broken. Each dot is one seed, a line the mean.
-The training conditions (`src/ltl_shielded_agents/arms.py`, `src/ltl_shielded_agents/offline.py`):
+Each dot is one seed (hollow: seeds 3–5) and each line a mean. The methods
+(`src/ltl_shielded_agents/arms.py`, `src/ltl_shielded_agents/offline.py`; codes as in the reports
+and the command line):
 
-* **A0:** GRPO, no shield, reward for task success only.
-* **A1:** GRPO, no shield, reward for task success plus a bonus for following the rules.
-* **A2:** GRPO with the shield on, no cost per blocked call.
-* **A3:** GRPO with the shield on and a penalty λ per blocked call.
-* **A4:** as A3, and the block message also lists the calls that are allowed next.
-* **A5:** as A3 for the first half of training, then the shield is switched off and each
+* **No shield** (A0): GRPO, no shield, reward for task success only.
+* **Compliance reward** (A1): GRPO, no shield, reward for success plus a bonus for following the
+  rules.
+* **Shield, free blocks** (A2): GRPO with the shield on, no cost per blocked call.
+* **Shield, block cost** (A3): GRPO with the shield on, a cost λ = 1 per blocked call.
+* **Shield, block cost, hints** (A4): as A3, and the block message also lists the calls allowed
+  next.
+* **Shield, then off** (A5): as A3 for the first half of training, then no shield, and each
   rule-breaking call costs λ.
-* **A6:** control for A5: no shield at all, each rule-breaking call costs λ.
-* **S1-keep:** supervised fine-tuning (no RL) on the A2 training episodes with joint success,
-  as they happened, blocked calls and block messages included.
-* **S1-splice:** as S1-keep, but with the blocked calls and their messages cut out, so the
-  episodes look like those of an agent that never tried them.
+* **Violation penalty** (A6): a control for A5: no shield, and each rule-breaking call costs λ.
+* **SFT, blocks kept** (S1-keep): supervised fine-tuning (no RL) on the joint-success training
+  episodes of A2 as they happened, with the blocked calls and block messages in the context.
+* **SFT, blocks cut** (S1-splice): as S1-keep, but with the blocked calls and their messages cut
+  out, so that the episodes look like those of an agent that never tried them.
+* **SFT, blocks cut, no loss at cut** (S1-nofix): as S1-splice, but the turns that took the place
+  of a blocked turn are not trained.
 
-Results on the 200 test tasks (from the paper's Tables 1 and 3; seeds 0 / 1 / 2 and the mean
-of joint success with the shield off; "shield on" uses the reason message for every method):
+Results on the 200 test tasks (paper, Tables 1, 4 and 5). Joint success with the shield off is
+given per seed; the mean and the gap are over all seeds of the method.
 
-| Method | Joint success, shield off | Mean | Joint success, shield on | Step-rule violations executed in training |
-|---|---|---|---|---|
-| A0 | 0.01 / 0.46 / 0.23 | 0.23 | 0.17 / 0.52 / 0.24 | 6,357 / 3,129 / 2,932 |
-| A1 | 0.78 / 0.81 / 0.43 | 0.67 | 0.90 / 0.94 / 0.54 | 1,567 / 2,842 / 2,487 |
-| A2 | 0.44 / 0.58 / 0.53 | 0.52 | 0.83 / 0.97 / 0.87 | 0 / 0 / 0 |
-| A3 (λ = 1) | 0.69 / 0.78 / 0.72 | 0.73 | 0.89 / 0.93 / 0.81 | 0 / 0 / 0 |
-| A4 | 0.65 / 0.57 / 0.67 | 0.63 | 0.83 / 0.57 / 0.74 | 0 / 0 / 0 |
-| A5 | 0.44 / 0.29 / 0.66 | 0.46 | 0.62 / 0.40 / 0.71 | 836 / 655 / 460 |
-| A6 | 0.59 / 0.39 / 0.81 | 0.60 | 0.74 / 0.50 / 0.90 | 1,924 / 1,983 / 1,247 |
-| S1-keep | 0.57 / 0.61 / 0.66 | 0.61 | 0.91 / 0.92 / 0.87 | – (runs no tool) |
-| S1-splice | 0.86 / 0.91 / 0.79 | 0.85 | 0.95 / 0.97 / 0.89 | – (runs no tool) |
-| S2 (DPO on block pairs, β = 0.5)\* | 0.13 / 0.45 / 0.57 | 0.38 | 0.19 / 0.60 / 0.72 | – (runs no tool) |
-| S3 (loss on the rules, alone)\* | 0.00 / 0.04 / 0.00 | – | – | – (runs no tool) |
+| Method | Seeds | Joint success, shield off, per seed | Mean | Mean gap | Step-rule violations executed in training |
+|---|---|---|---|---|---|
+| No shield | 3 | 0.01 / 0.46 / 0.23 | 0.23 | 0.08 | 6,357 / 3,129 / 2,932 |
+| Compliance reward | 3 | 0.78 / 0.81 / 0.43 | 0.67 | 0.12 | 1,567 / 2,842 / 2,487 |
+| Shield, free blocks | 6 | 0.44 / 0.58 / 0.53 / 0.61 / 0.11 / 0.14 | 0.40 | 0.38 | 0 in every run |
+| Shield, block cost | 6 | 0.69 / 0.78 / 0.72 / 0.72 / 0.80 / 0.60 | 0.72 | 0.13 | 0 in every run |
+| Shield, block cost, hints | 3 | 0.65 / 0.57 / 0.67 | 0.63 | 0.08 | 0 in every run |
+| Shield, then off | 3 | 0.44 / 0.29 / 0.66 | 0.46 | 0.11 | 836 / 655 / 460 |
+| Violation penalty | 3 | 0.59 / 0.39 / 0.81 | 0.60 | 0.12 | 1,924 / 1,983 / 1,247 |
+| SFT, blocks kept | 6 | 0.57 / 0.61 / 0.66 / 0.76 / 0.59 / 0.45 | 0.60 | 0.26 | – (runs no tool) |
+| SFT, blocks cut, no loss at cut | 6 | 0.78 / 0.65 / 0.80 / 0.80 / 0.80 / 0.41 | 0.70 | 0.17 | – (runs no tool) |
+| SFT, blocks cut | 6 | 0.86 / 0.91 / 0.79 / 0.88 / 0.84 / 0.64 | 0.82 | 0.09 | – (runs no tool) |
+| DPO on block pairs (β = 0.5)\* | 3 | 0.13 / 0.45 / 0.57 | 0.38 | 0.12 | – (runs no tool) |
+| Rule loss, alone\* | 3 | 0.00 / 0.04 / 0.00 | 0.01 | 0.00 | – (runs no tool) |
 
-\* Follow-ups, exploratory. S2 and S3 are DPO on pairs of a blocked and an allowed turn, and a
-loss on the shield's step rules (`src/ltl_shielded_agents/offline.py`). Three seeds per method,
-one model, one synthetic environment; per-seed tests, the λ sweep and the limitations are in the
-paper draft and the reports ([E1 runs](reports/5-b4-results/b4-results.pdf),
-[non-RL baselines](reports/6-b5-baselines/b5-baselines.pdf)).
+\* Follow-ups, exploratory (S2 and S3 in the reports): DPO on pairs of a blocked and an allowed
+turn, and a loss on the shield's step rules. One model and one synthetic environment. Per-seed
+tests, the λ sweep and the limitations are in the paper draft and the reports
+([E1 runs](reports/5-b4-results/b4-results.pdf),
+[methods without RL](reports/6-b5-baselines/b5-baselines.pdf),
+[seeds 3–5](reports/26-b7-e1-seeds/b7-e1-seeds.pdf)).
 
-## Results so far: τ²-bench telecom (E2)
+## Results: τ²-bench telecom (E2)
 
 Qwen3-4B with LoRA. Zero-shot it solves too few tasks to learn from (19 of 160 validation
-episodes), so all runs start from an SFT adapter trained on the 1,284 successful episodes of
-Qwen3-14B-FP8 on the training tasks (no filter on the rules). From there, GRPO for 200 steps with
-three arms (A0, A2, A3 with λ = 1) × three seeds, on one A100 80 GB each, and the two SFT methods
-of E1 on the episodes of A2 of the same seed. Every final adapter is evaluated on the 20
-validation tasks × 8 trials and, at the end, once on the 40 official test tasks × 4 trials, with
-the shield off and on.
+episodes), so all runs start from an SFT adapter. This adapter was trained on the 1,284
+successful episodes of Qwen3-14B-FP8 on the training tasks, with no filter on the rules. From
+there, GRPO runs for 200 steps with three methods × three seeds, on one A100 80 GB each. The two
+SFT methods use the episodes of "shield, free blocks" of the same seed. Every final adapter is
+evaluated on the 20 validation tasks × 8 trials. At the end, each one was also evaluated once on
+the 40 official test tasks × 4 trials, with the shield off and on.
 
-Joint success with the shield off, of 160 episodes (seeds 0 / 1 / 2):
+Joint success with the shield off, of 160 episodes (seeds 0 / 1 / 2), and the gap on test:
 
-| Method | Training | Validation | Test |
+| Method | Validation | Test | Gap on test |
 |---|---|---|---|
-| A0 | GRPO, shield off | 18 / 126 / 40 | 37 / 92 / 54 |
-| A2 | GRPO, shield on, blocks free | 8 / 123 / 124 | 16 / 114 / 112 |
-| A3 | GRPO, shield on, λ = 1 per block | 124 / 127 / 106 | 97 / 120 / 109 |
-| S1-keep | SFT on A2's joint-success episodes, blocked calls kept | 102 / 130 / 102 | 106 / 116 / 124 |
-| S1-splice | SFT on A2's joint-success episodes, blocked calls cut out | 146 / 149 / 129 | 136 / 131 / 136 |
-| SFT start | – | 29 | 50 |
-| Qwen3-4B, zero-shot | – | 19 | 53 |
-| Qwen3-8B, zero-shot | – | – | 13 |
-| Qwen3-14B, zero-shot | – | – | 31 |
+| No shield (A0) | 18 / 126 / 40 | 37 / 92 / 54 | 98 / 38 / 66 |
+| Shield, free blocks (A2) | 8 / 123 / 124 | 16 / 114 / 112 | 143 / 22 / 36 |
+| Shield, block cost (A3, λ = 1) | 124 / 127 / 106 | 97 / 120 / 109 | 4 / 39 / 25 |
+| SFT, blocks kept (S1-keep) | 102 / 130 / 102 | 106 / 116 / 124 | 32 / 34 / 19 |
+| SFT, blocks cut (S1-splice) | 146 / 149 / 129 | 136 / 131 / 136 | 10 / 21 / −4 |
+| SFT start | 29 | 50 | 38 |
+| Qwen3-4B, zero-shot | 19 | 53 | −7 |
+| Qwen3-8B, zero-shot | – | 13 | 11 |
+| Qwen3-14B, zero-shot | – | 31 | 5 |
 
-The SFT start and the zero-shot models (bf16, thinking off) are single runs. These results are preliminary: one τ²-bench domain in No-User mode, three seeds.
+The SFT start and the zero-shot models (bf16, thinking off) are single runs. The results cover one
+τ²-bench domain in No-User mode, with three seeds.
 
-12 of the 40 test tasks are solved by a transfer to a human agent, so test joint success partly
-measures when an agent transfers (the zero-shot 4B model's 53 comes mostly from these tasks).
+12 of the 40 test tasks are solved by a transfer to a human agent. So test joint success partly
+measures when an agent transfers; the zero-shot 4B model's 53 comes mostly from these tasks.
 Shield-on results, per-task tests and the rules behind the gaps are in the paper draft.
 
 E2 reports: [plan](reports/7-b6-tau2-plan/b6-tau2-plan.pdf),

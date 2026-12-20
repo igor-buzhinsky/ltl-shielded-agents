@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import json
 import statistics
+import textwrap
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -152,13 +153,14 @@ def per_seed(values: list[float]) -> str:
 
 
 def test_cell(t: dict) -> str:
-    """One McNemar test as `only first : only second` with its p-value.
+    r"""One McNemar test as `only first : only second` with its p-value.
 
     :param t: `{"only_first": int, "only_second": int, "p": float}`.
-    :returns: A LaTeX table cell.
+    :returns: A LaTeX table cell, for example `31\,:\,9 (.0007)`.
     """
-    p = r"$<$0.0001" if t["p"] < 0.0001 else f"{t['p']:.4f}".rstrip("0").rstrip(".")
-    return f"{t['only_first']}\\,:\\,{t['only_second']} ({p})"
+    p = r"$<$.0001" if t["p"] < 0.0001 else f"{t['p']:.4f}".rstrip("0").rstrip(".")
+    # Without the leading zero, so that six seed columns fit the page.
+    return f"{t['only_first']}\\,:\\,{t['only_second']} ({p.removeprefix('0')})"
 
 
 def seed_groups(n: int) -> list[tuple[str, tuple[int, ...]]]:
@@ -605,7 +607,7 @@ def figure(arms: dict[str, list[dict]], sft: dict[str, list[dict]], path: Path) 
         (name(arm), [s["eval"] for s in seeds]) for arm, seeds in arms.items()
     ]
     groups += [(name(m), [s["test"] for s in sft[m]]) for m in SFT_METHODS]
-    fig, ax = plt.subplots(figsize=(7.0, 2.9))
+    fig, ax = plt.subplots(figsize=(7.2, 3.2))
     for j, mode in enumerate(COLORS):
         for i, (_, evals) in enumerate(groups):
             vals = [e[mode]["joint_success"] for e in evals]
@@ -618,14 +620,14 @@ def figure(arms: dict[str, list[dict]], sft: dict[str, list[dict]], path: Path) 
                 )
             ax.hlines(statistics.mean(vals), x - 0.12, x + 0.12, color=COLORS[mode], lw=2)
     ax.axvline(len(arms) - 0.5, color="#999999", lw=0.6, ls="--")
-    labels = [g.replace(", ", ",\n") for g, _ in groups]
-    ax.set_xticks(range(len(groups)), labels, fontsize=6.5)
+    labels = [textwrap.fill(g, width=10) for g, _ in groups]
+    ax.set_xticks(range(len(groups)), labels, fontsize=6)
     ax.set_ylim(0, 1)
     ax.set_ylabel("joint success (test)")
     ax.scatter([], [], color=COLORS["off"], label="shield off at test")
     ax.scatter([], [], color=COLORS["block_warn"], label="shield on at test")
     ax.scatter([], [], facecolors="white", edgecolors="#555555", label="seeds 3–5")
-    ax.legend(frameon=False, loc="lower left", fontsize=7)
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7)
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="y", color="#dddddd", lw=0.6)
     fig.tight_layout()

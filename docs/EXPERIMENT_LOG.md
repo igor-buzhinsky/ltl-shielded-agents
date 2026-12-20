@@ -4086,3 +4086,33 @@ held-out test of choices made on test; no setting of this batch is chosen on any
 * E2 recommendation (report 26, Part VII): not to run the conditional follow-up. P1 repeated on
   E1; on E2 the three existing seeds give P1 0.138, 0.081, 0.144, three-seed interval [0.035,
   0.206]; estimate 37–42 A100-hours, about $113–$157.
+
+## 2026-12-20 B7: paper rewrite around the two findings (laptop, no GPU)
+
+* Plan shown to Igor before editing (outline, name mapping, numbers and sources). Igor's
+  decisions (20.12., decision log): claim 2 says "between about half and 86% by seed" (the test
+  range; "nearly all" was a validation value), and "about two-thirds" is the mean of the per-seed
+  shares; "highest mean joint success" is compared on matched seeds and among the main methods;
+  appendix option B (only what the claims and the negative results need, the rest linked).
+* Scripts (commit `8806014`): `scripts/plots/paper_names.py` (names and the mapping table),
+  `paper_e1.py` (A2, A3 and the three SFT methods on six seeds from report 26, checked against
+  reports 5 and 6 and against `b7_frame.json`; main table `e1_main.tex`; macros
+  `e1_numbers.tex`), `paper_e2.py` (names, a gap column, macros `e2_numbers.tex` with the E2 test
+  gap difference 0.138 / 0.081 / 0.144, three-seed interval 0.121 [0.035, 0.206]). E2 tables
+  unchanged apart from the names; report 24's figure unchanged. Code review (subagent): no
+  bugs; hardening adopted.
+* Paper (`docs/paper/main.tex`): rewritten by finding (Finding 1: blocks cut vs kept, both
+  environments; Finding 2: free blocks vs block cost on E1 and its E2 limit), further results,
+  limits, discussion (readings), conclusion; appendix A–G. Main text about 9.75 pages (old draft
+  28 pages in all), appendix about 6.5, abstract 1 694 characters. Title and AI-use statement
+  unchanged/absent (postponed). New observation stated in the paper: on the step rules alone,
+  S1-splice is behind A3 in seed 5 (5 : 46 tasks, the 158-example run).
+* Result review (subagent; about 75 numbers recomputed, none wrong): one error fixed (E2 seed 2
+  gaps, 36 against 25, are not "not larger"); "a large dependence" and "(almost) every rollout"
+  instead of the decision-log wording, which did not match the data exactly (open point for
+  Igor); the share measure marked as chosen after seeds 3–5; split, seeds and main methods named.
+  Text review (subagent): decisions followed; most clarity fixes adopted; cuts of Table 1 and the
+  log-probability table not adopted.
+* README: findings and results sections with the new names and six E1 seeds (nothing else).
+* Report `reports/27-b7-paper-rewrite/` (changes, name mapping, numbers with sources, reviews,
+  three title drafts, open points).
