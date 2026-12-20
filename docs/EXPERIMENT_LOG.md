@@ -4125,3 +4125,10 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   et al. and of Huang and Ontañón, kept. Carr et al.'s violation counts were dropped, and the
   SiLR sentence now names the cost per block. Main text about 9.4 pages (was 9.75); the build
   has no "??" and no overfull boxes. Dated note in report 27.
+
+## 2026-12-20 B7: paper title (laptop, no GPU)
+
+* Igor's decision (report 24, decision 7; report 27, Part V): the title is "Shield-in-the-Loop
+  Training of LLM Agents: Learning the Rules or Leaning on the Shield?". It replaces "Learning
+  with the Shield On: Do LLM Agents Internalize Temporal-Logic Rules When Trained Under Runtime
+  Enforcement?". Paper rebuilt with no overfull boxes. Dated note in report 27.
