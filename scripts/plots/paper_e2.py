@@ -30,7 +30,12 @@ and the zero-shot reference runs on validation of report 12 (`ref_base_4b.json`,
 * `e2_test_tests.tex`: per-task comparisons on test (sign test and paired percentile bootstrap
   interval), shield off, between methods of the same seed;
 * `e2_test_rules.tex`: rule-breaking (R5, R9, other step rules), transfers and episode ends on
-  test, shield off.
+  test, shield off;
+* `e2_numbers.tex` (B7): LaTeX macros with the test gaps per method and seed and the gap of
+  S1-keep minus that of S1-splice, with its three-seed paired 95% t-interval.
+
+Methods are named as in `paper_names.py` (B7); the figure for report 24 keeps the codes, so
+that it rebuilds as before. The test table has a gap column (B7).
 
 It also writes `reports/24-b7-paper/e2_joint.svg`: joint success on the test tasks with the
 shield off and on, one dot per seed, for report 24 only (the paper does not include it).
@@ -54,7 +59,9 @@ import matplotlib
 matplotlib.use("svg")
 # A fixed salt for the SVG ids, so that the figure rebuilds byte for byte.
 matplotlib.rcParams["svg.hashsalt"] = "paper_e2"
-import matplotlib.pyplot as plt  # noqa: E402  (after the backend choice)
+import matplotlib.pyplot as plt  # noqa: E402  (after the backend choice; kept by b7_frame)
+from b7_frame import interval  # noqa: E402
+from paper_names import name as paper_name  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 R20 = ROOT / "reports/20-b6-seed2"
@@ -75,6 +82,8 @@ ARMS = ("A0", "A2", "A3")
 SFT_METHODS = ("S1-splice", "S1-keep")
 METHODS = ARMS + SFT_METHODS
 SEEDS = (0, 1, 2)
+# Seed names for LaTeX macros, which cannot contain digits.
+SEED_WORDS = ("Zero", "One", "Two")
 # Keys of the S1 runs in `val.json` (seed appended).
 VAL_PREFIX = {"S1-splice": "s1s", "S1-keep": "s1k"}
 # Run names in `test.json` (seed appended).
@@ -220,7 +229,7 @@ def runs_table(train: dict, val: dict, base: dict, teacher: dict) -> str:
             lines.append(
                 " & ".join(
                     [
-                        arm if seed == 0 else "",
+                        paper_name(arm) if seed == 0 else "",
                         SHIELD_IN_TRAINING[arm] if seed == 0 else "",
                         str(seed),
                         f2(w["success"]),
@@ -246,7 +255,7 @@ def runs_table(train: dict, val: dict, base: dict, teacher: dict) -> str:
             lines.append(
                 " & ".join(
                     [
-                        method if seed == 0 else "",
+                        paper_name(method) if seed == 0 else "",
                         "--" if seed == 0 else "",
                         str(seed),
                         "--",
@@ -329,7 +338,7 @@ def habits_table(train: dict, val: dict) -> str:
     joint = {a: [val[val_key(a, s)]["off"]["joint_success"]["k"] for s in SEEDS] for a in ARMS}
     rows = [
         (
-            r"R5 call, late training",
+            r"Undue payment request, late training",
             r"$> 50\%$ (before)",
             {a: habit_cell([pct(x) for x in r5[a]], [x > R5_RITUAL for x in r5[a]]) for a in ARMS},
         ),
@@ -405,7 +414,7 @@ def tests_table(val: dict) -> str:
             continue
         first, second = pair
         cells = [sign_cell(val_sign_test(val, first, second, s)) for s in SEEDS]
-        lines.append(" & ".join([f"{first} vs {second}", *cells]) + r" \\")
+        lines.append(" & ".join([f"{paper_name(first)} vs {paper_name(second)}", *cells]) + r" \\")
     return "\n".join(lines) + "\n"
 
 
@@ -471,6 +480,15 @@ def test_run(test: dict, name: str) -> dict:
     return run
 
 
+def signed(n: int) -> str:
+    """An integer with a LaTeX minus sign.
+
+    :param n: A count or a difference of counts.
+    :returns: For example `22` or `$-$4`.
+    """
+    return f"$-${-n}" if n < 0 else str(n)
+
+
 def mean1(xs: list[int]) -> str:
     """Mean of counts, rounded half up to one decimal.
 
@@ -507,7 +525,7 @@ def test_table(test: dict) -> str:
         lines.append(
             " & ".join(
                 [
-                    method,
+                    paper_name(method),
                     "/".join(map(str, js_off)),
                     mean1(js_off),
                     "/".join(str(d["success"]["k"]) for d in off),
@@ -515,6 +533,7 @@ def test_table(test: dict) -> str:
                     mean1(js_on),
                     "/".join(str(d["success"]["k"]) for d in on),
                     "/".join(f2(d["blocks_per_episode"]) for d in on),
+                    "/".join(signed(b - a) for a, b in zip(js_off, js_on, strict=True)),
                 ]
             )
             + r" \\"
@@ -540,6 +559,9 @@ def test_table(test: dict) -> str:
                     "--",
                     str(run["block_warn"]["success"]["k"]),
                     f2(run["block_warn"]["blocks_per_episode"]),
+                    signed(
+                        run["block_warn"]["joint_success"]["k"] - run["off"]["joint_success"]["k"]
+                    ),
                 ]
             )
             + r" \\"
@@ -584,7 +606,9 @@ def test_tests_table(test: dict) -> str:
             diffs.append(
                 f"{episodes_of_160(t['diff'])} [{episodes_of_160(lo)}, {episodes_of_160(hi)}]"
             )
-        lines.append(" & ".join([f"{first} vs {second}", "sign", *signs]) + r" \\")
+        lines.append(
+            " & ".join([f"{paper_name(first)} vs {paper_name(second)}", "sign", *signs]) + r" \\"
+        )
         lines.append(" & ".join(["", "bootstrap", *diffs]) + r" \\")
     return "\n".join(lines) + "\n"
 
@@ -625,7 +649,7 @@ def test_rules_table(test: dict) -> str:
     for method in METHODS:
         counts = [rule_counts(test_run(test, test_key(method, s))["off"]) for s in SEEDS]
         cols = ["/".join(str(c[i]) for c in counts) for i in range(len(counts[0]))]
-        lines.append(" & ".join([method, *cols]) + r" \\")
+        lines.append(" & ".join([paper_name(method), *cols]) + r" \\")
         if method == ARMS[-1]:
             lines.append(r"\midrule")
     lines.append(r"\midrule")
@@ -650,6 +674,60 @@ def check_refuel(refuel: dict) -> None:
             full = r["refuel_over_limit"] == r["over_limit"]
             if full != (test_key(method, seed) != "b6-a3-s2"):
                 raise ValueError(f"Refuel statement does not hold for {method} seed {seed}.")
+
+
+def f3(x: float) -> str:
+    """Rounds half up to three decimals, with a LaTeX minus sign.
+
+    :param x: A rate or a difference of rates.
+    :returns: For example `0.138` or `$-$0.003`.
+    """
+    t = str(Decimal(repr(abs(x) + 1e-9)).quantize(Decimal("0.001"), ROUND_HALF_UP))
+    return "$-$" + t if x < 0 and t != "0.000" else t
+
+
+def test_gap(test: dict, method: str, seed: int) -> int:
+    """Gap on test: joint successes with the shield minus without it, of 160.
+
+    :param test: Contents of `test.json`.
+    :param method: A method code.
+    :param seed: The seed.
+    :returns: The gap in episodes.
+    """
+    run = test_run(test, test_key(method, seed))
+    return run["block_warn"]["joint_success"]["k"] - run["off"]["joint_success"]["k"]
+
+
+def numbers(test: dict) -> str:
+    r"""In-text numbers of E2 test as LaTeX macros.
+
+    `\etGap<Method><Seed>`: the gap in episodes of 160 (methods `Free`, `Cost`, `Kept`,
+    `Cut`, `None` for A2, A3, S1-keep, S1-splice, A0). `\etPone...`: gap of S1-keep minus gap
+    of S1-splice as a rate, per seed (`SZero` ...), and its three-seed mean with the paired
+    95% t-interval (`Mean`, `Low`, `High`) and the number of seeds above zero (`Pos`).
+
+    :param test: Contents of `test.json`.
+    :returns: The macro file.
+    """
+    stems = {"A2": "Free", "A3": "Cost", "S1-keep": "Kept", "S1-splice": "Cut", "A0": "None"}
+    lines = []
+    for method, stem in stems.items():
+        for seed, word in zip(SEEDS, SEED_WORDS, strict=True):
+            lines.append(
+                f"\\newcommand{{\\etGap{stem}{word}}}{{{signed(test_gap(test, method, seed))}}}"
+            )
+    p1 = [
+        (test_gap(test, "S1-keep", k) - test_gap(test, "S1-splice", k)) / TEST_EPISODES
+        for k in SEEDS
+    ]
+    for value, word in zip(p1, SEED_WORDS, strict=True):
+        lines.append(f"\\newcommand{{\\etPoneS{word}}}{{{f3(value)}}}")
+    s = interval(p1)
+    for key in ("mean", "low", "high"):
+        lines.append(f"\\newcommand{{\\etPone{key.capitalize()}}}{{{f3(s[key])}}}")
+    lines.append(f"\\newcommand{{\\etPonePos}}{{{sum(v > 0 for v in p1)}}}")
+    header = "% Generated by scripts/plots/paper_e2.py from test.json; do not edit.\n"
+    return header + "\n".join(lines) + "\n"
 
 
 def joint_figure(test: dict, path: Path) -> None:
@@ -725,6 +803,7 @@ def main() -> None:
     (OUT / "e2_test.tex").write_text(header.format(TEST.name) + test_table(test))
     (OUT / "e2_test_tests.tex").write_text(header.format(TEST.name) + test_tests_table(test))
     (OUT / "e2_test_rules.tex").write_text(header.format(TEST.name) + test_rules_table(test))
+    (OUT / "e2_numbers.tex").write_text(numbers(test))
     joint_figure(test, FIGURE)
     print(f"Wrote {OUT}/e2_*.tex and {FIGURE}")
 
