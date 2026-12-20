@@ -83,6 +83,8 @@ SHIELD_IN_TRAINING = {
 SIX_SEED_ARMS = ("A2", "A3")
 SFT_METHODS = ("S1-keep", "S1-nofix", "S1-splice")
 OLD, NEW = (0, 1, 2), (3, 4, 5)
+# Cells of seeds 3-5 for the methods that have only seeds 0-2 (no run with that seed).
+NO_RUN = ["--"] * 3
 SEEDS = OLD + NEW
 # Measures of `b7_frame.json` and the stems of their macros (letters only, as LaTeX needs).
 FRAME_MACROS = {
@@ -341,6 +343,18 @@ def comparison_name(a: str, b: str) -> str:
     return f"{name(a)} vs {name(b)}"
 
 
+def test_label(a: str, b: str, kind: str) -> str:
+    """Row label of a McNemar test: the comparison, marked if it is on the step rules only.
+
+    :param a: Code of the first method.
+    :param b: Code of the second method.
+    :param kind: `tests` (joint success) or `tests_step` (step-rule measure).
+    :returns: For example `SFT, blocks cut vs Shield, block cost (step rules)`.
+    """
+    label = comparison_name(a, b)
+    return label + " (step rules)" if kind == "tests_step" else label
+
+
 def tests_table(b4: dict, b5: dict, b7: dict) -> str:
     """Paired McNemar tests, one row per comparison, one column per seed (0-5).
 
@@ -350,7 +364,7 @@ def tests_table(b4: dict, b5: dict, b7: dict) -> str:
     :returns: LaTeX source of the table body.
     :raises ValueError: If report 26 differs from reports 5 and 6 in seeds 0-2.
     """
-    lines = [r"\multicolumn{8}{l}{\emph{Six seeds}} \\"]
+    lines = [r"\multicolumn{7}{l}{\emph{Six seeds}} \\"]
     six = [
         ("A3", "A2", "tests"),
         ("S1-splice", "S1-keep", "tests"),
@@ -375,13 +389,12 @@ def tests_table(b4: dict, b5: dict, b7: dict) -> str:
                 if old != t:
                     raise ValueError(f"{a} vs {b}, seed {k}: report 26 differs.")
             cells.append(test_cell(t))
-        measure = "step" if kind == "tests_step" else "joint"
-        lines.append(" & ".join([comparison_name(a, b), measure, *cells]) + r" \\")
-    lines += [r"\midrule", r"\multicolumn{8}{l}{\emph{Three seeds}} \\"]
+        lines.append(" & ".join([test_label(a, b, kind), *cells]) + r" \\")
+    lines += [r"\midrule", r"\multicolumn{7}{l}{\emph{Three seeds}} \\"]
     for arm in ("A0", "A1", "A4", "A5", "A6"):
         stems = list(b4["arms"][arm]["seeds"])
         cells = [test_cell(b4["tests"][f"{stem} vs A2-s{i}"]) for i, stem in enumerate(stems)]
-        lines.append(" & ".join([comparison_name(arm, "A2"), "joint", *cells, "", "", ""]) + r" \\")
+        lines.append(" & ".join([comparison_name(arm, "A2"), *cells, *NO_RUN]) + r" \\")
     three = [
         ("S1-splice", "A1", "tests"),
         ("S2 (beta 0.5)", "A2", "tests"),
@@ -393,8 +406,7 @@ def tests_table(b4: dict, b5: dict, b7: dict) -> str:
     ]
     for a, b, kind in three:
         cells = [test_cell(b5[kind][f"{a} vs {b}, seed {i}"]) for i in OLD]
-        measure = "step" if kind == "tests_step" else "joint"
-        lines.append(" & ".join([comparison_name(a, b), measure, *cells, "", "", ""]) + r" \\")
+        lines.append(" & ".join([test_label(a, b, kind), *cells, *NO_RUN]) + r" \\")
     return "\n".join(lines) + "\n"
 
 

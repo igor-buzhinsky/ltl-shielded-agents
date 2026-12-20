@@ -696,13 +696,14 @@ Method & Seeds & per seed & mean & per seed & per seed & per seed \\
 \centering
 \scriptsize
 \caption{Paired exact McNemar tests on the E1 test tasks, shield off, same seed: tasks where only
-the first run succeeds : tasks where only the second does ($p$-value). ``Joint'': joint success;
-``step'': success with no executed step-rule violation.}
+the first run succeeds : tasks where only the second does ($p$-value), on joint success, or on
+success with no executed step-rule violation where marked ``step rules''. ``--'': no run with
+that seed.}
 \label{tab:tests}
 \setlength{\tabcolsep}{1.1pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}lcccccc}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}@{\hspace{8pt}}cccccc}
 \toprule
-Comparison & & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 & Seed 5 \\
+Comparison & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 & Seed 5 \\
 \midrule
 \inputrows tables/e1_tests.tex
 \bottomrule
