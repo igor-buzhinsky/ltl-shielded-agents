@@ -165,10 +165,19 @@ seeds 0 and 1 ([15](reports/15-b6-a3/b6-a3.pdf), [16](reports/16-b6-a0/b6-a0.pdf
 
 * B1–B5 (foundations, pipeline, E1 experiments, non-RL baselines): done.
 * B6 (τ²-bench telecom): done (15.12.2026).
-* B7 (analysis, paper): in progress. Done: bibliography check and novelty search; a provisional
-  abstract, introduction, discussion and conclusion in the [paper draft](docs/paper/main.pdf).
-  Open: the paper's main claim, structure and length (options in
-  [report 24](reports/24-b7-paper/b7-paper.pdf)); release of the trained adapters.
+* B7 (analysis, paper): in progress. Done:
+  * the bibliography check and the novelty search;
+  * the main claim and the paper's structure (decided 17.12. and 20.12.2026);
+  * three more E1 seeds and the S1-nofix check
+    ([report 26](reports/26-b7-e1-seeds/b7-e1-seeds.pdf));
+  * the [paper draft](docs/paper/main.pdf), rewritten around the two findings
+    ([report 27](reports/27-b7-paper-rewrite/b7-paper-rewrite.pdf)).
+
+  Open:
+  * the title and the AI-use statement;
+  * a novelty search before release;
+  * a copy for arXiv;
+  * the release of the trained adapters.
 
 ## Reports
 
@@ -195,7 +204,10 @@ Typst reports with built PDFs, in the order they were written:
 [21 S1-splice and S1-keep on E2](reports/21-b6-s1-splice/b6-s1-splice.pdf),
 [22 E2 test](reports/22-b6-test/b6-test.pdf),
 [23 novelty check](reports/23-novelty-check/novelty-check.pdf),
-[24 paper parts and options](reports/24-b7-paper/b7-paper.pdf).
+[24 paper parts and options](reports/24-b7-paper/b7-paper.pdf),
+[25 review of the options](reports/25-options-review/options-review.pdf),
+[26 E1 seeds 3–5 and the S1-nofix check](reports/26-b7-e1-seeds/b7-e1-seeds.pdf),
+[27 paper rewrite](reports/27-b7-paper-rewrite/b7-paper-rewrite.pdf).
 Paper draft: [docs/paper/main.pdf](docs/paper/main.pdf).
 
 ## Setup
