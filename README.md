@@ -154,12 +154,7 @@ The SFT start and the zero-shot models (bf16, thinking off) are single runs. The
 measures when an agent transfers; the zero-shot 4B model's 53 comes mostly from these tasks.
 Shield-on results, per-task tests and the rules behind the gaps are in the paper draft.
 
-E2 reports: [plan](reports/7-b6-tau2-plan/b6-tau2-plan.pdf),
-[SFT start](reports/12-b6-g2-sft/b6-g2-sft.pdf), [first GRPO run](reports/14-b6-g4/b6-g4.pdf),
-seeds 0 and 1 ([15](reports/15-b6-a3/b6-a3.pdf), [16](reports/16-b6-a0/b6-a0.pdf),
-[17](reports/17-b6-a3-s1/b6-a3-s1.pdf), [18](reports/18-b6-a2-s1/b6-a2-s1.pdf),
-[19](reports/19-b6-a0-s1/b6-a0-s1.pdf)), [seed 2 and all nine runs](reports/20-b6-seed2/b6-seed2.pdf),
-[S1-splice and S1-keep](reports/21-b6-s1-splice/b6-s1-splice.pdf), [test](reports/22-b6-test/b6-test.pdf).
+The E2 reports are numbers 7–22 in [`reports/`](reports/).
 
 ## Status
 
@@ -181,33 +176,8 @@ seeds 0 and 1 ([15](reports/15-b6-a3/b6-a3.pdf), [16](reports/16-b6-a0/b6-a0.pdf
 
 ## Reports
 
-Typst reports with built PDFs, in the order they were written:
-[0 prior art](reports/0-shield-in-the-loop-rl-prior-art/shield-in-the-loop-rl-prior-art.pdf),
-[1 reading and decisions](reports/1-reading-and-decisions/reading-and-decisions.pdf),
-[2 foundations](reports/2-foundations/foundations.pdf),
-[3 training pipeline](reports/3-training-pipeline/training-pipeline.pdf),
-[4 remote GPU setup](reports/4-remote-gpu-setup/remote-gpu-setup.pdf),
-[5 E1 results](reports/5-b4-results/b4-results.pdf),
-[6 non-RL baselines](reports/6-b5-baselines/b5-baselines.pdf),
-[7 E2 plan](reports/7-b6-tau2-plan/b6-tau2-plan.pdf),
-[8 E2 zero-shot](reports/8-b6-g1/b6-g1.pdf),
-[9 vLLM backend](reports/9-b6-vllm-backend/b6-vllm-backend.pdf),
-[10 teacher probes](reports/10-b6-qwen3-14b-probe/b6-qwen3-14b-probe.pdf),
-[11 teacher episodes](reports/11-b6-g2-collection/b6-g2-collection.pdf),
-[12 SFT start](reports/12-b6-g2-sft/b6-g2-sft.pdf),
-[13 GRPO smoke run](reports/13-b6-grpo-smoke/b6-grpo-smoke.pdf),
-[14 first E2 GRPO run](reports/14-b6-g4/b6-g4.pdf),
-[15](reports/15-b6-a3/b6-a3.pdf), [16](reports/16-b6-a0/b6-a0.pdf),
-[17](reports/17-b6-a3-s1/b6-a3-s1.pdf), [18](reports/18-b6-a2-s1/b6-a2-s1.pdf),
-[19](reports/19-b6-a0-s1/b6-a0-s1.pdf) (E2 seeds 0 and 1),
-[20 E2 seed 2](reports/20-b6-seed2/b6-seed2.pdf),
-[21 S1-splice and S1-keep on E2](reports/21-b6-s1-splice/b6-s1-splice.pdf),
-[22 E2 test](reports/22-b6-test/b6-test.pdf),
-[23 novelty check](reports/23-novelty-check/novelty-check.pdf),
-[24 paper parts and options](reports/24-b7-paper/b7-paper.pdf),
-[25 review of the options](reports/25-options-review/options-review.pdf),
-[26 E1 seeds 3–5 and the S1-nofix check](reports/26-b7-e1-seeds/b7-e1-seeds.pdf),
-[27 paper rewrite](reports/27-b7-paper-rewrite/b7-paper-rewrite.pdf).
+Typst reports with built PDFs, numbered in the order they were written, are in
+[`reports/`](reports/).
 Paper draft: [docs/paper/main.pdf](docs/paper/main.pdf).
 
 ## Setup
@@ -293,8 +263,8 @@ The tests that check the monitor against [ltlf2dfa](https://github.com/whitemech
 
 ## How this project is run
 
-Most of the code and writing is done by an AI coding agent (Claude Code) under the guardrails in
-[`AGENTS.md`](AGENTS.md) and `docs/PLAN.md`: a review subagent on every non-trivial diff and on
+All the code and most of the writing are done by an AI coding agent (Claude Code) under the
+guardrails in [`AGENTS.md`](AGENTS.md) and `docs/PLAN.md`: a review subagent on every non-trivial diff and on
 every reported result, numbers from papers only from full-text reading, every reported number
 linked to a run and a commit, and reports for the human researcher at the end of each block.
 
