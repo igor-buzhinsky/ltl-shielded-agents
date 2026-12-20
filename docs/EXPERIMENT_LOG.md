@@ -4132,3 +4132,9 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   Training of LLM Agents: Learning the Rules or Leaning on the Shield?". It replaces "Learning
   with the Shield On: Do LLM Agents Internalize Temporal-Logic Rules When Trained Under Runtime
   Enforcement?". Paper rebuilt with no overfull boxes. Dated note in report 27.
+
+## 2026-12-20 B7: narrowed claim wordings accepted (laptop, no GPU)
+
+* Igor accepted the two wordings of report 27, open point 5: "(almost) every rollout" (R9) and
+  "a large dependence ... in one seed of three" (E2 limit of claim 2). The paper and the README
+  already use them; nothing else changed. Dated note in report 27.
