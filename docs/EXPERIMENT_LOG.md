@@ -4138,3 +4138,11 @@ held-out test of choices made on test; no setting of this batch is chosen on any
 * Igor accepted the two wordings of report 27, open point 5: "(almost) every rollout" (R9) and
   "a large dependence ... in one seed of three" (E2 limit of claim 2). The paper and the README
   already use them; nothing else changed. Dated note in report 27.
+
+## 2026-12-20 B7: AI disclosure statement (laptop, no GPU)
+
+* Igor's decision (report 24, decision 8): an unnumbered section "AI Disclosure Statement" after
+  the conclusion and before the references, in Igor's wording (Claude Opus 5.5 and Claude Fable
+  5.2 named; "All numbers come from logged runs and were checked against them"). Paper rebuilt
+  with no overfull boxes; the main text still ends on page 10. A slight revision may follow
+  before the arXiv submission.
