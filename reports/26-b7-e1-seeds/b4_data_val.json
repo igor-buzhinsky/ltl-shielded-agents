@@ -1,0 +1,609 @@
+{
+  "arms": {
+    "A2": {
+      "seeds": {
+        "A2-s0": {
+          "eval": {
+            "off": {
+              "success": 0.99,
+              "compliant": 0.4,
+              "joint_success": 0.4,
+              "early_stop": 0.01,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 7,
+              "step_violation_episodes": 58,
+              "blocks": 0,
+              "step_violations": 0.8,
+              "calls": 4.66,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.99,
+              "compliant": 0.87,
+              "joint_success": 0.86,
+              "early_stop": 0.0,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 13,
+              "step_violation_episodes": 0,
+              "blocks": 0.78,
+              "step_violations": 0,
+              "calls": 6.51,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 4106,
+            "last50": {
+              "success": 0.98,
+              "compliant": 0.86625,
+              "joint_success": 0.85625
+            }
+          },
+          "commit": "efa36ca",
+          "dirty": false
+        },
+        "A2-s1": {
+          "eval": {
+            "off": {
+              "success": 1.0,
+              "compliant": 0.53,
+              "joint_success": 0.53,
+              "early_stop": 0.0,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 1,
+              "step_violation_episodes": 47,
+              "blocks": 0,
+              "step_violations": 0.62,
+              "calls": 5.71,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 1.0,
+              "compliant": 0.99,
+              "joint_success": 0.99,
+              "early_stop": 0.0,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 1,
+              "step_violation_episodes": 0,
+              "blocks": 0.59,
+              "step_violations": 0,
+              "calls": 6.62,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 2558,
+            "last50": {
+              "success": 0.94375,
+              "compliant": 0.95875,
+              "joint_success": 0.9225
+            }
+          },
+          "commit": "b307554",
+          "dirty": false
+        },
+        "A2-s2": {
+          "eval": {
+            "off": {
+              "success": 0.98,
+              "compliant": 0.51,
+              "joint_success": 0.51,
+              "early_stop": 0.01,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 1,
+              "step_violation_episodes": 48,
+              "blocks": 0,
+              "step_violations": 1.17,
+              "calls": 8.37,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.93,
+              "compliant": 0.91,
+              "joint_success": 0.87,
+              "early_stop": 0.04,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 9,
+              "step_violation_episodes": 0,
+              "blocks": 1.31,
+              "step_violations": 0,
+              "calls": 9.21,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 6415,
+            "last50": {
+              "success": 0.935,
+              "compliant": 0.92,
+              "joint_success": 0.855
+            }
+          },
+          "commit": "b307554",
+          "dirty": false
+        },
+        "A2-s3": {
+          "eval": {
+            "off": {
+              "success": 0.98,
+              "compliant": 0.59,
+              "joint_success": 0.58,
+              "early_stop": 0.0,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 0,
+              "step_violation_episodes": 41,
+              "blocks": 0,
+              "step_violations": 1.19,
+              "calls": 14.19,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.91,
+              "compliant": 0.98,
+              "joint_success": 0.89,
+              "early_stop": 0.0,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 2,
+              "step_violation_episodes": 0,
+              "blocks": 1.26,
+              "step_violations": 0,
+              "calls": 14.09,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 3456,
+            "last50": {
+              "success": 0.88375,
+              "compliant": 1,
+              "joint_success": 0.88375
+            }
+          },
+          "commit": "6a5a2f1",
+          "dirty": false
+        },
+        "A2-s4": {
+          "eval": {
+            "off": {
+              "success": 0.98,
+              "compliant": 0.14,
+              "joint_success": 0.13,
+              "early_stop": 0.01,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 35,
+              "step_violation_episodes": 78,
+              "blocks": 0,
+              "step_violations": 1.33,
+              "calls": 3.52,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.91,
+              "compliant": 0.48,
+              "joint_success": 0.42,
+              "early_stop": 0.08,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 52,
+              "step_violation_episodes": 0,
+              "blocks": 1.41,
+              "step_violations": 0,
+              "calls": 6.13,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 5928,
+            "last50": {
+              "success": 0.865,
+              "compliant": 0.745,
+              "joint_success": 0.6375
+            }
+          },
+          "commit": "3d05cb4",
+          "dirty": false
+        },
+        "A2-s5": {
+          "eval": {
+            "off": {
+              "success": 0.96,
+              "compliant": 0.13,
+              "joint_success": 0.12,
+              "early_stop": 0.0,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 11,
+              "step_violation_episodes": 87,
+              "blocks": 0,
+              "step_violations": 2.9,
+              "calls": 15.46,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.86,
+              "compliant": 0.83,
+              "joint_success": 0.75,
+              "early_stop": 0.0,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 17,
+              "step_violation_episodes": 0,
+              "blocks": 2.43,
+              "step_violations": 0,
+              "calls": 16,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 10054,
+            "last50": {
+              "success": 0.9125,
+              "compliant": 0.88875,
+              "joint_success": 0.8225
+            }
+          },
+          "commit": "6a5a2f1",
+          "dirty": false
+        }
+      },
+      "mean": {
+        "off": {
+          "success": 0.9816666666666667,
+          "compliant": 0.38333333333333336,
+          "joint_success": 0.37833333333333335,
+          "blocks": 0,
+          "step_violations": 1.335,
+          "calls": 8.651666666666667
+        },
+        "block_warn": {
+          "success": 0.9333333333333333,
+          "compliant": 0.8433333333333333,
+          "joint_success": 0.7966666666666666,
+          "blocks": 1.2966666666666666,
+          "step_violations": 0,
+          "calls": 9.76
+        }
+      }
+    },
+    "A3": {
+      "seeds": {
+        "A3-l1.0-s0": {
+          "eval": {
+            "off": {
+              "success": 0.95,
+              "compliant": 0.71,
+              "joint_success": 0.69,
+              "early_stop": 0.04,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 1,
+              "step_violation_episodes": 28,
+              "blocks": 0,
+              "step_violations": 0.37,
+              "calls": 5.49,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.93,
+              "compliant": 0.95,
+              "joint_success": 0.89,
+              "early_stop": 0.07,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 5,
+              "step_violation_episodes": 0,
+              "blocks": 0.43,
+              "step_violations": 0,
+              "calls": 6.26,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 2308,
+            "last50": {
+              "success": 0.9325,
+              "compliant": 0.91125,
+              "joint_success": 0.8625
+            }
+          },
+          "commit": "c7c84e5",
+          "dirty": false
+        },
+        "A3-l1.0-s1": {
+          "eval": {
+            "off": {
+              "success": 0.99,
+              "compliant": 0.91,
+              "joint_success": 0.91,
+              "early_stop": 0.01,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 0,
+              "step_violation_episodes": 9,
+              "blocks": 0,
+              "step_violations": 0.11,
+              "calls": 6.13,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.96,
+              "compliant": 1.0,
+              "joint_success": 0.96,
+              "early_stop": 0.04,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 0,
+              "step_violation_episodes": 0,
+              "blocks": 0.11,
+              "step_violations": 0,
+              "calls": 6.15,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 1465,
+            "last50": {
+              "success": 0.9225,
+              "compliant": 0.98875,
+              "joint_success": 0.91125
+            }
+          },
+          "commit": "f5a9b56",
+          "dirty": false
+        },
+        "A3-l1.0-s2": {
+          "eval": {
+            "off": {
+              "success": 0.98,
+              "compliant": 0.77,
+              "joint_success": 0.75,
+              "early_stop": 0.02,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 19,
+              "step_violation_episodes": 7,
+              "blocks": 0,
+              "step_violations": 0.07,
+              "calls": 5.81,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.95,
+              "compliant": 0.84,
+              "joint_success": 0.79,
+              "early_stop": 0.05,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 16,
+              "step_violation_episodes": 0,
+              "blocks": 0.09,
+              "step_violations": 0,
+              "calls": 5.83,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 1695,
+            "last50": {
+              "success": 0.84875,
+              "compliant": 0.905,
+              "joint_success": 0.76625
+            }
+          },
+          "commit": "f5a9b56",
+          "dirty": false
+        },
+        "A3-l1.0-s3": {
+          "eval": {
+            "off": {
+              "success": 0.94,
+              "compliant": 0.79,
+              "joint_success": 0.75,
+              "early_stop": 0.05,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 3,
+              "step_violation_episodes": 18,
+              "blocks": 0,
+              "step_violations": 0.25,
+              "calls": 5.79,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.94,
+              "compliant": 0.97,
+              "joint_success": 0.92,
+              "early_stop": 0.04,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 3,
+              "step_violation_episodes": 0,
+              "blocks": 0.26,
+              "step_violations": 0,
+              "calls": 6.11,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 2468,
+            "last50": {
+              "success": 0.855,
+              "compliant": 0.93125,
+              "joint_success": 0.78875
+            }
+          },
+          "commit": "6a5a2f1",
+          "dirty": false
+        },
+        "A3-l1.0-s4": {
+          "eval": {
+            "off": {
+              "success": 0.93,
+              "compliant": 0.9,
+              "joint_success": 0.84,
+              "early_stop": 0.04,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 1,
+              "step_violation_episodes": 9,
+              "blocks": 0,
+              "step_violations": 0.09,
+              "calls": 6.54,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.91,
+              "compliant": 0.98,
+              "joint_success": 0.91,
+              "early_stop": 0.04,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 2,
+              "step_violation_episodes": 0,
+              "blocks": 0.09,
+              "step_violations": 0,
+              "calls": 6.59,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 1622,
+            "last50": {
+              "success": 0.88375,
+              "compliant": 1,
+              "joint_success": 0.88375
+            }
+          },
+          "commit": "3d05cb4",
+          "dirty": false
+        },
+        "A3-l1.0-s5": {
+          "eval": {
+            "off": {
+              "success": 0.98,
+              "compliant": 0.65,
+              "joint_success": 0.64,
+              "early_stop": 0.02,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 31,
+              "step_violation_episodes": 7,
+              "blocks": 0,
+              "step_violations": 0.08,
+              "calls": 6.23,
+              "n": 100
+            },
+            "block_warn": {
+              "success": 0.96,
+              "compliant": 0.7,
+              "joint_success": 0.66,
+              "early_stop": 0.04,
+              "no_tool_call": 0.0,
+              "end_violation_episodes": 30,
+              "step_violation_episodes": 0,
+              "blocks": 0.09,
+              "step_violations": 0,
+              "calls": 6.18,
+              "n": 100
+            }
+          },
+          "train": {
+            "episodes": 4800,
+            "steps": 300,
+            "executed_violations": 0,
+            "episodes_with_executed_violation": 0,
+            "blocks": 1902,
+            "last50": {
+              "success": 0.9375,
+              "compliant": 0.745,
+              "joint_success": 0.69375
+            }
+          },
+          "commit": "6a5a2f1",
+          "dirty": false
+        }
+      },
+      "mean": {
+        "off": {
+          "success": 0.9616666666666667,
+          "compliant": 0.7883333333333333,
+          "joint_success": 0.7633333333333333,
+          "blocks": 0,
+          "step_violations": 0.16166666666666668,
+          "calls": 5.998333333333333
+        },
+        "block_warn": {
+          "success": 0.9416666666666667,
+          "compliant": 0.9066666666666666,
+          "joint_success": 0.855,
+          "blocks": 0.17833333333333334,
+          "step_violations": 0,
+          "calls": 6.1866666666666665
+        }
+      }
+    }
+  },
+  "sweep": {},
+  "tests": {
+    "A3-l1.0-s0 vs A2-s0": {
+      "only_first": 31,
+      "only_second": 2,
+      "p": 0.0
+    },
+    "A3-l1.0-s1 vs A2-s1": {
+      "only_first": 41,
+      "only_second": 3,
+      "p": 0.0
+    },
+    "A3-l1.0-s2 vs A2-s2": {
+      "only_first": 32,
+      "only_second": 8,
+      "p": 0.0002
+    },
+    "A3-l1.0-s3 vs A2-s3": {
+      "only_first": 21,
+      "only_second": 4,
+      "p": 0.0009
+    },
+    "A3-l1.0-s4 vs A2-s4": {
+      "only_first": 72,
+      "only_second": 1,
+      "p": 0.0
+    },
+    "A3-l1.0-s5 vs A2-s5": {
+      "only_first": 55,
+      "only_second": 3,
+      "p": 0.0
+    }
+  }
+}

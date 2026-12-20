@@ -4022,11 +4022,11 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   `b4-1.7b-A2-s3` (`j-m2hvrex8ts`), `-s4` (`j-nkpaeh9kw6`), `-s5` (`j-28jy5d4c3g`),
   `b4-1.7b-A3-l1.0-s3` (`j-347ade9j5e`), `-s4` (`j-jqzqt34vyn`), `-s5` (`j-fjr6kdpnu4`). Expected
   about 55 min per SFT run, 4.2 h per A2 run, 3.1 h per A3 run.
-* Follow-up jobs are launched by a small polling script on the laptop when the job they depend
-  on has succeeded: S1-splice, S1-keep and S1-nofix of seed k after A2 seed k (the SFT data need
+* Follow-up jobs are launched by a small polling script on the laptop (not committed) when the
+  job they depend on has succeeded: S1-splice, S1-keep and S1-nofix of seed k after A2 seed k (the SFT data need
   the finished episode files), and each adapter's validation and test evaluation after its
   training. So evaluations of finished runs are queued as they become possible, not all at the
-  end; the order of training runs is as in the frame. Job ids and times follow in the next entry.
+  end; the order of training runs is as in the frame. Times and results are in the entry of 20.12.
 * 17.–18.12.: three job attempts stopped with exit 1 about a minute into `poetry install` on a
   fresh VM, before anything was trained or evaluated (no folder in the bucket):
   `b4-1.7b-A2-s4` (`j-nkpaeh9kw6`), `b4-1.7b-A3-l1.0-s4` (`j-jqzqt34vyn`; no checkpoint had been
@@ -4037,3 +4037,52 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   the install fails, and tries the install once more (tested with stub commands); the same lock
   file installs the same versions and the environment check still runs. Jobs launched from now on
   record the commit of this change; `src/` is unchanged.
+
+## 2026-12-20 B7 added E1 runs: results, result review, report 26 (GCP spot L4; laptop analysis)
+
+* All 18 training runs and 36 evaluations succeeded (rrun status, 20.12.); job ids and the
+  relaunches above. Commits `6a5a2f1` (7 jobs), `3d05cb4` (20), `8aadfb2` (27), all clean, `src/`
+  as in the frame commit `2dde718`. Every new config differs from its seed-1 counterpart only in
+  seed, source run, `nofix` and new fields at their defaults; every evaluation used the final
+  checkpoint (checked by script and by the review subagent).
+* Time and cost: 61.1 L4-hours of VM time, every attempt counted (estimate 57, range 44–73);
+  about $33–$39 at the public g2-standard-8 spot prices (about EUR 29–34). Longest job: A2 seed 5,
+  5.3 h.
+* Training behaviour (`episodes_train.jsonl`): A2 seed 5 stopped ending episodes with a final
+  answer from about step 20 (95, 42, 12, 7, … per 10 steps), A2 seed 3 from about step 255; on
+  test (shield off) seed 3 ends all 200 episodes at the round limit and seed 5 gives a final
+  answer in 1 of 200 (152 round limit, 47 token limit); this alone does not lower joint success
+  (seed 3 off 0.61). A2 seed 4 makes few calls (3.7 per test episode) and
+  breaks the order rules (76% of episodes off). Because S1 keeps only episodes that end with a
+  final answer, S1-splice, S1-keep and S1-nofix seed 5 trained on 158 examples (34 tasks, 10
+  steps; 108 of them from the first 20 source steps); other seeds 2 489–3 677.
+* A fourth install failure (`b5-1.7b-S1nofix-s3`, `j-842xs5rda4`, launched before `8aadfb2`) was
+  relaunched under Igor's standing rule of 18.12. (install failures are relaunched without asking,
+  same name and settings): `j-nhs5w9esjs`. Later jobs' ids are in rrun's records; each run folder's
+  `config.json` names its commit.
+* Analysis (`b5_results.py --b7`, `b4_results.py --arms A2,A3 --seeds 6`, `b7_frame.py`, commit
+  `d8ac18f` and the report commit) into `reports/26-b7-e1-seeds/`; without the new options the
+  scripts still rebuild the data files of reports 5 and 6 byte for byte. Test, per seed 0–5:
+  P1 0.250, 0.255, 0.110, 0.110, 0.160, 0.115, six-seed mean 0.167 [0.094, 0.239], seeds 3–5
+  0.128 [0.060, 0.197]: **repeated**. P2 0.250, 0.205, 0.185, 0.110, 0.695, 0.460, mean 0.318
+  [0.087, 0.548], seeds 3–5 0.422 [−0.310, 1.153]: **repeated** (the size comes from A2 off 0.105
+  and 0.135 in seeds 4 and 5). Control D −0.060, 0.073, −0.055, 0.035, −0.080, 0.068, mean −0.003
+  [−0.076, 0.069]: **between, not decided** (S1-nofix gap 0.168; S1-keep 0.255, S1-splice 0.088).
+  Without seed 5 (description): P1 0.177 [0.088, 0.266], D −0.018 [−0.101, 0.066]. Secondary:
+  S1-splice − A3 joint success off 0.101 [0.040, 0.162] (6/6), step-rule measure 0.035 [−0.109,
+  0.179] (4/6); gap A2 − gap A3 0.252 [0.126, 0.377] (6/6), A3 removes 49–86% of A2's gap by seed
+  on test. McNemar per seed: S1-splice vs S1-keep and A3 vs A2 p ≤ 0.0007 in every seed.
+* Predictions: directions and both "repeated" held; the P1 mean (0.20 → 0.128), the P2 range
+  and mean (0.20 → 0.422) and the control (near S1-keep → between) failed.
+* Result review (subagent; every measure recomputed from the episode files, configs, leakage,
+  claims): numbers confirmed. Report review (second subagent): adopted its fixes of five slips
+  (seed 3 bins, seed 5 end reasons, "mostly early", round-limit counts, A3's range), the per-task
+  wording of the control, a weaker reading of the control (neither half shown alone), the
+  validation values of the secondary measures, the job ids, the quotation of claim 1. Adopted
+  from the first: A2 seed 5 drifted early, not late (my first wording was
+  wrong); the round limit alone does not lower joint success; seed 5's S1 runs are a different
+  regime, values without seed 5 given as description; P2's caveat; all failed predictions listed;
+  claim 2's "most" → "about two-thirds on average".
+* E2 recommendation (report 26, Part VII): not to run the conditional follow-up. P1 repeated on
+  E1; on E2 the three existing seeds give P1 0.138, 0.081, 0.144, three-seed interval [0.035,
+  0.206]; estimate 37–42 A100-hours, about $113–$157.
