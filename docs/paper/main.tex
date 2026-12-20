@@ -62,7 +62,7 @@ This did not carry over: on $\tau^2$-bench a large dependence under free blocks 
 seed of three, and the cost per block did not teach a rule, checked only by test tasks, whose call
 (almost) every rollout of a training group made. With the shield in the rollouts, no rule-breaking
 call ran during training; runs with the shield off throughout executed 661--6\,357 each. DPO on blocked-versus-allowed call pairs and a loss on the
-rules pushed the agent towards not acting. Code and specifications: \url{\repo}.
+rules pushed the agent toward not acting. Code and specifications: \url{\repo}.
 \end{abstract}
 
 % =====================================================================
@@ -155,7 +155,7 @@ trace against a layered first-order LTL specification and uses the score as a GR
 (with answer correctness and distance to a gold trace), training Qwen3-4B with LoRA; its harness
 can also block calls at inference time, but it is not active during training, and the trained
 model is not evaluated under it. Other approaches penalize expected cost~\citep{dai2024saferlhf}
-or unsafe behaviour after it happens, in a sandbox~\citep{sha2025agent}, or, as RL for
+or unsafe behavior after it happens, in a sandbox~\citep{sha2025agent}, or, as RL for
 tool-calling agents on $\tau$-bench~\citep{modecrua2026multiturn}, reward the final state and the
 gold calls without checking the domain policy. Our work keeps the specification as a reward where
 needed (for liveness parts) but moves the safety part into a shield during training.
@@ -492,7 +492,7 @@ ritual; their gaps are close to those of \emph{shield, block cost} (seed~1: \etG
 are level in these seeds (bootstrap intervals over tasks include zero). So on E2 the difference between free blocks and a cost rests on one seed. With the
 cost, no rule-breaking habit passed the training thresholds in any seed
 (Appendix~\ref{app:e2val}), but each seed had another weakness (lower training success in seed~0,
-a transfer after a blocked request in seed~1, a behaviour lost at the end of training in seed~2,
+a transfer after a blocked request in seed~1, a behavior lost at the end of training in seed~2,
 Appendix~\ref{app:refuel}).
 
 \paragraph{A rule that the cost per block did not teach (found on test).} In six test tasks the
@@ -527,10 +527,10 @@ vacuous strategy (Appendix~\ref{app:small}).
 halfway, spread widely over seeds, and listing the allowed next calls in the block message did not
 help (Appendix~\ref{app:e1}). On E2, \emph{no shield} had low joint success without the shield in
 two of three seeds, through different habits. DPO on block pairs and the rule loss pushed the agent
-towards not acting (E1 test, without the shield: DPO 0.13 / 0.45 / 0.57; the rule loss alone 0.00 /
+toward not acting (E1 test, without the shield: DPO 0.13 / 0.45 / 0.57; the rule loss alone 0.00 /
 0.04 / 0.00, with no refund); correct actions lost log-probability while precondition calls hardly
 changed (Appendix~\ref{app:dpo}). \emph{Shield, block cost} seed~2 on E2 lost, at the end of
-training, a behaviour (adding data when the plan is used up) that its training policy still showed
+training, a behavior (adding data when the plan is used up) that its training policy still showed
 a few steps before (Appendix~\ref{app:refuel}).
 
 % =====================================================================
@@ -542,7 +542,7 @@ seed values, with three seeds, a result in 3 of 3 seeds cannot reach $p < 0.25$ 
 whose SFT runs had 158 examples. \emph{Seed dependence on E2}: within one arm, joint success
 differed between seeds by up to 116 of 160 validation episodes; E1 and E2 differ in model size,
 start and training length, and we did not test which matters. \emph{Exploratory results}: R9 was
-found on test, the behaviour lost at the end of training (Appendix~\ref{app:refuel}) is one adapter, the E1 follow-ups came after the first test
+found on test, the behavior lost at the end of training (Appendix~\ref{app:refuel}) is one adapter, the E1 follow-ups came after the first test
 results. \emph{Few tasks on E2}: 20 validation and 40 test tasks with correlated trials; the
 percentile bootstrap over 40 tasks tends to be too narrow; no correction for multiple tests; 12
 test tasks are solved by a transfer. \emph{The SFT methods} need a finished shielded run, and their
@@ -569,7 +569,7 @@ no loss at the cut came out between the two methods, so it separates neither rea
 down, and their rate differed widely between seeds (on E2 the undue request rose to 94\% of late
 training episodes in one seed and stayed at 3--5\% in two); whether a habit forms may depend on
 what the starting policy already does. \emph{Related results.} SiLR~\citep{zhou2026silr} penalizes
-rejected steps in every arm and still reports gate-dependent behaviour in two of three, in line
+rejected steps in every arm and still reports gate-dependent behavior in two of three, in line
 with our E2 limit. PVST~\citep{yu2026pvst} trains offline from a gate's verdicts but does not
 compare the same episodes with the denied calls kept and cut.
 
@@ -591,7 +591,7 @@ group made. Why cutting the blocked calls helps is open.
 
 This work was carried out by the author together with AI coding agents. Claude Code with Claude
 Opus 5.5 and Claude Fable 5.2 (Anthropic) wrote the code, launched and monitored the experiments,
-analysed the logged data, wrote internal reports, and drafted the text of this paper, following a
+analyzed the logged data, wrote internal reports, and drafted the text of this paper, following a
 written plan and the author's decisions at each stage. The author chose the research question with
 the agent's help in the prior-art search, set the experimental design with the agent's help, and
 approved every experiment and conclusion. All numbers come from logged runs and were checked
@@ -742,7 +742,7 @@ Comparison & Seed~0 & Seed~1 & Seed~2 & Seed~3 & Seed~4 & Seed~5 \\
 \section{E2: validation, habits and test details}
 \label{app:e2val}
 
-The runs were analysed on the 20 validation tasks (8 trials each) as they finished, and these
+The runs were analyzed on the 20 validation tasks (8 trials each) as they finished, and these
 results decided the later runs (Table~\ref{tab:e2runs}). Table~\ref{tab:e2habits} counts
 training habits over seeds: the first threshold was written down before \emph{shield, free blocks}
 seed~2 and the second before \emph{no shield} seeds~1 and 2, each for that arm, and the third was
@@ -849,7 +849,7 @@ Comparison & Statistic & Seed~0 & Seed~1 & Seed~2 \\
 
 \emph{DPO on block pairs.} With $\beta = 0.1$ it reached joint success 0.01 (shield off) on
 validation with seed~0: it kept calling read and approval tools until about the limit and almost
-never refunded, cancelled or changed an address. To test our reading without further training, we
+never refunded, canceled or changed an address. To test our reading without further training, we
 took 150 distinct clean shield-off test episodes of \emph{SFT, blocks cut} seed~0 and computed the
 log-probability of each agent turn under the base model and each DPO adapter
 (Table~\ref{tab:logprobs}). The correct actions lose 64.2 nats with $\beta = 0.1$ and 28.9 / 2.9 /
@@ -899,7 +899,7 @@ Turn type & Turns & Base & s0 & s0 & s1 & s2 & Turns & s0 & s1 & s2 \\
 \end{tabular}
 \end{table}
 
-\section{The behaviour lost at the end of training (E2)}
+\section{The behavior lost at the end of training (E2)}
 \label{app:refuel}
 
 \emph{Shield, block cost} seed~2 has the lowest validation success of the GRPO adapters (110 of
@@ -914,8 +914,8 @@ median probability of 0.99). \emph{Shield, free blocks} seed~2 would add data in
 contexts of \emph{shield, block cost} seed~2 (median 0.99), but the final adapter of
 \emph{shield, block cost} gives it a median below 0.001 even in its own training contexts of steps~151--156 and 191--196, after which the training policy did add data. The last such task in
 training was at step~196, and the checkpoints of steps~190--198 were not kept, so when and why the
-behaviour was lost is not shown. Our reading, not tested: GRPO gives no signal in a group whose
-rollouts agree, so a behaviour that most groups share is not held in place by the loss. Details: \report{20-b6-seed2}{20}.
+behavior was lost is not shown. Our reading, not tested: GRPO gives no signal in a group whose
+rollouts agree, so a behavior that most groups share is not held in place by the loss. Details: \report{20-b6-seed2}{20}.
 
 \section{A small trained model against larger untrained ones (E2 test)}
 \label{app:small}
@@ -945,13 +945,13 @@ measured 0.422, with seeds~4 and 5 also outside the predicted range 0.10--0.30) 
 position of the check (near \emph{blocks kept}) failed.
 
 \emph{E2.} After a zero-shot probe and the choice of a teacher by rules fixed in advance, the
-SFT start; then the GRPO arms seed by seed, each analysed on validation before the next was
+SFT start; then the GRPO arms seed by seed, each analyzed on validation before the next was
 decided (seed~0: \emph{free blocks}, \emph{block cost}, \emph{no shield}; seeds~1 and 2 in the
 order \emph{block cost}, \emph{free blocks}, \emph{no shield}); then \emph{SFT, blocks cut}
 (design fixed before its first run) and, after its validation results, the control \emph{blocks
 kept}; finally all test evaluations (reports 14--22). Our written
 predictions failed several times: we predicted the payment ritual for \emph{shield, free blocks}
 seed~1 and for \emph{no shield} seed~0, and skipped checks for \emph{no shield} seed~1; none of
-these happened, and the behaviour that \emph{shield, block cost} seed~2 lost at the end of training was not foreseen.
+these happened, and the behavior that \emph{shield, block cost} seed~2 lost at the end of training was not foreseen.
 
 \end{document}
