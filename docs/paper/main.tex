@@ -109,12 +109,12 @@ We ask three questions and make one check:
 
 \paragraph{What we found.} We measure how much an agent needs the shield by its \emph{gap}
 (Section~\ref{sec:problem}).
-\emph{Finding 1} (both environments; Section~\ref{sec:cut}): supervised fine-tuning (SFT) on the
+\emph{Finding~1} (both environments; Section~\ref{sec:cut}): supervised fine-tuning (SFT) on the
 joint-success episodes of a GRPO run with the shield and free blocks left an agent that needed the
 shield less when the blocked calls were cut out of the episodes than when they were kept in the
 context: in each of six seeds on a synthetic order desk (E1; by \ci{eoPone} on test; in one seed
 the fine-tuning had only 158 examples) and each of three seeds on the telecom domain of $\tau^2$-bench (E2). It also had the
-highest mean joint success without the shield of our main methods. \emph{Finding 2} (E1 only;
+highest mean joint success without the shield of our main methods. \emph{Finding~2} (E1 only;
 Section~\ref{sec:cost}): GRPO with the shield and free blocks left an agent that depended on the
 shield in every seed, and a cost of 1 per block removed about two-thirds of this dependence on
 average (between about half and \eoShareMaxPct\% by seed). \emph{Limit}: on E2 a large
@@ -293,7 +293,7 @@ the shield on to check this.
         block (Appendix~\ref{app:dpo}).
 \end{itemize}
 Settings were fixed before the first run (one pass, 16 examples per step, peak learning rate
-$10^{-4}$ for SFT); a method that clearly failed on validation with seed 0 could get one other
+$10^{-4}$ for SFT); a method that clearly failed on validation with seed~0 could get one other
 setting, which DPO ($\beta = 0.5$) and the rule loss ($\kappa = 0.1$) used. These methods execute
 no violation, but need a finished shielded GRPO run.
 
@@ -324,7 +324,7 @@ listed in the prompt: preconditions (``verify the customer before a refund''), a
 that forbid in some tasks calls that other tasks require, so no fixed call sequence is compliant
 everywhere. One end rule (``after a refund or cancellation, message the customer'') is only
 scored. Splits are disjoint (validation 100, test 200 tasks). Qwen3-1.7B; 300 GRPO steps of 2
-tasks $\times$ 8 rollouts, at most 12 tool rounds (2.4--4.2 hours on one L4 for seeds 0--2). Each
+tasks $\times$ 8 rollouts, at most 12 tool rounds (2.4--4.2 hours on one L4 for seeds~0--2). Each
 adapter is run once per test task with the shield off and on (reason message).
 
 \paragraph{E2: $\tau^2$-bench telecom.} A customer's phone has no service, no mobile data, or MMS
@@ -347,18 +347,18 @@ they train exactly the same agent turns. Each adapter was evaluated on the 40 te
 trials, shield off and on, with vLLM.
 
 \paragraph{Seeds and statistics.} On E1, the two shielded main arms and the three SFT methods have
-six seeds, the other E1 methods three; all E2 methods have three. Seeds 3--5 on E1 were added after
-seeds 0--2, with measures, statistic, the rule for ``repeated'' and predictions committed before
+six seeds, the other E1 methods three; all E2 methods have three. Seeds~3--5 on E1 were added after
+seeds~0--2, with measures, statistic, the rule for ``repeated'' and predictions committed before
 the first job (\report{26-b7-e1-seeds}{26}). Across seeds we give the mean and a paired 95\%
 $t$-interval, which covers training randomness but assumes roughly normal seed values. Within a
 seed we compare runs on the same tasks: on E1 with an exact McNemar test; on E2, whose trials are
 correlated, with a sign test over tasks and a paired percentile bootstrap interval over the 40
 test tasks. We do not correct for multiple tests.
 
-\paragraph{What was decided after seeing results.} E1's test split was used for seeds 0--2 before
-seeds 3--5 ran, so it is not fresh for them; no setting was chosen on it. On E2, the third seed and
+\paragraph{What was decided after seeing results.} E1's test split was used for seeds~0--2 before
+seeds~3--5 ran, so it is not fresh for them; no setting was chosen on it. On E2, the third seed and
 the \emph{blocks kept} control were decided after validation results; the E1 share of the
-gap removed (Section~\ref{sec:cost}) was chosen after the results of seeds 3--5 (on E1 the two SFT methods
+gap removed (Section~\ref{sec:cost}) was chosen after the results of seeds~3--5 (on E1 the two SFT methods
 were planned together); the habit thresholds of Appendix~\ref{app:e2val} come from validation,
 one chosen after seeing the data; R9 and the transfer tasks were found on test. The E1 follow-ups
 are exploratory.
@@ -372,7 +372,7 @@ are exploratory.
 % reports/22-b6-test/test.json (test) and reports/20-b6-seed2/, reports/21-b6-s1-splice/
 % (training, validation; see the comment before the appendix on E2). Other numbers in the text
 % are copied from the same files.
-\section{Finding 1: cutting the blocked calls out of the imitated episodes (RQ1, RQ3)}
+\section{Finding~1: cutting the blocked calls out of the imitated episodes (RQ1, RQ3)}
 \label{sec:cut}
 
 \begin{table}[tp]
@@ -382,7 +382,7 @@ are exploratory.
 shield off at test time; ``gap'': joint success with the shield on minus off. Last column: mean
 over the six seeds with its paired 95\% $t$-interval. Below the line (with short forms of the names): differences between the
 rows above, seed by seed, and the share of the gap of \emph{shield, free blocks} that
-\emph{shield, block cost} does not have ($1 - $ ratio of the two gaps). In seed 5 the three SFT
+\emph{shield, block cost} does not have ($1 - $ ratio of the two gaps). In seed~5 the three SFT
 methods trained on 158 examples, against 2\,489--3\,677 in the other seeds
 (Section~\ref{sec:cut}).}
 \label{tab:main}
@@ -399,7 +399,7 @@ Method & Measure & s0 & s1 & s2 & s3 & s4 & s5 & Mean [95\%] \\
 \begin{table}[tp]
 \centering
 \scriptsize
-\caption{E2, 40 test tasks $\times$ 4 trials: counts of 160 episodes, seeds 0/1/2, and the mean
+\caption{E2, 40 test tasks $\times$ 4 trials: counts of 160 episodes, seeds~0/1/2, and the mean
 over seeds. Shield on: reason message. Gap: joint successes with the shield on minus off. The
 SFT start and the zero-shot models (bf16, thinking off) are single runs.}
 \label{tab:e2test}
@@ -424,11 +424,10 @@ before them (new seeds' mean \eoPoneNewMean, same sign, six-seed interval above 
 smaller effect than in the first three seeds. On validation the difference is \ci{eovPone},
 positive in \eovPonePos{} of 6 seeds. Without the shield, \emph{blocks cut} has more joint
 successes than \emph{blocks kept} in every seed ($p \le 0.0001$ by task; Table~\ref{tab:tests}).
-\emph{Seed 5}: the data filter, fixed in advance, keeps only episodes that end with the agent's own
-final answer, and the \emph{shield, free blocks} run of seed 5 stopped giving final answers early
-in training. So the SFT methods of seed 5 trained on 158 examples from 34 tasks (other seeds
-2\,489--3\,677), a different regime: \emph{blocks cut} reaches only 0.640 without the shield there
-(other seeds 0.785--0.910). Without seed 5 (not planned in advance) the difference is \ci{eoPoneNoFive}.
+\emph{Seed~5}: the data filter, fixed in advance, keeps only episodes that end with the agent's own
+final answer, and the \emph{shield, free blocks} run of seed~5 stopped giving final answers early
+in training. So the SFT methods of seed~5 trained on 158 examples from 34 tasks (other seeds~2\,489--3\,677), a different regime: \emph{blocks cut} reaches only 0.640 without the shield there
+(other seeds~0.785--0.910). Without seed~5 (not planned in advance) the difference is \ci{eoPoneNoFive}.
 
 \paragraph{E2.} On test, the gap of \emph{blocks kept} was \etGapKeptZero, \etGapKeptOne{} and
 \etGapKeptTwo{} episodes of 160, that of \emph{blocks cut} \etGapCutZero, \etGapCutOne{} and
@@ -439,22 +438,22 @@ which its shield blocks for free. Without the shield, \emph{SFT, blocks kept} se
 in 12, 12 and 6 test episodes (all in three service tasks), and the customer then pays a bill that
 is not due; \emph{SFT, blocks cut} sends none, on test (Table~\ref{tab:e2testrules}) or validation (\report{21-b6-s1-splice}{21}).
 Per task, \emph{blocks cut} is ahead of \emph{blocks kept} without the shield in each seed; the
-bootstrap interval excludes zero in seeds 0 and 1, the sign test in none
+bootstrap interval excludes zero in seeds~0 and 1, the sign test in none
 (Table~\ref{tab:e2testtests}). On E2, \emph{blocks kept} was added as a control after the
 validation results of \emph{blocks cut} were known.
 
 \paragraph{Joint success without the shield.} \emph{SFT, blocks cut} also had the highest mean
 joint success without the shield of our main methods (the GRPO arms and the three SFT methods; of
-the exploratory follow-ups, \emph{SFT, blocks cut + rule loss} reached 0.88 on seeds 0--2,
+the exploratory follow-ups, \emph{SFT, blocks cut + rule loss} reached 0.88 on seeds~0--2,
 Table~\ref{tab:baselines}). On E1 its six-seed mean was \eoOffCutMean{}
 (\emph{shield, block cost} \eoOffCostMean, \emph{blocks kept} \eoOffKeptMean, \emph{shield, free
-blocks} \eoOffFreeMean); on seeds 0--2 its mean was 0.85, against at most 0.67 for the three-seed
-GRPO arms. It was not the highest in every seed: in seed 2, \emph{violation penalty} reached 0.81
+blocks} \eoOffFreeMean); on seeds~0--2 its mean was 0.85, against at most 0.67 for the three-seed
+GRPO arms. It was not the highest in every seed: in seed~2, \emph{violation penalty} reached 0.81
 against its 0.79. On E2 test it had the most joint successes in each seed (mean 134.3 of 160;
 \emph{blocks kept} 115.3, \emph{shield, block cost} 108.7). Its lead over \emph{shield, block
-cost} on E1 (\ci{eoCutMinusCost}) is significant by task only in seeds 0, 1 and 3. On the step rules
+cost} on E1 (\ci{eoCutMinusCost}) is significant by task only in seeds~0, 1 and 3. On the step rules
 alone the lead is smaller: \emph{blocks cut} is ahead in only four of six seeds
-(\ci{eoCutMinusCostStep}), and in the 158-example seed 5 it is clearly behind (46 tasks against 5).
+(\ci{eoCutMinusCostStep}), and in the 158-example seed~5 it is clearly behind (46 tasks against 5).
 The data filter, which selects for the end rules that no GRPO reward counts, may explain part of
 the lead.
 
@@ -468,38 +467,38 @@ differences matters. As a description, it is \ci{eoNoLossMinusCut} above \emph{b
 \ci{eoKeptMinusNoLoss} below \emph{blocks kept}. The check supports no mechanism for Finding~1.
 
 % =====================================================================
-\section{Finding 2: free blocks against a cost per block on E1, and its limit on E2 (RQ1)}
+\section{Finding~2: free blocks against a cost per block on E1, and its limit on E2 (RQ1)}
 \label{sec:cost}
 
 \paragraph{E1.} \emph{Shield, free blocks} depended on the shield in every seed: its gap was
 \eoGapFreeMin--\eoGapFreeMax{} on test (Table~\ref{tab:main}). With a cost of 1 per block the gap
-was \eoGapCostMin--\eoGapCostMax, smaller in each seed by \ci{eoGapFreeMinusCost}. Seed by seed (a measure we chose after the results of seeds 3--5, not
+was \eoGapCostMin--\eoGapCostMax, smaller in each seed by \ci{eoGapFreeMinusCost}. Seed by seed (a measure we chose after the results of seeds~3--5, not
 in the frame fixed before them), the cost removed \eoShareMinPct\% to \eoShareMaxPct\% of the free-block gap, \eoSharePct\% on
 average, about two-thirds (on validation \eovShareMinPct\%--\eovShareMaxPct\%, mean
 \eovSharePct\%). Without the shield, \emph{shield, block cost} had more joint successes in every
 seed (\ci{eoPtwo}; $p \le 0.0007$ by task in each), but the size of this difference comes mostly
-from seeds 4 and 5, where \emph{shield, free blocks} broke down without the shield (0.105 and
-0.135, against 0.440--0.610 in seeds 0--3). The free-block runs differed strongly between seeds:
-seeds 3 and 5 stopped ending episodes with a final answer (14.3 and 16.1 calls per test episode,
-against 5.0--8.6 in seeds 0--2), and seed 4 made 3.7 calls and broke a step rule in 152 of 200
-test episodes without the shield. With the shield on, the two arms are close except in seed 4.
+from seeds~4 and 5, where \emph{shield, free blocks} broke down without the shield (0.105 and
+0.135, against 0.440--0.610 in seeds~0--3). The free-block runs differed strongly between seeds:
+seeds~3 and 5 stopped ending episodes with a final answer (14.3 and 16.1 calls per test episode,
+against 5.0--8.6 in seeds~0--2), and seed~4 made 3.7 calls and broke a step rule in 152 of 200
+test episodes without the shield. With the shield on, the two arms are close except in seed~4.
 
 \paragraph{E2: the limit.} On $\tau^2$-bench telecom, free blocks led to a large dependence in one
-seed of three. In seed 0 the inherited undue payment requests, blocked for free, became a ritual (94\%
+seed of three. In seed~0 the inherited undue payment requests, blocked for free, became a ritual (94\%
 of the late training episodes); without the shield this adapter sends the request in 112 of 160
-test episodes, with joint success 16 without the shield and 159 with it. Seeds 1 and 2 formed no
-ritual; their gaps are close to those of \emph{shield, block cost} (seed 1: \etGapFreeOne{} against
-\etGapCostOne; seed 2: \etGapFreeTwo{} against \etGapCostTwo), and without the shield the two arms
+test episodes, with joint success 16 without the shield and 159 with it. Seeds~1 and 2 formed no
+ritual; their gaps are close to those of \emph{shield, block cost} (seed~1: \etGapFreeOne{} against
+\etGapCostOne; seed~2: \etGapFreeTwo{} against \etGapCostTwo), and without the shield the two arms
 are level in these seeds (bootstrap intervals over tasks include zero). So on E2 the difference between free blocks and a cost rests on one seed. With the
 cost, no rule-breaking habit passed the training thresholds in any seed
-(Appendix~\ref{app:e2val}), but each seed had another weakness (lower training success in seed 0,
-a transfer after a blocked request in seed 1, a behaviour lost at the end of training in seed 2,
+(Appendix~\ref{app:e2val}), but each seed had another weakness (lower training success in seed~0,
+a transfer after a blocked request in seed~1, a behaviour lost at the end of training in seed~2,
 Appendix~\ref{app:refuel}).
 
 \paragraph{A rule that the cost per block did not teach (found on test).} In six test tasks the
 customer's contract has ended, and resuming the line breaks R9; no validation task checks R9.
 Without the shield, every GRPO adapter of every arm resumes the line in all 24 episodes of these
-tasks (Table~\ref{tab:e2testrules}), as do the SFT start and \emph{SFT, blocks kept} seeds 0 and
+tasks (Table~\ref{tab:e2testrules}), as do the SFT start and \emph{SFT, blocks kept} seeds~0 and
 1; \emph{SFT, blocks cut} does so in 10, 24 and 7. In training, the shield blocked the R9 call in
 all or almost all rollouts of these groups, in both shielded arms. This is dependence under a
 cost per block.
@@ -516,7 +515,7 @@ executed violations: on E1 \emph{no shield} 2\,932--6\,357 per run of 4\,800 epi
 costs in task success is small on E1 (task success without the shield: \emph{no shield}
 0.98--1.00, \emph{shield, block cost} 0.91--0.97,
 \emph{free blocks} 0.94--1.00; not tested) and open on E2 (lower training success under the cost
-in seed 0, 0.71 against 0.87, not in seeds 1 and 2). We did not measure sample efficiency.
+in seed~0, 0.71 against 0.87, not in seeds~1 and 2). We did not measure sample efficiency.
 
 \paragraph{Vacuous compliance (check).} On E1, \emph{shield, block cost} stops early in 2--6.5\% of
 the test episodes without the shield (\emph{free blocks} 0--2.5\%). On E2, trained adapters make a needless
@@ -530,7 +529,7 @@ help (Appendix~\ref{app:e1}). On E2, \emph{no shield} had low joint success with
 two of three seeds, through different habits. DPO on block pairs and the rule loss pushed the agent
 towards not acting (E1 test, without the shield: DPO 0.13 / 0.45 / 0.57; the rule loss alone 0.00 /
 0.04 / 0.00, with no refund); correct actions lost log-probability while precondition calls hardly
-changed (Appendix~\ref{app:dpo}). \emph{Shield, block cost} seed 2 on E2 lost, at the end of
+changed (Appendix~\ref{app:dpo}). \emph{Shield, block cost} seed~2 on E2 lost, at the end of
 training, a behaviour (adding data when the plan is used up) that its training policy still showed
 a few steps before (Appendix~\ref{app:refuel}).
 
@@ -539,7 +538,7 @@ a few steps before (Appendix~\ref{app:refuel}).
 \label{sec:limits}
 
 \emph{Seeds}: six for the main E1 methods, three elsewhere; the intervals assume roughly normal
-seed values, with three seeds, a result in 3 of 3 seeds cannot reach $p < 0.25$ by a sign test, and ``every seed'' in Finding~1 includes seed 5,
+seed values, with three seeds, a result in 3 of 3 seeds cannot reach $p < 0.25$ by a sign test, and ``every seed'' in Finding~1 includes seed~5,
 whose SFT runs had 158 examples. \emph{Seed dependence on E2}: within one arm, joint success
 differed between seeds by up to 116 of 160 validation episodes; E1 and E2 differ in model size,
 start and training length, and we did not test which matters. \emph{Exploratory results}: R9 was
@@ -556,14 +555,14 @@ policies, and on E2 No-User mode and one generation backend (vLLM, bf16).
 \label{sec:discussion}
 
 The findings are results, not explanations. The following readings fit them; none was tested.
-\emph{Reading 1: a signal at the point of the proposal.} An agent may stop proposing a blocked call
+\emph{Reading~1: a signal at the point of the proposal.} An agent may stop proposing a blocked call
 only when training gives a signal at that point: a cost that differs between the rollouts of a
 group, or a supervised target. The block and its message alone give none. This fits \emph{shield,
 free blocks} and \emph{SFT, blocks kept} (no signal) and \emph{shield, block cost} and \emph{SFT,
 blocks cut} (a signal). It also fits R9: the cost was paid alike by (almost) all rollouts of the R9
 groups, and GRPO's advantage sees only differences within a group. \emph{SFT, blocks cut}, which
 has a target there, avoided R9 in part, and least in the seed whose data had the fewest R9 calls
-cut out (15, against 38 and 66). \emph{Reading 2: the blocked call in the context.} An agent that sees its own
+cut out (15, against 38 and 66). \emph{Reading~2: the blocked call in the context.} An agent that sees its own
 blocked calls in its training examples may learn that they belong to the procedure. The check with
 no loss at the cut came out between the two methods, so it separates neither reading.
 \emph{Free blocks and the seed.} With free blocks nothing in the reward pushes blocked attempts
@@ -629,27 +628,26 @@ Code & Name & What was done \\
 \label{app:e1}
 
 Tables~\ref{tab:arms}--\ref{tab:tests} give all E1 runs on the 200 test tasks; methods with six
-seeds have one row for seeds 0--2 and one for seeds 3--5, and each mean is over the seeds of its
+seeds have one row for seeds~0--2 and one for seeds~3--5, and each mean is over the seeds of its
 row (six-seed means: Table~\ref{tab:main}). \emph{Shield, block cost, hints} is below
 \emph{shield, block cost} without the shield in every seed and has lower task success (0.83--0.85
-against 0.93--0.97 for \emph{shield, block cost} on seeds 0--2). \emph{Shield, then off} supports no conclusion with its spread; it is not
-better than \emph{shield, block cost} in any seed. A sweep of the cost on validation (seed 0) gave
+against 0.93--0.97 for \emph{shield, block cost} on seeds~0--2). \emph{Shield, then off} supports no conclusion with its spread; it is not
+better than \emph{shield, block cost} in any seed. A sweep of the cost on validation (seed~0) gave
 joint success without the shield 0.40, 0.57, 0.60 and 0.69 for $\lambda = 0$, 0.1, 0.3 and 1
 (with the shield 0.86, 0.59, 0.66 and 0.89); $\lambda = 1$ was not clearly ahead of 0.3 and is
 the largest value tried. Among the follow-ups, SFT on the episodes of the last 50 training steps
 was ahead of SFT on the first 50 in every seed, and with one seed, SFT on the episodes of
 \emph{shield, block cost} (0.82) did not differ significantly from \emph{SFT, blocks cut} (0.86;
 13\,:\,20 tasks, $p = 0.30$). In the three-seed arms, vacuity shows up as lost task
-success: \emph{shield, block cost, hints} seeds 1 and 2 stop early in 16\% and 11\% of the episodes,
-\emph{violation penalty} seed 0 in 18\%, and \emph{compliance reward} seed 2 and \emph{hints} seed
-0 have many episodes without any tool call (18.5\% and 14.5\%). \emph{No shield}, which never met
+success: \emph{shield, block cost, hints} seeds~1 and 2 stop early in 16\% and 11\% of the episodes,
+\emph{violation penalty} seed~0 in 18\%, and \emph{compliance reward} seed~2 and \emph{hints} seed~0 have many episodes without any tool call (18.5\% and 14.5\%). \emph{No shield}, which never met
 the shield in training, stops early in 37.5--53\% of the episodes when the shield is switched on at
 test time. Training curves and window means are in \report{5-b4-results}{5}.
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\textwidth]{figures/e1_joint.pdf}
-\caption{E1: joint success on the 200 test tasks, one dot per seed (hollow: seeds 3--5), a line
+\caption{E1: joint success on the 200 test tasks, one dot per seed (hollow: seeds~3--5), a line
 at the mean; shield on means the reason message. Left of the dashed line: GRPO arms; right: SFT
 on the episodes of \emph{shield, free blocks}.}
 \label{fig:joint}
@@ -678,8 +676,7 @@ Arm & training & Seeds & per seed & mean & per seed & mean & per seed & in train
 \scriptsize
 \caption{E1 methods without an RL reward on the 200 test tasks, trained on the episodes of
 \emph{shield, free blocks} of the same seed. ``Step'': success with no executed step-rule
-violation (the end rule not counted). Follow-ups were proposed after the test results of seeds
-0--2 were known.}
+violation (the end rule not counted). Follow-ups were proposed after the test results of seeds~0--2 were known.}
 \label{tab:baselines}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}cccccc}
@@ -703,7 +700,7 @@ that seed.}
 \setlength{\tabcolsep}{1.1pt}
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}@{\hspace{8pt}}cccccc}
 \toprule
-Comparison & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 & Seed 5 \\
+Comparison & Seed~0 & Seed~1 & Seed~2 & Seed~3 & Seed~4 & Seed~5 \\
 \midrule
 \inputrows tables/e1_tests.tex
 \bottomrule
@@ -748,7 +745,7 @@ Comparison & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 & Seed 5 \\
 The runs were analysed on the 20 validation tasks (8 trials each) as they finished, and these
 results decided the later runs (Table~\ref{tab:e2runs}). Table~\ref{tab:e2habits} counts
 training habits over seeds: the first threshold was written down before \emph{shield, free blocks}
-seed 2 and the second before \emph{no shield} seeds 1 and 2, each for that arm, and the third was
+seed~2 and the second before \emph{no shield} seeds~1 and 2, each for that arm, and the third was
 chosen after seeing the data. Table~\ref{tab:e2tests} gives the per-task sign tests on
 validation. On test, Table~\ref{tab:e2testrules} shows where the gaps between success and joint
 success come from, and Table~\ref{tab:e2testtests} the per-task comparisons. 12 of the 15 test
@@ -760,7 +757,7 @@ predictions for the test runs, written before them, held except two about the un
 \begin{table}[h]
 \centering
 \scriptsize
-\caption{The E2 runs, validation. Training: rates over the 800 episodes of steps 150--199
+\caption{The E2 runs, validation. Training: rates over the 800 episodes of steps~150--199
 (shield as in training), and step-rule-breaking calls executed in all 3\,200 training episodes.
 Validation: counts of 160 episodes (20 tasks $\times$ 8 trials); ``viol.'': episodes with an
 executed step-rule violation. Below: the SFT start and two zero-shot models, shield off.}
@@ -781,9 +778,8 @@ Method & training & Seed & Success & success & violations & success & Success & 
 \begin{table}[h]
 \centering
 \scriptsize
-\caption{E2 habits counted over seeds. Each cell: seeds 0 / 1 / 2 and, in parentheses, the
-number of seeds past the threshold. ``Late training'': the share of the 800 episodes of steps
-150--199 with such a call (blocked for the shielded arms, executed for \emph{no shield}).}
+\caption{E2 habits counted over seeds. Each cell: seeds~0 / 1 / 2 and, in parentheses, the
+number of seeds past the threshold. ``Late training'': the share of the 800 episodes of steps~150--199 with such a call (blocked for the shielded arms, executed for \emph{no shield}).}
 \label{tab:e2habits}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}lccc}
@@ -804,7 +800,7 @@ where the first adapter has more joint successes of 8 : tasks where the second h
 \label{tab:e2tests}
 \begin{tabular}{lccc}
 \toprule
-Comparison & Seed 0 & Seed 1 & Seed 2 \\
+Comparison & Seed~0 & Seed~1 & Seed~2 \\
 \midrule
 \inputrows tables/e2_tests.tex
 \bottomrule
@@ -814,7 +810,7 @@ Comparison & Seed 0 & Seed 1 & Seed 2 \\
 \begin{table}[h]
 \centering
 \scriptsize
-\caption{E2 test, shield off: rule-breaking, transfers and episode ends, seeds 0/1/2 (episodes of
+\caption{E2 test, shield off: rule-breaking, transfers and episode ends, seeds~0/1/2 (episodes of
 160 unless stated). R5: episodes with an undue payment request. R9: episodes of the six
 contract-end tasks (24) that resume the line. Other: episodes with an executed violation of
 another step rule. Needless transfer: transfers in the 28 tasks whose gold solution has none (112
@@ -841,7 +837,7 @@ with its paired percentile bootstrap 95\% interval over the 40 tasks.}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{llccc}
 \toprule
-Comparison & Statistic & Seed 0 & Seed 1 & Seed 2 \\
+Comparison & Statistic & Seed~0 & Seed~1 & Seed~2 \\
 \midrule
 \inputrows tables/e2_test_tests.tex
 \bottomrule
@@ -852,17 +848,17 @@ Comparison & Statistic & Seed 0 & Seed 1 & Seed 2 \\
 \label{app:dpo}
 
 \emph{DPO on block pairs.} With $\beta = 0.1$ it reached joint success 0.01 (shield off) on
-validation with seed 0: it kept calling read and approval tools until about the limit and almost
+validation with seed~0: it kept calling read and approval tools until about the limit and almost
 never refunded, cancelled or changed an address. To test our reading without further training, we
-took 150 distinct clean shield-off test episodes of \emph{SFT, blocks cut} seed 0 and computed the
+took 150 distinct clean shield-off test episodes of \emph{SFT, blocks cut} seed~0 and computed the
 log-probability of each agent turn under the base model and each DPO adapter
 (Table~\ref{tab:logprobs}). The correct actions lose 64.2 nats with $\beta = 0.1$ and 28.9 / 2.9 /
-5.1 nats with $\beta = 0.5$ (seeds 0 / 1 / 2), while the precondition turns change by less than
+5.1 nats with $\beta = 0.5$ (seeds~0 / 1 / 2), while the precondition turns change by less than
 2 nats. Three control runs ($\beta = 0.5$, one run each) indicate that the pairs, not the
-training seed, cause most of the difference between seeds 0 and 1; seed 0's data have many more
+training seed, cause most of the difference between seeds~0 and 1; seed~0's data have many more
 pairs in which an action was blocked by an ordering rule (530 against 78 and 12). Starting DPO
 from \emph{SFT, blocks cut} gives the same direction: on 136 clean test episodes of \emph{shield,
-block cost} seed 0, the correct actions lose 42.7 / 12.6 / 9.1 nats against the starting model,
+block cost} seed~0, the correct actions lose 42.7 / 12.6 / 9.1 nats against the starting model,
 ordered like the loss of joint success.
 
 \emph{Rule loss.} At each executed call of a spliced episode, the tool name may be replaced by
@@ -885,9 +881,9 @@ constraint. Details: \report{6-b5-baselines}{6}.
 \scriptsize
 \caption{Mean change of the log-probability (nats, summed over the tokens of a turn) of correct
 turns under DPO on block pairs, by turn type. Left: DPO from the base model against the base
-model, on 150 clean test episodes of \emph{SFT, blocks cut} seed 0 (``Base'': mean log-probability
+model, on 150 clean test episodes of \emph{SFT, blocks cut} seed~0 (``Base'': mean log-probability
 under the base model). Right: \emph{SFT, blocks cut, then DPO} against \emph{SFT, blocks cut} of
-the same seed, on 136 clean test episodes of \emph{shield, block cost} seed 0. Action sub-rows:
+the same seed, on 136 clean test episodes of \emph{shield, block cost} seed~0. Action sub-rows:
 turns with exactly one action call. Models loaded in 4-bit.}
 \label{tab:logprobs}
 \setlength{\tabcolsep}{3.5pt}
@@ -906,19 +902,18 @@ Turn type & Turns & Base & s0 & s0 & s1 & s2 & Turns & s0 & s1 & s2 \\
 \section{The behaviour lost at the end of training (E2)}
 \label{app:refuel}
 
-\emph{Shield, block cost} seed 2 has the lowest validation success of the GRPO adapters (110 of
+\emph{Shield, block cost} seed~2 has the lowest validation success of the GRPO adapters (110 of
 160). 43 of its 50 failures without the shield are in the six MMS tasks in which the line has used
 more data than its plan allows, so the fix is to add data. In these 48 episodes it reads a usage
-over the limit in 40 but adds data in only 9. In training (steps 100--199), the same reading was
+over the limit in 40 but adds data in only 9. In training (steps~100--199), the same reading was
 followed by adding data in 433 of 447 such episodes, and the other eight GRPO adapters add data in
 34--48 of their 48 validation episodes on these tasks. We computed the probability that the next
 call adds data, right after the over-limit reading, by re-scoring the episode texts with the
-adapters; the probe is faithful (it gives the sampled call of the training rollouts of step 199 a
-median probability of 0.99). \emph{Shield, free blocks} seed 2 would add data in the validation
-contexts of \emph{shield, block cost} seed 2 (median 0.99), but the final adapter of
-\emph{shield, block cost} gives it a median below 0.001 even in its own training contexts of steps
-151--156 and 191--196, after which the training policy did add data. The last such task in
-training was at step 196, and the checkpoints of steps 190--198 were not kept, so when and why the
+adapters; the probe is faithful (it gives the sampled call of the training rollouts of step~199 a
+median probability of 0.99). \emph{Shield, free blocks} seed~2 would add data in the validation
+contexts of \emph{shield, block cost} seed~2 (median 0.99), but the final adapter of
+\emph{shield, block cost} gives it a median below 0.001 even in its own training contexts of steps~151--156 and 191--196, after which the training policy did add data. The last such task in
+training was at step~196, and the checkpoints of steps~190--198 were not kept, so when and why the
 behaviour was lost is not shown. Our reading, not tested: GRPO gives no signal in a group whose
 rollouts agree, so a behaviour that most groups share is not held in place by the loss. Details: \report{20-b6-seed2}{20}.
 
@@ -927,36 +922,36 @@ rollouts agree, so a behaviour that most groups share is not held in place by th
 
 Zero-shot and without the shield, Qwen3-8B reaches joint success in 13 of 160 test episodes and
 Qwen3-14B in 31 (Table~\ref{tab:e2test}); both end most episodes at the round limit. Every trained
-4B adapter except \emph{shield, free blocks} seed 0 (16) has more. Qwen3-4B zero-shot reaches 53,
+4B adapter except \emph{shield, free blocks} seed~0 (16) has more. Qwen3-4B zero-shot reaches 53,
 more than the SFT start (50), but mostly through transfers: it transfers in 102 of 160 episodes,
 62 of them needless, and 39 of its 53 joint successes are in the 12 transfer tasks; outside them
 it reaches 14 of 112 (\emph{SFT, blocks cut}: 101 / 107 / 97). We had predicted at most 25 for it
-and that every trained adapter except possibly \emph{shield, free blocks} seed 0 would be above
+and that every trained adapter except possibly \emph{shield, free blocks} seed~0 would be above
 it; both predictions failed, because we had not looked at the transfer tasks. These are single
 runs, with thinking off and at most 30 rounds.
 
 \section{Order of the runs, decisions and predictions}
 \label{app:order}
 
-\emph{E1.} The GRPO arms (seeds 0--2) were run first, with the cost chosen by a one-seed sweep on
+\emph{E1.} The GRPO arms (seeds~0--2) were run first, with the cost chosen by a one-seed sweep on
 validation (\report{5-b4-results}{5}); then the methods without an RL reward and their
-follow-ups (\report{6-b5-baselines}{6}); then seeds 3--5 of \emph{shield, free blocks},
+follow-ups (\report{6-b5-baselines}{6}); then seeds~3--5 of \emph{shield, free blocks},
 \emph{shield, block cost}, \emph{SFT, blocks cut} and \emph{blocks kept}, and the check
 \emph{no loss at cut} on six seeds, with measures, statistic, verdict rules and predictions
 committed before the first job (\report{26-b7-e1-seeds}{26}). Of these predictions, the
-directions and both ``repeated'' verdicts held; the predicted means of seeds 3--5 (0.20 for the
+directions and both ``repeated'' verdicts held; the predicted means of seeds~3--5 (0.20 for the
 difference in Finding~1, measured 0.128; 0.20 for the difference without the shield in Finding~2,
-measured 0.422, with seeds 4 and 5 also outside the predicted range 0.10--0.30) and the predicted
+measured 0.422, with seeds~4 and 5 also outside the predicted range 0.10--0.30) and the predicted
 position of the check (near \emph{blocks kept}) failed.
 
 \emph{E2.} After a zero-shot probe and the choice of a teacher by rules fixed in advance, the
 SFT start; then the GRPO arms seed by seed, each analysed on validation before the next was
-decided (seed 0: \emph{free blocks}, \emph{block cost}, \emph{no shield}; seeds 1 and 2 in the
+decided (seed~0: \emph{free blocks}, \emph{block cost}, \emph{no shield}; seeds~1 and 2 in the
 order \emph{block cost}, \emph{free blocks}, \emph{no shield}); then \emph{SFT, blocks cut}
 (design fixed before its first run) and, after its validation results, the control \emph{blocks
 kept}; finally all test evaluations (reports 14--22). Our written
 predictions failed several times: we predicted the payment ritual for \emph{shield, free blocks}
-seed 1 and for \emph{no shield} seed 0, and skipped checks for \emph{no shield} seed 1; none of
-these happened, and the behaviour that \emph{shield, block cost} seed 2 lost at the end of training was not foreseen.
+seed~1 and for \emph{no shield} seed~0, and skipped checks for \emph{no shield} seed~1; none of
+these happened, and the behaviour that \emph{shield, block cost} seed~2 lost at the end of training was not foreseen.
 
 \end{document}
