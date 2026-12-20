@@ -1,0 +1,2 @@
+# Reports are documentation: keep them out of GitHub's language statistics.
+reports/** linguist-documentation
