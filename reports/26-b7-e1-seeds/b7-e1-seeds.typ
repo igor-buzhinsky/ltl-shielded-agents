@@ -204,3 +204,5 @@ If Igor wants it anyway, these must be fixed in writing before the first job: P1
 + The wording of claim 2: "about two-thirds on average" instead of "most" (Part VI.2).
 + The seed-5 caveat in claim 1 (Part VI.1): name it in the paper where "every seed" is used, or report P1 with its six-seed interval instead of "every seed".
 + Postponed decisions 2–5, 7 and 8 of report 24, which waited for these results.
+
+*Decision (added 20.12.2026).* Igor accepted decisions 1–4: the results as reported, no E2 follow-up, "about two-thirds on average" in claim 2, and the seed-5 caveat in claim 1. Recorded in the decision log of `docs/PLAN.md`.
