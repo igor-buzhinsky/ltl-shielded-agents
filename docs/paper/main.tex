@@ -53,18 +53,18 @@ Tool-using LLM agents must follow procedures. A runtime shield compiled from tem
 rules can block a rule-breaking tool call and tell the agent why. We trained agents with GRPO
 while such a shield was active in the rollouts and asked what they learned, by removing the
 shield at test time. An agent needs the shield more when its joint success (task success with no
-rule broken) drops more without it. On a synthetic order desk (Qwen3-1.7B) and on
+rule broken) drops more without it. On a synthetic order desk (Qwen3-1.7B, 10 rule templates) and on
 $\tau^2$-bench telecom (Qwen3-4B, 23 rules), supervised fine-tuning on the joint-success
 episodes of a shielded run left an agent that needed the shield less when the blocked calls were
-cut out of the episodes than when they were kept in the context: by \ci{eoPone} on the order desk
-test tasks (six seeds, all positive; in one seed the fine-tuning had only 158 examples) and in
-each of three seeds on the $\tau^2$-bench test tasks (\ci{etPone}). On the order desk, GRPO with free blocks left an
-agent that depended on the shield in every seed, and a cost of 1 per block removed about
-two-thirds of this dependence on average (between about half and \eoShareMaxPct\% by seed).
+cut out of the episodes than when they were kept in the context, on test tasks: in each of six
+seeds on the order desk (in one seed the fine-tuning had only 158 examples) and in each of three
+seeds on $\tau^2$-bench. On the order desk, GRPO with free blocks left an
+agent that depended on the shield in every seed, and a negative reward for each blocked call
+removed about two-thirds of this dependence on average.
 This did not carry over: on $\tau^2$-bench a large dependence under free blocks appeared in one
-seed of three, and the cost per block did not teach a rule, checked only by test tasks, whose call
-(almost) every rollout of a training group made. With the shield in the rollouts, no rule-breaking
-call ran during training; runs with the shield off throughout executed 661--6\,357 each. DPO on blocked-versus-allowed call pairs and a loss on the
+seed of three, and this negative reward did not teach a rule, checked only by test tasks, whose call
+almost every rollout of a training group made. With the shield in the rollouts, no rule-breaking
+call ran during training; runs with the shield off throughout executed hundreds to thousands of such calls per run. DPO on blocked-versus-allowed call pairs and a loss on the
 rules pushed the agent toward not acting. Code and specifications: \url{\repo}.
 \end{abstract}
 
@@ -89,7 +89,7 @@ A shield protects only while it runs, so it is natural to also \emph{train} agen
 procedure. RL with a compliance reward~\citep{elkoussy2026agentltl} lets the agent execute
 violations during training, which has a cost where calls have real effects. Classic safe RL
 instead keeps the shield active during training~\citep{alshiekh2018safe}. This raises a question
-that, as far as we found\footnote{Literature searches of 07.11, 10.11 and 17.12.2026.}, has not
+that, as far as we found, has not
 been studied systematically for LLM agents: what does an agent learn when its rule-breaking calls
 are always prevented? Classic agents trained under an action mask execute many invalid actions
 when the mask is removed~\citep{huang2022closer}, and shields removed gradually leave fewer
@@ -119,10 +119,10 @@ context: in each of six seeds on a synthetic order desk (E1; by \ci{eoPone} on t
 the fine-tuning had only 158 examples) and each of three seeds on the telecom domain of $\tau^2$-bench (E2). It also had the
 highest mean joint success without the shield of our main methods. \emph{Finding~2} (E1 only;
 Section~\ref{sec:cost}): GRPO with the shield and free blocks left an agent that depended on the
-shield in every seed, and a cost of 1 per block removed about two-thirds of this dependence on
+shield in every seed, and a cost per block (a negative reward for each blocked call) removed about two-thirds of this dependence on
 average (between about half and \eoShareMaxPct\% by seed). \emph{Limit}: on E2 a large
 dependence under free blocks appeared in one seed of three, and the cost per block did not teach a
-rule (found on test) whose call (almost) every rollout of a training group made. We give no mechanism; Section~\ref{sec:discussion}
+rule (found on test) whose call almost every rollout of a training group made. We give no mechanism; Section~\ref{sec:discussion}
 offers readings.
 
 \paragraph{Contributions.} (1) We show that a shield that blocks a call and returns a message is
@@ -262,15 +262,22 @@ and seeds and differ only in the shield during the training rollouts and in the 
   \label{eq:reward}
 \end{equation}
 where $c$ is compliance, $b$ the number of blocked calls and $v$ the number of calls that break a
-step rule and are not blocked. The main arms are \textbf{no shield} (shield off, $w = \lambda =
-\mu = 0$), \textbf{shield, free blocks} (shield on, reason message, $\lambda = 0$; the ``no
-punishment'' variant of \citet{alshiekh2018safe}) and \textbf{shield, block cost} ($\lambda = 1$).
-On E1 we also ran \textbf{compliance reward} (shield off, $w = 1$, as in
-AgentLTL~\citep{elkoussy2026agentltl}), \textbf{shield, block cost, hints} (the message also lists
-the allowed next calls), \textbf{shield, then off} (block cost for 150 of 300 steps, then shield
-off, $\mu = \lambda = 1$ throughout, after~\citet{carr2023safe}) and its control
-\textbf{violation penalty} (shield off, $\mu = 1$); Table~\ref{tab:names} maps all names to the
-codes of our reports. Shielded arms execute no violation during training, by construction. We
+step rule and are not blocked. The first three arms are the main ones:
+\begin{itemize}
+  \item \textbf{No shield}: shield off, $w = \lambda = \mu = 0$.
+  \item \textbf{Shield, free blocks}: shield on, reason message, $\lambda = 0$; the ``no
+        punishment'' variant of \citet{alshiekh2018safe}.
+  \item \textbf{Shield, block cost}: as \emph{free blocks}, but $\lambda = 1$.
+  \item \textbf{Compliance reward} (E1): shield off, $w = 1$, as in
+        AgentLTL~\citep{elkoussy2026agentltl}.
+  \item \textbf{Shield, block cost, hints} (E1): the block message also lists the allowed next
+        calls.
+  \item \textbf{Shield, then off} (E1): block cost for 150 of 300 steps, then shield off; $\mu =
+        \lambda = 1$ throughout, after~\citet{carr2023safe}.
+  \item \textbf{Violation penalty} (E1): the control of \emph{shield, then off}: shield off,
+        $\mu = 1$.
+\end{itemize}
+Appendix~\ref{app:names} maps all names to the codes of our reports. Shielded arms execute no violation during training, by construction. We
 chose $\lambda = 1$ from $\{0.1, 0.3, 1\}$ on E1 validation with one seed (the largest value
 tried); E2 uses it untuned. A blocked call is part of the model's turn and gets the policy
 gradient with the episode's advantage, which GRPO computes against the other rollouts of the same
@@ -317,12 +324,13 @@ docstring, so the prompt is the same with and without it.
 % E2 numbers: reports/7-b6-tau2-plan/b6_checks.json (model-free checks),
 % reports/11-b6-g2-collection/ (teacher episodes), reports/12-b6-g2-sft/ (SFT start and the
 % zero-shot references), docs/EXPERIMENT_LOG.md (run commands of B6).
+% E1 rule templates: TEMPLATES in src/ltl_shielded_agents/envs/e1_rules.py.
 \section{Experimental setup}
 \label{sec:setup}
 
 \paragraph{E1: a synthetic order desk.} Eight tools (look up customers and orders, verify a
 customer, request an approval, refund, cancel, change an address, message the customer), three of
-which change the order database. Each task has a goal and one to five rules from fixed templates,
+which change the order database. Each task has a goal and one to five rules from 10 fixed templates,
 listed in the prompt: preconditions (``verify the customer before a refund''), and absence rules
 that forbid in some tasks calls that other tasks require, so no fixed call sequence is compliant
 everywhere. One end rule (``after a refund or cancellation, message the customer'') is only
@@ -390,7 +398,7 @@ methods trained on 158 examples, against 2\,489--3\,677 in the other seeds
 (Section~\ref{sec:cut}).}
 \label{tab:main}
 \setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.75cm}lccccccl}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.7cm}l@{\hspace{12pt}}ccccccl}
 \toprule
 Method & Measure & s0 & s1 & s2 & s3 & s4 & s5 & Mean [95\%] \\
 \midrule
@@ -562,7 +570,7 @@ The findings are results, not explanations. The following readings fit them; non
 only when training gives a signal at that point: a cost that differs between the rollouts of a
 group, or a supervised target. The block and its message alone give none. This fits \emph{shield,
 free blocks} and \emph{SFT, blocks kept} (no signal) and \emph{shield, block cost} and \emph{SFT,
-blocks cut} (a signal). It also fits R9: the cost was paid alike by (almost) all rollouts of the R9
+blocks cut} (a signal). It also fits R9: the cost was paid alike by almost all rollouts of the R9
 groups, and GRPO's advantage sees only differences within a group. \emph{SFT, blocks cut}, which
 has a target there, avoided R9 in part, and least in the seed whose data had the fewest R9 calls
 cut out (15, against 38 and 66). \emph{Reading~2: the blocked call in the context.} An agent that sees its own
@@ -586,7 +594,7 @@ Fine-tuning on the joint-success episodes of a shielded run left an agent that n
 less when the blocked calls were cut out than when they were kept, on a synthetic order desk (six
 seeds) and on $\tau^2$-bench telecom (three seeds). On the order desk, a cost per block removed
 about two-thirds of the dependence that free blocks left; on $\tau^2$-bench, free blocks led to a
-large dependence in one seed of three, and the cost did not teach a rule whose call (almost) every rollout of a
+large dependence in one seed of three, and the cost did not teach a rule whose call almost every rollout of a
 group made. Why cutting the blocked calls helps is open.
 
 % AI disclosure: wording by Igor (20.12.2026; report 24, decision 8).
