@@ -83,9 +83,21 @@ def mapping_table() -> str:
 
     :returns: The rows, without the table environment.
     """
-    rows = [f"{code} & {n} & {what}" + r" \\" for code, (n, what) in METHODS.items()]
-    rows.append(r"\midrule")
-    rows += [f"{code} & {n} & {what}" + r" \\" for code, (n, what) in RULES.items()]
+    # Three sections in the order of the paper's text: GRPO arms (codes A...), methods without an
+    # RL reward (codes S...), then the E2 rules. Each starts with a heading over the full width.
+    sections = [
+        ("GRPO arms", {c: v for c, v in METHODS.items() if c.startswith("A")}),
+        ("Methods without an RL reward", {c: v for c, v in METHODS.items() if c.startswith("S")}),
+        ("Rules of E2", RULES),
+    ]
+    # A code with another first letter would fall out of the table silently.
+    assert sum(len(entries) for _, entries in sections[:2]) == len(METHODS), "code without section"
+    rows: list[str] = []
+    for i, (heading, entries) in enumerate(sections):
+        if i > 0:
+            rows.append(r"\midrule")
+        rows.append(r"\multicolumn{3}{l}{\emph{" + heading + r"}} \\")
+        rows += [f"{code} & {n} & {what}" + r" \\" for code, (n, what) in entries.items()]
     return "\n".join(rows) + "\n"
 
 

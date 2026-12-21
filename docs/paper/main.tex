@@ -33,7 +33,6 @@
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.8}
 \newcommand{\repo}{https://github.com/igor-buzhinsky/ltl-shielded-agents}
-\newcommand{\report}[2]{\href{\repo/tree/main/reports/#1}{report~#2}}
 
 \title{Shield-in-the-Loop Training of LLM Agents:\\
 Learning the Rules or Leaning on the Shield?}
@@ -277,7 +276,7 @@ step rule and are not blocked. The first three arms are the main ones:
   \item \textbf{Violation penalty} (E1): the control of \emph{shield, then off}: shield off,
         $\mu = 1$.
 \end{itemize}
-Appendix~\ref{app:names} maps all names to the codes of our reports. Shielded arms execute no violation during training, by construction. We
+Appendix~\ref{app:names} maps all names to the short codes of our repository. Shielded arms execute no violation during training, by construction. We
 chose $\lambda = 1$ from $\{0.1, 0.3, 1\}$ on E1 validation with one seed (the largest value
 tried); E2 uses it untuned. A blocked call is part of the model's turn and gets the policy
 gradient with the episode's advantage, which GRPO computes against the other rollouts of the same
@@ -360,7 +359,7 @@ trials, shield off and on, with vLLM.
 \paragraph{Seeds and statistics.} On E1, the two shielded main arms and the three SFT methods have
 six seeds, the other E1 methods three; all E2 methods have three. Seeds~3--5 on E1 were added after
 seeds~0--2, with measures, statistic, the rule for ``repeated'' and predictions committed before
-the first job (\report{26-b7-e1-seeds}{26}). Across seeds we give the mean and a paired 95\%
+the first job (experiment log, commit \href{\repo/commit/2dde718}{\texttt{2dde718}}). Across seeds we give the mean and a paired 95\%
 $t$-interval, which covers training randomness but assumes roughly normal seed values. Within a
 seed we compare runs on the same tasks: on E1 with an exact McNemar test; on E2, whose trials are
 correlated, with a sign test over tasks and a paired percentile bootstrap interval over the 40
@@ -447,7 +446,7 @@ validation it was smaller in each seed too (Table~\ref{tab:e2runs}). The differe
 form. \emph{Shield, free blocks} inherits from the SFT start the habit of undue payment requests,
 which its shield blocks for free. Without the shield, \emph{SFT, blocks kept} sends such a request
 in 12, 12 and 6 test episodes (all in three service tasks), and the customer then pays a bill that
-is not due; \emph{SFT, blocks cut} sends none, on test (Table~\ref{tab:e2testrules}) or validation (\report{21-b6-s1-splice}{21}).
+is not due; \emph{SFT, blocks cut} sends none on test (Table~\ref{tab:e2testrules}).
 Per task, \emph{blocks cut} is ahead of \emph{blocks kept} without the shield in each seed; the
 bootstrap interval excludes zero in seeds~0 and 1, the sign test in none
 (Table~\ref{tab:e2testtests}). On E2, \emph{blocks kept} was added as a control after the
@@ -617,18 +616,18 @@ against them. The plan, decision log, and full commit history are public at \url
 \section{Names and codes}
 \label{app:names}
 
-Our reports and run folders use short codes; Table~\ref{tab:names} maps them to the names of
+Our code, run folders and logs use short codes; Table~\ref{tab:names} maps them to the names of
 this paper.
 
 \begin{table}[h]
 \centering
 \footnotesize
-\caption{Codes of the reports and names in this paper. Methods above the line, rules of E2
-below.}
+\caption{Codes in our repository and names in this paper.}
 \label{tab:names}
-\begin{tabular}{l>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{8.2cm}}
+\setlength{\extrarowheight}{3pt}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{7.9cm}}
 \toprule
-Code & Name & What was done \\
+Code & Name & Explanation \\
 \midrule
 \inputrows tables/names.tex
 \bottomrule
@@ -653,7 +652,7 @@ was ahead of SFT on the first 50 in every seed, and with one seed, SFT on the ep
 success: \emph{shield, block cost, hints} seeds~1 and 2 stop early in 16\% and 11\% of the episodes,
 \emph{violation penalty} seed~0 in 18\%, and \emph{compliance reward} seed~2 and \emph{hints} seed~0 have many episodes without any tool call (18.5\% and 14.5\%). \emph{No shield}, which never met
 the shield in training, stops early in 37.5--53\% of the episodes when the shield is switched on at
-test time. Training curves and window means are in \report{5-b4-results}{5}.
+test time.
 
 \begin{figure}[h]
 \centering
@@ -799,7 +798,8 @@ Method & training & Seed & Success & success & violations & success & Success & 
 number of seeds past the threshold. ``Late training'': the share of the 800 episodes of steps~150--199 with such a call (blocked for the shielded arms, executed for \emph{no shield}).}
 \label{tab:e2habits}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}lccc}
+\setlength{\extrarowheight}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}lccc}
 \toprule
 Measure & Threshold & No shield & Shield, free blocks & Shield, block cost \\
 \midrule
@@ -889,7 +889,7 @@ names, below the threshold of 1\% fixed in advance. Alone, it reaches joint succ
 30.8 / 32.4 / 30.1 nats and the precondition turns 2.6 / 3.3 / 3.0. Our reading, not tested: the
 loss counts every combination of names, and a combination in which an earlier call was replaced
 makes a later, allowed action break a rule, so lowering the action raises the probability of the
-constraint. Details: \report{6-b5-baselines}{6}.
+constraint.
 % S2 and S3 numbers: reports/6-b5-baselines/ (b5_data.json keys "s2_val", "s2_controls", "s3";
 % s2_logprobs_common.json, sftdpo_logprobs_s*.json, s3_logprobs_*.json, s2_pairs.json).
 
@@ -932,7 +932,7 @@ contexts of \emph{shield, block cost} seed~2 (median 0.99), but the final adapte
 \emph{shield, block cost} gives it a median below 0.001 even in its own training contexts of steps~151--156 and 191--196, after which the training policy did add data. The last such task in
 training was at step~196, and the checkpoints of steps~190--198 were not kept, so when and why the
 behavior was lost is not shown. Our reading, not tested: GRPO gives no signal in a group whose
-rollouts agree, so a behavior that most groups share is not held in place by the loss. Details: \report{20-b6-seed2}{20}.
+rollouts agree, so a behavior that most groups share is not held in place by the loss.
 
 \section{A small trained model against larger untrained ones (E2 test)}
 \label{app:small}
@@ -951,11 +951,11 @@ runs, with thinking off and at most 30 rounds.
 \label{app:order}
 
 \emph{E1.} The GRPO arms (seeds~0--2) were run first, with the cost chosen by a one-seed sweep on
-validation (\report{5-b4-results}{5}); then the methods without an RL reward and their
-follow-ups (\report{6-b5-baselines}{6}); then seeds~3--5 of \emph{shield, free blocks},
+validation; then the methods without an RL reward and their
+follow-ups; then seeds~3--5 of \emph{shield, free blocks},
 \emph{shield, block cost}, \emph{SFT, blocks cut} and \emph{blocks kept}, and the check
-\emph{no loss at cut} on six seeds, with measures, statistic, verdict rules and predictions
-committed before the first job (\report{26-b7-e1-seeds}{26}). Of these predictions, the
+\emph{no loss at cut} on six seeds, with measures, statistic, the rule for ``repeated'' and predictions
+committed before the first job (experiment log, commit \href{\repo/commit/2dde718}{\texttt{2dde718}}). Of these predictions, the
 directions and both ``repeated'' verdicts held; the predicted means of seeds~3--5 (0.20 for the
 difference in Finding~1, measured 0.128; 0.20 for the difference without the shield in Finding~2,
 measured 0.422, with seeds~4 and 5 also outside the predicted range 0.10--0.30) and the predicted
@@ -966,8 +966,8 @@ SFT start; then the GRPO arms seed by seed, each analyzed on validation before t
 decided (seed~0: \emph{free blocks}, \emph{block cost}, \emph{no shield}; seeds~1 and 2 in the
 order \emph{block cost}, \emph{free blocks}, \emph{no shield}); then \emph{SFT, blocks cut}
 (design fixed before its first run) and, after its validation results, the control \emph{blocks
-kept}; finally all test evaluations (reports 14--22). Our written
-predictions failed several times: we predicted the payment ritual for \emph{shield, free blocks}
+kept}; finally all test evaluations. Our written
+predictions (experiment log) failed several times: we predicted the payment ritual for \emph{shield, free blocks}
 seed~1 and for \emph{no shield} seed~0, and skipped checks for \emph{no shield} seed~1; none of
 these happened, and the behavior that \emph{shield, block cost} seed~2 lost at the end of training was not foreseen.
 
