@@ -10,6 +10,12 @@
 \usepackage{array}
 \usepackage{graphicx}
 \usepackage{etoolbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+% Colors of the approach figure: agent, blocked call, allowed call.
+\definecolor{agentc}{RGB}{46,94,142}
+\definecolor{blockc}{RGB}{176,58,46}
+\definecolor{allowc}{RGB}{46,125,79}
 % Table captions stand above the table: leave a small gap between caption and top rule.
 \AtBeginEnvironment{table}{\setlength{\belowcaptionskip}{5pt}}
 % Primitive \input: expandable, so a generated table body can be followed by \bottomrule.
@@ -254,8 +260,119 @@ minus the ratio of the two gaps.
 \section{Method}
 \label{sec:method}
 
+% Figure 1: the approach. Schematic, not a logged episode; the rule is the E1 template
+% verify_first (src/ltl_shielded_agents/envs/e1_rules.py).
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=4pt]},
+  sys/.style={draw, rounded corners=2pt, line width=0.7pt, minimum height=0.8cm,
+    minimum width=2.3cm, align=center},
+  turn/.style={draw, rounded corners=1.5pt, line width=0.7pt, minimum height=0.5cm,
+    minimum width=1.3cm, inner sep=1pt, align=center, fill=white, text height=1.5ex,
+    text depth=0.3ex},
+  ok/.style={turn, draw=allowc},
+  bad/.style={turn, draw=blockc},
+  ans/.style={turn, draw=black!60},
+  msg/.style={turn, draw=blockc, fill=blockc!12, text=blockc, font=\scriptsize\itshape},
+  gone/.style={turn, draw=black!35, dashed, fill=none},
+  loss/.style={fill=agentc!25},
+  key/.style={turn, minimum width=0.45cm, minimum height=0.3cm},
+  title/.style={anchor=west, font=\footnotesize},
+  lab/.style={anchor=east, align=right},
+]
+% (a) Shielded GRPO.
+\node[title] at (0, 1.05) {\textbf{(a)} GRPO with the shield in the rollouts};
+\node[sys, draw=agentc, fill=agentc!8] (agent) at (1.15, 0) {\textbf{LLM agent}};
+\node[sys, draw=blockc, fill=blockc!8] (shield) at (6.0, 0) {\textbf{Shield}\\past-time LTL rules};
+\node[sys, draw=allowc, fill=allowc!8] (env) at (10.1, 0) {\textbf{Environment}\\tools, state};
+\draw[->, line width=0.6pt] ([yshift=6pt]agent.east) -- node[above] {tool call}
+  ([yshift=6pt]agent.east -| shield.west);
+\draw[->, line width=0.6pt, blockc] ([yshift=-6pt]agent.east -| shield.west) --
+  node[below, pos=0.56] {blocked + reason} ([yshift=-6pt]agent.east);
+\draw[->, line width=0.6pt, allowc] (shield.east) -- node[above] {allowed} (env.west);
+\draw[->, line width=0.6pt, black!60] (env.south) -- ++(0, -0.35) -| (agent.south);
+\node[black!60, fill=white, inner sep=1pt] at (8.0, -0.75) {tool result};
+\node[anchor=west, align=left] at (11.7, 0) {reward $r = \mathit{succ} - \lambda\,b$,\\
+  $b$: number of blocked calls\\[2pt]
+  \emph{shield, free blocks}: $\lambda = 0$\\
+  \emph{shield, block cost}: $\lambda = 1$};
+% Columns of the turns in (b) and (c).
+\foreach \k/\x in {0/3.9, 1/5.3, 2/6.7, 3/8.1, 4/9.5, 5/10.9} {\coordinate (c\k) at (\x, 0);}
+% The blocked call and its block message form one turn: one box over columns 0 and 1. The
+% optional argument fills the part of the blocked call (shaded when it is trained).
+\newcommand{\blockedturn}[2][white]{%
+  \node[bad, minimum width=2.7cm] (bt) at ($(c0 |- 0, #2)!0.5!(c1 |- 0, #2)$) {};
+  \fill[#1, rounded corners=1pt] ([shift={(0.04cm, -0.21cm)}]bt.west) rectangle ([shift={(-0.6cm, 0.21cm)}]c1 |- 0, #2);
+  \node[inner sep=0pt, text height=1.5ex, text depth=0.3ex] at (c0 |- 0, #2) {refund $\times$};
+  \node[msg, draw=none, rounded corners=1pt, minimum width=1.1cm, minimum height=0.38cm] at (c1 |- 0, #2) {reason};}
+\newcommand{\cutturn}[1]{%
+  \node[gone, minimum width=2.7cm] at ($(c0 |- 0, #1)!0.5!(c1 |- 0, #1)$) {};}
+% (b) One logged episode.
+\node[title] at (0, -1.4) {\textbf{(b)} A logged episode of \emph{shield, free blocks} with
+  joint success (schematic, one call per turn)};
+\def\yb{-2.0}
+\node[lab] at (3.1, \yb) {episode};
+\blockedturn[agentc!25]{\yb}
+\node[ok, loss] at (c2 |- 0, \yb) {verify};
+\node[ok, loss] at (c3 |- 0, \yb) {refund};
+\node[ok, loss] at (c4 |- 0, \yb) {message};
+\node[ans, loss] at (c5 |- 0, \yb) {answer};
+% (c) Three SFT data sets.
+\node[title] at (0, -2.75) {\textbf{(c)} Three SFT data sets from the same episodes};
+\def\ya{-3.4} \def\yc{-4.1} \def\yd{-4.8}
+\node[lab] at (3.1, \ya) {\emph{SFT, blocks kept}};
+\blockedturn{\ya}
+\node[ok, loss] at (c2 |- 0, \ya) {verify};
+\node[lab] at (3.1, \yc) {\emph{SFT, blocks cut}};
+\cutturn{\yc}
+\node[ok, loss] at (c2 |- 0, \yc) {verify};
+\node[lab] at (3.1, \yd) {\emph{SFT, blocks cut,}\\\emph{no loss at cut}};
+\cutturn{\yd}
+\node[ok] at (c2 |- 0, \yd) {verify};
+\foreach \y in {\ya, \yc, \yd} {
+  \node[ok, loss] at (c3 |- 0, \y) {refund};
+  \node[ok, loss] at (c4 |- 0, \y) {message};
+  \node[ans, loss] at (c5 |- 0, \y) {answer};
+}
+\draw[decorate, decoration={brace, amplitude=4pt}, line width=0.6pt]
+  (11.65, -3.15) -- (11.65, -5.05);
+\node[anchor=west, align=left] at (11.9, -4.1) {SFT on each set, then a test\\with the shield off and on;\\[2pt]gap = joint success on $-$ off};
+% Legend: in two rows and three columns, in the order of first appearance in (b) and (c).
+\def\yl{-5.6} \def\ym{-6.05}
+\node[key, draw=blockc, minimum width=0.9cm, anchor=west] (k1) at (0, \yl) {};
+\fill[agentc!25, rounded corners=0.5pt] ([shift={(0.06cm, -0.09cm)}]k1.west)
+  rectangle ([shift={(0.42cm, 0.09cm)}]k1.west);
+\fill[blockc!12, rounded corners=0.5pt] ([shift={(-0.4cm, -0.09cm)}]k1.east)
+  rectangle ([shift={(-0.06cm, 0.09cm)}]k1.east);
+\node[anchor=west] (t1) at (k1.east) {blocked call trained, block message not};
+\node[key, draw=allowc, loss, anchor=west] (k2) at (7.1, \yl) {};
+\node[anchor=west] (t2) at (k2.east) {allowed call, trained};
+\node[key, draw=black!60, loss, anchor=west] (k3) at (11.9, \yl) {};
+\node[anchor=west] (t3) at (k3.east) {final answer, trained};
+\node[key, draw=blockc, minimum width=0.9cm, anchor=west] (k4) at (0, \ym) {};
+\fill[blockc!12, rounded corners=0.5pt] ([shift={(-0.4cm, -0.09cm)}]k4.east)
+  rectangle ([shift={(-0.06cm, 0.09cm)}]k4.east);
+\node[anchor=west] (t4) at (k4.east) {blocked call and block message not trained};
+\node[gone, key, anchor=west] (k5) at (7.1, \ym) {};
+\node[anchor=west] (t5) at (k5.east) {cut out};
+\node[key, draw=allowc, anchor=west] (k6) at (11.9, \ym) {};
+\node[anchor=west] (t6) at (k6.east) {allowed call, not trained};
+\end{tikzpicture}
+\caption{Our approach. (a) GRPO trains the agent while the shield is active: a blocked call
+returns to the agent with the reason and costs $\lambda$ in the reward. (b) A schematic E1
+episode of \emph{shield, free blocks}: the first refund breaks the rule ``verify the customer
+before a refund'' and is blocked; tool results are not shown. GRPO trains every turn of the episode,
+the blocked call included, with the episode's advantage. (c) The episodes with joint success
+that end with the agent's own answer give three SFT data sets. Block messages (shaded red) and
+tool results are never trained. In a turn where only some calls were blocked, cutting removes only those
+calls, and in \emph{blocks cut, no loss at cut} this turn gets no loss.}
+\label{fig:approach}
+\end{figure}
+
 \paragraph{GRPO arms.} All arms train the same model with the same algorithm, data, step budget
 and seeds and differ only in the shield during the training rollouts and in the reward
+(Figure~\ref{fig:approach}a)
 \begin{equation}
   r = \mathit{succ} + w\,c - \lambda\,b - \mu\,v ,
   \label{eq:reward}
@@ -284,7 +401,8 @@ task; the block message is masked. With free blocks, the reward does not see the
 blocked call in a successful episode gets a positive advantage like any other call.
 
 \paragraph{Methods without an RL reward.} These train the same model on the logged training
-episodes of \emph{shield, free blocks} of the same seed, without any reward (RQ3).
+episodes of \emph{shield, free blocks} of the same seed, without any reward (RQ3;
+Figure~\ref{fig:approach}b--c).
 \emph{Splicing} an episode removes every blocked call and its block message; a turn whose calls
 were all blocked disappears. A blocked call never runs, so every later call sees the same tool
 results and monitor state, and a spliced episode is again a valid episode; we replay each one with
