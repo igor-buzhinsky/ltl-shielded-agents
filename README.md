@@ -167,11 +167,10 @@ The E2 reports are numbers 7–22 in [`reports/`](reports/).
   * a copy of the paper for arXiv;
   * the release of the trained adapters.
 
-## Reports
+## Paper draft
 
-Typst reports with built PDFs, numbered in the order they were written, are in
-[`reports/`](reports/).
-Paper draft: [docs/paper/main.pdf](docs/paper/main.pdf).
+The current draft is [docs/paper/main.pdf](docs/paper/main.pdf); its LaTeX source is in
+[`docs/paper/`](docs/paper/).
 
 ## Setup
 
