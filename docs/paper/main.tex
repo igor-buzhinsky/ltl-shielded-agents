@@ -669,38 +669,53 @@ a few steps before (Appendix~\ref{app:refuel}).
 \section{Limits}
 \label{sec:limits}
 
-\emph{Seeds}: six for the main E1 methods, three elsewhere; the intervals assume roughly normal
-seed values, with three seeds, a result in 3 of 3 seeds cannot reach $p < 0.25$ by a sign test, and ``every seed'' in Finding~1 includes seed~5,
-whose SFT runs had 158 examples. \emph{Seed dependence on E2}: within one arm, joint success
-differed between seeds by up to 116 of 160 validation episodes; E1 and E2 differ in model size,
-start and training length, and we did not test which matters. \emph{Exploratory results}: R9 was
-found on test, the behavior lost at the end of training (Appendix~\ref{app:refuel}) is one adapter, the E1 follow-ups came after the first test
-results. \emph{Few tasks on E2}: 20 validation and 40 test tasks with correlated trials; the
-percentile bootstrap over 40 tasks tends to be too narrow; no correction for multiple tests; 12
-test tasks are solved by a transfer. \emph{The SFT methods} need a finished shielded run, and their
-filter adds the end rules (on E2 we did not separate its share). \emph{Scope}: one model per
-environment, $\lambda \le 1$, one training length, final adapters only, our reading of the
-policies, and on E2 No-User mode and one generation backend (vLLM, bf16).
+Our results are limited in six ways:
+\begin{itemize}
+  \item \textbf{Seeds}: six for the main E1 methods, three elsewhere. The intervals assume roughly
+        normal seed values. With three seeds, a result in 3 of 3 seeds cannot reach $p < 0.25$ by
+        a sign test. ``Every seed'' in Finding~1 includes seed~5, whose SFT runs had 158
+        examples.
+  \item \textbf{Seed dependence on E2}: within one arm, joint success differed between seeds by up
+        to 116 of 160 validation episodes; E1 and E2 differ in model size, start and training
+        length, and we did not test which matters.
+  \item \textbf{Exploratory results}: R9 was found on test, the behavior lost at the end of
+        training (Appendix~\ref{app:refuel}) is one adapter, the E1 follow-ups came after the first
+        test results.
+  \item \textbf{Few tasks on E2}: 20 validation and 40 test tasks with correlated trials; the
+        percentile bootstrap over 40 tasks tends to be too narrow; no correction for multiple
+        tests; 12 test tasks are solved by a transfer.
+  \item \textbf{SFT methods}: they need a finished shielded run, and their filter adds the end
+        rules (on E2 we did not separate its share).
+  \item \textbf{Scope}: one model per environment, $\lambda \le 1$, one training length, final
+        adapters only, our reading of the policies, and on E2 No-User mode and one generation
+        backend (vLLM, bf16).
+\end{itemize}
 
 % =====================================================================
 \section{Discussion}
 \label{sec:discussion}
 
 The findings are results, not explanations. The following readings fit them; none was tested.
-\emph{Reading~1: a signal at the point of the proposal.} An agent may stop proposing a blocked call
+
+\paragraph{Reading~1: a signal at the point of the proposal.} An agent may stop proposing a blocked call
 only when training gives a signal at that point: a cost that differs between the rollouts of a
 group, or a supervised target. The block and its message alone give none. This fits \emph{shield,
 free blocks} and \emph{SFT, blocks kept} (no signal) and \emph{shield, block cost} and \emph{SFT,
 blocks cut} (a signal). It also fits R9: the cost was paid alike by almost all rollouts of the R9
 groups, and GRPO's advantage sees only differences within a group. \emph{SFT, blocks cut}, which
 has a target there, avoided R9 in part, and least in the seed whose data had the fewest R9 calls
-cut out (15, against 38 and 66). \emph{Reading~2: the blocked call in the context.} An agent that sees its own
+cut out (15, against 38 and 66).
+
+\paragraph{Reading~2: the blocked call in the context.} An agent that sees its own
 blocked calls in its training examples may learn that they belong to the procedure. The check with
 no loss at the cut came out between the two methods, so it separates neither reading.
-\emph{Free blocks and the seed.} With free blocks nothing in the reward pushes blocked attempts
+
+\paragraph{Free blocks and the seed.} With free blocks nothing in the reward pushes blocked attempts
 down, and their rate differed widely between seeds (on E2 the undue request rose to 94\% of late
 training episodes in one seed and stayed at 3--5\% in two); whether a habit forms may depend on
-what the starting policy already does. \emph{Related results.} SiLR~\citep{zhou2026silr} penalizes
+what the starting policy already does.
+
+\paragraph{Related results.} SiLR~\citep{zhou2026silr} penalizes
 rejected steps in every arm and still reports gate-dependent behavior in two of three, in line
 with our E2 limit. PVST~\citep{yu2026pvst} trains offline from a gate's verdicts but does not
 compare the same episodes with the denied calls kept and cut.

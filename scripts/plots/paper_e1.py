@@ -453,7 +453,10 @@ def main_table(frame: dict) -> str:
     :returns: LaTeX source of the table body.
     """
     lines = []
-    for code in ("A2", "A3", "S1-keep", "S1-nofix", "S1-splice"):
+    for k, code in enumerate(("A2", "A3", "S1-keep", "S1-nofix", "S1-splice")):
+        if k > 0:
+            # A small gap between methods, so the two rows of one method read as a group.
+            lines.append(r"\addlinespace[2pt]")
         for i, (measure, label) in enumerate(
             ((f"joint success off {code}", "joint, off"), (f"gap {code}", "gap"))
         ):

@@ -595,7 +595,10 @@ def test_tests_table(test: dict) -> str:
     :returns: LaTeX source of the table body.
     """
     lines = []
-    for first, second in TEST_COMPARISONS:
+    for i, (first, second) in enumerate(TEST_COMPARISONS):
+        if i > 0:
+            # A small gap between comparisons, so the two rows of one comparison read as a group.
+            lines.append(r"\addlinespace[2pt]")
         signs, diffs = [], []
         for seed in SEEDS:
             t = test["tests"][f"{first} vs {second}, seed {seed}"]
