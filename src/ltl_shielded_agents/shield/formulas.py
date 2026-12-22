@@ -344,10 +344,13 @@ def absence_after(trigger: Formula, earlier: Formula) -> Formula:
 
 
 def at_most(k: int, p: Formula) -> Formula:
-    """Step rule "p holds at most k times so far".
+    """Step rule "p holds at most k times in the trace".
 
-    Built as "not (p now and p at k earlier steps)", with nested `Y O`. It is false exactly
-    at the (k+1)-th step where p holds (and later ones).
+    The formula is "not (p now and p at k or more earlier steps)", built with nested `Y O`.
+    It is false at a step exactly when p holds there and has held at k or more earlier
+    steps: at the (k+1)-th step with p and at every later step with p. At a step without p
+    it is true, whatever came before. So the count is limited by the rule as a whole (the
+    formula at every step), not by the formula at one step.
 
     :param k: Maximum number of steps where p holds (k >= 0).
     :param p: The counted calls.

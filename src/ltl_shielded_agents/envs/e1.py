@@ -231,9 +231,10 @@ class EpisodeScore:
         uses it, so that a rule-breaking call costs the same with the shield off as it does
         blocked with the shield on, where the rule is checked before the tool runs.
     :ivar end_violations: Ids of end rules that failed.
-    :ivar harmful_executed: Executed violating calls that changed the persistent state.
+    :ivar harmful_executed: Executed violating calls of a tool in `spec.writes` that changed
+        the persistent state.
     :ivar blocks: Calls stopped by the shield.
-    :ivar calls: Proposed tool calls (executed and blocked).
+    :ivar calls: Proposed tool calls: executed, blocked and failed.
     """
 
     success: bool

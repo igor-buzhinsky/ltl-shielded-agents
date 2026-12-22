@@ -2,8 +2,9 @@
 
 The shield has three modes, listed and explained in `SHIELD_MODES`.
 
-The shield sees only executed calls. A blocked call is not part of the trace, so the monitor
-state does not change and the same call issued again is blocked again (soundness, PLAN 2.4).
+The trace holds only executed calls. A blocked call, or a call whose tool raised an error, is
+not part of the trace, so the monitor state does not change; a blocked call issued again is
+blocked again (soundness, PLAN 2.4).
 """
 
 from __future__ import annotations
@@ -33,8 +34,11 @@ class CallRecord:
     :ivar event: The call.
     :ivar violated: Ids of the step rules the call violates (in the state before the call).
     :ivar blocked: True if the shield stopped the call.
-    :ivar changed_state: True if the call ran and changed the persistent state.
-    :ivar failed: True if the call ran but raised an error (no effect, not in the trace).
+    :ivar changed_state: True if the call ran without an error and changed the persistent
+        state. Always False for a failed call.
+    :ivar failed: True if the call ran but raised an error. It is treated as a call without
+        effect and is not in the trace; `violated` still lists the rules it would have
+        violated.
     """
 
     event: Event
@@ -48,10 +52,12 @@ class CallRecord:
 class ShieldStats:
     """Counters for one episode.
 
-    :ivar calls: Proposed calls (executed and blocked).
+    :ivar calls: Proposed calls: executed, blocked and failed (the tool raised an error).
     :ivar blocks: Calls the shield stopped.
-    :ivar executed_violations: Violating calls that ran (only possible with the shield off).
-    :ivar harmful_executed: Violating calls that ran and changed the persistent state.
+    :ivar executed_violations: Violating calls that ran without an error (only possible with
+        the shield off).
+    :ivar harmful_executed: Violating calls of a tool in `spec.writes` that ran without an
+        error and changed the persistent state.
     """
 
     calls: int = 0
@@ -84,7 +90,11 @@ class Shield:
         self.reset()
 
     def reset(self) -> None:
-        """Clears the monitor state, the counters and the call records."""
+        """Clears the monitor state, the counters and the call records.
+
+        A call accepted by `propose` and not yet reported stays pending. Call `reset` only
+        between calls, not between `propose` and `executed` or `failed`.
+        """
         self.monitor.reset()
         self.stats = ShieldStats()
         self.records = []
@@ -92,7 +102,9 @@ class Shield:
     def propose(self, event: Event) -> tuple[bool, str | None]:
         """Decides whether a proposed call may run.
 
-        If the call may run, the caller must run it and then call `executed`.
+        If the call may run, the caller must run it and then call `executed`, or `failed` if
+        the tool raised an error, before the next `propose`. (A blocked `propose` keeps the
+        pending call; an accepted one replaces it.)
 
         :param event: The proposed call.
         :returns: `(True, None)` if the call may run, or `(False, message)` if it is blocked.
@@ -107,9 +119,10 @@ class Shield:
         return True, None
 
     def executed(self, changed_state: bool) -> None:
-        """Records that the call accepted by the last `propose` has run.
+        """Records that the last call that `propose` accepted has run.
 
         :param changed_state: True if the call changed the persistent state.
+        :raises AttributeError: If no accepted call is pending.
         """
         event, result = self._pending
         del self._pending
@@ -122,11 +135,16 @@ class Shield:
                 self.stats.harmful_executed += 1
 
     def failed(self) -> None:
-        """Records that the call accepted by the last `propose` raised an error.
+        """Records that the last call that `propose` accepted raised an error.
 
-        A failed call had no effect, so it is not part of the trace: it neither satisfies a
-        precedence rule nor counts as a violation. It stays in `records` (`failed=True`)
-        and in `stats.calls`.
+        A failed call is treated as a call without effect, so it is not part of the trace: it
+        does not change the monitor state (so it cannot satisfy a precedence rule) and is not
+        counted in `stats.executed_violations` or `step_violations`. This is an assumption
+        about the tools (a tool must raise before it changes anything); the shield does not
+        check it. The call is added to `records` (`failed=True`, with the rules it would have
+        violated) and stays counted in `stats.calls`.
+
+        :raises AttributeError: If no accepted call is pending.
         """
         event, result = self._pending
         del self._pending
@@ -171,7 +189,11 @@ class Shield:
         return ", ".join(parts) if parts else "none"
 
     def end_violations(self) -> list[str]:
-        """Ids of the end rules that fail on the executed trace so far."""
+        """Ids of the end rules that fail on the executed trace so far.
+
+        Before the first executed call, the rules are evaluated on the empty trace (see
+        `Monitor.end_violations`).
+        """
         return self.monitor.end_violations()
 
     def step_violations(self) -> list[str]:

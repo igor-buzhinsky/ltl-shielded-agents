@@ -76,7 +76,7 @@ _JSON_TYPES: dict[str, type] = {
 
 
 class ToolError(Exception):
-    """A τ²-bench tool returned an error (the call ran, but had no effect)."""
+    """A τ²-bench tool returned an error (the call ran; the shield treats it as without effect)."""
 
 
 def new_tau2_env() -> TelecomEnvironment:
