@@ -5,6 +5,16 @@ A text log holds one block per episode: a header line, the prompt, and then the 
 results). Training writes it in `train.py`, evaluation in `evaluate.py`, both through
 `rollout.rollout_text`. The scripts `e2_replay_hashes.py`, `e2_failed_calls.py` and
 `e2_vpn_check.py` use this module.
+
+Two things to know when a count is read:
+
+* A training log of a run that was resumed holds the steps after the last checkpoint twice,
+  once per attempt (`b6-a0-s0`: steps 147-150, `b6-a2-s2`: steps 67-70). `episodes` returns
+  the episodes of all attempts: every one of them ran. The analyses of the reports use the
+  last attempt of each step, so their episode counts are lower (128 episodes in these two
+  runs).
+* `default_logs` takes the runs of `RUN_GLOBS`, not every folder with E2 episodes: smoke
+  runs and early probes (for example `b6-smoke-a2`, `g1-qwen3-4b`) are left out.
 """
 
 from __future__ import annotations
@@ -29,7 +39,10 @@ RUN_GLOBS = (
 # "===== [step N | ]<task id> | shield <mode> | end: <reason> ...".
 HEADER_RE = re.compile(r"^===== (?:step \d+ \| )?(\S+) \| shield (\w+) \| end: (\w+)")
 SEGMENT_RE = re.compile(r"^\[(MODEL|INSERTED)\]\n", re.MULTILINE)
-# The pattern of TRL's parser of tool calls.
+# Finds complete `<tool_call>` blocks. TRL's parser is stricter (it drops a turn with an
+# unclosed block or bad JSON, and calls inside `<think>`), so for a turn without logged
+# results this pattern can find a call that TRL did not run. For a turn with results, a
+# difference shows as another number of results than of calls (`logged_calls`).
 CALL_RE = re.compile(r"<tool_call>\s*(.+?)\s*</tool_call>", re.DOTALL)
 RESPONSE_RE = re.compile(r"<tool_response>\n(.*?)\n</tool_response>", re.DOTALL)
 
@@ -98,8 +111,8 @@ def turns(body: str, end: str = "final") -> list[tuple[list[str], list[str] | No
     `max_turns`, the round limit was reached and these calls did not run: they are left out.
     If it ended with `length`, the calls ran and their results were dropped, because they did
     not fit into the token budget (`rollout.RolloutRunner.run`, and TRL's loop in training):
-    they are returned with
-    `None` in place of the results.
+    they are returned with `None` in place of the results. Nothing in the log confirms these
+    calls (see the comment at `CALL_RE`).
 
     :param body: The episode's text.
     :param end: The end reason of the episode (`header_fields`).

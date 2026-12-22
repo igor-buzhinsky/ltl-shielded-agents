@@ -26,7 +26,7 @@ difference. The episodes of a log are replayed in one process in file order; a s
 τ²-bench shares between environments (`e2_vpn_check.py`) can then differ from the run, which
 also shows up as a difference.
 
-Usage (without logs: all E2 runs in `runs/`)::
+Usage (without logs: the E2 runs of `e2_text_logs.RUN_GLOBS` in `runs/`)::
 
     poetry run python scripts/e2_replay_hashes.py -j 8 runs/b6-a3-s2/texts_train.txt \
         runs/test-b6-a3-s2/texts_*.txt

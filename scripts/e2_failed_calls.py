@@ -1,7 +1,9 @@
 r"""Lists the failed tool calls in the text logs of E2 runs, and every call of two phone tools.
 
-A failed call is a call whose logged result is the text of a tool exception. The shield treats
-it as a call without effect (`Shield.failed`). This scan shows which tools fail and with which
+A failed call is a call whose logged result is an error text. For a tool exception the shield
+treats it as a call without effect (`Shield.failed`). The count is wider than the shield's:
+it also has calls that never reach a tool or the shield (a tool name that does not exist,
+arguments that do not fit the signature). This scan shows which tools fail and with which
 messages, so that each kind can be checked in the τ²-bench code: does the tool fail before it
 changes anything?
 
@@ -13,7 +15,7 @@ and by kind of result.
 The scan only reads the logs. `e2_replay_hashes.py` runs the calls again and compares the
 database hashes; it is the stronger check.
 
-Usage (without logs: all E2 runs in `runs/`)::
+Usage (without logs: the E2 runs of `e2_text_logs.RUN_GLOBS` in `runs/`)::
 
     poetry run python scripts/e2_failed_calls.py runs/test-b6-a3-s2/texts_*.txt
 """

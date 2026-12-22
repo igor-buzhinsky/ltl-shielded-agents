@@ -16,7 +16,12 @@ The script has three steps:
    log and the two scores with each other. The scores do not know that an episode was cut at
    a limit; compare them between the two replays only.
 
-Usage (without logs: all E2 runs in `runs/`)::
+Limits. Steps 2 and 3 use the calls with a logged result. A `connect_vpn` call in the last
+turn of an episode that ended at the token limit (it ran, its result was not logged) would
+not be found, and such last calls are not replayed. The arguments are replayed as logged,
+not typed by the tool's schema.
+
+Usage (without logs: the E2 runs of `e2_text_logs.RUN_GLOBS` in `runs/`)::
 
     poetry run python scripts/e2_vpn_check.py runs/b6-a3-s2/texts_train.txt
 """
