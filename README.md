@@ -253,7 +253,8 @@ Python code with the models on generated inputs and on the logged E2 episodes. A
 about a Lean model; the Python code is tied to the model by reading and by these tests. Start
 with [`lean/README.md`](lean/README.md) and `lean/docs/PLAN.md`; the reports are in
 `lean/reports/`. Checking the proofs needs [elan](https://github.com/leanprover/elan)
-(`lean/scripts/check.sh`); the CI of this repository does not build them.
+(`lean/scripts/check.sh`); the CI of this repository runs this script, but not the
+differential tests.
 
 ## Repository layout
 
@@ -289,5 +290,5 @@ poetry run pyrefly check
 poetry run pytest
 ```
 
-The same checks run in CI on pushes to `main` and on pull requests (`.github/workflows/ci.yml`) and, if you install
+The same checks run in CI on pushes to `main` and on pull requests (`.github/workflows/ci.yml`), together with the build of the Lean proofs, and, if you install
 [pre-commit](https://pre-commit.com/), before every commit.

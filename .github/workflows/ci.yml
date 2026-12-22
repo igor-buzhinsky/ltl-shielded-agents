@@ -1,4 +1,5 @@
-# Format, lint, type and test checks (AGENTS.md, "Commands"). CPU only: the tests need no GPU.
+# Format, lint, type and test checks (AGENTS.md, "Commands"), and the build of the Lean proofs
+# in lean/. CPU only: the tests need no GPU.
 name: CI
 
 on:
@@ -75,3 +76,27 @@ jobs:
 
       - name: pytest
         run: poetry run pytest -rs
+
+  # The Lean proofs about the shield (lean/AGENTS.md): build, forbidden constructs, axiom audit.
+  # The differential tests against the Python code (lean/scripts/difftest.sh) are not run here.
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # elan reads the Lean version from lean/lean-toolchain and installs it on the first call.
+      - name: Cache the Lean toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Install elan
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+
+      - name: Build and check the proofs
+        run: lean/scripts/check.sh

@@ -41,7 +41,8 @@ When a file of `src/ltl_shielded_agents/shield/` or `envs/e2_rules.py` changes, 
 `lean/scripts/difftest.sh` (needs Lean through elan; see `lean/AGENTS.md`).
 
 All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI runs them on pushes to
-`main` and on pull requests (`.github/workflows/ci.yml`); `.pre-commit-config.yaml` runs the first three locally.
+`main` and on pull requests (`.github/workflows/ci.yml`), and it builds the Lean proofs
+(`lean/scripts/check.sh`); `.pre-commit-config.yaml` runs the first three locally.
 
 ## Code style
 
