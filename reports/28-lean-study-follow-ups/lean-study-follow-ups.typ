@@ -126,6 +126,8 @@ The review of the commit (one subagent, 22.12.2026\; its report is not kept in t
 
 *What the Lean study found* (by reading τ²-bench at the pinned commit `033bf08`\; Lean report 4, Part II.9). With arguments of the right types, no telecom tool changes a database and then returns an error on the data that E2 loads. With a wrongly typed argument, two phone tools do: `set_apn_settings` with an argument that is not an object, and `set_network_mode_preference` with an argument that is neither a string nor `null`. Both store the value first and fail afterwards. One rule of E2 is triggered by `set_apn_settings`.
 
+*Confirmed by running* (22.12.2026\; tests in `tests/test_e2_telecom.py`). `set_apn_settings` with a string and `set_network_mode_preference` with a number raise a tool error, the hash of the phone database changes, and the shield records a failed call: no counter counts the call, and no rule sees it. After such a `set_apn_settings` call, `toggle_data` fails in the same way after its own change. One more case, seen when I tried the calls: `set_network_mode_preference` with `null` changes the phone database and returns the text "Failed to set network mode" without an error. This call counts as executed, so the assumption holds for it, but the answer misleads the agent.
+
 *The question for this repository:* did a logged run contain such a call?
 
 *Check 1: a scan of the logs* (measured\; commit `d8163ca`). I paired every tool call in the text logs of the E2 runs with its response: the nine GRPO training runs, the teacher collection, and all validation and test runs, 1,057,471 calls in 82 logs. For the two tools, the two zero-shot validation references were scanned too.
@@ -143,19 +145,19 @@ The review of the commit (one subagent, 22.12.2026\; its report is not kept in t
 
 The 4,794 other failed calls in the 82 logs are of four kinds: a tool name that does not exist (about 4,226), arguments that do not fit the signature (40), "Customer with ID ... not found" (80), and `resume_line` on a line that is not suspended (448). The first two never reach a tool. For the last two I read the τ²-bench code: the test comes before the first change.
 
-*Check 2: a replay with database hashes* (measured\; commit `d8163ca`). The scan reads texts. The replay runs the calls again. For each logged episode it builds a fresh E2 environment with the shield mode of the episode and sends the logged calls in their order. Around each call it takes τ²-bench's two database hashes, the same ones that `_run_tool` compares.
+*Check 2: a replay with database hashes* (measured on 22.12.2026 with `scripts/e2_replay_hashes.py`\; the first run, on 21.12.2026 at commit `d8163ca`, gave the same result for the calls with a logged result). The scan reads texts. The replay runs the calls again. For each logged episode it builds a fresh E2 environment with the shield mode of the episode and sends the calls that ran, in their order. Around each call it takes τ²-bench's two database hashes, the same ones that `_run_tool` compares.
 
 #figure(
   table(
     columns: (1.6fr, 0.8fr, 1.0fr),
     align: (left, right, right),
     table.header([*Calls*], [*Number*], [*Changed a hash*]),
-    [Executed], [1,052,227], [270,219],
-    [Blocked by the shield], [8,155], [0],
+    [Executed], [1,052,286], [270,219],
+    [Blocked by the shield], [8,157], [0],
     [Failed (error result)], [4,862], [0],
-    [*All* (46,064 episodes, 84 logs)], [*1,065,244*], [],
+    [*All* (46,064 episodes, 84 logs)], [*1,065,305*], [],
   ),
-  caption: [The replay of all logged E2 episodes. Every replayed result equals the logged one, in all 1,065,244 calls.],
+  caption: [The replay of all logged E2 episodes. 1,065,244 calls have a logged result, and every replayed result equals it. The other 61 calls ran in the last turn of an episode that ended at the token limit\; their results were not logged, so only their hashes are tested.],
 )
 
 The 84 logs are the 82 of the scan plus the two zero-shot validation references\; their 68 failed calls are the difference between 4,862 and 4,794.
@@ -174,10 +176,14 @@ The 84 logs are the 82 of the scan plus the two zero-shot validation references\
 *The possible assertion.* The Lean study proposes an assertion in `_run_tool`: if the response is an error, the two hashes are unchanged. I advise against it in this form (inference from reading `wrapper.py` and `rollout.py`): an `AssertionError` is an `Exception`, so `wrapper` would catch it, call `shield.failed()`, and TRL would turn it into an error result. The run would go on, and nobody would see it. An exception that really stops the run would let one malformed model output end a training job of several hours.
 
 #project[
-  Decisions of 22.12.2026 (Igor): no sentence about this in the paper (it is long already). No assertion was added\; this follows my advice above and is not a decision of Igor against it. Two cheaper steps are *postponed*, not rejected: keeping the scan and replay scripts in `scripts/` as a check for future E2 runs, and a test with the two known calls. If new E2 runs are planned, a counter "error and hash changed" in the episode record is the option that changes nothing the agent sees.
+  Decisions of 22.12.2026 (Igor): no sentence about this in the paper (it is long already)\; no assertion\; the cheaper steps are done in its place.
+  - *Check scripts in `scripts/`:* `e2_replay_hashes.py` (the replay above\; exit status 1 if a failed or blocked call changed a database or a result differs from the log), `e2_failed_calls.py` (the scan of Check 1), with the shared reader `e2_text_logs.py`. Run the replay on the logs of every new E2 run.
+  - *Tests:* typical tool errors change no database\; the two known calls change the state and fail. If τ²-bench or `_run_tool` changes this, a test fails.
+  - *Docstring of `_run_tool`:* names the exception and the script.
+  If new E2 runs are planned, a counter "error and hash changed" in the episode record would show the case during the run\; it changes nothing the agent sees.
 ]
 
-#summary[By reading (not run), the assumption is false for E2 in general: two tools, with wrongly typed arguments. Measured: it is true for every logged E2 call. No result is affected.]
+#summary[The assumption is false for E2 in general: two tools, with wrongly typed arguments (shown by tests). Measured: it is true for every logged E2 call. No result is affected.]
 
 == The shared VPN object of τ²-bench <vpn>
 
@@ -185,11 +191,11 @@ The 84 logs are the 82 of the scan plus the two zero-shot validation references\
 
 *The finding* (from the Lean study, by reading). In τ²-bench's `user_tools.py`, `connect_vpn` stores the class-level object `default_vpn_details` in the device. The setup function `break_vpn`, which some tasks call before the episode, then sets the performance of this very object to "poor".
 
-*Is it real?* (measured\; commit `43aabd9`.) In one process: a fresh environment, `connect_vpn`, speed test: the VPN is "excellent", 220 Mbps. Then `break_vpn` in another environment. Then a fresh environment again: the VPN is "poor", 22 Mbps. The class attribute stays "poor" for the rest of the process.
+*Is it real?* (measured with `scripts/e2_vpn_check.py`.) In one process: a fresh environment, `connect_vpn`, speed test: the VPN is "excellent", 220 Mbps. Then `break_vpn` in another environment. Then a fresh environment again: the VPN is "poor", 22 Mbps. The class attribute stays "poor" for the rest of the process.
 
 *Where it can matter* (inference from the code). A task whose setup calls `break_vpn` has a poor VPN anyway. The leak changes something only when the agent itself calls `connect_vpn` in another task, after a `break_vpn` task has run in the process, and only through the speed of mobile data.
 
-*The logs* (measured\; the same 84 logs, 46,064 episodes). `check_vpn_status` shows a poor VPN 7,515 times, always in a task with `break_vpn` in its id\; so such tasks are common. The agent called `connect_vpn` in 207 episodes, none of them a `break_vpn` task:
+*The logs* (measured\; the same 84 logs, 46,064 episodes). `check_vpn_status` shows a poor VPN 7,515 times, always in a task with `bad_vpn` in its id (the 128 tasks whose setup calls `break_vpn`)\; so such tasks are common. The agent called `connect_vpn` in 207 episodes, none of them such a task:
 
 #figure(
   table(
@@ -205,7 +211,7 @@ The 84 logs are the 82 of the scan plus the two zero-shot validation references\
   caption: [Where the agent called `connect_vpn` in the logged E2 runs.],
 )
 
-*Replay of the 207 episodes in two ways* (measured\; commit `43aabd9`): with the shared object as τ²-bench defines it, and as it is after a `break_vpn`.
+*Replay of the 207 episodes in two ways* (measured, step 3 of the same script): with the shared object as τ²-bench defines it, and as it is after a `break_vpn`.
 
 - In 206 episodes both replays give exactly the logged tool results and the same success and joint success. In most of them the speed test fails for another reason, or the agent disconnects the VPN again. The agent saw the same texts either way.
 - In 1 episode the log fits only the leaked state: `b6-a3-s2`, training step 107, a mobile-data task. After `connect_vpn` the speed test shows 27.50 Mbps five times, and the episode ends at the round limit with reward 0. With a clean VPN the same calls reach the state that τ²-bench counts as solved.
@@ -241,7 +247,7 @@ This is the ninth entry of the list. It came from the last step of the Lean stud
 - to fix the docstring\;
 - to check whether any analysis script or any text of ours relied on "calls not run" for these episodes. With 61 calls in 66 episodes of 46,064 the possible effect on a number is small, but it is not measured.
 
-#summary[Of the ten findings, findings 1 to 8 change no number (for finding 8, the check scripts, one decision is postponed)\; the VPN object is checked and its fix kept as an option\; `end_reason` is open.]
+#summary[Of the ten findings, findings 1 to 8 change no number\; the VPN object is checked and its fix kept as an option\; `end_reason` is open.]
 
 = Status and what is left to do
 
@@ -259,7 +265,7 @@ This is the ninth entry of the list. It came from the last step of the Lean stud
     [5], [`Shield.reset` keeps a pending call], [Docstring fixed, `43aabd9`\; code unchanged by choice], [None (not reachable through `wrapper`)],
     [6], ["A failed call had no effect" is an assumption], [Docstring fixed, `43aabd9`\; checked on all logged E2 calls], [None: 0 of 4,862 failed calls changed a database],
     [7], [`Shield.end_violations` docstring], [Fixed, `43aabd9`], [None (docstring)],
-    [8], [Possible assertion in `_run_tool`], [Not added. Scripts in `scripts/` and a test: decision postponed], [None],
+    [8], [Possible assertion in `_run_tool`], [No assertion (Igor). In its place: check scripts in `scripts/` and tests], [None],
     [9], [`end_reason` docstring in `train.py`], [*Open*, postponed], [Not measured\; at most 66 of 46,064 episodes concerned],
     [10], [Shared VPN object of τ²-bench], [Checked\; fix only if new E2 runs], [One training rollout of `b6-a3-s2`\; no validation or test number],
   ),
@@ -279,6 +285,7 @@ The Lean study was copied into `lean/` on 22.12.2026. The commits, in their orde
     [`7252ba4`], [The 19 Python files of `lean/` follow the black and ruff rules. CI and pre-commit run black and ruff on `lean/` too.],
     [`43aabd9`], [The docstring fixes of Part II.1.],
     [`7eca9c7`], [Commit ids in `lean/` that point into this repository's history.],
+    [`4c69dbd`], [The check scripts move from `lean/` to `scripts/`\; tests for failed calls\; the docstring of `_run_tool`.],
   ),
   caption: [The commits of the integration. They are local until Igor pushes them.],
 )
@@ -287,14 +294,13 @@ The Lean study was copied into `lean/` on 22.12.2026. The commits, in their orde
 
 *Three changes to the Lean study at the copy.* (1) Its two test scripts failed whenever a file outside `lean/` was changed or new. They now compare the state of these files before and after the run. (2) Inside `lean/`, its reports are called "Lean report n", because both report folders have the numbers 1 to 5. (3) Two commit ids were replaced by the ids of the same code in this repository's history.
 
-*The lint commit* changed no logic: apart from imports, the parsed code of the 19 files is the same without docstrings. The differential tests passed after it, and five scripts gave the same output before and after (`trace_scan3.py`, `vpn_leak.py`, `trace_replay.py` on the two logs of `test-b6-a2-s0`, and the two `tau2` scripts of Lean report 4).
+*The lint commit* changed no logic: apart from imports, the parsed code of the 19 files is the same without docstrings. The differential tests passed after it, and five scripts of `lean/reports/4-shield-protocol/` gave the same output before and after.
 
 == What is left to do
 
 In the order I would do it.
 
 + *Finding 9* (`end_reason`): confirm, fix the docstring, check the analysis scripts (Part II.4).
-+ *Finding 8* (decision postponed): move the scan and replay scripts from `lean/reports/4-shield-protocol/trace_scan/` to `scripts/`, and add a test with the two known calls. This would also turn "by reading" into "run" for the two tools.
 + *Decide whether CI builds the Lean proofs* (Igor). Now it does not\; the README says so. CI covers the Python files of `lean/` with black and ruff only.
 + *Only if new E2 runs are planned:* the VPN fix with its test, as a named change in the experiment log\; and the counter "error and hash changed" in the episode record.
 + *Optional* (Igor): report the VPN object to the authors of τ²-bench.
@@ -305,10 +311,10 @@ Not planned: a change of the paper (Igor, 22.12.2026), and a replay of the E1 ru
 
 #failmodes[
   - *What I did not check.* The results of the Lean study in Part I are taken from its reports and its plan. I did not build its proofs or run its tests.
-  - *Which script runs were repeated.* The numbers of Parts II.2 and II.3 come from runs in a temporary folder on 21. and 22.12.2026. The scripts are now in `lean/reports/4-shield-protocol/trace_scan/`, with the result file `trace_scan_results.txt`. From there, the scan of the two tools, the VPN demonstration and the hash replay of one test run were repeated with the same output\; the scan of all failed calls, the full hash replay and the VPN scan and replay were not.
+  - *Which runs the numbers come from.* The checks of Parts II.2 and II.3 were first run from a temporary folder on 21. and 22.12.2026. The scripts are now in `scripts/`, rewritten in the style of the repository, and all of them were run again from there on all 84 logs on 22.12.2026, with the same counts. The record of the first runs is `lean/reports/4-shield-protocol/trace_scan/trace_scan_results.txt`.
   - *The logs are local.* The scans read the text logs of the run folders on the laptop (`runs/`).
 ]
 
 #summary[
-  The Lean study found no difference between the shield's Python code and the proved models on any tested input. Of its ten findings about this repository, seven docstrings are fixed, the assumption about failed calls is checked on every logged E2 call and holds there, and the VPN leak is real but reached one training rollout. Through findings 1 to 8 and 10, no validation or test number of the paper changes. The effect of finding 9 (`end_reason`) is not measured yet\; at most 66 of 46,064 episodes are concerned. The Lean study is now in `lean/`. Open: finding 9, one postponed decision (the check scripts), and one option kept for new E2 runs (the VPN fix).
+  The Lean study found no difference between the shield's Python code and the proved models on any tested input. Of its ten findings about this repository, seven docstrings are fixed, the assumption about failed calls is checked on every logged E2 call and holds there, and the VPN leak is real but reached one training rollout. Through findings 1 to 8 and 10, no validation or test number of the paper changes. The effect of finding 9 (`end_reason`) is not measured yet\; at most 66 of 46,064 episodes are concerned. The Lean study is now in `lean/`. Open: finding 9, and one option kept for new E2 runs (the VPN fix).
 ]
