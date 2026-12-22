@@ -215,9 +215,9 @@ def end_reason(
 
     * `max_turns`: the calls of the last turn were not run.
     * `length`: the calls of the last turn were run, and TRL then dropped their results because
-      they did not fit into the budget. The calls changed the environment and count in the
-      shield's counters and in the scores, but the messages and the text log end with the
-      calls. (`length` is also the label of a turn that was cut before its end; such a turn
+      they did not fit into the budget. The calls went through the shield and the tools: they
+      count in the shield's counters and in the scores, but the messages and the text log end
+      with the calls. (`length` is also the label of a turn that was cut before its end; such a turn
       has no call that ran.)
 
     :param messages: The rollout's messages after the prompt (TRL's `completions[i]`).
