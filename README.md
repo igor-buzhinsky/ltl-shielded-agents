@@ -235,6 +235,12 @@ validation), `b6_after_bill.py`, and `b6_test.py` (test summaries, sign tests, b
 texts with an adapter and gives the probability of the next tool call (a short GPU job; report 20,
 Part IV). The paper's tables come from `scripts/plots/paper_e1.py` and `paper_e2.py`.
 
+Checks on the logged E2 episodes (`scripts/`, each reads the text logs in `runs/`):
+`e2_replay_hashes.py` replays every episode and tests that no failed or blocked call changed a
+database (run it on the logs of a new E2 run); `e2_failed_calls.py` lists the failed calls by
+tool and message; `e2_vpn_check.py` tests if a broken VPN of one τ²-bench task leaked into a
+later episode of the same process.
+
 The tests that check the monitor against [ltlf2dfa](https://github.com/whitemech/LTLf2DFA) need
 [MONA](https://www.brics.dk/mona/) (`apt install mona`) and are skipped without it.
 

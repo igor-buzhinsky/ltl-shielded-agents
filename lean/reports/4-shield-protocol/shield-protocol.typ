@@ -830,8 +830,9 @@ this.
 ]
 
 *Did the runs of the study hit this? No.* Another Claude session scanned
-the text logs of the E2 runs in the study repository for it. The scripts and the full result
-are in the folder `trace_scan/` next to this report (`trace_scan_results.txt`). In short:
+the text logs of the E2 runs in the study repository for it. The scripts are in `scripts/` of
+the study repository (`e2_text_logs.py`, `e2_failed_calls.py`, `e2_replay_hashes.py`), and the
+full result is in the folder `trace_scan/` next to this report (`trace_scan_results.txt`). In short:
 
 - 1,057,471 tool calls were scanned: the nine GRPO training runs, the teacher collection,
   and the validation and test runs.
@@ -844,7 +845,7 @@ are in the folder `trace_scan/` next to this report (`trace_scan_results.txt`). 
   tool name, an unexpected argument name, an unknown customer id, and `resume_line` on a
   line that is not suspended. By reading, each of these fails before any change.
 
-The same session then replayed the logged episodes (`trace_replay.py`, section 8 of the
+The same session then replayed the logged episodes (`e2_replay_hashes.py`, section 8 of the
 result file): a fresh E2 environment per episode, the logged calls in their order, and
 τ²-bench's two database hashes taken around each call. Its result: 46,064 episodes and
 1,065,244 calls (the two zero-shot validation references included); none of the 4,862
@@ -855,8 +856,7 @@ So in the logged runs the executed trace of E2 is "everything that had an effect
 warning above is a property of the code that these runs did not trigger. This is _tested_ in
 the sense of P3 for these runs only, by the other session: the hashes cover what τ²-bench
 keeps in its two databases, the replay used the current code and not the commit of each run,
-and E1 was not looked at. What I did myself: I read the four scripts (`trace_scan.py`, `trace_scan2.py`, `trace_scan3.py`,
-`trace_replay.py`) and the result file,
+and E1 was not looked at. What I did myself: I read the scripts and the result file,
 and I ran the scan of the two tools again, with the same counts. I did not run the scan of
 all failed calls or the replay again (the replay needs the study's Python environment).
 
@@ -1656,7 +1656,7 @@ The proof rewrites the _right_ side of the goal backwards with the bridge and th
   about the Lean model. Part II.9 answers it by reading: yes. With arguments of the right
   types I found no way\; with a wrongly typed argument, `set_apn_settings` and
   `set_network_mode_preference` change the phone's state and return an error. The logged E2
-  runs contain no such call (scan in `trace_scan/`). To decide: whether an assertion for it
+  runs contain no such call (result in `trace_scan/`). To decide: whether an assertion for it
   goes into the study's code\; it is in the list of `docs/PLAN.md`.
 
 == Next step

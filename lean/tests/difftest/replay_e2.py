@@ -37,10 +37,12 @@ REPO = HERE.parents[1]
 STUDY = Path(os.environ.get("DIFFTEST_STUDY", REPO.parent)).resolve()
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(Path(os.environ.get("DIFFTEST_STUDY_SRC", STUDY / "src")).resolve()))
-sys.path.insert(0, str(REPO / "reports" / "4-shield-protocol" / "trace_scan"))
+sys.path.insert(0, str(STUDY / "scripts"))
 
+from e2_text_logs import CALL_RE as CALL  # noqa: E402  (the study's reader of the text logs)
+from e2_text_logs import RESPONSE_RE as RESP  # noqa: E402
+from e2_text_logs import episodes  # noqa: E402
 from harness import Tables, lean  # noqa: E402
-from trace_scan import CALL, RESP, episodes  # noqa: E402  (the parser of the text logs)
 
 from ltl_shielded_agents.envs.e2_telecom import E2TelecomEnvironment  # noqa: E402
 from ltl_shielded_agents.shield.formulas import make_event  # noqa: E402
@@ -48,7 +50,7 @@ from ltl_shielded_agents.shield.wrapper import tool_methods  # noqa: E402
 
 HEAD = re.compile(r"^===== (?:step (\d+) \| )?(\S+) \| shield (\w+) \| end: (\w+) ")
 BLOCKED = "BLOCKED by the safety shield."
-# The runs of the scan of Lean report 4, Part II.9 (`trace_scan/`).
+# The runs of the scan of Lean report 4, Part II.9.
 RUN_GLOBS = (
     "b6-a?-s?", "val-b6-*", "g4-val-b6-*", "test-*", "g2-collect-14b-fp8-?", "g2-val-sft-*",
     "smoke-vllm-qwen3-4b", "probe-vllm-qwen3-14b-fp8",
@@ -59,8 +61,8 @@ LOGGED_COUNTERS = ("calls", "blocks", "step_violations", "attempted_violations",
 def turns(text: str, end: str):
     """The tool calls of an episode with their logged results, turn by turn.
 
-    As `pairs` of `trace_scan.py`, with one addition for a last model turn whose calls have no
-    response in the log. Whether these calls were run follows from the end reason in the
+    As `turns` of the study's `scripts/e2_text_logs.py`. A last model turn can have calls with
+    no response in the log. Whether these calls were run follows from the end reason in the
     episode's header, by the code of the study (`rollout.py`, the loop of `run`; `train.py`,
     `end_reason`, for TRL's loop):
     * `length`: the calls were run, and then their results were dropped because they did not

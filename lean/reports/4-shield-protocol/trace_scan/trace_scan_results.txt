@@ -2,8 +2,9 @@ Check of the logged E2 episodes for the warning of Part II.9
 (Lean report 4, "Can a tool of τ²-bench change the database and return an error?")
 
 Date: 21.12.2026. Done by Claude Code (Claude Fable 5.2) at Igor's request.
-Scripts: trace_scan.py, trace_scan2.py, trace_scan3.py in this folder.
-Main repository at commit d8163ca; the logs are its local run folders (runs/).
+Scripts, in the root of the repository: scripts/e2_text_logs.py (reads the logs) and
+scripts/e2_failed_calls.py (the scan).
+Repository at commit d8163ca; the logs are its local run folders (runs/).
 
 
 1. Question
@@ -28,7 +29,7 @@ The text logs (texts_*.txt) of all E2 runs on the laptop. Each tool call was pai
 response; the numbers of calls and responses agree in every turn (0 mismatches), and every call
 parses as JSON (0 unparsed).
 
-Scanned by trace_scan2.py (all failed calls): 1,057,471 tool calls in
+The scan of all failed calls: 1,057,471 tool calls in
   - the nine GRPO training runs: b6-a0-s0..2, b6-a2-s0..2, b6-a3-s0..2
     (3,200 episodes each; 3,264 in b6-a0-s0 and b6-a2-s2);
   - the teacher collection: g2-collect-14b-fp8-0..3 (1,444 episodes each);
@@ -36,7 +37,7 @@ Scanned by trace_scan2.py (all failed calls): 1,057,471 tool calls in
   - test: test-b6-* (15 runs), test-g2-sft-qwen3-4b, test-zs-qwen3-4b, -8b, -14b.
   Validation and test runs have 320 episodes each (shield off and on), g2-val-sft-qwen3-4b 160.
 
-Scanned by trace_scan3.py (the two tools): the same runs plus the two zero-shot validation
+The scan of the two tools: the same runs plus the two zero-shot validation
 references smoke-vllm-qwen3-4b and probe-vllm-qwen3-14b-fp8.
 
 A failed call is a response of the form {'error': ...}: this is how TRL and our rollout code
@@ -79,7 +80,7 @@ render an exception of a tool.
           448  resume_line: "Line must be suspended to resume". Checked in the τ²-bench source
                (tau2/domains/telecom/tools.py): the test comes before the two assignments.
 
-Failed calls by run (from trace_scan2.py):
+Failed calls by run:
 
   b6-a0-s0 345, b6-a0-s1 67, b6-a0-s2 224, b6-a2-s0 47, b6-a2-s1 29, b6-a2-s2 379,
   b6-a3-s0 262, b6-a3-s1 26, b6-a3-s2 956,
@@ -99,30 +100,26 @@ Failed calls by run (from trace_scan2.py):
     hashes.
   - E2 only. For E1, Lean report 4 says that every `raise` comes before the change, by reading;
     this was not checked again.
-  - The scripts were run from a temporary folder. The copies in this folder have a changed
-    import and output path. Of these copies, trace_scan3.py was run again on 21.12.2026 before
-    the commit (main repository at d8163ca, reading only): same result, 0 attribute errors,
-    0 unparsed calls, 22,873 calls of set_network_mode_preference. For set_apn_settings the
-    six rows sum to 3,970 (4 + 3,706 + 89 + 53 + 1 + 117); the table above first said 3,971
-    and was corrected. trace_scan2.py was not run again.
+  - The scan was first run from a temporary folder, as three scripts. It is now one script,
+    scripts/e2_failed_calls.py. Run from there on 22.12.2026 on all 84
+    logs (the two zero-shot references included), it gives 1,065,244 calls with a logged
+    result, 4,862 failed and 8,155 blocked calls, and the table of section 4 for the two
+    tools. These are the counts of the replay of section 8.
+  - For set_apn_settings the six rows sum to 3,970 (4 + 3,706 + 89 + 53 + 1 + 117); the
+    table above first said 3,971 and was corrected.
   - The two zero-shot validation references were scanned only for the two tools, not for all
     failed calls. The replay of section 8 covers all their calls.
 
 
 7. How to run again
 
-From the root of the repository (the scripts read runs/... as relative paths):
+From the root of the repository (without arguments: all E2 runs in runs/):
 
-  python3 -I -B lean/reports/4-shield-protocol/trace_scan/trace_scan2.py
-  python3 -I -B lean/reports/4-shield-protocol/trace_scan/trace_scan3.py
-
-trace_scan2.py writes errors.pkl (all failed calls with run, episode, arguments and response)
-into this folder.
-
+  poetry run python scripts/e2_failed_calls.py
 
 8. Replay with database hashes (added on 21.12.2026, after the commit of sections 1 to 7)
 
-Script: trace_replay.py. It builds a fresh `E2TelecomEnvironment` for each logged episode, with
+Script: scripts/e2_replay_hashes.py. It builds a fresh `E2TelecomEnvironment` for each logged episode, with
 the shield mode of the episode, and sends the logged calls in their order, as the rollout code
 does (`run_tool_calls`). Around each call it takes τ²-bench's two database hashes (agent side
 and phone side), the same hashes that `_run_tool` compares.
@@ -148,18 +145,18 @@ included. Main repository at commit d8163ca.
 Limits of the replay:
   - The hashes cover what τ²-bench puts into its two databases. A change outside them would
     not be seen.
-  - It used the code of the main repository at d8163ca and the installed τ²-bench, not the
+  - It used the code of the repository at d8163ca and the installed τ²-bench, not the
     commit of each run. All results agree with the logs.
-  - The script was run from a temporary folder under the name replay.py. The copy here is
-    the same file; it was not run again from this folder.
+  - The script was first run from a temporary folder. It is now
+    scripts/e2_replay_hashes.py, and it also replays the calls of a last turn that ran
+    without a logged result (episodes that ended at the token limit; hash test only). Run
+    from there on 22.12.2026 on the 84 logs: 1,065,305 calls, of them 61 without a logged
+    result; 1,052,286 executed (270,219 changed a hash), 8,157 blocked and 4,862 failed
+    (none changed a hash); every replayed result equals the logged one, compared exactly.
 
-Run again, from the root of the main repository (9 minutes with 8 processes on the laptop):
+Run again, from the root of the repository (9 minutes with 8 processes on the laptop):
 
-  poetry run python lean/reports/4-shield-protocol/trace_scan/trace_replay.py \
-      -j 8 runs/b6-a?-s?/texts_*.txt runs/val-b6-*/texts_*.txt runs/g4-val-b6-*/texts_*.txt \
-      runs/test-*/texts_*.txt runs/g2-collect-14b-fp8-?/texts_*.txt \
-      runs/g2-val-sft-*/texts_*.txt runs/smoke-vllm-qwen3-4b/texts_*.txt \
-      runs/probe-vllm-qwen3-14b-fp8/texts_*.txt
+  poetry run python scripts/e2_replay_hashes.py -j 8
 
 
 9. The shared VPN object of τ²-bench (added on 22.12.2026)
@@ -168,9 +165,9 @@ Question (last entry of the list in docs/PLAN.md): `connect_vpn` stores the clas
 `default_vpn_details` in the device, and the setup function `break_vpn` changes this object.
 Does a broken VPN leak into later environments of the same process, and did it change a result?
 
-Scripts: vpn_leak.py, vpn_scan.py, vpn_replay.py. Main repository at commit 43aabd9.
+Script: scripts/e2_vpn_check.py (three steps). Repository at commit 43aabd9.
 
-a) The leak is real (run, vpn_leak.py). In one process: a fresh environment, `connect_vpn`,
+a) The leak is real (run, step 1). In one process: a fresh environment, `connect_vpn`,
    speed test: VPN "excellent", 220 Mbps. Then `break_vpn` in another environment. Then a
    fresh environment again, `connect_vpn`, speed test: VPN "poor", 22 Mbps. The class
    attribute stays "poor" for the rest of the process.
@@ -179,17 +176,17 @@ b) Where it can matter. Tasks whose setup calls `break_vpn` have a poor VPN anyw
    changes something only when the agent itself calls `connect_vpn`, after some task with
    `break_vpn` has run in the process, and only through the speed of mobile data.
 
-c) The logs (vpn_scan.py; the 84 text logs of section 8, 46,064 episodes).
-   - `check_vpn_status` shows a poor VPN 7,515 times, always in a task with `break_vpn` in its
-     id. So such tasks are common, and the leak was armed early in every long process.
-   - The agent called `connect_vpn` in 207 episodes, none of them a `break_vpn` task:
+c) The logs (step 2; the 84 text logs of section 8, 46,064 episodes).
+   - `check_vpn_status` shows a poor VPN 7,515 times, always in a task with `bad_vpn` in its
+     id (the tasks whose setup calls `break_vpn`). So such tasks are common, and the leak was armed early in every long process.
+   - The agent called `connect_vpn` in 207 episodes, none of them such a task:
        teacher collection (g2-collect-14b-fp8-0..3)   40 + 38 + 49 + 67 = 194
        zero-shot Qwen3-14B: validation reference 5, test 5
        zero-shot Qwen3-8B, test                        1
        training of b6-a3-s1 and of b6-a3-s2            1 each
      No trained adapter called it in a validation or a test episode.
 
-d) Replay of the 207 episodes in two ways (vpn_replay.py): with the shared object as τ²-bench
+d) Replay of the 207 episodes in two ways (step 3): with the shared object as τ²-bench
    defines it (excellent), and as it is after a `break_vpn` (poor).
    - In 206 episodes both replays give exactly the logged tool results, and the same success
      and joint success. In most of them the speed test fails with "No Connection" or the agent
@@ -217,8 +214,6 @@ Limits:
   - Only the path through `connect_vpn` was looked at. Other class-level objects of τ²-bench
     that a setup function changes were not searched for.
 
-Run again, from the root of the main repository:
+Run again, from the root of the repository:
 
-  poetry run python lean/reports/4-shield-protocol/trace_scan/vpn_leak.py
-  python3 -B lean/reports/4-shield-protocol/trace_scan/vpn_scan.py
-  poetry run python -B lean/reports/4-shield-protocol/trace_scan/vpn_replay.py
+  poetry run python scripts/e2_vpn_check.py

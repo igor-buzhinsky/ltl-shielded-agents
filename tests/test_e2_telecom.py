@@ -336,6 +336,82 @@ def test_tool_error_is_a_failed_call() -> None:
     assert env.shield_stats.calls == 2
 
 
+@pytest.mark.parametrize(
+    ("tool", "args", "message"),
+    [
+        ("get_customer_by_id", {"customer_id": "C9999"}, "not found"),
+        ("enable_roaming", {"customer_id": "C9999", "line_id": "L1002"}, "not found"),
+        (
+            "refuel_data",
+            {"customer_id": "C9999", "line_id": "L1002", "gb_amount": 1.0},
+            "not found",
+        ),
+        ("resume_line", {"customer_id": "C1001", "line_id": "L1002"}, "must be suspended"),
+    ],
+)
+def test_failed_call_changes_no_database(tool: str, args: dict, message: str) -> None:
+    # Typical tool errors: the tool raises before it changes anything, so leaving the call out
+    # of the trace is right.
+    env = E2TelecomEnvironment("off")
+    env.reset(task_id=TASK)
+    before = db_state(env)
+    with pytest.raises(ToolError, match=message):
+        getattr(env, tool)(**args)
+    assert db_state(env) == before
+    record = env.shield.records[-1]
+    assert record.failed and not record.changed_state
+
+
+# The phone database then holds a value of the wrong type, and pydantic warns when it is hashed.
+BAD_VALUE = pytest.mark.filterwarnings("ignore:Pydantic serializer warnings:UserWarning")
+
+
+@BAD_VALUE
+@pytest.mark.parametrize(
+    ("tool", "args"),
+    [
+        ("set_apn_settings", {"apn_settings": "internet"}),  # not an object
+        ("set_network_mode_preference", {"mode": 5}),  # not a string
+    ],
+)
+def test_wrongly_typed_argument_changes_the_state_and_fails(tool: str, args: dict) -> None:
+    # A known exception to "a failed call had no effect" (`Shield.failed`): τ²-bench stores the
+    # value and fails afterwards, and nothing on the way checks the type. The shield records a
+    # failed call, so the change is in no counter and triggers no rule. No logged run has such
+    # a call (`scripts/e2_replay_hashes.py` tests a run for it). If this test fails, τ²-bench
+    # or `_run_tool` has changed: update the docstrings that name the exception.
+    env = E2TelecomEnvironment("off")
+    env.reset(task_id=TASK)
+    agent_db, phone_db = db_state(env)
+    with pytest.raises(ToolError, match="has no attribute"):
+        getattr(env, tool)(**args)
+    assert db_state(env)[0] == agent_db and db_state(env)[1] != phone_db
+    record = env.shield.records[-1]
+    assert record.failed and not record.changed_state
+    assert [r for r in env.shield.records if not r.failed] == []  # the trace is empty
+    # Executed, the call would count: `set_network_mode_preference` breaks the step rule "check
+    # the mode or the network status first" and changes the state.
+    score = score_episode(env)
+    assert score.step_violations == 0 and score.harmful_executed == 0
+    # `set_apn_settings` triggers the end rule "reboot after changing the APN settings"; the
+    # failed call does not.
+    assert score.end_violations == []
+
+
+@BAD_VALUE
+def test_broken_apn_value_makes_later_calls_fail_after_a_change() -> None:
+    # After the failed `set_apn_settings`, the phone holds a value that the network search
+    # cannot read, so a tool that runs the search after its own change fails in the same way.
+    env = E2TelecomEnvironment("off")
+    env.reset(task_id=TASK)
+    with pytest.raises(ToolError):
+        env.set_apn_settings(apn_settings="internet")
+    before = db_state(env)
+    with pytest.raises(ToolError, match="has no attribute"):
+        env.toggle_data()
+    assert db_state(env) != before and env.shield.records[-1].failed
+
+
 def test_end_rule_and_truncation() -> None:
     env = E2TelecomEnvironment("block_warn")
     run(env, TASK, [("check_apn_settings", {}), ("reset_apn_settings", {})])

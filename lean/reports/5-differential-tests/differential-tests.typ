@@ -883,7 +883,7 @@ and that `_mark_changed` is called correctly stay trusted (Lean report 4). Ill-f
 sequences are not tested.
 
 *Follow-up 2a: replay logged E2 episodes through the Lean model.* The study has 46,064
-logged E2 episodes with 1,065,244 tool calls, and `trace_scan/trace_replay.py` already
+logged E2 episodes with 1,065,244 tool calls, and the study's `scripts/e2_replay_hashes.py` already
 replays them through the real environment. The same replay can record, per episode, the
 grounded specification, the calls with their outcomes, and the shield's answers, counters
 and records, and send them to the Lean executable as shield cases.
@@ -894,7 +894,7 @@ and records, and send them to the Lean executable as shield cases.
   of episodes, or the limit of choice 3 removed, solves this. To be measured first.
 - _Condition:_ the replay runs today's Python code on the logged inputs. To say something
   about the logged runs, the replayed answers, counters and records must also be compared
-  with the logged ones (`trace_replay.py` compares the results of the calls already).
+  with the logged ones (`e2_replay_hashes.py` compares the results of the calls already).
 - _Gain:_ high. This is the only follow-up that connects the model with what the study
   really ran: the real specifications, the real call sequences, the real blocked calls. It
   would turn "the counters of the logged runs are what T5 says" from an extrapolation into a

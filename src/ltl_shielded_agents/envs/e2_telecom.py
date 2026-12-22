@@ -257,6 +257,13 @@ class E2TelecomEnvironment(ShieldedEnvironment):
     def _run_tool(self, name: str, arguments: dict[str, Any]) -> str:
         """Runs one τ²-bench tool and records the call for the evaluators.
 
+        A tool that returns an error may have changed a database before it failed. Then
+        `ToolError` is raised all the same and the shield records a failed call, so the change
+        is recorded nowhere. Two phone tools do this when an argument has the wrong type
+        (`set_apn_settings`, `set_network_mode_preference`), and after such a
+        `set_apn_settings` call so do later phone tools that search for the network.
+        `scripts/e2_replay_hashes.py` tests the logged episodes of a run for such calls.
+
         :param name: Tool name.
         :param arguments: Arguments given by the agent.
         :returns: The tool's result as text (JSON for objects).
