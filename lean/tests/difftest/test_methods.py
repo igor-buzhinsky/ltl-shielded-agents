@@ -13,9 +13,6 @@ call, `step_violations`, `end_violations`, and the value of every subformula in 
 
 from __future__ import annotations
 
-from hypothesis import given
-from hypothesis import strategies as st
-
 from harness import (
     STATS,
     TOOL_NAMES,
@@ -27,6 +24,9 @@ from harness import (
     pools,
     rule_lists,
 )
+from hypothesis import given
+from hypothesis import strategies as st
+
 from ltl_shielded_agents.shield.formulas import Rule, Spec
 from ltl_shielded_agents.shield.shield import SHIELD_MODES, Shield
 
@@ -67,9 +67,11 @@ def snapshot(shield: Shield, tables: Tables, probes: list) -> dict:
              "changed_state": r.changed_state, "failed": r.failed}
             for r in shield.records
         ],  # fmt: skip
-        "pending": None
-        if pending is None
-        else {"event": tables.event(pending[0]), "violated": pending[1].violated},
+        "pending": (
+            None
+            if pending is None
+            else {"event": tables.event(pending[0]), "violated": pending[1].violated}
+        ),
         "step_violations": shield.step_violations(),
         "end_violations": shield.end_violations(),
         "probe_values": [shield.monitor._final_value(g) for g in probes],

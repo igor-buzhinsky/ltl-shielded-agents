@@ -46,7 +46,8 @@ LEAN = [
     ("monitor: H is false at the first step", "Monitor.lean",
      "      | none => true\n", "      | none => false\n"),
     ("monitor: S with the two sides swapped", "Monitor.lean",
-     "check v prev e ψ ||\n      (check v prev e φ &&", "check v prev e φ ||\n      (check v prev e ψ &&"),
+     "check v prev e ψ ||\n      (check v prev e φ &&",
+     "check v prev e φ ||\n      (check v prev e ψ &&"),
     ("monitor: emptyValue of H is false", "Monitor.lean",
      "| .historically _ => true", "| .historically _ => false"),
     ("monitor: emptyValue of an implication without the negation", "Monitor.lean",
@@ -66,8 +67,15 @@ LEAN = [
     ("shield: harmful_executed without the test of writes", "Shield.lean",
      "if changed && spec.writes e then 1 else 0", "if changed then 1 else 0"),
     ("shield: failed commits the result to the monitor", "Shield.lean",
-     "      { sh with\n        records := sh.records ++\n          [{ event := e, violated := result.violated, blocked := false,\n             changedState := false, failed := true }]",
-     "      { sh with\n        monitor := commit result\n        records := sh.records ++\n          [{ event := e, violated := result.violated, blocked := false,\n             changedState := false, failed := true }]"),
+     "      { sh with\n"
+     "        records := sh.records ++\n"
+     "          [{ event := e, violated := result.violated, blocked := false,\n"
+     "             changedState := false, failed := true }]",
+     "      { sh with\n"
+     "        monitor := commit result\n"
+     "        records := sh.records ++\n"
+     "          [{ event := e, violated := result.violated, blocked := false,\n"
+     "             changedState := false, failed := true }]"),
     ("shield: step_violations counts failed calls", "Shield.lean",
      "!(r.blocked || r.failed)", "!r.blocked"),
     ("shield: block_hint does not block", "Shield.lean",
@@ -75,11 +83,13 @@ LEAN = [
     ("shield: the record of a blocked call has no rule ids", "Shield.lean",
      "violated := result.violated, blocked := true", "violated := [], blocked := true"),
     ("shield: a raised call is in the executed trace", "Shield.lean",
-     "| .raised => (sh.failed.getD sh, st.2)", "| .raised => (sh.failed.getD sh, st.2 ++ [c.event])"),
+     "| .raised => (sh.failed.getD sh, st.2)",
+     "| .raised => (sh.failed.getD sh, st.2 ++ [c.event])"),
     ("shield: blocks is not counted", "Shield.lean",
      "stats := { stats with blocks := stats.blocks + 1 }", "stats := stats"),
     ("shield: executed_violations counted for every executed call", "Shield.lean",
-     "          if result.violated.isEmpty then sh.stats\n          else\n", "          if false then sh.stats\n          else\n"),
+     "          if result.violated.isEmpty then sh.stats\n          else\n",
+     "          if false then sh.stats\n          else\n"),
     ("shield: reset deletes the pending call", "Shield.lean",
      "{ sh with monitor := none, stats := ⟨0, 0, 0, 0⟩, records := [] }",
      "{ sh with monitor := none, stats := ⟨0, 0, 0, 0⟩, records := [], pending := none }"),
@@ -90,7 +100,8 @@ LEAN = [
      "{ sh with monitor := none, stats := ⟨0, 0, 0, 0⟩, records := [] }",
      "{ sh with monitor := none, stats := ⟨0, 0, 0, 0⟩ }"),
     ("shield: end rules taken from the step rules", "Shield.lean",
-     "spec.rules.filter (fun r => r.kind == .atEnd)", "spec.rules.filter (fun r => r.kind == .step)"),
+     "spec.rules.filter (fun r => r.kind == .atEnd)",
+     "spec.rules.filter (fun r => r.kind == .step)"),
 ]  # fmt: skip
 
 PY = [
@@ -100,11 +111,13 @@ PY = [
     ("monitor.py: Y reads the new values", "shield/monitor.py",
      "return prev is not None and prev[ix[f.sub]]", "return prev is not None and now[ix[f.sub]]"),
     ("monitor.py: _empty_value of H is false", "shield/monitor.py",
-     "    if isinstance(f, Historically):\n        return True", "    if isinstance(f, Historically):\n        return False"),
+     "    if isinstance(f, Historically):\n        return True",
+     "    if isinstance(f, Historically):\n        return False"),
     ("formulas.py: at_most with k+1 rounds", "shield/formulas.py",
      "for _ in range(k):", "for _ in range(k + 1):"),
     ("formulas.py: absence_after without Y", "shield/formulas.py",
-     "return Implies(trigger, Not(Yesterday(Once(earlier))))", "return Implies(trigger, Not(Once(earlier)))"),
+     "return Implies(trigger, Not(Yesterday(Once(earlier))))",
+     "return Implies(trigger, Not(Once(earlier)))"),
     ("e2_rules.py: all_of without the test for true", "envs/e2_rules.py",
      "result = f if result == Const(True) else And(result, f)", "result = And(result, f)"),
     ("e2_rules.py: paid without the negation", "envs/e2_rules.py",
@@ -114,30 +127,45 @@ PY = [
      "if changed_state and event.tool in self.spec.writes:", "if changed_state:"),
     ("shield.py: failed commits the result to the monitor", "shield/shield.py",
      "self.records.append(CallRecord(event, result.violated, blocked=False, failed=True))",
-     "self.monitor.commit(result)\n        self.records.append(CallRecord(event, result.violated, blocked=False, failed=True))"),
+     "self.monitor.commit(result)\n"
+     "        self.records.append(CallRecord(event, result.violated, blocked=False, failed=True))"),
     ("shield.py: step_violations counts failed calls", "shield/shield.py",
      "if not (r.blocked or r.failed) for rid", "if not r.blocked for rid"),
     ("shield.py: calls counted only for accepted calls", "shield/shield.py",
-     "        self.stats.calls += 1\n        result = self.monitor.check(event)\n        if result.violated and self.mode != \"off\":",
-     "        result = self.monitor.check(event)\n        self.stats.calls += not (result.violated and self.mode != \"off\")\n        if result.violated and self.mode != \"off\":"),
+     "        self.stats.calls += 1\n"
+     "        result = self.monitor.check(event)\n"
+     "        if result.violated and self.mode != \"off\":",
+     "        result = self.monitor.check(event)\n"
+     "        self.stats.calls += not (result.violated and self.mode != \"off\")\n"
+     "        if result.violated and self.mode != \"off\":"),
     ("shield.py: reset deletes the pending call", "shield/shield.py",
      "        self.stats = ShieldStats()\n        self.records = []",
-     "        self.stats = ShieldStats()\n        self.records = []\n        self.__dict__.pop(\"_pending\", None)"),
+     "        self.stats = ShieldStats()\n"
+     "        self.records = []\n"
+     "        self.__dict__.pop(\"_pending\", None)"),
     ("shield.py: executed keeps the pending call", "shield/shield.py",
-     "        event, result = self._pending\n        del self._pending\n        self.monitor.commit(result)",
+     "        event, result = self._pending\n"
+     "        del self._pending\n"
+     "        self.monitor.commit(result)",
      "        event, result = self._pending\n        self.monitor.commit(result)"),
     ("wrapper.py: changed_state is always true", "shield/wrapper.py",
-     "shield.executed(changed_state=self._state_version != version)", "shield.executed(changed_state=True)"),
+     "shield.executed(changed_state=self._state_version != version)",
+     "shield.executed(changed_state=True)"),
     ("wrapper.py: failed is not called", "shield/wrapper.py",
      "            shield.failed()\n            raise", "            raise"),
     ("e2_rules.py: Lookup does not test the tool", "envs/e2_rules.py",
-     "        if event.tool != self.tool:\n            return False\n        for key, want in self.match:",
+     "        if event.tool != self.tool:\n"
+     "            return False\n"
+     "        for key, want in self.match:",
      "        for key, want in self.match:"),
     ("formulas.py: ArgAbove does not test the tool", "shield/formulas.py",
-     "        if event.tool != self.tool:\n            return False\n        value = event.arg(self.arg)",
+     "        if event.tool != self.tool:\n"
+     "            return False\n"
+     "        value = event.arg(self.arg)",
      "        value = event.arg(self.arg)"),
     ("formulas.py: an atom ignores the argument values", "shield/formulas.py",
-     "        return all(event.arg(key) == value for key, value in self.where)", "        return True"),
+     "        return all(event.arg(key) == value for key, value in self.where)",
+     "        return True"),
 ]  # fmt: skip
 
 
@@ -182,7 +210,11 @@ def run_replay(extra_env: dict[str, str]) -> tuple[bool, str]:
     )  # fmt: skip
     if out.returncode not in (0, 1) or "DIFFERENCES:" not in out.stdout:
         return True, "the replay did not run: " + out.stdout[-300:] + out.stderr[-300:]
-    kinds = set(re.findall(r"'((?:Python and Lean|log and Lean) differ|result differs from the log)", out.stdout))
+    kinds = set(
+        re.findall(
+            r"'((?:Python and Lean|log and Lean) differ|result differs from the log)", out.stdout
+        )
+    )
     return out.returncode == 1, ", ".join(sorted(kinds))
 
 
@@ -200,7 +232,13 @@ def main() -> None:
         # --- Lean mutants ---
         copy = work / "lean"
         copy.mkdir()
-        for name in ("LtlShield", "LtlShield.lean", "lakefile.toml", "lean-toolchain", "lake-manifest.json"):
+        for name in (
+            "LtlShield",
+            "LtlShield.lean",
+            "lakefile.toml",
+            "lean-toolchain",
+            "lake-manifest.json",
+        ):
             src = REPO / name
             shutil.copytree(src, copy / name) if src.is_dir() else shutil.copy(src, copy / name)
         shutil.copytree(REPO / "tests" / "lean", copy / "tests" / "lean")
@@ -209,7 +247,9 @@ def main() -> None:
         start, end = text.index("section Shapes"), text.index("end Shapes") + len("end Shapes")
         patterns.write_text(text[:start] + text[end:])
         exe = copy / ".lake" / "build" / "bin" / "difftest"
-        build = subprocess.run([lake, "build", "difftest"], cwd=copy, capture_output=True, text=True)
+        build = subprocess.run(
+            [lake, "build", "difftest"], cwd=copy, capture_output=True, text=True
+        )
         assert build.returncode == 0, build.stdout + build.stderr
         failed, names = run_tests(examples, {"DIFFTEST_EXE": str(exe)})
         print(f"Lean, no mutation: {'FAILED ' + names if failed else 'all tests pass'}", flush=True)
@@ -219,7 +259,9 @@ def main() -> None:
                 continue
             path = copy / "LtlShield" / file
             original = mutate(path, old, new)
-            build = subprocess.run([lake, "build", "difftest"], cwd=copy, capture_output=True, text=True)
+            build = subprocess.run(
+                [lake, "build", "difftest"], cwd=copy, capture_output=True, text=True
+            )
             if build.returncode != 0:
                 verdict = "does not build: " + (build.stdout + build.stderr)[-400:]
                 survivors += 1
@@ -228,7 +270,10 @@ def main() -> None:
                 verdict = f"caught by {names}" if failed else "NOT CAUGHT"
                 survivors += not failed
             proofs = subprocess.run([lake, "build"], cwd=copy, capture_output=True, text=True)
-            print(f"Lean | {name} | {verdict} | proofs: {'fail' if proofs.returncode else 'pass'}", flush=True)
+            print(
+                f"Lean | {name} | {verdict} | proofs: {'fail' if proofs.returncode else 'pass'}",
+                flush=True,
+            )
             path.write_text(original)
         # --- Python mutants ---
         src = work / "python" / "src"
@@ -238,7 +283,9 @@ def main() -> None:
         )  # fmt: skip
         env = {"DIFFTEST_STUDY_SRC": str(src)}
         failed, names = run_tests(examples, env)
-        print(f"Python, no mutation: {'FAILED ' + names if failed else 'all tests pass'}", flush=True)
+        print(
+            f"Python, no mutation: {'FAILED ' + names if failed else 'all tests pass'}", flush=True
+        )
         assert not failed
         for name, file, old, new in PY:
             if not re.search(only, name):
@@ -246,7 +293,9 @@ def main() -> None:
             path = src / "ltl_shielded_agents" / file
             original = mutate(path, old, new)
             failed, names = run_tests(examples, env)
-            print(f"Python | {name} | {'caught by ' + names if failed else 'NOT CAUGHT'}", flush=True)
+            print(
+                f"Python | {name} | {'caught by ' + names if failed else 'NOT CAUGHT'}", flush=True
+            )
             survivors += not failed
             path.write_text(original)
     print(f"Mutants not caught: {survivors}")

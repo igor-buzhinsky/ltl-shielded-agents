@@ -9,19 +9,20 @@ from __future__ import annotations
 
 import types
 
+from harness import STATS, Tables, configured, lean, lists_of, pools, values
 from hypothesis import given
 from hypothesis import strategies as st
 
-from harness import STATS, Tables, configured, lean, lists_of, pools, values
 from ltl_shielded_agents.envs import e2_rules
 from ltl_shielded_agents.shield import formulas as F
 from ltl_shielded_agents.shield.formulas import Const, Formula, call
 
-
 _BILLS: set[str] = set()
 
 
-def compare(name: str, python: Formula, fs: list[Formula], ns_atoms: list[F.Atom] = (), k: int | None = None) -> None:
+def compare(
+    name: str, python: Formula, fs: list[Formula], ns_atoms: list[F.Atom] = (), k: int | None = None
+) -> None:
     """Asks Lean for the pattern `name` on the given arguments and compares with `python`."""
     tables = Tables()
     request = {
@@ -109,7 +110,11 @@ def test_paid(bill) -> None:
     _BILLS.add(str(bill))
     STATS["pattern paid: distinct bill ids"] = len(_BILLS)
     # The three atoms that the doc comment of the Lean definition `paid` names.
-    atoms = [call("make_payment"), call("send_payment_request"), call("send_payment_request", bill_id=bill)]
+    atoms = [
+        call("make_payment"),
+        call("send_payment_request"),
+        call("send_payment_request", bill_id=bill),
+    ]
     compare("paid", e2_rules.paid(bill), [], ns_atoms=atoms)
 
 

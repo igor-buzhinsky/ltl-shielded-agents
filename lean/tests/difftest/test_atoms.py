@@ -11,10 +11,10 @@ These are tests of the Python code alone (the Lean model has abstract atoms):
 
 from __future__ import annotations
 
+from harness import STATS, TOOL_NAMES, atoms, configured, free_events, values
 from hypothesis import given
 from hypothesis import strategies as st
 
-from harness import STATS, TOOL_NAMES, atoms, configured, free_events, values
 from ltl_shielded_agents.envs.e2_rules import Lookup
 from ltl_shielded_agents.shield.formulas import ArgAbove, Event, call, make_event
 

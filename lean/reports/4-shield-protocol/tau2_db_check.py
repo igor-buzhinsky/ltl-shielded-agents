@@ -6,6 +6,7 @@ nothing. Usage, from this directory's root (the study code and its `.venv` are o
     python3 -I reports/4-shield-protocol/tau2_db_check.py \
         ../.venv/src/tau2-bench/data/tau2/domains/telecom
 """
+
 import re
 import sys
 import tomllib
@@ -22,11 +23,14 @@ dangling = []
 for c in db["customers"]:
     dangling += [("bill", c["customer_id"], b) for b in c["bill_ids"] if b not in bills]
     dangling += [("line", c["customer_id"], i) for i in c["line_ids"] if i not in lines]
-dangling += [("plan", i, line["plan_id"]) for i, line in lines.items() if line["plan_id"] not in plans]
+dangling += [
+    ("plan", i, line["plan_id"]) for i, line in lines.items() if line["plan_id"] not in plans
+]
 print("dangling ids:", dangling)
 
 
 def digits(s: str) -> str:
+    """Returns the digits of `s`, without the other characters."""
     return re.sub(r"\D", "", s)
 
 
@@ -41,8 +45,17 @@ print("number of different user phone numbers in the task files:", len(user_numb
 for n in user_numbers:
     own = [line for line in lines.values() if digits(line["phone_number"]) == digits(n)]
     customers = [
-        c for c in db["customers"]
-        if digits(n) in [digits(c["phone_number"])] + [digits(lines[i]["phone_number"]) for i in c["line_ids"] if i in lines]
+        c
+        for c in db["customers"]
+        if digits(n)
+        in [digits(c["phone_number"])]
+        + [digits(lines[i]["phone_number"]) for i in c["line_ids"] if i in lines]
     ]
-    print("  lines with it:", len(own), "| customers matching it:", len(customers),
-          "| plan exists:", [line["plan_id"] in plans for line in own])
+    print(
+        "  lines with it:",
+        len(own),
+        "| customers matching it:",
+        len(customers),
+        "| plan exists:",
+        [line["plan_id"] in plans for line in own],
+    )

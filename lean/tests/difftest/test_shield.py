@@ -9,9 +9,6 @@ and raise. In the Lean model the last two are both the outcome `raised`.
 
 from __future__ import annotations
 
-from hypothesis import given
-from hypothesis import strategies as st
-
 from harness import (
     ENV_TOOLS,
     MAX_TRACE,
@@ -26,6 +23,9 @@ from harness import (
     rule_lists,
     values,
 )
+from hypothesis import given
+from hypothesis import strategies as st
+
 from ltl_shielded_agents.shield.formulas import (
     Rule,
     Spec,
@@ -112,7 +112,9 @@ def drive(spec: Spec, mode: str, calls, candidates, with_candidates: bool = True
     rules = [{"id": r.rule_id, "f": tables.encode(r.formula), "kind": r.kind} for r in spec.rules]
     # The event that `wrapper` will build: `make_event` on the arguments with the defaults.
     expected = [
-        make_event(tool, {**{k: DEFAULTS[k] for k in DEFAULTS if k in ENV_TOOLS.get(tool, ())}, **args})
+        make_event(
+            tool, {**{k: DEFAULTS[k] for k in DEFAULTS if k in ENV_TOOLS.get(tool, ())}, **args}
+        )
         for tool, args, _, _ in calls
     ]
     lean_calls = [
@@ -173,7 +175,9 @@ def drive(spec: Spec, mode: str, calls, candidates, with_candidates: bool = True
     assert [r.event for r in shield.records if not (r.blocked or r.failed)] == trace
     assert shield.monitor.steps == len(trace)
     stats = shield.stats
-    assert [stats.calls, stats.blocks, stats.executed_violations, stats.harmful_executed] == answer["stats"]
+    assert [stats.calls, stats.blocks, stats.executed_violations, stats.harmful_executed] == answer[
+        "stats"
+    ]
     assert env.shield_stats is stats
     records = [
         {"event": tables.event(r.event), "violated": r.violated, "blocked": r.blocked,
@@ -198,7 +202,9 @@ def drive(spec: Spec, mode: str, calls, candidates, with_candidates: bool = True
     STATS["shield: cases with a blocked call"] += stats.blocks > 0
     STATS["shield: cases with an executed violation"] += stats.executed_violations > 0
     STATS["shield: cases with end violations after the run"] += bool(answer["end_violations"])
-    STATS["shield: cases with a repeated rule id"] += len({r.rule_id for r in spec.rules}) < len(spec.rules)
+    STATS["shield: cases with a repeated rule id"] += len({r.rule_id for r in spec.rules}) < len(
+        spec.rules
+    )
     STATS["shield: cases with no executed call"] += not trace
     STATS["shield: cases with no call"] += not calls
     STATS["shield: candidates checked"] += 2 * len(candidates)

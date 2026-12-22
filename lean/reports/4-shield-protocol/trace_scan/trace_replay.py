@@ -1,13 +1,24 @@
-"""Replay the logged E2 episodes call by call and test: a failed or blocked call leaves both
-database hashes unchanged. Also compares each replayed result with the logged one.
+"""Replay the logged E2 episodes call by call.
+
+The test: a failed or blocked call leaves both database hashes unchanged. Also compares each
+replayed result with the logged one.
 
 Run from the root of the repository:
-poetry run python lean/reports/4-shield-protocol/trace_scan/trace_replay.py [-j N] runs/<run>/texts_*.txt ...
+poetry run python lean/reports/4-shield-protocol/trace_scan/trace_replay.py [-j N]
+    runs/<run>/texts_*.txt ...
 """
-import collections, json, multiprocessing, os, re, sys, time
+
+import collections
+import json
+import multiprocessing
+import os
+import re
+import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from trace_scan import episodes, pairs
+
 from ltl_shielded_agents.envs.e2_telecom import E2TelecomEnvironment
 from ltl_shielded_agents.rollout import run_tool_calls
 from ltl_shielded_agents.shield.wrapper import tool_methods
@@ -17,6 +28,15 @@ ERR = re.compile(r"""^\{["']error["']: """)
 
 
 def replay_file(path):
+    """Replays every episode of one text log in a new environment with the logged shield mode.
+
+    :param path: The text log.
+    :returns: The path; the counters (episodes, calls, calls by kind, calls by kind that
+        changed a database hash, results that differ from the log); the failed or blocked
+        calls that changed a hash; and, for each episode with a difference, its first call
+        whose result differs from the log.
+    :raises ValueError: If a turn has different numbers of calls and responses.
+    """
     c = collections.Counter()
     bad = []  # failed or blocked calls with a changed hash
     diff = []  # replayed result differs from the logged one
@@ -32,7 +52,10 @@ def replay_file(path):
         for calls, resps in pairs(text):
             for ca, logged in zip(calls, resps, strict=True):
                 d = json.loads(ca)
-                call = {"type": "function", "function": {"name": d.get("name"), "arguments": d.get("arguments")}}
+                call = {
+                    "type": "function",
+                    "function": {"name": d.get("name"), "arguments": d.get("arguments")},
+                }
                 blocks = env.shield_stats.blocks
                 before = (tau.get_db_hash(), tau.get_user_db_hash())
                 result = run_tool_calls(tools, [call])[0][0]["content"]

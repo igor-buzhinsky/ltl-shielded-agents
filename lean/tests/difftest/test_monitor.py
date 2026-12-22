@@ -13,23 +13,23 @@ indexes is compared at every step:
 
 from __future__ import annotations
 
-from hypothesis import given
-from hypothesis import strategies as st
-
 from harness import (
     MAX_TRACE,
     STATS,
     Tables,
     configured,
     free_events,
-    lists_of,
     lean,
+    lists_of,
     note_max,
     pools,
     rule_lists,
     temporal_depth,
     tree_size,
 )
+from hypothesis import given
+from hypothesis import strategies as st
+
 from ltl_shielded_agents.shield.formulas import Rule, Spec
 from ltl_shielded_agents.shield.monitor import Monitor, _empty_value, evaluate_trace
 
@@ -82,7 +82,10 @@ def test_monitor(case) -> None:
     # `evaluate_trace`, which builds its own monitor for one formula.
     for rule in spec.rules:
         row = answer[order.index(rule.formula)]
-        assert evaluate_trace(rule.formula, trace) == row["check"], ("evaluate_trace", str(rule.formula))
+        assert evaluate_trace(rule.formula, trace) == row["check"], (
+            "evaluate_trace",
+            str(rule.formula),
+        )
 
     # What the generated cases contain.
     distinct = len(order)

@@ -14,13 +14,13 @@ STUDY_SRC = Path(os.environ.get("DIFFTEST_STUDY_SRC", STUDY / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(STUDY_SRC.resolve()))
 
+import harness  # noqa: E402
+
 import ltl_shielded_agents.envs.e2_rules as _e2_rules  # noqa: E402
 import ltl_shielded_agents.shield.formulas as _formulas  # noqa: E402
 import ltl_shielded_agents.shield.monitor as _monitor  # noqa: E402
 import ltl_shielded_agents.shield.shield as _shield  # noqa: E402
 import ltl_shielded_agents.shield.wrapper as _wrapper  # noqa: E402
-
-import harness  # noqa: E402
 
 _START = time.monotonic()
 

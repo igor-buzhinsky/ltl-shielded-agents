@@ -20,6 +20,7 @@ import itertools
 import os
 
 from harness import STATS, Tables, lean
+
 from ltl_shielded_agents.shield.formulas import (
     And,
     Const,
@@ -54,9 +55,7 @@ def formulas_by_operators(leaves: list[Formula], most: int) -> list[Formula]:
     for n in range(1, most + 1):
         level: list[Formula] = [op(f) for op in UNARY for f in by_count[n - 1]]
         for i in range(n):
-            level += [
-                op(f, g) for op in BINARY for f in by_count[i] for g in by_count[n - 1 - i]
-            ]
+            level += [op(f, g) for op in BINARY for f in by_count[i] for g in by_count[n - 1 - i]]
         by_count.append(level)
     return [f for level in by_count for f in level]
 
@@ -90,9 +89,15 @@ def run_exhaustive(name: str, formulas: list[Formula]) -> None:
         monitor.reset()
         for i, e in enumerate(events):
             result = monitor.check(e)
-            assert [result.values[k] for k in index] == [row["check"][i] for row in answer], (trace, i)
+            assert [result.values[k] for k in index] == [row["check"][i] for row in answer], (
+                trace,
+                i,
+            )
             monitor.commit(result)
-            assert [monitor._prev[k] for k in index] == [row["final"][i] for row in answer], (trace, i)
+            assert [monitor._prev[k] for k in index] == [row["final"][i] for row in answer], (
+                trace,
+                i,
+            )
         for f, row in zip(formulas, answer, strict=True):
             assert evaluate_trace(f, events) == row["check"], (trace, str(f))
         if trace == (0,) * LENGTH:

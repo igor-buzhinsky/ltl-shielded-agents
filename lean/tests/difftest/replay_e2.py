@@ -39,9 +39,9 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(Path(os.environ.get("DIFFTEST_STUDY_SRC", STUDY / "src")).resolve()))
 sys.path.insert(0, str(REPO / "reports" / "4-shield-protocol" / "trace_scan"))
 
+from harness import Tables, lean  # noqa: E402
 from trace_scan import CALL, RESP, episodes  # noqa: E402  (the parser of the text logs)
 
-from harness import Tables, lean  # noqa: E402
 from ltl_shielded_agents.envs.e2_telecom import E2TelecomEnvironment  # noqa: E402
 from ltl_shielded_agents.shield.formulas import make_event  # noqa: E402
 from ltl_shielded_agents.shield.wrapper import tool_methods  # noqa: E402
@@ -212,7 +212,13 @@ def replay_episode(
 
     # --- The log of the study (`episodes_*.jsonl`) against the model.
     if logged is not None:
-        model = dict(zip(("calls", "blocks", "step_violations", "harmful_executed"), answer["stats"], strict=True))
+        model = dict(
+            zip(
+                ("calls", "blocks", "step_violations", "harmful_executed"),
+                answer["stats"],
+                strict=True,
+            )
+        )
         model["attempted_violations"] = sum(
             1 for r in answer["records"] if not r["blocked"] and r["violated"]
         )
@@ -248,7 +254,9 @@ def replay_file(path: str):
     heads = list(episodes(path))
     limit = int(os.environ.get("REPLAY_LIMIT", "0"))
     if rows is not None and len(rows) != len(heads):
-        found.append((name, -1, "the text log and the jsonl log have different numbers of episodes"))
+        found.append(
+            (name, -1, "the text log and the jsonl log have different numbers of episodes")
+        )
         rows = None
     for n, (head, text) in enumerate(heads):
         if limit and n >= limit:
@@ -285,7 +293,11 @@ def main() -> None:
     found: list[tuple] = []
     with multiprocessing.Pool(jobs) as pool:
         for path, c, f in pool.imap_unordered(replay_file, args):
-            print(f"{path}: {c['episodes']} episodes, {len(f)} differences, {time.time() - start:.0f}s", flush=True)
+            print(
+                f"{path}: {c['episodes']} episodes, {len(f)} differences, "
+                f"{time.time() - start:.0f}s",
+                flush=True,
+            )
             longest = max(total["longest run"], c["longest run"])
             total += c
             total["longest run"] = longest

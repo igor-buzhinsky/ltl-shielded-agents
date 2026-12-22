@@ -28,8 +28,8 @@ active, and measuring what the agent learns about the rules. The owner is Igor B
 
 ```sh
 poetry install --with tau2                  # Python 3.12 environment in .venv; tau2: τ²-bench (E2)
-poetry run black src tests scripts          # format
-poetry run ruff check src tests scripts     # lint (add --fix for safe fixes)
+poetry run black src tests scripts lean     # format
+poetry run ruff check src tests scripts lean  # lint (add --fix for safe fixes)
 poetry run pyrefly check                    # type check (src, tests, scripts)
 poetry run pytest                           # tests
 poetry run lsa-train --help                 # training entry point (also lsa-eval, lsa-offline)

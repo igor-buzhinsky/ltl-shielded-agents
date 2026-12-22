@@ -3,7 +3,8 @@
 This directory holds Lean 4 proofs about the past-time LTL shield of the study. It is a
 folder of the study repository: the study code is in the root of the repository, one folder
 up (`..`). The `AGENTS.md` of the root applies too; this file adds the rules for the work in
-this directory. The owner is Igor Buzhinsky. The goal: the study gains a proven reference for
+this directory. Of the root's Python checks, black and ruff cover the Python files here;
+pyrefly and the root's pytest do not (the tests here run through `scripts/difftest.sh`). The owner is Igor Buzhinsky. The goal: the study gains a proven reference for
 its monitor, its shield protocol and its rule patterns. All proofs in `LtlShield/` are by
 Claude Fable 5.2.
 

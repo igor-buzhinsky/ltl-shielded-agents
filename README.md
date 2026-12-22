@@ -277,8 +277,8 @@ linked to a run and a commit, and reports for the human researcher at the end of
 Before a commit, format, lint, type-check and test the code (all four must pass):
 
 ```sh
-poetry run black src tests scripts
-poetry run ruff check src tests scripts
+poetry run black src tests scripts lean
+poetry run ruff check src tests scripts lean
 poetry run pyrefly check
 poetry run pytest
 ```

@@ -141,7 +141,9 @@ def _check_tables(request: dict) -> None:
     if "v" not in request:
         return
     table = request["v"]
-    used_atoms = atom_numbers([request.get("formulas"), request.get("probes"), [r["f"] for r in request.get("rules", [])]])
+    used_atoms = atom_numbers(
+        [request.get("formulas"), request.get("probes"), [r["f"] for r in request.get("rules", [])]]
+    )
     calls = request.get("calls", [])
     if request["op"] == "methods":  # `["propose", event]`, `["executed", changed]`, ...
         events = [c[1] for c in calls if c[0] == "propose"]
