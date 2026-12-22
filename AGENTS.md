@@ -22,6 +22,7 @@ active, and measuring what the agent learns about the rules. The owner is Igor B
 | `docs/REPORTS.md`, `reports/template.typ` | How to write reports for Igor (Typst + CeTZ) |
 | `reports/<n>-<name>/` | Reports (`.typ`, `build.sh`, built `.pdf`), numbered in chronological order |
 | `docs/paper/` | Paper draft (LaTeX), `build.sh` |
+| `lean/` | Lean 4 models of the shield with proofs, and differential tests against the Python shield code; its own `AGENTS.md`, plan and reports ("Lean report n") |
 
 ## Commands
 
@@ -35,6 +36,9 @@ poetry run lsa-train --help                 # training entry point (also lsa-eva
 reports/<name>/build.sh                     # build a report
 docs/paper/build.sh                         # build the paper
 ```
+
+When a file of `src/ltl_shielded_agents/shield/` or `envs/e2_rules.py` changes, also run
+`lean/scripts/difftest.sh` (needs Lean through elan; see `lean/AGENTS.md`).
 
 All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI runs them on pushes to
 `main` and on pull requests (`.github/workflows/ci.yml`); `.pre-commit-config.yaml` runs the first three locally.

@@ -238,6 +238,17 @@ Part IV). The paper's tables come from `scripts/plots/paper_e1.py` and `paper_e2
 The tests that check the monitor against [ltlf2dfa](https://github.com/whitemech/LTLf2DFA) need
 [MONA](https://www.brics.dk/mona/) (`apt install mona`) and are skipped without it.
 
+## Lean proofs for the shield
+
+[`lean/`](lean/) holds Lean 4 models of the monitor, the rule patterns and the shield protocol,
+written from the Python code of `src/ltl_shielded_agents/shield/`, with proofs that the models
+agree with the semantics of past-time LTL on finite traces. Differential tests compare the
+Python code with the models on generated inputs and on the logged E2 episodes. A proof there is
+about a Lean model; the Python code is tied to the model by reading and by these tests. Start
+with [`lean/README.md`](lean/README.md) and `lean/docs/PLAN.md`; the reports are in
+`lean/reports/`. Checking the proofs needs [elan](https://github.com/leanprover/elan)
+(`lean/scripts/check.sh`); the CI of this repository does not build them.
+
 ## Repository layout
 
 | Path | Content |
@@ -250,6 +261,7 @@ The tests that check the monitor against [ltlf2dfa](https://github.com/whitemech
 | `scripts/` | Plots, GCP and remote-GPU job scripts |
 | `reports/` | Reports per project block (Typst sources and PDFs), in chronological order |
 | `docs/paper/` | Paper draft (LaTeX) |
+| `lean/` | Lean 4 models of the shield with proofs, differential tests against the Python code, and their reports |
 | `docs/diagram/` | The overview diagram above (Typst + CeTZ source, `build.sh`) |
 | `docs/PLAN.md`, `docs/EXPERIMENT_LOG.md` | Research plan and run log with costs |
 

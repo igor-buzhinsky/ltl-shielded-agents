@@ -1,0 +1,12 @@
+# Lake build output
+.lake/
+
+# Local settings and caches
+.claude/settings.local.json
+.vscode/
+.hypothesis/
+__pycache__/
+.venv/
+
+# Outputs of the scan scripts
+*.pkl

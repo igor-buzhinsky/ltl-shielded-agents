@@ -1,0 +1,13 @@
+name = "LtlShield"
+version = "0.1.0"
+defaultTargets = ["LtlShield"]
+
+[[lean_lib]]
+name = "LtlShield"
+
+# Executable for the differential tests (step M6). Not a default target: `lake build` checks
+# the library only. Built by `scripts/difftest.sh`.
+[[lean_exe]]
+name = "difftest"
+root = "Difftest"
+srcDir = "tests/lean"
