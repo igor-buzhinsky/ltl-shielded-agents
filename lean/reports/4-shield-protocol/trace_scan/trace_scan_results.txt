@@ -168,7 +168,7 @@ Question (last entry of the list in docs/PLAN.md): `connect_vpn` stores the clas
 `default_vpn_details` in the device, and the setup function `break_vpn` changes this object.
 Does a broken VPN leak into later environments of the same process, and did it change a result?
 
-Scripts: vpn_leak.py, vpn_scan.py, vpn_replay.py. Main repository at commit 8b7a182.
+Scripts: vpn_leak.py, vpn_scan.py, vpn_replay.py. Main repository at commit 43aabd9.
 
 a) The leak is real (run, vpn_leak.py). In one process: a fresh environment, `connect_vpn`,
    speed test: VPN "excellent", 220 Mbps. Then `break_vpn` in another environment. Then a

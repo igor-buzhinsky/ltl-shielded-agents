@@ -13,7 +13,7 @@ repository of its own while the entries below were written.
 | M4. Rule patterns | done 19.12.2026: all 35 theorems proved, no `sorry` | `LtlShield/Patterns.lean`, `Count.lean`, `PatternsCorrect.lean`; Lean report 3 |
 | M3. Shield protocol; theorems T2-T5 | done 21.12.2026: T2-T5 and all 66 theorems proved, no `sorry`; statements accepted by Igor on 21.12.2026 | `LtlShield/Shield.lean`, `ShieldSteps.lean`, `ShieldCorrect.lean`, `ShieldExample.lean`; Lean report 4 |
 | M6. Differential tests against the Python code | done 21.12.2026: no difference found; 20,000 generated cases per generated comparison (seed 20261221; 1,613 to 12,567 distinct; `check_request_before_pay`: one case), 36 of 37 mutants caught; no file of `LtlShield/` changed | `tests/lean/Difftest.lean`, `tests/difftest/`, `scripts/difftest.sh`; Lean report 5 |
-| Follow-ups of Lean report 5, Part VII | 2b (shield methods one by one) and 3a (all small formulas and traces): done 22.12.2026, no difference found; 2a (replay of the logged E2 episodes through the Python shield and the Lean model): done 22.12.2026 at study commit `8b7a182`, all 46,064 episodes (1,060,988 calls through the shield), no difference between Python shield, model and logs; 1a, 1b, 3c: not planned | `tests/difftest/test_methods.py`, `test_exhaustive.py`, `replay_e2.py`, `scripts/replay_e2.sh`; Lean report 5, Parts VIII and IX |
+| Follow-ups of Lean report 5, Part VII | 2b (shield methods one by one) and 3a (all small formulas and traces): done 22.12.2026, no difference found; 2a (replay of the logged E2 episodes through the Python shield and the Lean model): done 22.12.2026 at study commit `43aabd9`, all 46,064 episodes (1,060,988 calls through the shield), no difference between Python shield, model and logs; 1a, 1b, 3c: not planned | `tests/difftest/test_methods.py`, `test_exhaustive.py`, `replay_e2.py`, `scripts/replay_e2.sh`; Lean report 5, Parts VIII and IX |
 | M5. Array refinement (stretch) | dropped (Igor, 22.12.2026) | |
 
 Python code modelled: study repository at commit `81e9ef8` (15.12.2026), files
@@ -25,17 +25,17 @@ since `31f8b9f` (14.12.2026), the commit that M1 followed.
 
 M3 also models the function `wrapper` of `src/ltl_shielded_agents/shield/wrapper.py`. The
 four files of `shield/` (`formulas`, `monitor`, `shield`, `wrapper`) are unchanged from
-`81e9ef8` to `8aadfb2` (18.12.2026; checked with `git diff 81e9ef8 HEAD` at the start of M3).
+`81e9ef8` to `9951bfc` (18.12.2026; checked with `git diff 81e9ef8 HEAD` at the start of M3).
 
 M6 compared the models with the study repository at commit `d8163ca` (21.12.2026). The five
 files (`shield/{formulas,monitor,shield,wrapper}.py`, `envs/e2_rules.py`) are unchanged from
 `81e9ef8` to `d8163ca` (checked with `git diff 81e9ef8 HEAD` at the start of M6). When one of
 them or a model changes, run `scripts/difftest.sh` again (P4).
 
-22.12.2026: the study repository is at `8b7a182` ("Shield docstrings: say exactly what the code
+22.12.2026: the study repository is at `43aabd9` ("Shield docstrings: say exactly what the code
 does"). It changes `shield/shield.py` and `shield/formulas.py` in docstrings only (the parsed
 code without docstrings is the same as at `d8163ca`); the other three files are identical.
-`scripts/difftest.sh` passes at `8b7a182` (18 tests).
+`scripts/difftest.sh` passes at `43aabd9` (18 tests).
 
 ## Steps
 
@@ -95,7 +95,7 @@ The work on the Lean proofs changes nothing outside this directory; changes of t
 code and docstrings are made with the study's own review.
 
 The docstring entries quote the study repository at commit `81e9ef8`, the commit that the
-models follow (the entry about `train.py`: commit `8b7a182`). What is done about an entry is decided and documented in the study repository;
+models follow (the entry about `train.py`: commit `43aabd9`). What is done about an entry is decided and documented in the study repository;
 this list does not record it.
 
 | Where | What | Found in |

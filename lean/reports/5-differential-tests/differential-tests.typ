@@ -965,15 +965,15 @@ Added on 22.12.2026. Igor chose follow-ups 2b and 3a of Part VII. Both are done.
 comparison failed.* No file of `LtlShield/` was changed.
 
 #warning[
-  *The study repository moved during this work.* Its commit `8b7a182` ("Shield docstrings:
+  *The study repository moved during this work.* Its commit `43aabd9` ("Shield docstrings:
   say exactly what the code does", 22.12.2026) changes `shield/shield.py` and
-  `shield/formulas.py`. I compared the five files at `d8163ca` and at `8b7a182` after removing
+  `shield/formulas.py`. I compared the five files at `d8163ca` and at `43aabd9` after removing
   the docstrings from the parsed code: `shield.py` and `formulas.py` have the same code and
   differ in docstrings only\; `monitor.py`, `wrapper.py` and `e2_rules.py` are identical (the
   review subagent found the new commit and made the same comparison). Which run used which
   commit: the long methods run, the full exhaustive run and the mutation check ran with
   `d8163ca` (the long methods run started before the new commit and ended after it)\; the
-  default runs of 22.12.2026 ran with `8b7a182`, all 18 tests passed.
+  default runs of 22.12.2026 ran with `43aabd9`, all 18 tests passed.
 
 ]
 
@@ -1264,7 +1264,7 @@ logged episode into such a list. Each is checked by a comparison afterwards.
 
 == The numbers
 
-Run of 22.12.2026: `scripts/replay_e2.sh -j 8`, study repository at `8b7a182`, 84 text logs,
+Run of 22.12.2026: `scripts/replay_e2.sh -j 8`, study repository at `43aabd9`, 84 text logs,
 17.8 minutes with 8 processes.
 
 #table(
@@ -1300,7 +1300,7 @@ too slow for real episodes was unfounded: the longest run has 31 calls.
 
 The number 1,065,244 of compared results equals the number of calls of the replay of
 Lean report 4 (`trace_scan/`, section 8), which also found every result equal. That replay ran at
-`d8163ca`, this one at `8b7a182`. Two more numbers agree with that scan: its 4,862 failed
+`d8163ca`, this one at `43aabd9`. Two more numbers agree with that scan: its 4,862 failed
 calls are the 545 raised calls plus the 4,317 that do not reach the shield, and it also
 counted 270,219 calls that changed the state.
 
@@ -1322,7 +1322,7 @@ counted 270,219 calls that changed the state.
   the call sequences are the real ones. Choice 1 stays: Python computes what an atom means.
 
 #failmodes[
-  - *Today's code on logged inputs.* The replay runs the study's code at `8b7a182`, not the
+  - *Today's code on logged inputs.* The replay runs the study's code at `43aabd9`, not the
     code that produced each log. That every logged result and every logged counter is
     reproduced makes a relevant change of behaviour since then unlikely\; it does not exclude
     one that compensates itself.
@@ -1424,7 +1424,7 @@ which the text now says\; some wording and counts.
 
 #summary[
   All 46,064 logged E2 episodes (1,060,988 calls through the shield, study repository at
-  `8b7a182`) were replayed through the real environment, the Python shield and the Lean
+  `43aabd9`) were replayed through the real environment, the Python shield and the Lean
   model. The model agrees with the Python shield on answers, executed traces, counters,
   records, violation lists and 19.3 million monitor values, and with the study's logs on all
   recorded counters and on 398,764 per-call entries. Every logged tool result is reproduced.
@@ -1445,7 +1445,7 @@ Updated on 22.12.2026, after Igor's decisions and the three follow-ups.
   records and counters (M3). This step proved nothing and changed no file of `LtlShield/`.
 - *Open* (`sorry`): none.
 - *Tested* (Python code of the study repository at `d8163ca` against the Lean models\; the
-  code of the five files is the same at `8b7a182`, Part VIII\;
+  code of the five files is the same at `43aabd9`, Part VIII\;
   Hypothesis with seed 20261221, inputs within the bounds of Part III.3; long runs of
   21.12.2026 and, for the last two items, of 22.12.2026)\; each of the first three items was
   "trusted" in Lean reports 2 to 4:
@@ -1470,7 +1470,7 @@ Updated on 22.12.2026, after Igor's decisions and the three follow-ups.
     with at most two operators over two atoms and the constants (2,964), on all traces of at
     most four events over four events: 47,228,928 values, not random (Part VIII.2)\;
   - `Shield.lean` and `Monitor.lean` on the logged runs of the study: all 46,064 logged E2
-    episodes replayed at `8b7a182` through the real environment and `wrapper`, 1,060,988 calls
+    episodes replayed at `43aabd9` through the real environment and `wrapper`, 1,060,988 calls
     through the shield, grounded specifications of 23 rules\; the model equals the Python
     shield (answers, executed trace, counters, records, violation lists, 19,306,415 monitor
     values) and the logs (counters and `end_violations` of every episode, 398,764 `call_log`
@@ -1568,10 +1568,10 @@ decided and documented in the study repository.
 
 #summary[
   No difference was found between the Lean models and the Python code at `d8163ca` (same
-  code at `8b7a182`): on
+  code at `43aabd9`): on
   20,000 generated cases per generated comparison (1,613 to 12,567 distinct\;
   `check_request_before_pay`: one case), on 20,000 generated sequences of shield methods, on all 14,868 small formulas on all traces of at most four events, and on all 46,064 logged
-  E2 episodes of the study (at `8b7a182`), where the model also reproduces the logged
+  E2 episodes of the study (at `43aabd9`), where the model also reproduces the logged
   counters. The items "the model
   matches the Python code" of Lean reports 2 to 4 are now tested within stated bounds, and the
   tests found all 42 planted errors. No theorem and no definition changed\; no `sorry` is

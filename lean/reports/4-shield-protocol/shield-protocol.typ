@@ -63,7 +63,7 @@ All Lean code shown here is copied from the files of the repository, which compi
 Lean 4.36.0. Doc comments are left out, and some comments in proofs are shortened. Statements
 about the Python code refer to the study repository at commit `81e9ef8`. The files
 `shield/formulas.py`, `shield/monitor.py`, `shield/shield.py` and `shield/wrapper.py` are the
-same at its current commit `8aadfb2` (checked with `git diff 81e9ef8 HEAD` on 19.12.2026).
+same at its current commit `9951bfc` (checked with `git diff 81e9ef8 HEAD` on 19.12.2026).
 
 #outline(depth: 2, indent: 1.5em)
 
