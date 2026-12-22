@@ -4186,3 +4186,49 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   were not run when the token budget is used up; for the end reason `length` they were run (61
   calls in 66 episodes). Not investigated yet.
 * Checks: black, ruff, pyrefly, pytest (201 tests) pass at `4c69dbd`.
+
+## 2026-12-22 B7: finding 9 (`end_reason`) and calls counted from episode texts (laptop, no GPU)
+
+* No training or evaluation run. Numbers from scripts of the session (not in the repository) on
+  the local run folders, at commit `bac06d9`; report `reports/28-lean-study-follow-ups/`
+  (draft, Part II.4). A result-review subagent recomputed them with its own scripts.
+* **Finding 9, by reading:** TRL 1.17.1 (`_tool_call_loop`) and `RolloutRunner.run` run the
+  tools of a turn before the test of the token budget, and test the round limit before the
+  tools. So for `length` the calls of the last turn ran and their results were dropped; for
+  `max_turns` they did not run. Docstring of `end_reason` fixed (`bac06d9`, `90f6f9b`).
+* **`length`, calls without a logged result.** E2, the 84 logs: 66 episodes, 61 with one such
+  call (29 `get_details_by_id`, 26 `get_customer_by_phone`, 4 `get_bills_for_customer`, 2
+  blocked `send_payment_request` in `b6-a2-s2`, step 69, one per attempt); replayed counters
+  equal the logged ones. E1, run folders with local texts (99,474 episodes): 1,677 `length`
+  episodes, 1,344 with such calls (3,410 calls; 652 successes, 569 joint successes). 68 E1 run
+  folders have no local texts. Blocks without a message in the text: 47 episodes (60 blocks),
+  all `length`: 44 in E1 training (`b4-1.7b-A2-s0`, `-s2`, `-s3`, `-s5`, `b4-1.7b-A3-l1.0-s2`),
+  1 in `b4-test-1.7b-A2-s3` (shield on), 2 in E2. No analysis reads them in a way that changes
+  a reported number (the data builders keep `final` episodes; tables use the records).
+* **The 46,064 episodes count all attempts:** `b6-a0-s0` (steps 147-150) and `b6-a2-s2` (steps
+  67-70) hold these steps twice; the last attempts alone are 45,936 episodes, with 62 `length`
+  episodes and 57 such calls.
+* **`max_turns`, calls in the text that did not run** (not in the Lean study's list). E2, 84
+  logs: 12,523 episodes, 12,525 such calls. `b6_refuel.py` counts them: all 41 rows of the
+  `refuel.json` files of reports 20-22 reproduce; without the unrun last turns 23 rows change.
+  Paper appendix on the lost behavior: A3 seed 2 adds data in 9 of 48 validation episodes
+  (ran: 8; the records' `call_log` agrees); 433 of 447 in training steps 100-199 (ran: 421);
+  the other eight GRPO adapters 34-48 (ran: 32-48). Report 20 already gave the 8. Test: 7 of
+  the other 14 trained adapters no longer add data in every over-limit episode
+  (`paper_e2.check_refuel` tests this on the text counts). `b6_a3.py`, training episodes with
+  a transfer, nine runs: 2,189 of 28,800 in the text, 2,042 without the unrun last turns
+  (largest window: `b6-a0-s2`, steps 0-49, 203 against 182). Not recomputed: `b6_a3_s1.py`
+  transfer groups, `b6_a0_groups.py` call counts.
+* **Nothing changed for this yet**: proposals in report 28 (paper numbers; `b6_refuel.py` and
+  reports 20-22) wait for Igor.
+* **Lean checks** at `bac06d9`: `lean/scripts/check.sh` (123 theorems, none open),
+  `difftest.sh` (18 tests), `replay_e2.sh -j 8` (84 logs, 46,064 episodes, 1,060,988 calls
+  through the shield, 0 differences, 781 s), `mutation_check.py` (24 Lean and 18 Python
+  mutants, all caught).
+* **Reviews:** one subagent on the final `e2_text_logs.py`, `e2_failed_calls.py`,
+  `e2_vpn_check.py` (no error in a current count; docstrings corrected, `6ff4208`; three
+  latent points that need code are listed in report 28, Part III.3); one on report 28.
+* **CI** (`28e06e7`, Igor's decision): a second job installs elan and runs
+  `lean/scripts/check.sh`. Not run on GitHub yet (commits not pushed).
+* Checks: black, ruff, pyrefly, pytest (201 tests) pass at `bac06d9`; black, ruff and pyrefly
+  after the later docstring commits.
