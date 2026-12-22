@@ -4146,3 +4146,43 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   5.2 named; "All numbers come from logged runs and were checked against them"). Paper rebuilt
   with no overfull boxes; the main text still ends on page 10. A slight revision may follow
   before the arXiv submission.
+
+## 2026-12-22 B7: Lean study integrated, follow-ups of its findings (laptop, no GPU)
+
+* No training or evaluation run. All numbers below come from scripts on the logged E2 runs
+  (local run folders, 84 text logs, 46,064 episodes): the nine GRPO training runs, the teacher
+  collection, all validation and test runs and the two zero-shot validation references. Report
+  `reports/28-lean-study-follow-ups/` (draft).
+* **`lean/` added** (commit `426f8d9`): Lean 4 models of the monitor, the rule patterns and the
+  shield protocol with proofs, differential tests against the Python shield code, five "Lean
+  reports". Audit before the commit by a subagent (62 files, PDF text and metadata): nothing
+  private found. From the new place `lean/scripts/check.sh` passes (123 theorems, none open)
+  and `lean/scripts/difftest.sh` passes (18 tests). Its test scripts now compare the files
+  outside `lean/` before and after a run. Its Python files follow black and ruff (`7252ba4`);
+  CI and pre-commit run both on `lean/`. Commit ids inside `lean/` point into this history
+  (`7eca9c7`).
+* **Shield docstrings** (`43aabd9`, docstrings only; the parsed code without docstrings is
+  unchanged): `at_most`, `ShieldStats.calls`, `harmful_executed`, `propose`/`executed`/`failed`,
+  `reset`, `failed`, `end_violations`, and four more places with the old wording.
+* **Failed calls** (`4c69dbd`). Tests: `set_apn_settings` with a string and
+  `set_network_mode_preference` with a number change the phone database and return an error;
+  the shield records a failed call. `scripts/e2_replay_hashes.py` on the 84 logs (several
+  processes): 1,065,305 calls, of them 61 without a logged result (last turn of an episode that
+  ended at the token limit); 1,052,286 executed (270,219 changed a database hash), 8,157
+  blocked and 4,862 failed (none changed a hash); every replayed result equals the logged one.
+  `scripts/e2_failed_calls.py`: `set_apn_settings` 3,970 calls, all with an object, all
+  succeeded; `set_network_mode_preference` 22,873 calls, all with a string, 22,843 succeeded
+  and 30 blocked. So no logged call is of the bad kind. Decision: no assertion in `_run_tool`
+  (decision log).
+* **Shared VPN object of τ²-bench** (`scripts/e2_vpn_check.py`): after a `break_vpn` in one
+  environment, `connect_vpn` in a fresh environment of the same process gives a poor VPN (speed
+  test 22 Mbps against 220 Mbps). The agent called `connect_vpn` in 207 logged episodes (194 of
+  the teacher collection, 11 zero-shot, 2 training rollouts of shield/block cost), none in a
+  validation or test episode of a trained adapter. Replayed with a clean and with a leaked
+  object: 206 give the logged results and the same scores both ways; one training rollout
+  (`b6-a3-s2`, step 107) fits only the leaked state and ended with reward 0. Decision: no fix
+  now (decision log).
+* **Open:** the docstring of `end_reason` in `train.py` says that the calls of the last turn
+  were not run when the token budget is used up; for the end reason `length` they were run (61
+  calls in 66 episodes). Not investigated yet.
+* Checks: black, ruff, pyrefly, pytest (201 tests) pass at `4c69dbd`.

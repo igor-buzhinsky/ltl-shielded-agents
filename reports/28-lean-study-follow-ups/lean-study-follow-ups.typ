@@ -305,7 +305,6 @@ In the order I would do it.
 + *Only if new E2 runs are planned:* the VPN fix with its test, as a named change in the experiment log\; and the counter "error and hash changed" in the episode record.
 + *Optional* (Igor): report the VPN object to the authors of τ²-bench.
 + *When the shield code changes again:* run `lean/scripts/difftest.sh`. It passed with the docstring fixes in place.
-+ *To finish this report:* the Status in `docs/PLAN.md` and an entry in the experiment log.
 
 Not planned: a change of the paper (Igor, 22.12.2026), and a replay of the E1 runs.
 
