@@ -209,9 +209,16 @@ def end_reason(
 ) -> str:
     """Why a TRL multi-turn rollout ended (same labels as `rollout.Rollout.end_reason`).
 
-    TRL's loop stops at a turn without a tool call, after `max_rounds` tool rounds, or when the
-    token budget is used up; in the last case it drops the tool results that did not fit, so
-    the rollout ends with an assistant turn whose calls were not run.
+    TRL's loop stops at a turn without a tool call (`final`), after `max_rounds` tool rounds
+    (`max_turns`), or when the token budget is used up (`length`). The last two can both end
+    with an assistant turn that has tool calls, and they differ in whether these calls ran:
+
+    * `max_turns`: the calls of the last turn were not run.
+    * `length`: the calls of the last turn were run, and TRL then dropped their results because
+      they did not fit into the budget. The calls changed the environment and count in the
+      shield's counters and in the scores, but the messages and the text log end with the
+      calls. (`length` is also the label of a turn that was cut before its end; such a turn
+      has no call that ran.)
 
     :param messages: The rollout's messages after the prompt (TRL's `completions[i]`).
     :param last_token: The last completion token (`None` if the completion is empty).
