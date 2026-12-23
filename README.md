@@ -233,7 +233,8 @@ validation summaries and per-task sign tests), `b6_refuel.py` (refuel counts),
 `b6_refuel_probe_summary.py`, `b6_s1splice_data.py` and `b6_s1splice_val.py` (S1 data and
 validation), `b6_after_bill.py`, and `b6_test.py` (test summaries, sign tests, bootstrap intervals). The module `ltl_shielded_agents.refuel_probe` re-scores episode
 texts with an adapter and gives the probability of the next tool call (a short GPU job; report 20,
-Part IV). The paper's tables come from `scripts/plots/paper_e1.py` and `paper_e2.py`.
+Part IV). The paper's tables come from `scripts/plots/paper_e1.py` and `paper_e2.py`,
+and its figure of the gaps from `paper_gaps.py`.
 
 Checks on the logged E2 episodes (`scripts/`, each reads the text logs in `runs/`):
 `e2_replay_hashes.py` replays every episode and tests that no failed or blocked call changed a

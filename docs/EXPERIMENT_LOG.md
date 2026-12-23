@@ -4291,3 +4291,16 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   Neither text is in the paper. The Opus subagent was requested by alias, so its exact
   version is not recorded.
 
+## 2026-12-23 B7: paper review, presentation pass done (laptop, no GPU)
+
+* First pass of the review procedure, one round. Record: `reports/29-paper-review/`, Part II.
+  Reviewer `claude-fable-5-2` (PDF only, reviewed commit `176db2a`); session and the reviewers of
+  the report and of the code `claude-opus-5-6`.
+* 16 findings: 11 of class A, 5 of class B, none rejected; all decided by Igor and applied
+  (in the commit of this entry). Changed: abstract, a new figure of the gaps per seed
+  (`scripts/plots/paper_gaps.py`), the sentence on the limit of the cost per block, the notes on
+  what was decided after seeing results (now the first item of the limits), a verdict on vacuous
+  compliance, terms and glosses, row order of the E2 tables.
+* Number check against `176db2a`: 52 numbers with a changed count, each assigned to a decision;
+  no table value changed. Checks: black, ruff, pyrefly, pytest (216 tests) pass.
+* The main text is now 12 pages long (11 before). Next: `/paper-review claims`.

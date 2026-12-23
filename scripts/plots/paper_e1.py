@@ -622,7 +622,7 @@ def figure(arms: dict[str, list[dict]], sft: dict[str, list[dict]], path: Path) 
         (name(arm), [s["eval"] for s in seeds]) for arm, seeds in arms.items()
     ]
     groups += [(name(m), [s["test"] for s in sft[m]]) for m in SFT_METHODS]
-    fig, ax = plt.subplots(figsize=(7.2, 3.2))
+    fig, ax = plt.subplots(figsize=(7.2, 3.4))
     for j, mode in enumerate(COLORS):
         for i, (_, evals) in enumerate(groups):
             vals = [e[mode]["joint_success"] for e in evals]
@@ -635,14 +635,14 @@ def figure(arms: dict[str, list[dict]], sft: dict[str, list[dict]], path: Path) 
                 )
             ax.hlines(statistics.mean(vals), x - 0.12, x + 0.12, color=COLORS[mode], lw=2)
     ax.axvline(len(arms) - 0.5, color="#999999", lw=0.6, ls="--")
-    labels = [textwrap.fill(g, width=10) for g, _ in groups]
-    ax.set_xticks(range(len(groups)), labels, fontsize=6)
+    labels = [textwrap.fill(g, width=11) for g, _ in groups]
+    ax.set_xticks(range(len(groups)), labels, fontsize=7)
     ax.set_ylim(0, 1)
     ax.set_ylabel("joint success (test)")
     ax.scatter([], [], color=COLORS["off"], label="shield off at test")
     ax.scatter([], [], color=COLORS["block_warn"], label="shield on at test")
     ax.scatter([], [], facecolors="white", edgecolors="#555555", label="seeds 3–5")
-    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7)
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=8.5)
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="y", color="#dddddd", lw=0.6)
     fig.tight_layout()

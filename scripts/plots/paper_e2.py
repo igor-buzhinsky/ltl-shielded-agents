@@ -79,8 +79,12 @@ FIGURE = ROOT / "reports/24-b7-paper/e2_joint.svg"
 # The colours of the E1 figure (`paper_e1.py`), so that the two figures read alike.
 COLORS = {"off": "#2a78d6", "block_warn": "#eb6834"}
 ARMS = ("A0", "A2", "A3")
+# Order in the figure of report 24, kept so that it rebuilds as before.
 SFT_METHODS = ("S1-splice", "S1-keep")
 METHODS = ARMS + SFT_METHODS
+# Row order of the paper's tables, the same as in the main E1 table.
+TABLE_SFT = ("S1-keep", "S1-splice")
+TABLE_METHODS = ARMS + TABLE_SFT
 SEEDS = (0, 1, 2)
 # Seed names for LaTeX macros, which cannot contain digits.
 SEED_WORDS = ("Zero", "One", "Two")
@@ -245,7 +249,7 @@ def runs_table(train: dict, val: dict, base: dict, teacher: dict) -> str:
                 + r" \\"
             )
         lines.append(r"\midrule")
-    for method in SFT_METHODS:
+    for method in TABLE_SFT:
         for seed in SEEDS:
             off = val[val_key(method, seed)]["off"]
             on = val[val_key(method, seed)]["block_warn"]
@@ -509,7 +513,7 @@ def test_table(test: dict) -> str:
     :raises ValueError: If the runs and the `table` part of `test.json` disagree.
     """
     lines = []
-    for method in METHODS:
+    for method in TABLE_METHODS:
         off, on = [], []
         for seed in SEEDS:
             run = test_run(test, test_key(method, seed))
@@ -649,7 +653,7 @@ def test_rules_table(test: dict) -> str:
     :returns: LaTeX source of the table body.
     """
     lines = []
-    for method in METHODS:
+    for method in TABLE_METHODS:
         counts = [rule_counts(test_run(test, test_key(method, s))["off"]) for s in SEEDS]
         cols = ["/".join(str(c[i]) for c in counts) for i in range(len(counts[0]))]
         lines.append(" & ".join([paper_name(method), *cols]) + r" \\")
