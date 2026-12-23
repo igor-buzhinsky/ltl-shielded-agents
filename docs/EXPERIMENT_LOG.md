@@ -4265,3 +4265,29 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   is sequential within one process, and the proposed fix covers it. Not changed, by Igor's
   decision: the three latent points of the check scripts (report 28, Part III.3) and the
   appendix sentence about the training contexts of steps 191-196.
+
+## 2026-12-23 B7: review procedure for the paper set up (laptop, no GPU)
+
+* Decided by Igor (chat; decision log): six review passes of the paper before release, each
+  with an independent reviewer subagent, run by the new project skill
+  `.claude/skills/paper-review/` (`/paper-review <pass>`, `/paper-review continue`): one
+  instruction file per pass, the format of a reviewer's findings, and the job of the reviewer
+  of each report addition. Report `reports/29-paper-review/` is the record: procedure,
+  decision sheet, status table, one part per pass. It is a stub; no pass has run.
+* `scripts/paper_number_diff.py` (12 tests): compares the numbers in the text of two PDF
+  builds of the paper as bags, without page numbers, and lists every number whose count
+  changed (with its sign); used after each revision, so that no number changes without a
+  decision. It sees digits only, not number words, swapped values or units.
+* Review subagent on the change set: the first version of the script dropped table cells that
+  stand alone on a line and did not see a sign change (both fixed, with tests); the citation
+  filter is removed, so a renumbered citation is listed; in the skill, rounds 2 and 3, the
+  commit order of a revision, the classes A and C and the hand-over of Igor's extra input to
+  the reviewer are made exact. Checks: black, ruff, pyrefly, pytest pass.
+* Rule: agents never push and never use `gh` (AGENTS.md, PLAN 6.5); `.claude/settings.json`
+  denies `git push` and `gh`. The deny rules match the command text, so they guard against
+  accidents only.
+* Before this, outside the repository: an Opus and a Fable subagent each rewrote the abstract
+  and the start of the introduction from the same brief; Igor preferred the Opus abstract.
+  Neither text is in the paper. The Opus subagent was requested by alias, so its exact
+  version is not recorded.
+

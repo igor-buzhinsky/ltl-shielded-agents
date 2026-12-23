@@ -22,6 +22,7 @@ active, and measuring what the agent learns about the rules. The owner is Igor B
 | `docs/REPORTS.md`, `reports/template.typ` | How to write reports for Igor (Typst + CeTZ) |
 | `reports/<n>-<name>/` | Reports (`.typ`, `build.sh`, built `.pdf`), numbered in chronological order |
 | `docs/paper/` | Paper draft (LaTeX), `build.sh` |
+| `.claude/skills/paper-review/` | Project skill for the review passes of the paper (`/paper-review <pass>`); its record is report 29 |
 | `lean/` | Lean 4 models of the shield with proofs, and differential tests against the Python shield code; its own `AGENTS.md`, plan and reports ("Lean report n") |
 
 ## Commands
@@ -95,6 +96,9 @@ All four checks (black, ruff, pyrefly, pytest) must pass before a commit. CI run
   policies, project or key ids, zones, regions of single jobs, capacity, and preemption
   patterns (times and places of single preemptions). Costs use Google's public price list
   (docs/PLAN.md, 3.3 "Prices" and 6.5).
+* **No pushes, no `gh`:** agents never run `git push` and never use the GitHub CLI (`gh`).
+  Commit locally; Igor pushes himself. `.claude/settings.json` denies both commands; do not
+  work around it with another form of the command.
 * **Ask first:** cloud jobs over EUR 30 or 12 hours, new paid services, deleting data in GCS or W&B, force pushes and history rewrites, making anything public.
 * **Communication with Igor:** bottom-up (facts and definitions before conclusions), concise in
   chat. All key reporting (findings, numbers, decisions) goes into Typst reports with built PDFs
