@@ -1,9 +1,10 @@
 """Why A3 seed 2 does not refuel on validation: next-call probabilities (a GPU diagnostic).
 
 Found on 13.12.2026 (report 20): the adapter `b6-a3-s2/checkpoint-200` reads 15.1 of 15.0 GB
-with `get_data_usage` and then calls `refuel_data` in 433 of 447 such training episodes (steps
-100–199) but in 9 of 40 validation episodes of the mms tasks with `data_usage_exceeded`. The
-episode texts do not show why. This module measures the model directly:
+with `get_data_usage` and then calls `refuel_data` in 421 of 447 such training episodes (steps
+100–199) but in 8 of 40 validation episodes of the mms tasks with `data_usage_exceeded` (calls
+that ran; `scripts/plots/b6_refuel.py`). The episode texts do not show why. This module
+measures the model directly:
 
 1. For each context (an episode's model input, cut right after the answer to the first
    `get_data_usage` call, if it is over the limit, and the next assistant header), the

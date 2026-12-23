@@ -12,8 +12,8 @@ Reads these data files, written by the B6 plot scripts:
 * `reports/22-b6-test/test.json` (`b6_test.py`): the 40 test tasks × 4 trials for the 15
   trained adapters, the SFT start and three zero-shot models, shield off and on, with per-task
   sign tests and paired bootstrap intervals;
-* `reports/22-b6-test/refuel.json` (`b6_refuel.py`): refuel counts on test, used for a check
-  of the text;
+* `reports/20-b6-seed2/refuel.json` (`b6_refuel.py`): refuel counts on validation and in
+  training, used for a check of the numbers in the text of the appendix;
 
 and the zero-shot reference runs on validation of report 12 (`ref_base_4b.json`,
 `ref_teacher_14b_fp8.json`, written by `scripts/b6_g1_summary.py`). It writes into
@@ -71,7 +71,7 @@ TRAIN = R20 / "nine/train.json"
 VAL = R21 / "val.json"
 VAL_TABLE = R21 / "val_table.json"
 TEST = R22 / "test.json"
-REFUEL = R22 / "refuel.json"
+REFUEL = R20 / "refuel.json"
 BASE = ROOT / "reports/12-b6-g2-sft/ref_base_4b.json"
 TEACHER = ROOT / "reports/12-b6-g2-sft/ref_teacher_14b_fp8.json"
 OUT = ROOT / "docs/paper/tables"
@@ -663,20 +663,33 @@ def test_rules_table(test: dict) -> str:
 
 
 def check_refuel(refuel: dict) -> None:
-    """Checks the refuel statement of the paper's text.
+    """Checks the refuel numbers of the paper's appendix on the lost behavior.
 
-    The statement: every trained adapter except A3 seed 2 refuels in every test episode in
-    which it saw the data usage over the limit.
+    The numbers are typed into `main.tex`, not generated: of the 48 validation episodes of the
+    MMS tasks with too much data used, *shield, block cost* seed 2 reads a usage over the limit
+    in 40 and adds data in 8; in training (steps 100-199) it added data in 421 of 447 such
+    episodes; the other eight GRPO adapters add data in 32-48 of their 48 validation episodes.
+    `b6_refuel.py` counts only calls that ran (not a call in the last turn of an episode that
+    ended at the round limit), and so do these numbers.
 
-    :param refuel: Contents of `refuel.json`.
-    :raises ValueError: If the statement does not hold.
+    :param refuel: Contents of report 20's `refuel.json`.
+    :raises ValueError: If a number of the text differs from the data file.
     """
-    for method in METHODS:
-        for seed in SEEDS:
-            r = refuel[test_key(method, seed)]
-            full = r["refuel_over_limit"] == r["over_limit"]
-            if full != (test_key(method, seed) != "b6-a3-s2"):
-                raise ValueError(f"Refuel statement does not hold for {method} seed {seed}.")
+    val, train = refuel["a3s2"], refuel["A3s2"]
+    others = [
+        refuel[k]["refuel"] for k in ("a3", "a2", "a0", "a3s1", "a2s1", "a0s1", "a2s2", "a0s2")
+    ]
+    found = (
+        val["episodes"],
+        val["over_limit"],
+        val["refuel"],
+        train["refuel_over_limit"],
+        train["over_limit"],
+        min(others),
+        max(others),
+    )
+    if found != (48, 40, 8, 421, 447, 32, 48):
+        raise ValueError(f"The refuel numbers of the paper's text differ from the data: {found}.")
 
 
 def f3(x: float) -> str:

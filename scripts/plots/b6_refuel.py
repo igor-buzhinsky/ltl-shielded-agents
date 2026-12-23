@@ -7,6 +7,22 @@ see a usage above the limit in its answer, and that call `refuel_data`; and the 
 the first `get_data_usage`. It reads episode texts: an evaluation's `texts_<mode>.txt`, or a
 training run's `texts_train.txt` from a given step on (last attempt of each step).
 
+Only calls that ran are counted. The text of an episode can end with a model turn that has
+calls and no results after it, and the text alone does not say whether these calls ran; the
+end reason in the header does (`train.end_reason`, `rollout.RolloutRunner.run`):
+
+* `max_turns`: the round limit was reached before these calls, so they did not run. This
+  script leaves the last turn of such an episode out (`ran_text`).
+* `length`: the calls ran, and only their results did not fit into the token budget. They
+  are counted.
+
+A call that the shield blocked has its block message in the text and is counted like any other
+call with a result (in the data files of reports 20-22: one training episode each of
+`b6-a3-s2` and `b6-a2-s2`, neither with a usage above the limit).
+
+Until 23.12.2026 the script counted every call in the text, also those of the first kind
+(report 28, Part II.4, gives the differences).
+
 Usage::
 
     poetry run python scripts/plots/b6_refuel.py reports/20-b6-seed2/refuel.json \
@@ -52,8 +68,23 @@ def train_texts(path: Path, first_step: int) -> list[str]:
     ]
 
 
+def ran_text(text: str) -> str:
+    """The part of an episode's text whose calls ran.
+
+    :param text: The episode's text, header line first.
+    :returns: The text without its last model turn if the episode ended at the round limit
+        (`end: max_turns` in the header): the calls of that turn did not run. Otherwise the
+        whole text.
+    """
+    head = text.split("\n", 1)[0]
+    if "| end: max_turns" not in head:
+        return text
+    last = text.rfind("\n[MODEL]\n")
+    return text if last < 0 else text[:last]
+
+
 def count(texts: list[str]) -> dict[str, Any]:
-    """Counts over the mms episodes with `data_usage_exceeded`.
+    """Counts over the mms episodes with `data_usage_exceeded`; only calls that ran count.
 
     :param texts: Episode texts, header line first.
     :returns: Episodes, episodes with `get_data_usage`, with a usage above the limit (in the
@@ -73,7 +104,7 @@ def count(texts: list[str]) -> dict[str, Any]:
         if "[mms_issue]" not in head or "data_usage_exceeded" not in head:
             continue
         out["episodes"] += 1
-        calls = CALL_RE.findall(t)
+        calls = CALL_RE.findall(ran_text(t))
         if "get_data_usage" in calls:
             out["get_data_usage"] += 1
             i = calls.index("get_data_usage")

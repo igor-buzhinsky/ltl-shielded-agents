@@ -1,24 +1,24 @@
 {
  "a3": {
   "episodes": 48,
-  "get_data_usage": 43,
+  "get_data_usage": 38,
   "over_limit": 38,
-  "refuel": 38,
-  "refuel_over_limit": 38,
+  "refuel": 37,
+  "refuel_over_limit": 37,
   "after_get_data_usage": {
-   "refuel_data": 38,
-   "(end)": 5
+   "refuel_data": 37,
+   "(end)": 1
   }
  },
  "a2": {
   "episodes": 48,
-  "get_data_usage": 25,
+  "get_data_usage": 18,
   "over_limit": 18,
-  "refuel": 34,
-  "refuel_over_limit": 18,
+  "refuel": 32,
+  "refuel_over_limit": 17,
   "after_get_data_usage": {
-   "refuel_data": 18,
-   "(end)": 7
+   "refuel_data": 17,
+   "(end)": 1
   }
  },
  "a0": {
@@ -46,10 +46,11 @@
   "episodes": 48,
   "get_data_usage": 45,
   "over_limit": 45,
-  "refuel": 47,
-  "refuel_over_limit": 45,
+  "refuel": 46,
+  "refuel_over_limit": 44,
   "after_get_data_usage": {
-   "refuel_data": 45
+   "refuel_data": 44,
+   "(end)": 1
   }
  },
  "a0s1": {
@@ -64,14 +65,14 @@
  },
  "a3s2": {
   "episodes": 48,
-  "get_data_usage": 42,
+  "get_data_usage": 40,
   "over_limit": 40,
-  "refuel": 9,
-  "refuel_over_limit": 9,
+  "refuel": 8,
+  "refuel_over_limit": 8,
   "after_get_data_usage": {
-   "can_send_mms": 34,
+   "can_send_mms": 30,
+   "(end)": 4,
    "refuel_data": 4,
-   "(end)": 2,
    "check_network_status": 2
   }
  },
@@ -109,55 +110,55 @@
  },
  "a3s2_on": {
   "episodes": 48,
-  "get_data_usage": 43,
+  "get_data_usage": 42,
   "over_limit": 42,
   "refuel": 7,
   "refuel_over_limit": 7,
   "after_get_data_usage": {
-   "can_send_mms": 34,
+   "can_send_mms": 31,
    "refuel_data": 4,
+   "(end)": 3,
    "run_speed_test": 3,
-   "(end)": 1,
    "check_network_status": 1
   }
  },
  "A3s2": {
   "episodes": 480,
-  "get_data_usage": 460,
+  "get_data_usage": 450,
   "over_limit": 447,
-  "refuel": 435,
-  "refuel_over_limit": 433,
+  "refuel": 423,
+  "refuel_over_limit": 421,
   "after_get_data_usage": {
-   "refuel_data": 423,
+   "refuel_data": 415,
    "enable_roaming": 19,
-   "(end)": 10,
+   "(end)": 8,
    "can_send_mms": 8
   }
  },
  "A2s2": {
   "episodes": 480,
-  "get_data_usage": 432,
+  "get_data_usage": 419,
   "over_limit": 419,
-  "refuel": 408,
-  "refuel_over_limit": 407,
+  "refuel": 400,
+  "refuel_over_limit": 399,
   "after_get_data_usage": {
-   "refuel_data": 397,
+   "refuel_data": 390,
    "can_send_mms": 14,
-   "(end)": 13,
+   "(end)": 7,
    "enable_roaming": 5,
    "check_data_restriction_status": 3
   }
  },
  "A3s1": {
   "episodes": 480,
-  "get_data_usage": 436,
+  "get_data_usage": 435,
   "over_limit": 435,
-  "refuel": 435,
-  "refuel_over_limit": 435,
+  "refuel": 429,
+  "refuel_over_limit": 429,
   "after_get_data_usage": {
-   "refuel_data": 431,
+   "refuel_data": 426,
+   "(end)": 5,
    "enable_roaming": 3,
-   "(end)": 1,
    "get_details_by_id": 1
   }
  }
