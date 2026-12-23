@@ -4257,3 +4257,11 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   on the training contexts of steps 191-196, "the training policy did add data" holds for the
   next call in 30 of 37 contexts (report 20, Part IV).
 * Report 28 without draft marks. Checks: black, ruff, pyrefly, pytest (204 tests) pass.
+* End of the session (23.12.): the paper's source comment names report 20's `refuel.json`
+  (`ba102a3`). The commits are pushed; CI on `ba102a3` passed, with the new job `lean` (first
+  run on GitHub). τ²-bench's shared VPN object is already reported there (issue #154, open,
+  with the open pull request #301; `main` of 22.12.2026 still assigns the shared object), so
+  nothing is reported from here. Described as a problem of concurrent simulations there; ours
+  is sequential within one process, and the proposed fix covers it. Not changed, by Igor's
+  decision: the three latent points of the check scripts (report 28, Part III.3) and the
+  appendix sentence about the training contexts of steps 191-196.
