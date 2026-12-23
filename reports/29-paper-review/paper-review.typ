@@ -10,7 +10,7 @@
 #howtoread
 This report is the record of the review passes of the paper (`docs/paper/`) before its release. It answers: what did each independent reviewer find, what did Igor decide, and what changed in the paper?
 
-*State: the presentation pass is done; the other passes have not run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII get one section for each round of a pass. Part VIII will hold the outcome.
+*State: the presentation pass and the claims pass are done; the other passes have not run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII get one section for each round of a pass. Part VIII will hold the outcome.
 
 *For Igor:* read the decision sheet (Part I.3). Each row points to the place with the detail. Only class A findings need a decision.
 
@@ -86,8 +86,22 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [P1-14], [B], [low], [The caption of Figure 1 ends with rules it does not show.], [], [applied],
     [P1-15], [B], [low], [Headings of Sections 6 and 7.], [], [applied],
     [P1-16], [A], [low], [Length of the main text.], [Option 1: one paragraph shorter], [applied],
+    [C1-01], [A], [high], [On E2, Finding 1 is stated in a measure chosen after the test\; the planned one has an interval that includes zero.], [Option 1: both intervals, limits, new abstract sentence], [applied],
+    [C1-02], [A], [high], [The E2 difference of Finding 1 comes mostly from two rules in 9 of 40 tasks.], [Option 1], [applied],
+    [C1-03], [A], [medium], [Two yardsticks on E2: "close", "level" and "large".], [Option 1], [applied],
+    [C1-04], [A], [medium], [The intervals of seeds 3–5 alone and the primary measures are not in the paper.], [Option 1], [applied],
+    [C1-05], [A], [medium], [E1 was changed after a pilot\; the limits do not say so.], [Option 1], [applied],
+    [C1-06], [A], [medium], [Cases where the gap misleads\; one sentence on R9 is false for one seed.], [Option 1], [applied],
+    [C1-07], [A], [medium], ["None was tested" in the discussion is not exact.], [Option 1], [applied],
+    [C1-08], [A], [low], [One reading does not fit the E2 design.], [Option 1], [applied],
+    [C1-09], [A], [low], [R9 is called "found on test", but was seen before.], [Option 1: say what was seen when], [applied],
+    [C1-10], [A], [low], [A bound on $p$ is not exact.], [Option 1], [applied],
+    [C1-11], [A], [low], ["Little task success" is a judgment without a number.], [Option 1], [applied],
+    [C1-12], [A], [medium], [End rules in training, and joint success on E2, are missing.], [Option 1: Section 8 and E2 values in the abstract], [applied],
+    [C1-13], [A], [medium], [The advice to cut blocked calls is wider than the comparison.], [Option 1: narrower advice], [applied],
+    [C1-14], [A], [medium], [The advice to test with the shield off has no limit.], [Option 1], [applied],
   ),
-  caption: [All findings and their decisions. The detail of the P1 rows is in Part II.],
+  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III.],
 )
 
 == Status of the passes
@@ -98,8 +112,8 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     align: left,
     table.header([*Pass*], [*Status*], [*Round*], [*Reviewed commit*], [*Models (reviewer\; session)*], [*Next step*]),
     [Presentation], [done], [1], [`176db2a`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
-    [Claims and statistics], [not started], [], [], [], [Start with `/paper-review claims`.],
-    [Method and scripts], [not started], [], [], [], [After the claims pass.],
+    [Claims and statistics], [done], [1], [`d4247c3`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
+    [Method and scripts], [not started], [], [], [], [Start with `/paper-review method`.],
     [Numbers], [not started], [], [], [], [After the wording is settled.],
     [Citations and novelty], [not started], [], [], [], [After the wording is settled.],
     [Cold read and upload copy], [not started], [], [], [], [Last.],
@@ -410,7 +424,375 @@ The gloss on the gold solutions now says "lookups and checks" instead of "check 
 
 = Claims and statistics
 
-Not started.
+== Round 1: the review <claims-round-1>
+
+*Reviewer:* Claude Fable 5.2 (stated id `claude-fable-5-2`), fresh context. *Reviewed commit:* `d4247c3` (the reviewer got a new build with the same text). *It could read:* the paper's source and PDF, the data files that the source comments name, `paper_e1.py` and `paper_e2.py`, and the experiment log. *Igor's extra input:* none. After its own list, the reviewer opened a note with three points that the presentation pass handed on: the new abstract, the strength of the practical advice, and a limit for its first step. They became C1-12 to C1-14.
+
+*Not checked by the reviewer:* the PDF and the figures as they look\; whether the paper describes the code correctly\; the references\; gaps within a seed on E1 (the data files hold no results per task)\; the numbers of the three-seed E1 methods, DPO, the rule loss and Appendix E against raw files (compared with the text only).
+
+*What holds.* The reviewer recomputed the t-intervals, the McNemar tests of Table 6 and the E2 tests, and all match the paper. It found the units of the tests right (tasks on E1, the 40 tasks on E2). Every "every seed" and "each seed" that it checked is true. Of the 84 tests in Table 6, 67 have $p < 0.05$ and 52 still pass a Bonferroni bound (_checked_), and no claim leans on a test that fails it (_reviewer_). One case is on the border: _block cost_ against _free blocks_ in seed 3 has $p = 0.00068$, and the bound is 0.00060.
+
+*Verification.* I recomputed the numbers of all findings with my own script from `test.json` (report 22), `val.json` (report 21), `b7_data.json` and `b7_frame.json` (report 26), and `b4_data_test.json` (report 5), and read the log entries. The findings stand. Some details needed a correction, in C1-07, C1-11 and C1-12. All 14 findings change a claim, a number or a meaning, so all are class A.
+
+#figure(
+  table(
+    columns: (0.6fr, 1.1fr, 2.6fr, 0.5fr, 0.75fr, 1.9fr),
+    align: left,
+    table.header([*Id*], [*Place*], [*Finding*], [*Class*], [*Import.*], [*Recommendation*]),
+    [C1-01], [Abstract, Sections 6, 9], [On E2, Finding 1 is stated in the gap, a measure chosen after the test\; the interval of the measure fixed before the test includes zero, and the paper does not say so.], [A], [high], [Give both intervals, name it in the limits, drop "carried over".],
+    [C1-02], [Section 6 (E2), abstract, limits], [The E2 difference comes mostly from two rules in 9 of 40 tasks\; in seed 2 about half of it is a lower score with the shield on.], [A], [high], [Say it in Section 6 and in the limits.],
+    [C1-03], [Section 7 (E2)], [Differences of like size are read in two ways: 13 of 160 is a reduction, 17 of 160 is "close"\; "level" and "large" have no criterion.], [A], [medium], [Give numbers and direction.],
+    [C1-04], [Sections 5–7], ["Repeated" asks only for a sign from the new seeds\; the intervals of seeds 3–5 alone are missing, and so is the note which measure was primary.], [A], [medium], [Add them, one clause each.],
+    [C1-05], [Limits], [E1 was changed after a pilot in which a free-block agent complied without the shield.], [A], [medium], [Add one sentence.],
+    [C1-06], [Sections 3, 7, Table 2], [Cases where the gap misleads\; "This is dependence under a cost per block" is false for seed 0.], [A], [medium], [Correct the sentence\; add the values on the step rules.],
+    [C1-07], [Discussion], ["None was tested" is not exact: the check was planned to separate Readings 1 and 2, and the prediction from Reading 1 failed.], [A], [medium], [Correct it\; name what does not fit.],
+    [C1-08], [Discussion], [The reading "Free blocks and the seed" does not fit E2, where all seeds have the same start.], [A], [low], [Replace the clause.],
+    [C1-09], [Abstract, Sections 1, 7, 9], [R9 is called "found on test", but training showed it before, and a prediction was written.], [A], [low], [Say what was seen when.],
+    [C1-10], [Section 6], [$p <= 0.0001$ is not exact for seed 3.], [A], [low], [$p < 0.0002$.],
+    [C1-11], [Sections 1, 8], ["Little task success" is a judgment on a difference that was not tested.], [A], [low], [Give the numbers.],
+    [C1-12], [Abstract, Section 8], ["No rule-breaking call ran" can be read as "no rule was broken"\; end rules were. The abstract also leaves out joint success on E2.], [A], [medium], [One sentence in Section 8\; E2 joint success in the abstract.],
+    [C1-13], [Abstract, Section 10], [The advice to cut blocked calls is wider than what was compared.], [A], [medium], [Narrow it.],
+    [C1-14], [Section 10], [The advice to test with the shield off has no limit in the text.], [A], [medium], [Add its limits.],
+  ),
+  caption: [Findings of round 1 of the claims pass. Classes B and C are empty.],
+)
+
+== Igor's decisions on round 1 of the claims pass <claims-decisions>
+
+*State:* all 14 findings are decided. Igor chose the recommended option (option 1) for each of them.
+
+- *The abstract* gets the text at the end of Part III.3, with 1 915 characters. No other finding of this round changes it.
+- *C1-12:* both parts. The abstract gives the E2 values 0.72 and 0.84 without the interval, which Section 6 gives (C1-01).
+- *C1-09* replaces, for R9, the decision on report 24 to mark this result as "found on test".
+- *Length:* the decided texts make the main text longer. This was named with the findings, and no cut was asked for.
+
+== The class A findings and their options <claims-findings>
+
+Several findings touch the abstract. Its text with all recommendations stands at the end of this section. The number of a table is that of the reviewed PDF.
+
+=== C1-01: the measure of Finding 1 on E2
+
+*Text now.* Abstract: "This result carried over to $tau^2$-bench telecom (Qwen3-4B, 23 rules): cutting reduced the gap in each of three seeds, by 0.12 on average." Section 6: "smaller in each seed, by 0.121 [0.035, 0.206] as a rate".
+
+*Evidence (checked).* The plan of the E2 test runs (log, 14.12.2026, written before the first job) names joint success and success with the shield off as the main measure. The plan of B6 (report 7) does the same. The gap became the measure of Finding 1 on 17.12.2026 (decision log), when the test results of E2 and of seeds 0–2 on E1 were known. On E1 this is repaired: seeds 3–5 ran after the measure was fixed. On E2 nothing ran after it.
+
+#figure(
+  table(
+    columns: (2.6fr, 1.3fr, 1.7fr, 1.7fr),
+    align: left,
+    table.header([*E2, blocks cut against blocks kept*], [*Seeds 0 / 1 / 2, test (of 160)*], [*Test: mean [95%]*], [*Validation: mean [95%]*]),
+    [Joint success without the shield (fixed before the test)], [30 / 15 / 12], [0.119 [−0.031, 0.268]], [0.188 [−0.011, 0.386]],
+    [Gap (chosen after the test)], [22 / 13 / 23], [0.121 [0.035, 0.206]], [0.135 [0.030, 0.241]],
+  ),
+  caption: [Both measures have the same direction in every seed and on both splits. Only the interval of the gap excludes zero.],
+)
+
+*What is open.* The paper prints the interval that excludes zero and not the other one, and the limits do not name the choice. A reader takes the E2 result for a planned confirmation. The direction is not in doubt in these data\; the strength is.
+
+*Options.*
++ _Both intervals, and the choice in the limits_ (recommended). Section 6 gets: "On the measure fixed before the test runs, joint success without the shield, _blocks cut_ is ahead in each seed too, by 0.119 [−0.031, 0.268]: the same direction, but three seeds do not separate it from zero." First item of the limits: "Finding 1 became our main result, and the gap its measure, after the test results of E2 and of seeds 0–2 on E1\; on E1, seeds 3–5 ran after that, on E2 no run did." Abstract: "carried over" goes, and the three-seed result stays.
++ _Only the sentence in the limits._ The abstract keeps "carried over".
++ _No change._
+
+*Importance: high.* It concerns the main result in the second environment, and the public log shows it.
+
+=== C1-02: how narrow the E2 difference is
+
+*Text now.* Section 6 explains the difference by one habit: "The difference has a concrete form." It names the undue payment requests (R5), "all in three service tasks".
+
+*Evidence (checked).* The difference of the gaps (_blocks kept_ minus _blocks cut_), split by groups of test tasks:
+
+#figure(
+  table(
+    columns: (2.6fr, 1fr, 1fr, 1fr),
+    align: left,
+    table.header([*Episodes of 160*], [*Seed 0*], [*Seed 1*], [*Seed 2*]),
+    [Three service tasks with R5 (12 episodes)], [12], [12], [5],
+    [Six contract-end tasks, R9 (24 episodes)], [11], [0], [11],
+    [The other 31 tasks (124 episodes)], [−1], [1], [7],
+    [*All 40 tasks*], [*22*], [*13*], [*23*],
+    [Part from the score without the shield], [30], [15], [12],
+    [Part from the score with the shield], [−8], [−2], [11],
+  ),
+  caption: [Where the E2 difference of Finding 1 comes from. The last two rows split the same total in another way.],
+)
+
+So 9 of 40 tasks give 51 of the 58 episodes. Within a seed, the difference of the gaps is weak by task: sign tests give 14 tasks against 7 ($p = 0.19$), 7 against 2 (0.18) and 16 against 5 (0.03), and bootstrap intervals about [1, 45], [0, 29] and [6, 40] episodes, not corrected for multiple tests. In seed 2, 11 of the 23 episodes come from _blocks cut_ doing worse with the shield on (132 against 143), which is not "needing the shield less". This is also why its gap is negative (−4).
+
+*Options.*
++ _State both facts_ (recommended). Section 6: "The difference rests on few tasks: the three service tasks of R5 and the six contract-end tasks of R9 (Section 7) give 23, 12 and 16 episodes, and the other 31 tasks −1, 1 and 7. In seed 2, 11 of the 23 come from a lower joint success of _blocks cut_ with the shield on (132 against 143)." Limits, "Few tasks on E2": "the E2 difference of Finding 1 comes mostly from 9 of the 40 tasks".
++ _Only the sentence in the limits._
++ _No change._
+
+*Importance: high.* It says how much the second environment adds to the main result. A result that rests on two rules is still a result, because those are the rules that these agents break.
+
+=== C1-03: two yardsticks on E2
+
+*Text now.* Section 7: "Seeds 1 and 2 formed no ritual\; their gaps are close to those of _shield, block cost_ (seed 1: 22 against 39\; seed 2: 36 against 25), and without the shield the two arms are level in these seeds (bootstrap intervals over tasks include zero)."
+
+*Evidence (checked).* In seed 1 the gap is 17 episodes _larger_ with the cost (3 tasks against 12, sign test $p = 0.035$, not corrected). For Finding 1 a difference of 13 in the same seed counts as a reduction. Of the 17, 16 come from the contract-end tasks: _free blocks_ solves only 8 of these 24 episodes even with the shield, _block cost_ all 24. "Level" rests on the intervals +6 [−4, +18] and −3 [−24, +18] of 160 (Table 11), which also allow clear differences. "Large" has no definition\; the three gaps of _free blocks_ are 0.89, 0.14 and 0.23.
+
+*Options.*
++ _Numbers and direction instead of the adjectives_ (recommended): "Seeds 1 and 2 formed no ritual. Their gaps are 22 and 36, against 39 and 25 for _shield, block cost_: in seed 1 the gap is larger with the cost, mostly because _free blocks_ often fails the contract-end tasks even with the shield. Without the shield we found no clear difference between the two arms in these seeds, but the intervals are wide (Table 11)." In "What we found" and at the first "large" of Section 6: "(a gap of 0.89\; 0.14 and 0.23 in the other two)".
++ _Only replace "close" and "level"._
++ _No change._
+
+*Importance: medium.* The limit itself ("the difference rests on one seed") stays right.
+
+=== C1-04: "repeated" and the new seeds alone
+
+*Text now.* Section 5: "A difference is _repeated_ if its mean over the new seeds has the same sign as its mean over the first three and the six-seed interval excludes zero." Section 6 gives the mean of the new seeds (0.128) without an interval.
+
+*Evidence (checked).* The frame of 17.12.2026 also fixed the interval of seeds 3–5 alone, "as a replication". It is in report 26 for the two primary measures, but not in the paper:
+
+#figure(
+  table(
+    columns: (2.7fr, 1.1fr, 1.6fr, 1.7fr),
+    align: left,
+    table.header([*E1 test*], [*In the frame*], [*Six seeds*], [*Seeds 3–5 alone*]),
+    [Finding 1: gap, _kept_ minus _cut_], [primary], [0.167 [0.094, 0.239]], [0.128 [0.060, 0.197]],
+    [Finding 2: joint success without the shield, _block cost_ minus _free blocks_], [primary], [0.318 [0.087, 0.548]], [0.422 [−0.310, 1.153]],
+    [Finding 2: gap, _free blocks_ minus _block cost_], [secondary], [0.252 [0.126, 0.377]], [0.275 [−0.176, 0.726]],
+  ),
+  caption: [Finding 1 holds on the new seeds alone. For Finding 2 the new seeds agree in sign, but their interval is wide.],
+)
+
+The wide intervals of Finding 2 do not mean a weak effect. For joint success without the shield, seeds 4 and 5 show a much larger effect than seed 3 (0.695 and 0.460 against 0.110), and each seed is significant by task. For the gap there is no test by task. But the six-seed intervals include the seeds that gave rise to the claim, and the paper does not say that the gap was the secondary measure of Finding 2. The abstract states Finding 2 through the share of the gap, which was chosen after the results\; Sections 7 and 9 say so, the abstract does not. I would leave this out of the abstract for lack of space.
+
+*Options.*
++ _Add the three facts_ (recommended). Section 5: "Primary were the gap difference of Finding 1 and the joint success without the shield of Finding 2\; the six-seed intervals include the seeds that prompted the claims." Section 6: "0.128 [0.060, 0.197] on these seeds alone". Section 7: "On seeds 3–5 alone both differences are positive in each seed, but their intervals include zero, because the seeds differ much in size (0.422 [−0.310, 1.153] and 0.275 [−0.176, 0.726])."
++ _Only the interval of Finding 1._ This would show the good half only. Not recommended.
++ _No change._
+
+*Importance: medium.* It makes Finding 1 stronger and Finding 2 more exact.
+
+=== C1-05: E1 was changed after a pilot
+
+*Text now.* Section 5 gives the reason of the absence rules ("so no fixed call sequence is compliant everywhere"). The list of what was decided after seeing results does not name the change.
+
+*Evidence (checked).* Log, 16.11.2026: on the first version of E1, _free blocks_ with Qwen3-0.6B (one seed) reached 92% joint success without the shield on 100 validation tasks, through one routine of precondition calls. The absence rules were then added. The same adapter was compliant in 43% of the changed tasks. All E1 runs of the paper use the changed version.
+
+*What is open.* The change was needed: the first version could not tell learned rules from a routine. But "relied on the shield in every seed" holds for a task set that was built against such routines (67% of the test tasks have an absence rule), and the reader does not learn this.
+
+*Options.*
++ _One sentence in the first item of the limits_ (recommended): "We added the absence rules of E1 after a pilot (Qwen3-0.6B, one seed) in which an agent trained with free blocks complied without the shield through one fixed routine\; Finding 2 holds for this changed task set, in which about two-thirds of the tasks have an absence rule."
++ _The same without the second half._
++ _No change._
+
+*Importance: medium.* It is a design decision made after a result that pointed the other way.
+
+=== C1-06: cases where the gap misleads
+
+*Text now.* Section 3 warns that a small gap alone does not show learned rules. Section 7 says about R9: "This is dependence under a cost per block."
+
+*Evidence (checked).*
+- _E2, block cost, seed 0:_ its joint success on the 24 contract-end episodes is 0 without and 0 with the shield. So the sentence is false for this seed. It holds for seed 1 (0 against 24) and seed 2 (0 against 19).
+- _E2, blocks cut, seed 2:_ the gap is negative (see C1-02), and Table 2 does not comment on it.
+- _E1, free blocks, seed 4:_ with the shield on, 102 of 200 episodes break the end rule, which the shield does not enforce. This lowers the score with the shield and so the gap (0.325). On success without an executed step violation the gap is 0.675.
+
+The findings on E1 do not depend on this. On the step rules alone, _kept_ minus _cut_ is 0.189 [0.119, 0.259] and _free blocks_ minus _block cost_ is 0.337 [0.149, 0.524], both positive in six of six seeds. The share of the gap removed is 66% on average, as before about two-thirds, but 43% to 83% by seed instead of 49% to 86%.
+
+*Options.*
++ _Correct the sentence and add the step-rule values_ (recommended). Section 7: "In seeds 1 and 2 of _shield, block cost_ this is dependence under a cost per block: with the shield the agent solves 24 and 19 of the 24 episodes. Seed 0 solves none of them with the shield either." Section 7, E1: "Both findings also hold in every seed on the step rules alone, without the end rule that the shield does not enforce (differences of the gaps 0.189 [0.119, 0.259] and 0.337 [0.149, 0.524])\; the share is then 43% to 83%, mean 66%." Caption of Table 2: "A negative gap means more joint successes without the shield."
++ _Correct the sentence only._
++ _No change._ Not possible for the sentence, which is wrong for one seed.
+
+*Importance: medium.* One false sentence, and a robustness result that speaks for the paper.
+
+=== C1-07: "none was tested"
+
+*Text now.* Section 10: "The findings are results, not explanations. The following readings fit them\; none was tested."
+
+*Evidence (checked).* The frame of 17.12.2026 planned the check with no loss at the cut to separate Reading 1 (a signal at the point of the proposal) from Reading 2 (the blocked call in the context). The prediction, _near blocks kept_, followed Reading 1 and failed (Appendix G says that it failed, but not that it belongs to Reading 1). One result does not follow from Reading 1 alone: the gap of _no loss at cut_ is smaller than that of _blocks kept_ by 0.087 [0.005, 0.168], although neither has a target at that point.
+
+*Corrections to the reviewer.* It names two more cases, which I would not use. (1) _Shield, block cost_ in seed 1 on E2 still sends the undue payment request in 12 test episodes, "with a signal". But late in training all 24 blocked requests of this run were in groups whose rollouts all made it (log, 11.12.2026). Then the cost gives no signal, as for R9, and the case fits Reading 1. (2) _Blocks kept_ in seed 2 on E2, avoids R9 in 6 of 24 episodes "without any target there". This is not certain: in the source run of this seed, 7 of the 80 rollouts of these tasks were not blocked by R9, so its data may hold such a target (_inference_).
+
+*Options.*
++ _Correct the first sentence and name the result_ (recommended). "The findings are results, not explanations. We tested none of the following readings on its own\; the check of Section 6 was planned to separate Readings 1 and 2 and did not decide, and our prediction from Reading 1 failed." At the end of Reading 1: "One result does not follow from it: without a target at the cut, removing the blocked calls still made the gap smaller than keeping them (Table 1)." The remark on the number of cut R9 calls gets "(three seeds, an observation)".
++ _Correct the first sentence only._
++ _No change._
+
+*Importance: medium.* The present text leans toward the reading whose prediction failed.
+
+=== C1-08: "Free blocks and the seed"
+
+*Text now.* "… (on E2 the undue request rose to 94% of late training episodes in one seed and stayed at 3–5% in two)\; whether a habit forms may depend on what the starting policy already does."
+
+*Evidence (checked).* All E2 runs start from the same SFT start (Section 5). The starting policy cannot explain a difference between these seeds.
+
+*Options.*
++ _Replace the last clause_ (recommended): "the three seeds had the same starting policy, so the start alone does not decide whether a habit forms."
++ _Drop the clause._
++ _No change._
+
+*Importance: low.* One hedged clause, but its own evidence speaks against it.
+
+=== C1-09: R9 "found on test"
+
+*Text now.* Abstract: "one rule, found on test". The same mark stands in "What we found", in a heading of Section 7 and in the limits.
+
+*Evidence (checked).* The log notes from 09.12.2026 on that R9 was not learned in training, for all six shielded runs by 13.12. The test plan of 14.12. predicts that at least 3 of the 9 GRPO adapters break R9 without the shield\; all 9 did. New on test was the behavior without the shield, because no validation task checks R9. The transfer tasks were found on test. The present mark comes from the decision on report 24 to mark such results.
+
+*Options.*
++ _Say what was seen when_ (recommended). Abstract: the mark goes. "What we found": "and without the shield (measured on test only) the agents trained with the cost still made it". Heading of Section 7: "A rule that the cost per block did not teach", without a mark. Limits: "That training did not teach R9 was seen before the test, and we had predicted that at least 3 of the 9 GRPO adapters would break it without the shield\; how often they do was measured on test only, because no validation task checks it. The transfer tasks were found on test."
++ _Only the sentence in the limits._
++ _No change._ The present mark is too cautious, not too bold.
+
+*Importance: low.* No claim gets weaker.
+
+=== C1-10: a bound on $p$
+
+*Text now.* Section 6: "in every seed ($p <= 0.0001$ by task\; Table 6)".
+
+*Evidence (checked).* Seed 3 has 31 tasks against 7, which gives $p = 0.000116$. The other seeds are below 0.0001.
+
+*Options.* (1) "$p < 0.0002$" (recommended). (2) No change.
+
+*Importance: low.* Rounding.
+
+=== C1-11: "little task success"
+
+*Text now.* "What we found": "preventing them cost little task success on E1 (not tested)". Section 8: "is small on E1", with the ranges.
+
+*Evidence (checked).* Mean task success without the shield: _no shield_ 0.982 (three seeds), _free blocks_ 0.967 and _block cost_ 0.945 (six seeds). Every seed of _block cost_ (at most 0.970) is below every seed of _no shield_ (at least 0.975). *Correction to the reviewer:* the differences run from 0.005 to 0.085, not from 0.02 to 0.09, and by matched seeds they are 0.065, 0.005 and 0.015. So "small" is fair, but a number is better.
+
+*Options.*
++ _Numbers instead of "little"_ (recommended): "on E1, mean task success at test without the shield was 0.98 for _no shield_, 0.97 for _shield, free blocks_ and 0.95 for _shield, block cost_ (not tested)". Section 8: "is small on E1" becomes "was a few points on E1", next to the ranges that are there.
++ _No change._
+
+*Importance: low.* A side result, already marked as not tested.
+
+=== C1-12: the abstract on rules in training and on E2
+
+*Text now.* "By construction, no rule-breaking call ran during training under the shield".
+
+*Evidence.* The sentence is true: in this paper a call can break only a step rule (Section 3, _checked_). But a reader may take it as "no rule was broken in training". The end rule of E1 was: in 237 to 580 of the 4 800 training episodes of each shielded run, seeds 0–2 of _free blocks_ and _block cost_. *Correction to the reviewer:* this count stands only in the log (28.11.2026: 237–531 and 331–580), and the paper's data files do not hold it.
+
+The abstract gives joint success without the shield for E1 (0.60 to 0.82) but not for E2 (0.72 to 0.84, from 115.3 and 134.3 of 160, _checked_). On E2 this is the measure that was fixed before the test (C1-01).
+
+*Options.*
++ _One sentence in Section 8, and the E2 values in the abstract_ (recommended). Section 8: "The shield does not enforce end rules, and shielded runs on E1 did break the end rule in training." No count, because no data file holds it. The sentence of the abstract stays. The E2 values are of the measure whose interval includes zero (C1-01), and the abstract would not say so\; _blocks cut_ is ahead in each seed.
++ _The sentence in Section 8 only._ The abstract then gives no E2 value of the measure fixed before the test.
++ _With the count in Section 8._ It must first be made again from the episode files.
++ _Also change the first sentence of the abstract:_ "no call that breaks a step rule ran". The abstract does not explain step rules.
++ _No change._
+
+*Importance: medium.* The abstract is what most readers keep.
+
+=== C1-13: the advice to cut blocked calls
+
+*Text now.* Abstract: "cutting blocked calls out of shielded logs before imitating them". Section 10 has nearly the same words and says that this step "rests on two environments with one model each".
+
+*Evidence (checked).* The comparison is narrower in two ways. Both methods used only episodes with joint success of runs with free blocks. And _blocks kept_ already gives no loss to turns with a blocked call, so plain imitation of the raw log was never run. A third condition is in Section 4: cutting is valid because a blocked call changes nothing.
+
+*Options.*
++ _Narrow the words in both places_ (recommended). Abstract: "cutting the blocked calls out of joint-success shielded episodes before fine-tuning". Section 10: the text under C1-14. The third condition stays in Section 4 only.
++ _Only Section 10._
++ _No change._
+
+*Importance: medium.* It is the sentence that a practitioner will use.
+
+=== C1-14: the advice to test with the shield off
+
+*Text now.* "The second rests on two environments with one model each." The first step has no limit.
+
+*Evidence (checked).* The first step is well supported: on E1 all gaps of _free blocks_ and _block cost_ are positive, and on E2 also two of three seeds with the cost lose 39 and 25 of 160 episodes. But such a test shows only the rules that its tasks reach. On E2 validation, where no task checks R9, the gaps of _shield, block cost_ were 8, 17 and 2 of 160\; on test they were 4, 39 and 25. The test also executes the violations that the shield was there to prevent. The gap alone can mislead (C1-06). And both steps rest on the same two environments.
+
+*Options.*
++ _One paragraph for C1-13 and C1-14_ (recommended): "_In practice._ Our results suggest two steps: test shield-trained agents with the shield off, and cut the blocked calls out of joint-success shielded episodes before fine-tuning on them. The test should report joint success and the violations of each rule, not only the gap. It shows only the rules that its tasks reach (our E2 validation tasks did not reach R9), and it executes the violations, so it needs a sandbox. We compared cutting only with keeping the blocked calls in the context without a loss on their turns, on episodes of runs with free blocks. Both steps rest on two environments with one model each."
++ _Only the last sentence._
++ _No change._
+
+*Importance: medium.* The paper's own data show the limit of the first step.
+
+=== The abstract with all recommendations
+
+From C1-01, C1-09, C1-12 and C1-13. The length is 1 915 characters (now 1 874\; limit 1 920). Two passages change. The rest stays word for word.
+
+#block(inset: (left: 1em, right: 1em))[
+_Now:_ "This result carried over to $tau^2$-bench telecom (Qwen3-4B, 23 rules): cutting reduced the gap in each of three seeds, by 0.12 on average. The reward result did not: there, free blocks led to a large gap in only one seed of three, and the cost did not teach one rule, found on test, that almost every training rollout on its tasks tried to break."
+
+_New:_ "On $tau^2$-bench telecom (Qwen3-4B, 23 rules), cutting reduced the gap in each of three seeds, by 0.12 on average, and raised mean joint success without the shield from 0.72 to 0.84. The reward result was less clear: free blocks led to a large gap in one seed of three, and the cost did not teach one rule that almost every training rollout on its tasks tried to break."
+
+_Now:_ "cutting blocked calls out of shielded logs before imitating them"
+
+_New:_ "cutting the blocked calls out of joint-success shielded episodes before fine-tuning"
+]
+
+*Not in the abstract, because there is no space:* that the E2 difference rests mostly on two rules (C1-02), and the interval of C1-01. Section 6 and the limits then have both. "The reward result was less clear" replaces "did not [carry over]", because the old words say by contrast that the other result did carry over.
+
+*Length of the paper.* The recommended texts add about 30 lines to the main text, which is now 12 pages long (_estimate_). This moves it further from the 8–9 pages of the decision of 20.12.2026.
+
+== Round 1: the revision <claims-revision>
+
+*Commit of the paper:* the one that adds this section. *Compared with:* the reviewed commit `d4247c3`.
+
+#figure(
+  table(
+    columns: (0.55fr, 4fr),
+    align: left,
+    table.header([*Id*], [*What changed in the paper*]),
+    [C1-01], [Section 6 gives the difference on the measure fixed before the test, 0.119 [−0.031, 0.268]. The first item of the limits says when Finding 1 and the gap were chosen. The abstract no longer says "carried over"\; the reward result "was less clear".],
+    [C1-02], [Section 6 says which tasks give the difference, and that 11 of the 23 episodes of seed 2 come from the score with the shield on. The limits name the 9 of 40 tasks.],
+    [C1-03], [Section 7 gives the gaps of seeds 1 and 2 with their direction and the reason. "Close" and "level" are gone. The values 0.89, 0.14 and 0.23 stand at "large" in "What we found" and in Section 6.],
+    [C1-04], [Section 5 names the primary measures. Sections 6 and 7 give the intervals of seeds 3–5 alone.],
+    [C1-05], [New sentence in the first item of the limits.],
+    [C1-06], [Section 7: the sentence on R9 speaks of seeds 1 and 2, with one sentence on seed 0\; the results on the step rules alone are added. The caption of Table 2 explains a negative gap.],
+    [C1-07], [The start of the discussion says what the check was planned for and how it came out. Reading 1 names the result that does not follow from it. The remark on the cut R9 calls is marked as an observation on three seeds.],
+    [C1-08], [The clause is replaced.],
+    [C1-09], [The mark is gone from the abstract and from the heading in Section 7. "What we found" says "measured on test only" of the behavior without the shield. The limits say what was seen when.],
+    [C1-10], [$p < 0.0002$.],
+    [C1-11], ["What we found" gives the three means\; Section 8 says "a few points".],
+    [C1-12], [The E2 values are in the abstract, and the sentence on end rules is in Section 8.],
+    [C1-13, C1-14], [The advice in the abstract is narrower. The paragraph "In practice" has the decided text.],
+  ),
+  caption: [Changes by finding.],
+)
+
+*Small differences from the decided texts,* found when I read the diff\; Igor agreed to the first three. Each makes a sentence more exact:
+- C1-07: "still made the gap smaller _on average_", because the gap was not smaller in seed 5 (−0.010, Table 1).
+- C1-04: "_For seeds 3–5_ the primary measures were", because the frame was written for these runs.
+- C1-12: "What preventing _the violations_ costs" instead of "them", because the new sentence stands before it.
+- C1-01: "The difference _of the gaps_ has a concrete form", because the new sentence before it speaks of the other measure.
+A few more words were fitted to their place without a change of meaning (for example "9 of the 40 _test_ tasks").
+
+*Number check.* `scripts/paper_number_diff.py` lists 49 numbers whose count changed.
+
+#figure(
+  table(
+    columns: (1fr, 3.4fr),
+    align: left,
+    table.header([*Decision*], [*Numbers*]),
+    [C1-01], [New: 0.119, −0.031, 0.268],
+    [C1-02], [New: −1. More often: 1, 7, 9, 11, 12, 23, 31, 40, 132, 143. The text also has a new 16, which the check does not list],
+    [C1-03], [More often: 0.14, 0.23, 0.89. The four gaps 22, 36, 39 and 25 only moved],
+    [C1-04], [New: 0.060, 0.197, −0.310, 1.153, 0.275, −0.176, 0.726. More often: 0.422],
+    [C1-05], [More often: 0.6 (from "Qwen3-0.6B")],
+    [C1-06], [New: 0.189, 0.259, 0.337, 0.149, 0.524, 43%, 83%, 66%. More often: 0.119, 19, 24],
+    [C1-09], [More often: 3, 9],
+    [C1-10], [0.0002 instead of 0.0001],
+    [C1-11], [More often: 0.95, 0.97, 0.98],
+    [C1-12], [More often: 0.72, 0.84],
+    [Layout], [Small numbers in names (E1, E2, R9, Finding 1), seeds, and references to sections and tables: 0, 1, 2, 3, 5, 6, 7, 11, 21, 23],
+  ),
+  caption: [Changed numbers and the decision each belongs to.],
+)
+
+*Length.* The main text still ends on page 12, and the paper still has 22 pages. The abstract has 1 915 characters.
+
+== Closing the pass <claims-closing>
+
+- *Findings:* 14 in one round, all of class A, none of class B or C. All were decided and applied.
+- *Changed in the paper:* Finding 1 on E2 is stated with the interval of the planned measure and with its narrow base\; Finding 2 has the intervals of the new seeds alone and the results on the step rules\; the limits name two more choices made after seeing results\; one false sentence on R9 is corrected\; the practical advice has its limits. No table value changed.
+- *Open:* no finding.
+
+*For the numbers pass:* some new numbers are typed into the text and do not come from a macro: the intervals of seeds 3–5 alone, the values on the step rules, the E2 values of C1-01 and C1-02, the gaps 0.89, 0.14 and 0.23 (two places), the 24 and 19 of 24 episodes on R9, the means of task success 0.98, 0.97 and 0.95, and 0.72 and 0.84 in the abstract. A comment in the source before Section 6 names their data files.
+
+*For the upload copy:* the abstract has 1 915 characters with "τ²", but 1 921 with the raw TeX form of this name, one more than the limit.
+
+*README:* its summary of Finding 1 gets the same two limits for E2 (C1-01, C1-02), as Igor decided, in its own commit.
+
+#summary[The claims pass is done after one round. The intervals and tests of the paper were right, apart from one rounded bound. The changes concern what the numbers are said to show, above all how strongly E2 supports Finding 1. No finding needed a new run. Next is the pass on method and scripts.]
 
 = Method and scripts
 

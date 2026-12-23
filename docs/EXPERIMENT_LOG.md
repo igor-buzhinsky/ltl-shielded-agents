@@ -4304,3 +4304,18 @@ held-out test of choices made on test; no setting of this batch is chosen on any
 * Number check against `176db2a`: 52 numbers with a changed count, each assigned to a decision;
   no table value changed. Checks: black, ruff, pyrefly, pytest (216 tests) pass.
 * The main text is now 12 pages long (11 before). Next: `/paper-review claims`.
+
+## 2026-12-23 B7: paper review, claims pass done (laptop, no GPU)
+
+* Second pass of the review procedure, one round. Record: `reports/29-paper-review/`, Part III.
+  Reviewer `claude-fable-5-2` (paper, data files, two plot scripts, this log; reviewed commit
+  `d4247c3`); session and the reviewers of the report and of the revision `claude-opus-5-6`.
+* 14 findings, all of class A; all decided by Igor and applied (in the commit of this entry). The
+  recomputed intervals and tests match the paper, apart from one rounded bound on p. Changed: how
+  strongly E2 supports Finding 1 (interval of the measure fixed before the test, 0.119 [−0.031,
+  0.268]; 9 of 40 tasks give most of the difference), the intervals of seeds 3–5 alone, the
+  results on the step rules alone, one false sentence on R9 (block cost seed 0), two more items in
+  the limits (choice of the gap, change of E1 after the pilot), the limits of the practical advice.
+* Number check against `d4247c3`: 49 numbers with a changed count, each assigned to a decision or
+  to layout; no table value changed. No code changed. The main text still ends on page 12.
+* Next: `/paper-review method`.

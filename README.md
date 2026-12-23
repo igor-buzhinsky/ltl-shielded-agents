@@ -58,7 +58,10 @@ the shield.
    the context ("SFT, blocks kept"). On E1 the gap was smaller in each of six seeds, by 0.167
    [0.094, 0.239] on test (mean and paired 95% t-interval). In seed 5 the fine-tuning had only
    158 examples, because its source run stopped giving final answers. On E2 the gap was smaller
-   in each of three seeds, by 0.121 [0.035, 0.206] on test. "SFT, blocks cut" also had the highest mean
+   in each of three seeds, by 0.121 [0.035, 0.206] on test. This measure was chosen after the E2
+   test results; on the one fixed before the test, joint success without the shield, "blocks cut"
+   is also ahead in each seed, but the interval includes zero (0.119 [-0.031, 0.268]). The E2
+   difference comes mostly from 9 of the 40 test tasks. "SFT, blocks cut" also had the highest mean
    joint success without the shield of the main methods.
 2. **A cost per block (E1 only).** GRPO with the shield and free blocks left an agent that
    depended on the shield in every seed. A cost of 1 per block removed about two-thirds of this
