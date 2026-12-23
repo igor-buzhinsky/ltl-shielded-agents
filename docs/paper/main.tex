@@ -1061,9 +1061,9 @@ Turn type & Turns & Base & s0 & s0 & s1 & s2 & Turns & s0 & s1 & s2 \\
 \emph{Shield, block cost} seed~2 has the lowest validation success of the GRPO adapters (110 of
 160). 43 of its 50 failures without the shield are in the six MMS tasks in which the line has used
 more data than its plan allows, so the fix is to add data. In these 48 episodes it reads a usage
-over the limit in 40 but adds data in only 9. In training (steps~100--199), the same reading was
-followed by adding data in 433 of 447 such episodes, and the other eight GRPO adapters add data in
-34--48 of their 48 validation episodes on these tasks. We computed the probability that the next
+over the limit in 40 but adds data in only 8. In training (steps~100--199), the same reading was
+followed by adding data in 421 of 447 such episodes, and the other eight GRPO adapters add data in
+32--48 of their 48 validation episodes on these tasks. We computed the probability that the next
 call adds data, right after the over-limit reading, by re-scoring the episode texts with the
 adapters; the probe is faithful (it gives the sampled call of the training rollouts of step~199 a
 median probability of 0.99). \emph{Shield, free blocks} seed~2 would add data in the validation
