@@ -4232,3 +4232,28 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   `lean/scripts/check.sh`. Not run on GitHub yet (commits not pushed).
 * Checks: black, ruff, pyrefly, pytest (201 tests) pass at `bac06d9`; black, ruff and pyrefly
   after the later docstring commits.
+
+## 2026-12-23 B7: refuel counts are of calls that ran (laptop, no GPU)
+
+* Igor's decision on report 28, Part II.4: the paper's numbers must be what the scripts give;
+  in the paper only the numbers change. This replaces "Nothing changed for this yet" of the
+  entry above.
+* `scripts/plots/b6_refuel.py` (`9a746eb`): the last turn of an episode that ended with
+  `max_turns` is left out (`ran_text`); tests `tests/test_b6_refuel.py`. The `refuel.json`
+  files of reports 20, 21, 22 regenerated from the local texts with the inputs of the first
+  runs: 24 of 41 rows change (19 in the count of episodes with `refuel_data`, 4 more in
+  `get_data_usage`, 1 only in the calls after it). Report 20's file: A3 seed 2 validation
+  `get_data_usage` 42 → 40, `refuel_data` 9 → 8 (over the limit 40); training steps 100-199
+  433 → 421 of 447; the other eight GRPO adapters 34-48 → 32-48. `paper_e2.check_refuel` now
+  compares these numbers of the paper's text with report 20's file; the generated tables are
+  unchanged.
+* Reports 20-22 (`516809b`): dated notes with the old values; report 22's sentence about every
+  trained adapter now speaks of calls written (for calls that ran, 7 of the other 14 adapters
+  miss 1 to 4 over-limit episodes). Paper (`aeead0d`): 8, 421, 32-48.
+* Review subagent on the change: all evaluation rows recounted from `call_log`, the three
+  training rows with its own reader: equal to the new files. Noted, not changed: a blocked
+  call counts (one training episode each of `b6-a3-s2` and `b6-a2-s2`, no printed number);
+  the paper's source comment still names report 22's `refuel.json`; in the paper's sentence
+  on the training contexts of steps 191-196, "the training policy did add data" holds for the
+  next call in 30 of 37 contexts (report 20, Part IV).
+* Report 28 without draft marks. Checks: black, ruff, pyrefly, pytest (204 tests) pass.
