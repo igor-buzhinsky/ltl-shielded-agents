@@ -1,8 +1,8 @@
 #import "../template.typ": *
 #show: report.with(
   title: [The Lean study of the shield: findings about our code and what is left to do],
-  subtitle: [Draft. What the Lean study is, the ten points it raised about the study code, the status of each, one more point found on the way, and the proposals that wait for a decision],
-  date: "22.12.2026",
+  subtitle: [What the Lean study is, the ten points it raised about the study code, the status of each, and one more point found on the way: calls counted from episode texts that did not run],
+  date: "23.12.2026",
 )
 
 #show figure: set block(breakable: true)
@@ -10,11 +10,11 @@
 #howtoread
 This report answers two questions. What did the Lean study of the shield find about the code of this repository, and what is the status of each finding? What is left to do?
 
-Part I says what the Lean study is and what it shows. Part II goes through its ten findings about our code, in four groups\; the last group (II.4) also holds a point that the Lean study did not list and two proposals. Part III gives the status of all findings in one table, what was done when the Lean study was copied into this repository, and the list of remaining steps.
+Part I says what the Lean study is and what it shows. Part II goes through its ten findings about our code, in four groups\; the last group (II.4) also holds a point that the Lean study did not list, and what was changed for it. Part III gives the status of all findings in one table, what was done when the Lean study was copied into this repository, and the list of remaining steps.
 
-*This is a draft*: all ten findings are closed or decided, but the proposals of Part II.4 wait for Igor's decision. A result review of this draft ran on 22.12.2026\; its findings are worked in (Part III.3). The Lean study is in the directory `lean/` of this repository (Part III.2). "Lean report n" is a report of the Lean study (`lean/reports/`)\; the other reports are those of this repository.
+All ten findings are closed or decided. For the point of Part II.4, Igor chose the changes on 23.12.2026\; they are made. The Lean study is in the directory `lean/` of this repository (Part III.2). "Lean report n" is a report of the Lean study (`lean/reports/`)\; the other reports are those of this repository.
 
-Marks. *Measured*: a number from a script that I ran on the logged runs on 21. and 22.12.2026\; the commit and the logs are named. *By reading*: found by reading code, not run. *From the Lean study*: taken from its reports and its plan, not checked again here. *Inference*: my reading. Red boxes hold warnings, blue boxes key ideas, orange boxes limits, green boxes what follows for the project, gray boxes summaries. No training or evaluation run was made for this report. No literature is used.
+Marks. *Measured*: a number from a script that I ran on the logged runs on 21. to 23.12.2026\; the commit and the logs are named. *By reading*: found by reading code, not run. *From the Lean study*: taken from its reports and its plan, not checked again here. *Inference*: my reading. Red boxes hold warnings, blue boxes key ideas, orange boxes limits, green boxes what follows for the project, gray boxes summaries. No training or evaluation run was made for this report. No literature is used.
 
 #outline(depth: 2, indent: 1.5em)
 
@@ -331,7 +331,7 @@ This is the other side of the same table, and it is not in the Lean study's list
     [Test: episodes that add data, of the 24 with an over-limit reading], [6], [6],
     [Largest change of a validation or test row: shield, free blocks, seed 0, test, episodes with the call, of 28], [28], [22],
   ),
-  caption: [The refuel counts with and without the calls that did not run. The first three rows are the three numbers of the paper's appendix. In all, the count "episodes with `refuel_data`" changes in 19 of the 41 rows: by 1 to 6 in validation and test rows, by 6 to 12 in the three training rows. In 4 more rows only the count of `get_data_usage` changes, so 23 of the 41 rows differ.],
+  caption: [The refuel counts with and without the calls that did not run. The first three rows are the three numbers of the paper's appendix. In all, the count "episodes with `refuel_data`" changes in 19 of the 41 rows: by 1 to 6 in validation and test rows, by 6 to 12 in the three training rows. In 4 more rows only the count of `get_data_usage` changes, and in one only the list of the calls that follow it, so 24 of the 41 rows differ.],
 )
 
 *A second source for validation and test.* The evaluation records list every call that went through the shield (`call_log`). The result review counted the `refuel_data` calls there: the same numbers as in the column "Calls that ran" (validation: 8, and 37, 32, 48, 48, 46, 48, 48, 44 for the other eight\; test: 6, and 22 for shield, free blocks, seed 0). Training records have no `call_log`\; for the training row the text without the last turn is the only source.
@@ -349,25 +349,20 @@ This is the other side of the same table, and it is not in the Lean study's list
   - *Not recomputed:* the transfer groups of `b6_a3_s1.py` (reports 17 and 18\; the same text search), the call counts of `b6_a0_groups.py` (calls per episode and check calls in `groups.json`, reports 16 and 20\; every `max_turns` episode adds its unrun last-turn calls\; the paper prints no number from these fields) and the shares "episodes proposing each tool" of `b2_curves.py` (report 3\; worded as proposals, so the text search fits).
   - *"Calls that ran" means "went through the shield".* A blocked call is among them: 7 blocked `refuel_data` calls in the training of `b6-a3-s2`. The 421 holds also for refuels with a success result (result review).
   - *E1 runs without local texts.* 68 run folders of E1 have records but no text log on the laptop (most arms other than A2 and A3, and many evaluations). For them the scan could not tell which `length` episodes have a last turn with calls. No text-based analysis exists for these runs either.
-  - *The scripts of this measurement* are in the session's temporary folder, not in the repository. Proposal 2a below would put the count of case 2 into `b6_refuel.py` itself.
+  - *The scripts of this measurement* are in the session's temporary folder, not in the repository. For case 2 (a), `b6_refuel.py` itself now makes the count (see below)\; the old values are in the history of the three `refuel.json` files.
 ]
 
 #project[
-  *Proposals for Igor's decision* (nothing of this is done).
+  *Decision of 23.12.2026 (Igor): the numbers of the paper must be what the scripts give.* Of the two options for each question (change, or keep and explain), he chose the change for both. Done:
 
-  *1. The paper's appendix paragraph.*
-  - *1a (my proposal):* change the three numbers to 8, 421 and "32 to 48". The wording "adds data" then says what it means. Three numbers in one paragraph, no other change.
-  - *1b:* keep 9, 433 and "34 to 48" and say that they count episodes in which the agent wrote the call, including a last turn at the round limit that did not run. One more clause in a long paper.
+  - *The script* (commit `9a746eb`). `b6_refuel.py` counts only calls that ran: it leaves out the last turn of an episode that ended with `max_turns`. Its docstring says why, with the two cases of the figure above. Three tests (`tests/test_b6_refuel.py`). The check `check_refuel` of `paper_e2.py` now compares the numbers of the paper's appendix paragraph with report 20's `refuel.json`\; before, it tested a statement about the test runs that holds only for calls written. The docstring of `refuel_probe.py` has the new numbers.
+  - *The data files and reports 20, 21, 22* (commit `516809b`). The three `refuel.json` files are regenerated: 24 of 41 rows change. Each report has a note of 23.12.2026 where the counts stand, with the old values. The sentence of report 22 about "every trained adapter" now speaks of calls written and gives the count for calls that ran. Part IV of report 20 (the probe) keeps its counts of calls written and says so.
+  - *The paper* (commit `aeead0d`). In the appendix paragraph, 9, 433 and "34 to 48" are now 8, 421 and "32 to 48". No other word of the paper changed (Igor: the text does not explain further what "adds data" means). The generated tables are the same as before.
 
-  *2. The script and reports 20 to 22.*
-  - *2a (my proposal):* `b6_refuel.py` leaves out the last turn of a `max_turns` episode (a few lines and a test)\; the three `refuel.json` files are regenerated (23 of 41 rows change)\; reports 20, 21 and 22 get a dated note that says which numbers changed, and are rebuilt. The paper's source comment already names these files, so the paper's numbers and the data files agree again. Three more places must follow: the sentence of report 22 about "every trained adapter" is reworded in the note\; `check_refuel` in `paper_e2.py` is changed to the statement that still holds, or removed (the paper does not print it)\; and the module docstring of `refuel_probe.py`, which repeats "433 of 447" and "9 of 40".
-  - *2b:* change nothing there\; this report is the record. Then with 1a the paper's numbers would no longer equal the data files that its comment names.
-  - For the transfer row of reports 15 to 19, I propose no change in either case: a dated note is not worth five rebuilt reports for a row that the paper does not use. This report records the size.
-
-  If 1a is chosen, 2a should go with it.
+  Not changed: the transfer row of reports 15 to 19 (case 2 (b)) and the scripts named under "Not recomputed". This report records their size.
 ]
 
-#summary[Finding 9 is closed: the reading is confirmed for training and evaluation, the docstring is fixed, and the calls that ran without a logged result change no number. Its mirror case does: text searches count calls at the round limit that did not run. This shifts three numbers of one appendix paragraph of the paper by 1, 12 and 2, and some counts of reports 15 to 22. The proposals wait for Igor's decision.]
+#summary[Finding 9 is closed: the reading is confirmed for training and evaluation, the docstring is fixed, and the calls that ran without a logged result change no number. Its mirror case does: text searches count calls at the round limit that did not run. This shifted three numbers of one appendix paragraph of the paper by 1, 12 and 2, and some counts of reports 15 to 22. By Igor's decision the refuel counts now are of calls that ran, in the script, the data files, reports 20 to 22 and the paper.]
 
 = Status and what is left to do
 
@@ -392,7 +387,7 @@ This is the other side of the same table, and it is not in the Lean study's list
   caption: [The ten findings of the Lean study about this repository, in the order of its list.],
 )
 
-*Not in the list, found while checking finding 9* (Part II.4, case 2): two scripts count a call from the episode text also when it stands in the last turn of an episode at the round limit and did not run. Effect: three numbers of one appendix paragraph of the paper (9, 433, "34 to 48" against 8, 421, "32 to 48"), 23 of 41 rows of the refuel counts of reports 20 to 22, one sentence of report 22, and the transfer row of reports 15 to 19. Status: measured, *not changed*\; proposals 1 and 2 of Part II.4 wait for Igor.
+*Not in the list, found while checking finding 9* (Part II.4, case 2): two scripts counted a call from the episode text also when it stands in the last turn of an episode at the round limit and did not run. Effect: three numbers of one appendix paragraph of the paper (9, 433, "34 to 48" against 8, 421, "32 to 48"), 24 of 41 rows of the refuel counts of reports 20 to 22, one sentence of report 22, and the transfer row of reports 15 to 19. Status: the refuel counts are *changed* to calls that ran (Igor, 23.12.2026)\; the transfer row is recorded here and not changed.
 
 == What was done at the integration
 
@@ -410,9 +405,10 @@ The Lean study was copied into `lean/` on 22.12.2026. The commits, in their orde
     [`4c69dbd`], [The check scripts move from `lean/` to `scripts/`\; tests for failed calls\; the docstring of `_run_tool`.],
     [`bac06d9`, `90f6f9b`], [The docstring of `end_reason` (Part II.4)\; the second commit makes one sentence exact after the result review.],
     [`6ff4208`], [Docstrings and comments of the check scripts, after the review of their final versions (Part III.3).],
+    [`9a746eb`, `516809b`, `aeead0d`], [The refuel counts are of calls that ran: script with tests\; data files and notes in reports 20 to 22\; three numbers of the paper (Part II.4).],
     [`28e06e7`], [CI builds and checks the Lean proofs (Igor, 22.12.2026): a second job installs elan and runs `lean/scripts/check.sh`. The differential tests are not run in CI. The job has not run on GitHub yet, because the commits are not pushed.],
   ),
-  caption: [The commits of the integration. They are local until Igor pushes them.],
+  caption: [The commits of the integration and of the follow-ups. They are local until Igor pushes them.],
 )
 
 *The audit before the commit* (one subagent, on all 62 files and the text and metadata of the five PDFs): no secret, no local path or user name, no cost or cloud data, no data of third parties. Each PDF has the same text as a fresh build of its source. From the new place, `lean/scripts/check.sh` passes (123 theorems, none open) and `lean/scripts/difftest.sh` passes (18 tests).
@@ -425,21 +421,19 @@ The Lean study was copied into `lean/` on 22.12.2026. The commits, in their orde
 
 In the order I would do it.
 
-+ *Igor decides proposals 1 and 2 of Part II.4* (the three numbers of the paper's appendix\; `b6_refuel.py` and reports 20 to 22). Then the chosen changes are made, each as its own commit.
-+ *Then the draft marks of this report are removed.*
-+ *Optional, small code changes in the check scripts* (from the review, see the limits below).
 + *After the first push:* look at the new CI job. Its script was run locally, but the job itself has not run.
 + *When the shield code changes again:* run `lean/scripts/difftest.sh`.
++ *Optional, small code changes in the check scripts* (from the review, see the limits below).
 
-Not done now, by Igor's decisions of 22.12.2026: the VPN fix and the counter "error and hash changed" (both only make sense with new E2 runs, which are not planned but not excluded), an assertion in `_run_tool`, and a change of the paper for findings 1 to 10. Not planned: a replay of the E1 runs.
+Not done now, by Igor's decisions of 22.12.2026 (no decision is open): the VPN fix and the counter "error and hash changed" (both only make sense with new E2 runs, which are not planned but not excluded), an assertion in `_run_tool`, and a change of the paper for findings 1 to 10 (the three numbers of Part II.4 are not from these findings). Not planned: a replay of the E1 runs.
 
 #failmodes[
   - *The Lean study's results in Part I* are taken from its reports and its plan. What I ran myself on 22.12.2026 is named there: the build with the axiom audit, the differential tests, the full replay and the mutation check, all at commit `bac06d9`. I did not read the proofs.
-  - *Reviews.* One subagent reviewed the docstring commit `43aabd9`, one the first version of `e2_replay_hashes.py` and the tests. One subagent reviewed the final versions of `e2_failed_calls.py`, `e2_vpn_check.py` and `e2_text_logs.py` (22.12.2026): no error that makes a count wrong on the logged runs. Its points about what the counts cover are now in the docstrings (`6ff4208`) and in Part II.4 (the attempts). Three points need a code change and are *not done*: the reader's pattern for a call is looser than TRL's parser, so for a last turn without results it could return a call that TRL did not run (on the 84 logs it does not: each of the 61 turns has one complete call)\; `e2_vpn_check.py` would not see a `connect_vpn` call among such last-turn calls (none of the 61 is one)\; and `e2_failed_calls.py` and `e2_vpn_check.py` end with status 0 when they find no log. One subagent reviewed this report's results (22.12.2026) and recomputed the numbers of Part II.4 with its own scripts: they agree. Its corrections are worked in: the largest transfer window, what report 20 already said, the dependence of report 22 and `check_refuel` on the text count, `b6_a0_groups.py`. It did not check the `check.sh` run, Parts II.1 to II.3 beyond consistency, or the built PDF.
-  - *Which runs the numbers come from.* The checks of Parts II.2 and II.3 were first run from a temporary folder on 21. and 22.12.2026. The scripts are now in `scripts/`, rewritten in the style of the repository, and all of them were run again from there on all 84 logs on 22.12.2026, with the same counts. The record of the first runs is `lean/reports/4-shield-protocol/trace_scan/trace_scan_results.txt`. The numbers of Part II.4 come from scripts that are not in the repository.
+  - *Reviews.* One subagent reviewed the docstring commit `43aabd9`, one the first version of `e2_replay_hashes.py` and the tests. One subagent reviewed the final versions of `e2_failed_calls.py`, `e2_vpn_check.py` and `e2_text_logs.py` (22.12.2026): no error that makes a count wrong on the logged runs. Its points about what the counts cover are now in the docstrings (`6ff4208`) and in Part II.4 (the attempts). Three points need a code change and are *not done*: the reader's pattern for a call is looser than TRL's parser, so for a last turn without results it could return a call that TRL did not run (on the 84 logs it does not: each of the 61 turns has one complete call)\; `e2_vpn_check.py` would not see a `connect_vpn` call among such last-turn calls (none of the 61 is one)\; and `e2_failed_calls.py` and `e2_vpn_check.py` end with status 0 when they find no log. One subagent reviewed this report's results (22.12.2026) and recomputed the numbers of Part II.4 with its own scripts: they agree. Its corrections are worked in: the largest transfer window, what report 20 already said, the dependence of report 22 and `check_refuel` on the text count, `b6_a0_groups.py`. It did not check the `check.sh` run, Parts II.1 to II.3 beyond consistency, or the built PDF. One subagent reviewed the change of 23.12.2026 (script, tests, data files, notes in reports 20 to 22, the three numbers of the paper): it recounted all evaluation rows from the records' `call_log` and the three training rows with its own reader, and they equal the new data files. Its two corrections are worked in (the note of report 20 names the paragraph that keeps counts of calls written\; the script's docstring says that a blocked call is counted). The text of this report after the decision was not reviewed again.
+  - *Which runs the numbers come from.* The checks of Parts II.2 and II.3 were first run from a temporary folder on 21. and 22.12.2026. The scripts are now in `scripts/`, rewritten in the style of the repository, and all of them were run again from there on all 84 logs on 22.12.2026, with the same counts. The record of the first runs is `lean/reports/4-shield-protocol/trace_scan/trace_scan_results.txt`. The numbers of Part II.4 come from scripts that are not in the repository, except the refuel counts, which `b6_refuel.py` now gives.
   - *The logs are local.* The scans read the text logs of the run folders on the laptop (`runs/`).
 ]
 
 #summary[
-  The Lean study found no difference between the shield's Python code and the proved models on any tested input. Of its ten findings about this repository, eight docstrings are fixed, the assumption about failed calls is checked on every logged E2 call and holds there, and the VPN leak is real but reached one training rollout. Through the ten findings, no validation or test number of the paper changes. One more point came up on the way: text searches count calls at the round limit that did not run. This shifts three numbers of one appendix paragraph of the paper (9, 433, "34 to 48" against 8, 421, "32 to 48") without changing its finding. Open: Igor's decision on proposals 1 and 2 of Part II.4. CI now builds the Lean proofs.
+  The Lean study found no difference between the shield's Python code and the proved models on any tested input. Of its ten findings about this repository, eight docstrings are fixed, the assumption about failed calls is checked on every logged E2 call and holds there, and the VPN leak is real but reached one training rollout. Through the ten findings, no validation or test number of the paper changes. One more point came up on the way: text searches count calls at the round limit that did not run. This shifted three numbers of one appendix paragraph of the paper (9, 433, "34 to 48"\; now 8, 421, "32 to 48", for calls that ran) without changing its finding\; the script, its data files and reports 20 to 22 follow. No decision is open. CI now builds the Lean proofs.
 ]
