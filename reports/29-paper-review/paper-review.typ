@@ -10,7 +10,7 @@
 #howtoread
 This report is the record of the review passes of the paper (`docs/paper/`) before its release. It answers: what did each independent reviewer find, what did Igor decide, and what changed in the paper?
 
-*State: the presentation, claims, method, numbers and citations passes are done; the cold read has not run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII get one section for each round of a pass. Part VIII will hold the outcome.
+*State: the presentation, claims, method, numbers and citations passes are done; the cold read is revised except for R1-02, which waits for an evaluation run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII have one section for each round of a pass. Part VIII will hold the outcome.
 
 *For Igor:* read the decision sheet (Part I.3). Each row points to the place with the detail. Only class A findings need a decision.
 
@@ -135,8 +135,29 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [B1-14], [A], [low], [47.7% to 11.1% holds for gpt-4o only.], [Accepted], [applied],
     [B1-15], [A], [low], [$tau^2$-bench does not check only the final database state.], [Accepted], [applied],
     [B1-16], [A], [medium], [LeanGuard, a guard with past-time temporal rules, is not cited.], [Option 1: one clause], [applied],
+    [R1-01], [A], [high], [Agents trained without the shield have gaps too: on E2 as large on average as _free blocks_. The paper does not discuss it.], [Option 1, and tables 4, 5, 8 set closer], [applied],
+    [R1-02], [A], [high], [The untrained Qwen3-1.7B is missing on E1\; the first training steps suggest that it has a gap of similar size.], [Option 1: the run, in its own session], [open: waits for the run],
+    [R1-03], [A], [high], [Finding 1 has one baseline\; dropping episodes with a block, a loss on all turns and data from unshielded runs were not compared.], [Option 1: limit, no run], [applied],
+    [R1-04], [A], [medium], [From M1-01: abstract, introduction and conclusion give Finding 2 without the success rule on which it depends.], [Option 1], [applied],
+    [R1-05], [A], [medium], [The check _no loss at cut_ is described "as in _blocks kept_", but _blocks kept_ trains one turn more.], [Option 1], [applied],
+    [R1-06], [A], [medium], [From C1-02: the abstract gives Finding 1 on E2 without its narrow base (9 of 40 tasks).], [Option 1], [applied],
+    [R1-07], [A], [medium], [From M1-05: the source of the E2 training tasks and of the teacher episodes is not given.], [Option 1], [applied],
+    [R1-08], [A], [medium], [The violations of the unshielded teacher episodes on E2 are not in the answer to RQ2.], [Option 1], [applied],
+    [R1-09], [A], [medium], [The AI statement does not say who checked the numbers and the cited papers, or how.], [Option 1\; a sentence on his own checks may follow], [applied],
+    [R1-10], [A], [low], [From M1-03: "rule-breaking" has two senses\; it is unclear which counts include rejected calls.], [Option 1], [applied],
+    [R1-11], [A], [low], [Contribution 1 says "we show" for a remark on the setup.], [Option 1], [applied],
+    [R1-12], [A], [low], [The noise of a single E1 gap is not given.], [Option 1], [applied],
+    [R1-13], [A], [low], [Seeds 3 and 5 "stopped ending episodes", but only seed 5 has few SFT examples\; no reason is given.], [Option 1], [applied],
+    [R1-14], [C], [low], [Mean task success 0.98 of _no shield_ does not follow from the rounded table.], [], [rejected],
+    [R1-15], [B], [low], ["Not tested" can be read as "not run".], [], [applied],
+    [R1-16], [B], [low], [Small points of names, formats and column spacing.], [], [applied],
+    [R1-17], [A], [low], [The title block says "Draft" and the date is that of the build.], [Without "Draft"\; the date stays that of the build for now], [applied],
+    [R1-18], [B], [low], [The PDF has no title and no author in its metadata.], [], [applied],
+    [R1-19], [C], [low], [Two arXiv numbers and one author list look unusual.], [], [rejected],
+    [R1-20], [B], [low], [The abstract has 1 921 characters when $tau^2$ is typed as TeX\; the limit is 1 920.], [], [applied],
+    [R2-01], [A], [medium], [From R1-05: the check "does not decide whether the context or the loss on that turn matters", but the context is now named as the only difference.], [Option 1: name the two effects], [applied],
   ),
-  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV, that of the N1 and N2 rows in Part V, that of the B1 rows in Part VI.],
+  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV, that of the N1 and N2 rows in Part V, that of the B1 rows in Part VI, that of the R1 and R2 rows in Part VII.],
 )
 
 == Status of the passes
@@ -151,7 +172,7 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [Method and scripts], [done], [1], [`6425e0d`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Numbers], [done], [2], [`7964d38`], [`claude-opus-5-6`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Citations and novelty], [done], [1], [`0762543`], [`claude-opus-5-6`\; `claude-opus-5-6`], [None. The pass is closed.],
-    [Cold read and upload copy], [not started], [], [], [], [Last.],
+    [Cold read and upload copy], [in progress], [1], [`010c13f`], [`claude-fable-5-2`\; `claude-opus-5-6`], [(1) A separate session runs the evaluation of R1-02 (untrained Qwen3-1.7B, E1 test\; prediction written first) and logs it. (2) `/paper-review continue`: round 2, steps 4 to 7: verify the result, write it up as R2-02 with options, get Igor's decision on it, then revise and close. (3) Before the upload: fix the date (R1-17), ask Igor about his sentence (R1-09), make the upload copy again.],
   ),
   caption: [Where each pass stands. Status is _not started_, _in progress_ or _done_. The reviewed commit of a pass is the same for all its rounds. A new session continues from the column "Next step".],
 )
@@ -1603,7 +1624,365 @@ No table, figure or code changed, and no number of our own results. The paper ha
 
 = Cold read and upload copy
 
-Not started.
+== Round 1: the review <cold-round-1>
+
+*Reviewer:* Claude Fable 5.2 (stated id `claude-fable-5-2`), fresh context. *Reviewed commit:* `010c13f`. *It could read:* the PDF built from the upload copy, then the source files of that copy. *Igor's extra input:* none. *Not checked by the reviewer:* the cited papers, the repository, numbers that stand in no table of the paper, and whether the source compiles (I built it, see below).
+
+*The upload copy.* A script made it from `docs/paper/`, outside the repository. It holds `main.tex`, `main.bbl`, `references.bib`, the 14 table files and the 2 figures. Comments are removed, as are the unused macro `\todo` and 190 number macros that the paper does not use. It builds with pdflatex and bibtex without a warning, and also from the `.bbl` alone. The text of its PDF equals that of `docs/paper/main.pdf`, with the date line, and the page images are the same. The abstract has 1~915 characters as plain text with "τ²", and 1~921 with `$\tau^2$` typed as TeX (R1-20). The reviewer found no comment, placeholder, path, unused file or text for an assistant in the copy.
+
+*What holds.* The reviewer recomputed all means, intervals and shares of Table 1, all gaps and means of Table 2, and the $p$-values of Tables 6, 9 and 11, and found no error. Its summary of the paper matches our claims.
+
+*Main weakness, in the reviewer's words:* the gap is read as a dependence "that shield-in-the-loop training creates, but the paper's own tables show gaps of the same size for agents that never met the shield in training" (R1-01, R1-02). For Finding 1 it misses controls (R1-03).
+
+*Verification.* I checked each finding in the paper, the data files, the run folders and the code. A second reviewer (`claude-opus-5-6`) recomputed the new numbers and checked this part\; its 14 corrections are in the text. Two findings are refuted (R1-14, R1-19). R1-20 is my own. Four findings return to decided points (R1-04, R1-06, R1-07, R1-10)\; they are here because a reader without our history raised them again.
+
+#figure(
+  table(
+    columns: (0.6fr, 1.1fr, 2.3fr, 0.5fr, 0.75fr, 2.2fr),
+    align: left,
+    table.header([*Id*], [*Place*], [*Finding*], [*Class*], [*Import.*], [*Recommendation*]),
+    [R1-01], [Sections 3, 7\; Tables 2, 4], [Agents trained without the shield have gaps too: on E2 as large on average as _free blocks_. The paper does not discuss it.], [A], [high], [Say it in Sections 3 and 7.],
+    [R1-02], [Section 5\; Tables 1, 4], [The untrained Qwen3-1.7B is missing on E1\; the first training steps suggest that it has a gap of similar size.], [A], [high], [One evaluation run, one row.],
+    [R1-03], [Sections 4, 6, 10], [Finding 1 has one baseline\; dropping episodes with a block, a loss on all turns and data from unshielded runs were not compared.], [A], [high], [State the limit exactly, no run.],
+    [R1-04], [Abstract, Sections 1, 11], [From M1-01: abstract, introduction and conclusion give Finding 2 without the success rule on which it depends.], [A], [medium], [One clause in the introduction and the conclusion.],
+    [R1-05], [Sections 4, 6\; Figure 1c], [The check _no loss at cut_ is described "as in _blocks kept_", but _blocks kept_ trains one turn more.], [A], [medium], [Say which turn is trained.],
+    [R1-06], [Abstract], [From C1-02: the abstract gives Finding 1 on E2 without its narrow base (9 of 40 tasks).], [A], [medium], [One clause in the abstract.],
+    [R1-07], [Section 5], [From M1-05: the source of the E2 training tasks and of the teacher episodes is not given.], [A], [medium], [One sentence.],
+    [R1-08], [Section 8], [The violations of the unshielded teacher episodes on E2 are not in the answer to RQ2.], [A], [medium], [One sentence.],
+    [R1-09], [AI statement], [The AI statement does not say who checked the numbers and the cited papers, or how.], [A], [medium], [Name the method\; Igor adds his part.],
+    [R1-10], [Sections 3, 4], [From M1-03: "rule-breaking" has two senses\; it is unclear which counts include rejected calls.], [A], [low], [Reword $v$.],
+    [R1-11], [Section 1], [Contribution 1 says "we show" for a remark on the setup.], [A], [low], ["We note".],
+    [R1-12], [Section 5], [The noise of a single E1 gap is not given.], [A], [low], [One clause.],
+    [R1-13], [Section 7], [Seeds 3 and 5 "stopped ending episodes", but only seed 5 has few SFT examples\; no reason is given.], [A], [low], [One clause.],
+    [R1-14], [Section 1\; Table 4], [Mean task success 0.98 of _no shield_ does not follow from the rounded table.], [C], [low], [Rejected: the unrounded mean is 0.9817 (`b4_data_test.json`\; M1-09), so 0.98 is right.],
+    [R1-15], [Sections 1, 8], ["Not tested" can be read as "not run".], [B], [low], ["No significance test" at the two places.],
+    [R1-16], [Tables 2, 7\; Sections 6, 7], [Small points of names, formats and column spacing.], [B], [low], [Caption of Table 7: its 14B model runs in FP8, that of Table 2 in bf16\; more space between the columns of Table 2\; two sentences reworded ("lies between the two and so does not decide"\; "the size of the differences varies strongly between seeds"). Not done: four digits for every $p$ in Table 6 (.21 is exact)\; "bfloat16" (P1-07)\; the header of Table 4.],
+    [R1-17], [Title block], [The title block says "Draft" and the date is that of the build.], [A], [low], [A fixed date.],
+    [R1-18], [PDF file], [The PDF has no title and no author in its metadata.], [B], [low], [`pdftitle` and `pdfauthor`.],
+    [R1-19], [References], [Two arXiv numbers and one author list look unusual.], [C], [low], [Rejected: arXiv lists 2612.38014 and 2612.39625 with our titles (looked up 24.12.2026)\; for the second, our entry names the team only, not its members. The names in the third entry are those on the article's page.],
+    [R1-20], [Abstract], [The abstract has 1~921 characters when $tau^2$ is typed as TeX\; the limit is 1~920.], [B], [low], ["Our results suggest" for "In practice, our results suggest": 1~908 characters.],
+  ),
+  caption: [Findings of round 1 of the cold read: 14 of class A, 4 of class B, 2 of class C.],
+)
+
+== Igor's decisions on round 1 of the cold read <cold-decisions>
+
+*All findings (24.12.2026):* the recommended option, and no veto of class B. With these additions:
+
+- *R1-01:* also a change of layout. The entries of Tables 4, 5 and 8 were hard to tell apart, so the spaces around "/" go, as in the other tables, and with them the spaces between groups of three digits in Table 4.
+- *R1-02:* the evaluation is run in a separate session. Its result comes back to this pass as a finding of round 2.
+- *R1-09:* the proposed text\; a statement on Igor's own checks may be added later.
+- *R1-17:* "Draft" goes, but the date stays that of the build, because more changes are expected. *Before the upload the date must be fixed.*
+
+== The class A findings and their options <cold-findings>
+
+Numbers marked _new_ are not in the paper. I computed them from the run folders. If one goes into the paper, a script in `scripts/plots/` will write it to a data file first.
+
+=== R1-01: gaps of agents that never met the shield
+
+*Text now.* Section 3: "we call the gap its _dependence_ on the shield. A small gap alone does not show that the rules were learned". Section 7, E2: "free blocks led to a large dependence in one seed of three".
+
+*Evidence (checked).* Mean gaps on test\; the E1 values are for seeds 0–2, which all arms have:
+
+#figure(
+  table(
+    columns: (2.2fr, 1.4fr, 2.2fr, 2.2fr),
+    align: left,
+    table.header([*Trained*], [*E1, mean gap*], [*E1, _free blocks_ minus this arm (new)*], [*E2, gaps of 160 (mean rate)*]),
+    [_Shield, free blocks_], [0.373], [], [143 / 22 / 36 (0.42)],
+    [_Shield, block cost_], [0.145], [0.228 [0.146, 0.311]], [4 / 39 / 25 (0.14)],
+    [_No shield_], [0.075], [0.298 [0.151, 0.445]], [98 / 38 / 66 (0.42)],
+    [_Compliance reward_ (no shield)], [0.122], [0.252 [0.205, 0.299]], [not run],
+    [_Violation penalty_ (no shield)], [0.115], [0.258 [0.208, 0.309]], [not run],
+    [_Shield, then off_], [0.113], [0.260 [0.142, 0.378]], [not run],
+    [_Shield, block cost, hints_], [0.080], [0.293 [0.052, 0.535]], [not run],
+    [_SFT start_ of E2], [], [], [38 (0.24)],
+  ),
+  caption: [Gaps with and without the shield in training. Differences are paired over three seeds, with 95% $t$-intervals.],
+)
+
+*What it means.* On E1 the comparison supports the paper: _free blocks_ has a much larger gap than every arm trained without the shield, and the cost brings the gap near the level of those arms. One caution: _no shield_ has a small gap because it mostly fails with the shield on too (joint success 0.31). On E2 the comparison does not support a special effect of the shield: _no shield_ has the same mean gap. There the gaps do not show that training with the shield made the agents more dependent on it. Table 2 prints these gaps, but no sentence says so.
+
+*Options.*
++ _Say it where the gap is defined and used_ (recommended).
+  - Section 3, after the sentence on small gaps: "Nor does a large gap show that training with the shield caused it: agents trained without the shield have gaps too (Section 7)."
+  - Section 7, E1: "On seeds 0–2 the arms trained without the shield had smaller gaps (_no shield_ 0.075, _compliance reward_ 0.122, _violation penalty_ 0.115) than _free blocks_ (0.373)\; _no shield_, though, mostly failed with the shield on too (joint success 0.31)."
+  - Section 7, E2: "_No shield_ had gaps of 98, 38 and 66 of 160, on average as large as _free blocks_ (0.42), and the SFT start had 38. So on E2 the gaps do not show that training with the shield made the agents more dependent on it."
++ _Option 1 and a column "gap" in Table 4_, as the reviewer asks (Table 2 has one). The table is already as wide as the page, so a column would have to go.
++ _Option 1 and the abstract:_ after "free blocks led to a large gap in one seed of three" also "but GRPO without a shield left as large a mean gap" (52 characters more, so other text must go).
++ _No change._
+
+*Importance: high.* It is the question of the title, and a reader can take the numbers from Table 2. I would leave the abstract until R1-02 is decided, because that result may change the same sentences. The reviewer would also reword "relied on the shield" and "dependence" where nothing shows a cause. I would keep them: Section 3 defines them by the gap, and the new sentences say what the gap does not show.
+
+=== R1-02: the untrained model on E1
+
+*Text now.* Table 2 has the untrained models and the SFT start for E2. For E1 there is no such row, and no sentence says so.
+
+*Evidence (checked).* No run of the untrained Qwen3-1.7B on the present E1 tasks exists. The runs of 10. and 13.11.2026 used 4-bit weights and the tasks before the absence rules\; the later one, on 100 validation tasks, has joint success 0.42 with the shield off and 0.66 with it on, a gap of 0.24 (report 2). The training logs give a hint (_new_). In the first five GRPO steps the policy is still close to the untrained model. On the same 30 training tasks, joint success was 0.35 in the arms with the shield off (_no shield_, _compliance reward_, _violation penalty_) and 0.72 in the arms with it on (_free blocks_, _block cost_, _shield, then off_): a difference of 0.37, bootstrap interval over tasks [0.22, 0.52]. Each side has 720 episode records, but many are the same rollouts, because the arms share seeds. The hints arm is left out.
+
+*What it means (inference).* The two hints are 0.24 and 0.37. The untrained model may already have a gap near 0.38, the mean gap of _free blocks_. If so, free blocks did not create the dependence on E1\; they left it in place while success with the shield rose, and the cost and the cutting reduced it. The findings compare methods with each other and would stand. But "left an agent that depended on the shield in every seed" (Section 1) would need the number for the start beside it. Both hints are weak: old tasks and 4-bit weights in one, few training tasks and a policy that is already moving in the other.
+
+*Options.*
++ _One evaluation run_ (recommended): the untrained Qwen3-1.7B (bf16, thinking off) on the 200 test tasks, shield off and on, with the settings of the other test runs. The 18 test evaluations of report 26 took 68 minutes on an L4 on average. Expected effect: one row in Tables 1 or 4, one sentence in Section 7, perhaps one clause in the abstract. A prediction is written down before the run. This skill does not launch runs, so it would be a separate step\; the finding stays open until then.
++ _No run, the hint in the text_: one sentence in Section 7 with the numbers of the first five steps and their limits.
++ _No run, a limit_: "We did not evaluate the untrained model on E1's test tasks."
+
+*Importance: high.* It is the usual baseline, it is cheap, and the hint says that the answer matters for how Finding 2 is worded.
+
+=== R1-03: other baselines for Finding 1
+
+*Text now.* Section 10: "We compared cutting only with keeping the blocked calls in the context without a loss on their turns, on episodes of runs with free blocks."
+
+*Evidence (checked).* The reviewer names four missing comparisons:
+
+#figure(
+  table(
+    columns: (2.2fr, 2.6fr, 2.6fr),
+    align: left,
+    table.header([*Comparison*], [*What it would show*], [*What we have*]),
+    [(a) Drop the episodes with a block], [Whether cutting is better than not using these episodes], [Data (_new_): E1 1 971 / 2 600 / 1 908 / 2 189 / 1 363 / 94 kept episodes without a block, E2~612 / 2 195 / 1 724. Dropping also removes the tasks on which the agent gets blocked, so the comparison mixes two effects.],
+    [(b) A loss on every turn, blocked calls too], [Whether the missing loss in _blocks kept_ matters], [No run.],
+    [(c) SFT on compliant successes of _no shield_], [Whether data from a shielded run are needed at all], [Data (_new_): E1~687 / 2 093 / 1 715 such training episodes that end with a final answer.],
+    [(d) _Blocks cut_ on _block cost_ episodes], [Whether the source run matters], [One seed (Appendix B).],
+  ),
+  caption: [The comparisons that the reviewer asks for.],
+)
+
+The reviewer also notes that _blocks kept_ sees the right call only after a block message, which never comes when the shield is off. So part of Finding 1 is what one would expect. Reading 1 in Section 10 says nearly the same.
+
+*Options.*
++ _State the limit exactly, no run_ (recommended). Section 10, after the sentence above: "We did not compare it with dropping the episodes that have a block, with a loss on every turn, or with fine-tuning on the compliant successes of runs without the shield, so we do not know whether a shielded run is needed for such data." The abstract already says "Compared with keeping them in the context".
++ _Run (a) on E1, six seeds:_ about 10 L4-hours (36 minutes of SFT and 68 minutes of test evaluation per seed, from report 26).
++ _Run (a) and (c):_ about 16 L4-hours, (c) with three seeds.
+
+*Importance: high* for the reach of the advice. I recommend no run, because the claim is worded as the comparison that we made. Of the runs, (c) would say most.
+
+=== R1-04: the success rule behind Finding 2 (from M1-01)
+
+*Text now.* Section 7 and the limits say that the gap in Finding 2 depends on E1's rule for success. The abstract, the introduction and the conclusion give "in every seed" and "about two-thirds" without it.
+
+*Evidence (checked).* With a final answer required, the difference of the gaps is 0.090 [−0.067, 0.247], positive in four of six seeds (Section 7). M1-01 decided that the abstract stays.
+
+*Options.*
++ _One clause in the introduction and the conclusion, the abstract stays_ (recommended). Introduction, after "by seed": "\; both 'every seed' and the size depend on E1's success rule, which needs no final answer (Section 7)". Conclusion: "On the order desk, where success needs no final answer, a cost per block removed about two-thirds …".
++ _Option 1 and the reason for the two rules_, which the reviewer also asks for: in Section 5, E2 follows $tau^2$-bench, and E1's rule was fixed before the runs.
++ _Also in the abstract._ It has no room, and the clause needs an explanation there.
++ _No change._
+
+*Importance: medium.* The limit is stated twice in the body, but a reader of the first and last page does not see it.
+
+=== R1-05: what the check _no loss at cut_ leaves out
+
+*Text now.* Section 4: "the turns that took the place of a blocked turn get no loss, as in _blocks kept_". Section 6: "_Blocks kept_ differs from _blocks cut_ in two ways: the blocked call stays in the context, and no turn is trained at its place."
+
+*Evidence (checked in `sft_segments` and `fix_turns`, `offline_data.py`).* Take an episode with the turns _refund (blocked)_, _verify_, _refund_:
+
+#figure(
+  table(
+    columns: (2fr, 1.6fr, 1.6fr, 1.6fr),
+    align: left,
+    table.header([*Method*], [*Blocked refund*], [*Verify (the turn after it)*], [*Later turns*]),
+    [_Blocks kept_], [in the context, no loss], [trained, after the block message], [trained],
+    [_Blocks cut_], [removed], [trained, no block before it], [trained],
+    [_No loss at cut_], [removed], [no loss], [trained],
+  ),
+  caption: [Which turns get a loss. This holds when the whole turn was blocked\; Figure 1c shows the same. In a turn that was blocked only in part, _blocks kept_ and _no loss at cut_ both give no loss to that turn.],
+)
+
+So "as in _blocks kept_" is wrong for the usual case. The check trains one turn less than _both_ other methods, so it differs from _blocks kept_ in two things as well. The results stay the same, and so does "does not decide".
+
+*Options.*
++ _Say it exactly_ (recommended). Section 4: "as _blocks cut_, but the turns that took the place of a blocked turn get no loss (_blocks kept_ trains such a turn, after the block message, unless it was itself blocked in part)". Section 6: "_Blocks kept_ trains the same turns as _blocks cut_, except turns blocked only in part. The difference is the context: the blocked call and its message stay, so the turn that follows is trained only after a block message. _No loss at cut_ has the context of _blocks cut_ and no loss on that turn." The later sentence "does not decide which of the two differences matters" becomes: "lies between the two and so does not decide whether the context or the loss on that turn matters" (together with R1-16).
++ _Only delete "as in blocks kept"._
+
+*Importance: medium.* It is the only check on a mechanism, and text and figure disagree.
+
+=== R1-06: the abstract on Finding 1 for E2 (from C1-02)
+
+*Text now.* Abstract: "cutting reduced the gap in each of three seeds, by 0.12 on average, and raised mean joint success without the shield from 0.72 to 0.84."
+
+*Evidence (checked).* Section 6: nine of the 40 tasks give 23, 12 and 16 of the 22, 13 and 23 episodes of the difference. The interval of joint success without the shield is 0.119 [−0.031, 0.268]. The abstract has neither.
+
+*Options.*
++ _One clause_ (recommended): "by 0.12 on average (mostly from 9 of 40 test tasks), and raised …". This needs 33 characters. To make room: "Our results suggest" for "In practice, our results suggest" (R1-20), "Code:" for "Code and specifications:", and "if the blocked calls are cut out" without "first". The abstract then has 1~916 characters with `$\tau^2$` typed as TeX.
++ _No change_: the text decided in the claims pass stays.
+
+*Importance: medium.* The body is open about it\; the abstract sounds stronger than the body.
+
+=== R1-07: the source of the E2 training tasks (from M1-05)
+
+*Text now.* "Test: the 40 official test tasks\; validation: 20 official training tasks\; training: 304 other tasks."
+
+*Evidence (checked in M1-05).* 54 are the other official training tasks and 250 come from the full set of 2~285. None has the family and the set of sub-tasks of a validation or test task. The teacher episodes come from the same 304 tasks (report 11). M1-05 decided to change nothing. New is that the reviewer of this pass computed that 304 tasks cannot come from the 114 that the text names, and notes that a reader cannot rule out a leak between training and test.
+
+*Options.*
++ _A short sentence_ (recommended): "training: 304 other tasks, 250 of them from $tau^2$-bench's full task set, none with the same task family and set of sub-tasks as a validation or test task\; the SFT start's episodes come from these tasks."
++ _No change_, as in M1-05.
+
+*Importance: medium.* The separation is sound, and one sentence removes the suspicion.
+
+=== R1-08: violations of the teacher on E2
+
+*Text now.* Section 8: "With the shield, none ran." Section 5 says that 39% of the teacher's successful episodes break a step rule.
+
+*Evidence (checked).* The teacher ran without the shield. Of its 5~776 episodes, 1~556 executed a step-rule violation, 1~824 calls in all (_new_\; run folders `g2-collect-14b-fp8-0` to `-3`). 506 of the 1~284 successful ones are the 39%. All E2 methods start from these data, so no E2 method is free of violations when the whole pipeline counts.
+
+*Options.*
++ _One sentence in Section 8_ (recommended): "These counts leave out the collection of the teacher episodes for the SFT start of E2, which ran without the shield: 1~556 of its 5~776 episodes executed a violation (1~824 calls)."
++ _The same without numbers._
++ _No change._
+
+*Importance: medium.* RQ2 asks what is executed on the way to the agent.
+
+=== R1-09: the AI Disclosure Statement
+
+*Text now.* "All numbers come from logged runs and were checked against them."
+
+*Evidence (checked).* Scripts generate the tables and most numbers in the text from the data files. Separate agent reviews checked the numbers of the text (Part V) and the statements about cited papers (Part VI). What Igor checked I cannot state.
+
+*Options.*
++ _Name the method_ (recommended): "All numbers come from logged runs: scripts generate the tables from the logged data, and separate agent reviews checked the numbers in the text against these data and the statements about cited papers against the papers." A sentence on Igor's own checks can be added\; this must come from Igor.
++ _No change._ The statement is in Igor's wording.
+
+*Importance: medium.* The reader wants to know who checked, and the present sentence leaves it open.
+
+=== R1-10: which counts include rejected calls (from M1-03)
+
+*Text now.* Section 3: a call that its tool rejects "can neither satisfy nor break a rule". Section 4: "$v$ also counts rule-breaking calls that the tool then rejected with an error".
+
+*Evidence (checked).* Both are right about the code. The executed violations of Section 8 and Tables 4 and 7 leave rejected calls out\; only the reward counts them.
+
+*Options.*
++ _Reword_ (recommended): "$v$ the number of calls that were not blocked and break a step rule, or would have, had the tool not rejected them (the counts of executed violations leave rejected calls out)". The bracket after it goes.
++ _No change._
+
+*Importance: low.* The two counts differ by 7 to 84 calls per run of _violation penalty_ (M1-03).
+
+=== R1-11: contribution 1
+
+*Text now.* "(1) We show that a shield that blocks a call and returns a message is part of the environment, so standard GRPO can be used unchanged\; TRL's multi-turn GRPO (v1.17.1) already builds rollouts this way."
+
+*Evidence (checked).* Section 3 gives an argument and a check of the library, no experiment.
+
+*Options.*
++ _"We note that …"_ (recommended).
++ _Take it out of the list_ and leave it to Section 3.
++ _No change._
+
+*Importance: low.* "Show" claims more than the text does.
+
+=== R1-12: the noise of one gap on E1
+
+*Text now.* "… so the comparisons within a seed include sampling noise."
+
+*Evidence (_new_).* The standard error of the gap of one adapter, over the 200 test tasks with one episode per setting, is 0.02 to 0.04 for the five methods with six seeds. It covers the choice of tasks and the sampling of episodes.
+
+*Options.*
++ _Add it_ (recommended): "… include sampling noise (on E1 the standard error of one adapter's gap over the test tasks is 0.02–0.04)."
++ _Evaluate one or two adapters with more evaluation seeds_, as the reviewer proposes. This needs runs.
++ _No change._
+
+*Importance: low.* The claims rest on the intervals over seeds.
+
+=== R1-13: seeds 3 and 5 of _free blocks_
+
+*Text now.* Section 7: "seeds 3 and 5 stopped ending episodes with a final answer". Section 6: only seed 5 has few SFT examples (158).
+
+*Evidence (_new_).* Seed 3 ended 72–92% of its training episodes with a final answer in each window of 50 steps up to step 250, and 13% in the last 50. Seed 5 ended 20% in the first 50 steps and at most 3% later. So seed 3 still gave 2~842 examples.
+
+*Options.*
++ _One clause in Section 7_ (recommended): "seeds 3 and 5 stopped ending episodes with a final answer (seed 3 only in the last 50 steps, seed 5 early on)".
++ _Also the number of SFT examples per seed_ (E1: 3~452 / 3 677 / 2 856 / 2 842 / 2 489 / 158), as the reviewer asks\; Section 6 has the range.
++ _No change._
+
+*Importance: low.*
+
+=== R1-17: "Draft" and the date
+
+*Text now.* `\date{Draft, \today}`. On a server that builds the source, the date would be that of the build.
+
+*Options.*
++ _A fixed date without "Draft"_ (recommended), for example "December 24, 2026"\; Igor names the date of the release, and it is set as the last change.
++ _No date at all._
+
+*Importance: low*, but it must be done before the upload.
+
+== Round 1: the revision <cold-revision>
+
+*Commit of the paper:* the one that adds this section. *Compared with:* the reviewed commit `010c13f`.
+
+#figure(
+  table(
+    columns: (0.55fr, 4fr),
+    align: left,
+    table.header([*Id*], [*What changed in the paper*]),
+    [R1-01], [Section 3: a large gap does not show that shield training caused it. Section 7: the gaps of the E1 arms trained without the shield, and those of _no shield_ and the SFT start on E2. Tables 4, 5 and 8: no spaces around "/", wider columns\; Table 4: no digit groups.],
+    [R1-02], [Nothing yet: open.],
+    [R1-03], [Section 10: the three comparisons that we did not make.],
+    [R1-04], [Introduction and conclusion: the success rule of E1.],
+    [R1-05], [Sections 4 and 6: which turns each method trains, and what the check cannot decide.],
+    [R1-06], [Abstract: "mostly from 9 of 40 test tasks"\; "first" and "and specifications" went to make room.],
+    [R1-07], [Section 5: 250 of the 304 training tasks come from the full set, none with the family and sub-tasks of a validation or test task.],
+    [R1-08], [Section 8: 1~556 of 5~776 teacher episodes executed a violation (1~824 calls).],
+    [R1-09], [AI statement: scripts generate the tables, agent reviews checked numbers and citations.],
+    [R1-10], [Section 4: $v$ defined in one sentence.],
+    [R1-11], [Contribution 1: "We note".],
+    [R1-12], [Section 5: standard error of one gap, 0.02–0.04, for the methods with six seeds. The proposed text said "on E1"\; that was too general, because weak agents have smaller errors.],
+    [R1-13], [Section 7: when seeds 3 and 5 stopped giving final answers.],
+    [R1-15], ["No significance test" in Sections 1 and 8.],
+    [R1-16], [Table 7: the precision of the 14B model\; Table 2: wider columns, header "mean" without brackets, to gain the space\; two sentences.],
+    [R1-17], ["Draft" removed.],
+    [R1-18], [Title and author in the PDF metadata.],
+    [R1-20], ["Our results suggest". The abstract has 1~916 characters with `$\tau^2$` typed as TeX.],
+  ),
+  caption: [Changes by finding.],
+)
+
+*Code.* The new script `scripts/plots/cold_read_numbers.py` computes the numbers of R1-01, R1-08, R1-12 and R1-13, and the hint of R1-02, and writes them to `cold_read.json` in this folder. `paper_e1.py` and `paper_e2.py` write the tables without the spaces.
+
+*Number check.* `scripts/paper_number_diff.py` lists 47 numbers whose count changed:
+
+#figure(
+  table(
+    columns: (1fr, 3.4fr),
+    align: left,
+    table.header([*Decision*], [*Numbers*]),
+    [R1-01, text], [0.075, 0.122, 0.115, 0.373 and 0.31 (E1)\; 98, 38, 66 of 160, 0.42 and 38 (E2)],
+    [R1-01, tables], [The nine counts of violations in Table 4 without a space, such as 6357 for 6~357\; their old halves (357, 129, 932 and so on) go. No value changed.],
+    [R1-06], [9 and 40],
+    [R1-07], [250, and the 2 of $tau^2$],
+    [R1-08], [1~556, 5~776, 1~824],
+    [R1-12], [0.02, 0.04],
+    [R1-13], [3, 5 and 50],
+    [R1-16], [14, 3 and 8 (Qwen3-14B, FP8), 16 (bf16), 2 (Table 2)],
+    [References], [Section 7 (R1-01, R1-04)\; "seeds 0–2" (R1-01)],
+    [None], [18 appears once less: an effect of the text extraction, no change in the paper],
+  ),
+  caption: [Changed numbers and the decision each belongs to.],
+)
+
+The paper still has 24 pages.
+
+*What stays open.* R1-02. The sentences that its result may change: in the abstract, "relied on the shield in every seed, with a mean gap of 0.38"\; in Section 1, Finding 2\; in Section 6, "this agent itself depends on the shield in every seed"\; in Section 7, the first sentence and the new one on arms trained without the shield\; in Section 11, "the dependence that free blocks left".
+
+== Round 2: a point from the review of the revision <cold-round-2>
+
+The reviewer of the revision (`claude-opus-5-6`) found every change in line with its decision, and no other text or table value changed. Its corrections are in the paper (R1-12) and in this report. One point needs a decision. The result of R1-02 will join this round as R2-02.
+
+=== R2-01: what the check on the cut leaves open (from R1-05)
+
+*Text now* (after R1-05). Section 6: "_Blocks kept_ trains the same turns as _blocks cut_, except turns blocked only in part. The difference is the context \u{2026}". The paragraph ends: "it lies between the two and so does not decide whether the context or the loss on that turn matters."
+
+*What is wrong.* If the two methods differ only in the context, then the context matters by construction. What the check leaves open is _where_ it matters: at the turn after the block, which _blocks cut_ trains without a block before it, or in the later turns, whose context has no block. _No loss at cut_ keeps only the second effect.
+
+*Options.*
++ _Name the two effects_ (recommended): "it lies between the two and so does not decide what matters: training the turn after the cut without a block before it, or the clean context of the later turns."
++ _End earlier:_ "it lies between the two and decides nothing further."
++ _No change._
+
+*Importance: medium.* The present wording is my own from R1-05, and it contradicts the sentence before it.
+
+*Igor's decision (24.12.2026):* option 1. *Applied* in the commit that adds this line: the last part of that sentence in Section 6, nothing else. No number changed.
 
 = Outcome
 

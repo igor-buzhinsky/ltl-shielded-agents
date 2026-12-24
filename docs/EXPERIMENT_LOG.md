@@ -4378,3 +4378,22 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   source without citations 9, each assigned to a decision. No number of our results, table, figure
   or code changed.
 * Next: `/paper-review cold-read`.
+
+## 2026-12-24 B7: paper review, cold read, round 1 (laptop, no GPU)
+
+* Last pass of the review procedure, in progress. Record: `reports/29-paper-review/`, Part VII.
+  Reviewer `claude-fable-5-2` (PDF and source of the upload copy; reviewed commit `010c13f`);
+  session and the reviewers of the report, the code and the revision `claude-opus-5-6`.
+* The upload copy (no comments, no unused files) builds and gives the text of `main.pdf`. The
+  reviewer recomputed the main tables and found no error.
+* 20 findings: 14 of class A, 4 of class B, 2 rejected. 17 applied (in the commit of this entry).
+  Main ones: the paper now says that agents trained without the shield have gaps too, on E2 as
+  large on average as with free blocks (0.42); it names the comparisons that Finding 1 lacks; and it
+  describes the check "no loss at cut" as the code does it.
+* New numbers from `scripts/plots/cold_read_numbers.py` (`reports/29-paper-review/cold_read.json`).
+  Tables 4, 5 and 8 have no spaces around "/"; no table value changed.
+* Open: R1-02, no untrained Qwen3-1.7B on E1. A hint from the logs: in the first five training
+  steps, joint success is 0.35 with the shield off and 0.72 with it on (30 training tasks).
+  Igor approved one evaluation run, in its own session.
+* Round 2 so far: R2-01 (what the check "no loss at cut" leaves open), decided and applied.
+* Next: that run, then `/paper-review continue`.

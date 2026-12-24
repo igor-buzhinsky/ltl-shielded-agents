@@ -316,9 +316,9 @@ def habit_cell(values: list[str], hits: list[bool]) -> str:
 
     :param values: One value per seed, as text.
     :param hits: Whether each seed passes the threshold.
-    :returns: For example `94\% / 3\% / 5\% (1)`.
+    :returns: For example `94\%/3\%/5\% (1)`.
     """
-    return " / ".join(values) + f" ({sum(hits)})"
+    return "/".join(values) + f" ({sum(hits)})"
 
 
 def habits_table(train: dict, val: dict) -> str:

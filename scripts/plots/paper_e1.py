@@ -149,9 +149,9 @@ def per_seed(values: list[float]) -> str:
     """Seed values joined with slashes.
 
     :param values: One rate per seed.
-    :returns: For example `0.69 / 0.78 / 0.72`.
+    :returns: For example `0.69/0.78/0.72`.
     """
-    return " / ".join(f2(v) for v in values)
+    return "/".join(f2(v) for v in values)
 
 
 def test_cell(t: dict) -> str:
@@ -266,9 +266,7 @@ def arms_table(arms: dict[str, list[dict]]) -> str:
                         per_seed(on),
                         f2(statistics.mean(on)),
                         per_seed([e["eval"]["off"]["success"] for e in s]),
-                        " / ".join(f"{e['train']['executed_violations']:,}" for e in s).replace(
-                            ",", "\\,"
-                        ),
+                        "/".join(str(e["train"]["executed_violations"]) for e in s),
                     ]
                 )
                 + r" \\"
@@ -296,7 +294,7 @@ def baseline_rows(label: str, seeds: list[dict]) -> list[str]:
                     f2(statistics.mean(e["joint_success"] for e in off)) if len(off) > 1 else "--",
                     per_seed([e["joint_success"] for e in on]),
                     per_seed([e["step_joint"] for e in off]),
-                    " / ".join(pct(e["early_stop"]) for e in off),
+                    "/".join(pct(e["early_stop"]) for e in off),
                 ]
             )
             + r" \\"
