@@ -85,14 +85,14 @@ specifications:
 
 LLM agents act through tools, and in many deployments the \emph{procedure} is part of
 correctness: an airline agent that changes a reservation without the user's explicit confirmation
-violates company policy even if the new reservation is the right one. Benchmarks that check only
-the final state miss such violations, and they are common: scored with temporal contracts,
-GPT-4.1-mini solved 39\% of the $\tau^2$-bench retail tasks in all four of four trials but only
-13\% without any contract violation~\citep{xiao2026contragent}. The safety part of a procedure
+violates company policy even if the new reservation is the right one. Benchmarks that score
+mainly the final state miss violations of the procedure, and they are common: in $\tau^2$-bench
+telecom, 14--46\% of the successful traces of four models took an action before a required
+look-up~\citep{xiao2026contragent}. The safety part of a procedure
 (``never do $X$ before $Y$'') can be written in temporal logic over finite
 traces~\citep{degiacomo2013ltlf} and compiled into a \emph{shield}: a layer between the agent and
-its tools that blocks a violating call and tells the agent
-why~\citep{schneider2000enforceable,ligatti2005edit}. Such shields exist for LLM
+its tools that blocks a violating call~\citep{schneider2000enforceable,ligatti2005edit} and tells
+the agent why. Shields from temporal logic or other rule languages exist for LLM
 agents~\citep{xiao2026contragent,elkoussy2026agentltl,wang2025agentspec}; on SOPBench one raised
 the safety of a gemini-2.5-flash agent from 32\% to 98\% at almost unchanged task
 success~\citep{xiao2026contragent}.
@@ -213,8 +213,8 @@ instead keeps the shield active during training~\citep{alshiekh2018safe}. This r
 that, as far as we found, has not
 been studied systematically for LLM agents: what does an agent learn when its rule-breaking calls
 are always prevented? Classic agents trained under an action mask execute many invalid actions
-when the mask is removed~\citep{huang2022closer}, and shields removed gradually leave fewer
-violations than shields removed at once~\citep{carr2023safe}; SiLR~\citep{zhou2026silr} found
+when the mask is removed~\citep{huang2022closer}, and shields switched off gradually during
+training leave fewer violations than shields switched off at once~\citep{carr2023safe}; SiLR~\citep{zhou2026silr} found
 that an LLM agent trained with GRPO under a gate did worse than the untrained model, with two of
 three reward signals, once the gate was removed. Unlike classic agents, LLM agents read the
 shield's explanation and act on it in the same episode.
@@ -287,9 +287,11 @@ is replaced, the learner may or may not receive a penalty for it; in both varian
 kept after training. Later work extends shields to stochastic environments~\citep{jansen2020safe},
 probabilistic logic~\citep{yang2023pls}, partial observability~\citep{carr2023safe} and shields
 learned during training~\citep{waga2022dynamic}. Closest to our RQ1, Carr et
-al.~\citep{carr2023safe} remove the shield after training and find that gradual removal leaves far
-fewer violations than abrupt removal, and Huang and Onta\~n\'on~\citep{huang2022closer} show that
-agents trained with invalid-action masking degrade when the mask is removed. These studies use
+al.~\citep{carr2023safe} switch the shield off during training, which then goes on, and find that a
+gradual switch-off leaves far fewer violations than a sudden one, and Huang and Onta\~n\'on~\citep{huang2022closer} show that
+agents trained with invalid-action masking degrade when the mask is removed.
+PSPO~\citep{anisimov2026pspo} shields only the training and certifies the policy itself, given a
+safety abstraction. These studies use
 small policies over symbolic actions; our agents are LLMs that read the shield's explanation.
 
 \paragraph{Specifications as rewards.}
@@ -301,7 +303,9 @@ can also block calls at inference time, but it is not active during training, an
 model is not evaluated under it. Other approaches penalize expected cost~\citep{dai2024saferlhf}
 or unsafe behavior after it happens, in a sandbox~\citep{sha2025agent}, or, as RL for
 tool-calling agents on $\tau$-bench~\citep{modecrua2026multiturn}, reward the final state and the
-gold calls without checking the domain policy. Our work keeps the specification as a reward where
+gold calls without checking the domain policy. RLVP~\citep{li2026rlvp} penalizes each action that
+breaks a rule, on the tokens of that action and without blocking it; our \emph{violation penalty}
+lowers the reward of the whole episode. Our work keeps the specification as a reward where
 needed (for liveness parts) but moves the safety part into a shield during training.
 
 \paragraph{Runtime enforcement for LLM agents.}
@@ -312,11 +316,13 @@ prefixes~\citep{bauer2011runtime}. For LLM agents, enforcement layers include a 
 triggers and enforcement actions (AgentSpec~\citep{wang2025agentspec}), LTL monitors of a robot
 planner (Safety Chip~\citep{yang2023safetychip}), predicted risk from a learned Markov chain
 (ProbGuard~\citep{wang2025probguard}), LLM checkers of rules from policies or requests
-(ShieldAgent, GuardAgent~\citep{chen2025shieldagent,xiang2024guardagent}), and a shield
+(ShieldAgent, GuardAgent~\citep{chen2025shieldagent,xiang2024guardagent}), past-time temporal rules
+in Lean with a proved decision procedure, tested on $\tau^2$-bench
+(LeanGuard~\citep{sankar2026leanguard}), and a shield
 autoformalized from a procedural manual that also guides the agent
 (MENTOR~\citep{anand2026mentor}). ContrAgent~\citep{xiao2026contragent} compiles assume-guarantee contracts in arithmetic LTLf
 into automata that block calls online; on SOPBench it reaches high safety at almost unchanged
-task success, and on replayed AgentDojo~\citep{debenedetti2024agentdojo} runs it lowers the
+task success, and on replayed AgentDojo~\citep{debenedetti2024agentdojo} runs of gpt-4o it lowers the
 attack success rate from 47.7\% to 11.1\%. All of these protect an agent whose
 weights are fixed; ContrAgent names compiling contracts into reward machines for post-training as
 future work. We study the effect of the shield on training.
@@ -324,26 +330,38 @@ future work. We study the effect of the shield on training.
 \paragraph{Logic in training without RL rewards.}
 A specification can also reach the weights through supervised data or losses: the semantic
 loss~\citep{xu2018semantic} and its pseudo-likelihood version for autoregressive
-models~\citep{ahmed2023pseudo}, LoCo-LMs~\citep{calanzone2025loco}, fine-tuning on automaton-based
-controllers ranked by a formal checker~\citep{yang2023formal}, and step-level preference
-optimization on expert agent trajectories~\citep{chen2026agenticdpo}. PVST~\citep{yu2026pvst}, the
-closest work to our Finding~1, trains a tool-using agent offline from
+models~\citep{ahmed2023pseudo}, LoCo-LMs~\citep{calanzone2025loco}, and fine-tuning on
+automaton-based controllers ranked by a formal checker~\citep{yang2023formal}.
+Agentic-DPO~\citep{chen2026agenticdpo} prefers the expert's action to a wrong action of the student
+at each step, without a specification; our DPO on block pairs takes as rejected the agent's own
+turn that the shield blocked. PVST~\citep{yu2026pvst}, the
+closest work on a policy gate to our Finding~1, trains a tool-using agent offline from
 the verdicts of a policy gate replayed on its own rollouts, mostly collected with the gate off:
 SFT on successes with no call the gate would deny, and DPO against rollouts cut after the first
 turn with such a call; it evaluates the agent with the gate off and on, and leaves online RL against the live gate
-open. We use SFT and DPO on shield-generated data, and a variant of the pseudo-semantic loss, as
+open. For wrong steps and \emph{failed} tool calls, keeping them in the context without a loss is a
+known recipe~\citep{slinko2026srft,duan2026videopkg}; in one experiment on the same trajectories
+(one 2B model, one benchmark), VideoPkg~\citep{duan2026videopkg} found it better than deleting the
+failed calls (accuracy 45.3\% against 34.2\%). Agent-Venus~\citep{venus2026agentvenus} treats
+blocked unauthorized calls in this way, and also masks later steps that depend on them; we found no
+comparison with cutting there. We compare the two for calls that a shield blocked, and by the
+dependence on the shield. We use SFT and DPO on shield-generated data, and a variant of the pseudo-semantic loss, as
 baselines for shield-in-the-loop RL.
 
 \paragraph{Training tool-using agents with RL.}
 GRPO~\citep{shao2024deepseekmath} estimates advantages by comparing a group of rollouts for the
 same prompt and needs no value network. In multi-turn agent rollouts, tokens produced by the
 environment (tool results, retrieved text) are masked from the loss~\citep{jin2025searchr1}; we rely on
-the same masking for the shield's messages. SiLR~\citep{zhou2026silr} is the closest training
-setup we found: GRPO with a gate in the rollouts of a power-grid recovery agent, evaluated with
-and without the gate, to compare reward signals. We instead compare training with and without
-a temporal-logic shield, and with and without a cost per block. Benchmarks with policy documents and simulated users,
-$\tau$-bench~\citep{yao2024taubench} and $\tau^2$-bench~\citep{barres2025tau2}, check the final
-database state. ContrAgent~\citep{xiao2026contragent} added procedural checks to recorded
+the same masking for the shield's messages. SiLR~\citep{zhou2026silr} is the closest RL training
+setup we found that also evaluates without the gate: GRPO with a gate in the rollouts of a
+power-grid recovery agent, to compare reward signals. We instead compare training with and without
+a temporal-logic shield, and with and without a cost per block. A public article~\citep{harnessadapters2026}
+trains coding agents with GRPO while a rule-based guard against reward hacking blocks tool calls; it
+compares the task score after training with and without the guard, and does not report the behavior
+once the guard is gone.
+Benchmarks with policy documents and simulated users,
+$\tau$-bench~\citep{yao2024taubench} and $\tau^2$-bench~\citep{barres2025tau2}, score mainly the
+final state, not whether the policy was followed on the way. ContrAgent~\citep{xiao2026contragent} added procedural checks to recorded
 $\tau^2$-bench traces with temporal contracts; we use such checks during training, and we
 evaluate trained agents with and without the shield.
 
@@ -375,8 +393,8 @@ violates no step formula runs and is appended to the trace. Otherwise the call i
 \emph{blocked}: it does not run, the trace and monitor state stay unchanged, and the agent
 receives a \emph{block message} in place of the tool result: the \emph{reason} (the ids and texts
 of the violated rules; we call this the \emph{reason message}), or the reason plus the calls that would be allowed next. The same call
-issued again is blocked again, so every executed trace satisfies the step part (the AgentLTL
-harness, in contrast, lets a re-issued call through~\citep{elkoussy2026agentltl}). The end part is
+issued again is blocked again, so every executed trace satisfies the step part (the block-and-warn
+mode of the AgentLTL harness, in contrast, lets an identical re-issued call through~\citep{elkoussy2026agentltl}). The end part is
 never enforced. With this design the shield is part of the environment: the blocked call stays in
 the conversation as text that the policy generated, and the block message is a tool message. In
 GRPO~\citep{shao2024deepseekmath} with multi-turn tool use, generated tokens are trained and
@@ -412,15 +430,18 @@ step rule and are not blocked ($v$ also counts rule-breaking calls that the tool
 an error). The first three arms are the main ones:
 \begin{itemize}
   \item \textbf{No shield}: shield off, $w = \lambda = \mu = 0$.
-  \item \textbf{Shield, free blocks}: shield on, reason message, $\lambda = 0$; the ``no
-        punishment'' variant of \citet{alshiekh2018safe}.
+  \item \textbf{Shield, free blocks}: shield on, reason message, $\lambda = 0$; the
+        counterpart of the variant without punishment of \citet{alshiekh2018safe}, whose shield
+        replaces the action.
   \item \textbf{Shield, block cost}: as \emph{free blocks}, but $\lambda = 1$.
-  \item \textbf{Compliance reward} (E1): shield off, $w = 1$, as in
-        AgentLTL~\citep{elkoussy2026agentltl}.
+  \item \textbf{Compliance reward} (E1): shield off, $w = 1$; the idea is that of
+        AgentLTL~\citep{elkoussy2026agentltl}, whose compliance score is graded.
   \item \textbf{Shield, block cost, hints} (E1): the block message also lists the allowed next
         calls.
   \item \textbf{Shield, then off} (E1): block cost for 150 of 300 steps, then shield off; $\mu =
-        \lambda = 1$ throughout, after~\citet{carr2023safe}.
+        \lambda = 1$ throughout. This follows the sudden switch-off of~\citet{carr2023safe}, which
+        did worse there than a gradual one (not tested here); the cost per block is not part of
+        their method.
   \item \textbf{Violation penalty} (E1): the control of \emph{shield, then off}: shield off,
         $\mu = 1$.
 \end{itemize}
@@ -833,7 +854,10 @@ environments with one model each.
 \paragraph{Related results.} SiLR~\citep{zhou2026silr} penalizes
 rejected steps in every arm and still reports gate-dependent behavior in two of three, in line
 with our E2 limit. PVST~\citep{yu2026pvst} trains offline from a gate's verdicts but does not
-compare the same episodes with the denied calls kept and cut.
+compare the same episodes with the denied calls kept and cut. For failed calls,
+VideoPkg~\citep{duan2026videopkg} found the opposite order. A failed call may show how to recover
+from an error, a blocked call an attempt that should not be made; we did not test this. Our advice
+to cut is for blocked calls only.
 
 % =====================================================================
 \section{Conclusion}

@@ -4361,3 +4361,20 @@ held-out test of choices made on test; no setting of this batch is chosen on any
 * Number check against `7964d38`: 8 numbers with a changed count, each assigned to a decision. No
   table, figure or code changed.
 * Next: `/paper-review citations`.
+
+## 2026-12-24 B7: paper review, citations pass done (laptop, no GPU)
+
+* Fifth pass of the review procedure, one round. Record: `reports/29-paper-review/`, Part VI.
+  Reviewer `claude-opus-5-6` (paper source, references, public papers; reviewed commit
+  `0762543`); session and the reviewers of the report and of the revision `claude-opus-5-6`.
+* All 35 references exist and match; the numbers from cited papers are right. The new novelty
+  search (queries and new readings in `docs/LITERATURE.md`) leaves the novelty statement and
+  contribution 2 as they are.
+* 16 findings, all of class A, all applied (in the commit of this entry). Main one: for failed tool
+  calls, keeping them in the context without a loss is a known recipe, and VideoPkg found it better
+  than deleting them; the paper now cites this and limits its advice to blocked calls. Seven new
+  references; the first number of the paper is now 14-46% (look-up before action, telecom).
+* Number check against `0762543`: 41 numbers with a changed count, mostly citation numbers; in the
+  source without citations 9, each assigned to a decision. No number of our results, table, figure
+  or code changed.
+* Next: `/paper-review cold-read`.

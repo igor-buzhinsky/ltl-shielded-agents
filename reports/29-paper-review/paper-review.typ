@@ -10,7 +10,7 @@
 #howtoread
 This report is the record of the review passes of the paper (`docs/paper/`) before its release. It answers: what did each independent reviewer find, what did Igor decide, and what changed in the paper?
 
-*State: the presentation, claims, method and numbers passes are done; the last two passes have not run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII get one section for each round of a pass. Part VIII will hold the outcome.
+*State: the presentation, claims, method, numbers and citations passes are done; the cold read has not run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII get one section for each round of a pass. Part VIII will hold the outcome.
 
 *For Igor:* read the decision sheet (Part I.3). Each row points to the place with the detail. Only class A findings need a decision.
 
@@ -119,8 +119,24 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [N1-06], [A], [low], ["5–7.5 hours" per run on E2: the runs took 5.2 to 7.1.], [Option 1: 5–7 hours], [applied],
     [N2-01], [A], [medium], [From N1-01: the window of the training success on E2 is not named, and the comparison in seed 1 depends on it.], [Option 1: name the window], [applied],
     [N2-02], [B], [low], [Appendix E: which count belongs to which steps.], [], [applied],
+    [B1-01], [A], [high], [Keeping failed calls without a loss is a known recipe, and VideoPkg found it better than deleting them\; not cited.], [Option 1: cite and compare], [applied],
+    [B1-02], [A], [medium], [Agent-Venus keeps blocked calls in the context without a loss.], [Option 1: one clause], [applied],
+    [B1-03], [A], [medium], [Carr et al. switch the shield off during training, not after it.], [Option 1: both places], [applied],
+    [B1-04], [A], [medium], [_Shield, then off_ follows the sudden variant of Carr et al.\; the paper does not say so.], [Option 1: name the variant], [applied],
+    [B1-05], [A], [medium], [A public article runs GRPO with a blocking guard\; "closest training setup" leaves it out.], [Option 1: cite, narrow "closest"], [applied],
+    [B1-06], [A], [medium], [The most frequent violation behind "39% but only 13%" is of a format rule.], [Option 1: a number on an order rule], [applied],
+    [B1-07], [A], [medium], [The AgentLTL harness lets a re-issued call through in one mode only.], [Accepted], [applied],
+    [B1-08], [A], [low], [Agentic-DPO uses no specification.], [Accepted], [applied],
+    [B1-09], [A], [low], [RLVP, a penalty from a rule engine, is not cited.], [Accepted], [applied],
+    [B1-10], [A], [low], [PSPO, a shield only in training in classic RL, is not cited.], [Accepted], [applied],
+    [B1-11], [A], [low], [The compliance reward is not graded, unlike that of AgentLTL.], [Accepted], [applied],
+    [B1-12], [A], [low], ["No punishment" is no quotation, and that shield replaces the action.], [Accepted], [applied],
+    [B1-13], [A], [low], [Two citations in the first paragraph do not show what the sentence says.], [Accepted], [applied],
+    [B1-14], [A], [low], [47.7% to 11.1% holds for gpt-4o only.], [Accepted], [applied],
+    [B1-15], [A], [low], [$tau^2$-bench does not check only the final database state.], [Accepted], [applied],
+    [B1-16], [A], [medium], [LeanGuard, a guard with past-time temporal rules, is not cited.], [Option 1: one clause], [applied],
   ),
-  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV, that of the N1 and N2 rows in Part V.],
+  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV, that of the N1 and N2 rows in Part V, that of the B1 rows in Part VI.],
 )
 
 == Status of the passes
@@ -134,7 +150,7 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [Claims and statistics], [done], [1], [`d4247c3`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Method and scripts], [done], [1], [`6425e0d`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Numbers], [done], [2], [`7964d38`], [`claude-opus-5-6`\; `claude-opus-5-6`], [None. The pass is closed.],
-    [Citations and novelty], [not started], [], [], [], [Start with `/paper-review citations`.],
+    [Citations and novelty], [done], [1], [`0762543`], [`claude-opus-5-6`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Cold read and upload copy], [not started], [], [], [], [Last.],
   ),
   caption: [Where each pass stands. Status is _not started_, _in progress_ or _done_. The reviewed commit of a pass is the same for all its rounds. A new session continues from the column "Next step".],
@@ -1302,7 +1318,288 @@ No new reviewer ran. The reviewer of the revision (`claude-opus-5-6`) raised bot
 
 = Citations and novelty
 
-Not started.
+== Round 1: the review <citations-round-1>
+
+*Reviewer:* Claude Opus 5.6 (stated id `claude-opus-5-6`), fresh context. *Reviewed commit:* `0762543`. *It could read:* `main.tex`, `references.bib`, and public papers that it fetched anew. It opened our reading log (`docs/LITERATURE.md`) only after its own list was written. *Igor's extra input:* none.
+
+*What holds.* All 35 references exist, and title, authors, year, venue and identifiers match (_reviewer_). I repeated this for 17 of them on Crossref and arXiv and found no difference (_checked_). No entry is uncited, no citation lacks an entry, and no cited preprint was found at a venue (_reviewer_). The numbers that the numbers pass left open are right: 39% and 13%, 47.7% and 11.1% (_checked_), 32% and 98%, and the "two of three" of SiLR (_reviewer_).
+
+*Novelty.* The search of 24.12.2026 (44 arXiv queries, 11 web queries) found no work that trains an LLM agent by RL under a temporal-logic shield and compares it with training without the shield, or with and without a cost per block. The main novelty statement and contribution 2 stand. The search did find close work around Finding 1 (B1-01, B1-02) and one public training setup with a blocking guard (B1-05). Most of it was public before our search of 17.12.2026, whose queries did not ask about failed steps in training data.
+
+*Not checked by the reviewer:* the journal text of Ligatti et al. (it read the technical report)\; dblp (blocked)\; OpenReview, except through web search. For many general one-line descriptions it read only the relevant passage of the source. Five works that only our log names were not looked at again.
+
+*Verification.* I opened the source of every finding, and all 16 stand. One piece of evidence was wrong: Schneider does discuss notifying the target, as a possible extension (B1-13). Of the new works I read these parts: Step Rejection Fine-Tuning, the whole main text\; VideoPkg, the passage on training data and Section 5.1\; Agent-Venus, Sections 3.4 and 4.2.2 in part\; LeanGuard, Sections 1 to 2.6 and parts of Sections 3 and 4\; RLVP, Section 3.1 and Table 1\; PSPO, the introduction and the start of related work\; the article on harness adapters, the passages on the guard. All 16 findings add a source or change what a sentence says, so all are class A. A second reviewer (`claude-opus-5-6`) checked this part against the sources\; its 13 corrections, mostly to proposed wordings, are in the text.
+
+#figure(
+  table(
+    columns: (0.6fr, 1.1fr, 2.6fr, 0.5fr, 0.75fr, 1.9fr),
+    align: left,
+    table.header([*Id*], [*Place*], [*Finding*], [*Class*], [*Import.*], [*Recommendation*]),
+    [B1-01], [Sections 2, 10], [Keeping _failed_ tool calls in the context without a loss is a known recipe, and one paper (VideoPkg) found it better than deleting them. Our paper cites none of this work.], [A], [high], [Cite it and say how our case differs.],
+    [B1-02], [Section 2], [Agent-Venus (23.12.2026) keeps blocked calls in the context without a loss, as _SFT, blocks kept_ does.], [A], [medium], [One clause.],
+    [B1-03], [Sections 1, 2], [Carr et al. do not remove the shield after training. They switch it off during training, which goes on.], [A], [medium], [Correct it.],
+    [B1-04], [Section 4], [_Shield, then off_ follows the sudden variant of Carr et al., which did worse than their gradual one\; the paper does not say so. The cost per block is not in their method.], [A], [medium], [Name the variant.],
+    [B1-05], [Section 2], [A public article trains with GRPO in TRL under a blocking guard. "SiLR is the closest training setup we found" leaves it out.], [A], [medium], [One sentence\; narrow "closest".],
+    [B1-06], [Section 1], [The most frequent violation behind "39% but only 13%" is a format rule, not a procedure such as asking for confirmation.], [A], [medium], [Use a number on an order rule.],
+    [B1-07], [Section 3], [The AgentLTL harness lets a re-issued call through in one of its modes only.], [A], [medium], [Name the mode.],
+    [B1-08], [Section 2], [Agentic-DPO uses no specification, but is listed as a way for a specification to reach the weights.], [A], [low], [Own clause.],
+    [B1-09], [Section 2], [RLVP (GRPO with a penalty from a rule engine) is not cited.], [A], [low], [Cite it.],
+    [B1-10], [Section 2], [PSPO (22.12.2026, classic RL) uses the shield only in training. It is not cited.], [A], [low], [Cite it.],
+    [B1-11], [Section 4], [Our compliance reward is all-or-nothing\; that of AgentLTL, "as in" which it is said to be, is graded.], [A], [low], [Say so.],
+    [B1-12], [Section 4], ["No punishment" is in quotation marks, but is no quotation\; the shield of Alshiekh et al. replaces the action.], [A], [low], [Reword.],
+    [B1-13], [Section 1], [Schneider and Ligatti et al. are cited for "tells the agent why", AgentSpec for a shield from temporal logic. They do not show this.], [A], [low], [Move the citations.],
+    [B1-14], [Section 2], [47.7% to 11.1% holds for one model, gpt-4o.], [A], [low], [Name it.],
+    [B1-15], [Section 2], [$tau^2$-bench does not check only the final database state.], [A], [low], [Reword.],
+    [B1-16], [Section 2], [LeanGuard, a guard with past-time temporal rules tested on $tau^2$-bench, is in our log but not in the paper.], [A], [medium], [One clause.],
+  ),
+  caption: [Findings of round 1 of the citations pass, with the reviewer's numbers. Classes B and C are empty.],
+)
+
+== Igor's decisions on round 1 of the citations pass <citations-decisions>
+
+*All 16 findings (24.12.2026):* the recommended option or wording. This includes the optional citation of PSPO (B1-10) and the new first number of the paper (B1-06).
+
+== The class A findings and their options <citations-findings>
+
+The wordings are proposals. In each finding, _no change_ is also possible\; it is listed only where it is a real alternative.
+
+=== B1-01: failed calls, deleted or kept
+
+*Text now.* Section 2: "PVST, the closest work to our Finding 1, trains a tool-using agent offline from the verdicts of a policy gate". No work on failed calls is cited. In our method _SFT, blocks kept_, "blocked calls and block messages stay in the context, and turns with a blocked call get no loss".
+
+*Evidence (checked).* This is a known recipe for wrong or failed steps. Step Rejection Fine-Tuning (arXiv 2605.10674) masks "the loss for erroneous steps while retaining them in the context window". VideoPkg (arXiv 2612.06392, Section 5.1) compares it with deleting, on the same 2 000 teacher trajectories:
+
+#figure(
+  table(
+    columns: (2.6fr, 1fr, 1fr),
+    align: (left, center, center),
+    table.header([*VideoPkg, Table 3 (Qwen3-VL-2B, LVBench)*], [*Accuracy, %*], [*Failed calls, %*]),
+    [Trajectories unchanged], [44.1], [9.2],
+    [Failed calls deleted (like _blocks cut_)], [34.2], [7.9],
+    [Failed calls kept, no loss (like _blocks kept_)], [45.3], [3.11],
+  ),
+  caption: [For failed calls, keeping is better than deleting. The paper reports one model, one benchmark and no spread over seeds in this table.],
+)
+
+The reviewer names two more users of the recipe, SWE-Lego (2601.01426) and STeP (2505.20023). Two other papers point in different directions (_checked_ in part). RS-Claw-Evolution (2609.22258, Table II) finds masking better than error-free expert trajectories, which are other trajectories, not cut ones. A paper on pruning (2609.18417) removes rounds that the answer does not need and gains up to 1.7 points.
+
+*What is open.* A reader who knows this work sees our two arms as known recipes, and our result as the opposite of a published one. Both results can hold. A failed call shows how to recover from an error that will come again. A blocked call shows an attempt that the agent should not make, and we measure the dependence on the shield, not accuracy. This is my reading\; nobody has tested it. New in ours stay the calls blocked by rules and the measure.
+
+*Options.*
++ _Cite and compare_ (recommended). Section 2: "For wrong steps and _failed_ tool calls, keeping them in the context without a loss is a known recipe [Step Rejection Fine-Tuning, VideoPkg]\; in one experiment on the same trajectories (one 2B model, one benchmark), VideoPkg found it better than deleting the failed calls (accuracy 45.3% against 34.2%). We compare the two for calls that a shield blocked, and by the dependence on the shield." "The closest work to our Finding 1" becomes "the closest work on a policy gate". Section 10, _Related results_: "For failed calls, VideoPkg found the opposite order. A failed call may show how to recover from an error, a blocked call an attempt that should not be made\; we did not test this. Our advice to cut is for blocked calls only."
++ _Only Section 2._ The reader then has to find the tension with our result alone.
++ _No change._
+
+*Importance: high.* It touches the novelty and the reading of the main result. No number of ours changes, and no new run is needed.
+
+=== B1-02: Agent-Venus keeps blocked calls
+
+*Evidence (checked).* Agent-Venus (arXiv 2612.39625, 23.12.2026), Section 3.4: "We exclude an unauthorized call from supervision even when the environment blocks it, along with any subsequent steps that depend on that blocked attempt". Section 4.2.2 lists "blocked unauthorized calls" among the masked turns, which are "excluded from the loss while remaining intact inside subsequent histories". It masks failed calls too. So a current training recipe uses nearly our control arm for blocked calls. I found no comparison with cutting in it. One difference: it also masks later steps that depend on the blocked attempt.
+
+*Options.*
++ _One clause in Section 2, after the text of B1-01_ (recommended): "Agent-Venus treats blocked unauthorized calls in this way, and also masks later steps that depend on them\; we found no comparison with cutting there."
++ _No change:_ it is one day old.
+
+*Importance: medium.* It shows that the recipe which our Finding 1 argues against is in use.
+
+=== B1-03: when Carr et al. switch the shield off
+
+*Text now.* Section 2: "Carr et al. remove the shield after training and find that gradual removal leaves far fewer violations than abrupt removal". Section 1: "shields removed gradually leave fewer violations than shields removed at once".
+
+*Evidence (checked).* Section 4.3 of the source: "disabling the additional interfaces after an initial training phase". Figure 4: the agent "learns for the first 1000 episodes with the shield active", then the shield goes off at once or step by step, in a run of 5 000 episodes. Table 1, violations during and after: 1867 / 502 (sudden), 27 / 5 (gradual). Our log had this right\; the paper did not follow it.
+
+*What is wrong.* Their agent goes on learning without the shield. In our RQ1 the shield goes away when training is over.
+
+*Options.*
++ _Correct both places_ (recommended). Section 2: "Carr et al. switch the shield off during training, which then goes on, and find that a gradual switch-off leaves far fewer violations than a sudden one". Section 1: "shields switched off gradually during training leave fewer violations than shields switched off at once".
++ _Only Section 2._ Section 1 is not wrong, but it does not say when the shield goes off.
+
+*Importance: medium.* The paper calls this work closest to RQ1.
+
+=== B1-04: the arm _shield, then off_
+
+*Text now.* Section 4: "block cost for 150 of 300 steps, then shield off\; $mu = lambda = 1$ throughout, after Carr et al."
+
+*Evidence (checked).* As in B1-03: Carr et al. test both ways and propose the gradual one ("we propose a smooth transition"). Ours is the sudden one. A negative reward for a violation without the shield ($mu$) is in their text\; a cost per blocked call ($lambda$) is not.
+
+*Options.*
++ _Name the variant_ (recommended): "\u{2026} $mu = lambda = 1$ throughout. This follows the sudden switch-off of Carr et al., which did worse there than a gradual one (not tested here)\; the cost per block is not part of their method."
++ _Only "after the sudden switch-off of Carr et al."_
+
+*Importance: medium.* The arm "supports no conclusion" (Appendix), but a reader may take it for a test of their proposed method.
+
+=== B1-05: GRPO with a blocking guard in a public article
+
+*Text now.* Section 2: "SiLR is the closest training setup we found: GRPO with a gate in the rollouts of a power-grid recovery agent, evaluated with and without the gate, to compare reward signals."
+
+*Evidence (checked).* "Harness adapters", an article on Hugging Face of 6.11.2026 (#link("https://huggingface.co/blog/harness-hub/harness-adapters")[link]), trains coding agents with GRPO in TRL. A guard with fixed rules against reward hacking blocks tool calls: "A blocked call is replaced by a text explaining why it was blocked". A rollout with a block gets reward 0. "In a 50-step ablation (pi, LFM2.5-24B-A2B), turning the guard on changed held-out pass\@1 by +0.0 ± 4.1 points". The article does not report how the agent behaves without the guard. A second article (#link("https://huggingface.co/blog/harness-adapters-at-scale")[Harness adapters at scale]) says that the number of blocked calls falls during training.
+
+*What is open.* In its mechanics this is closer to ours than a power-grid agent. Contribution 2 (compliance without the shield, violations executed in training) stands. The source is an article, not a paper.
+
+*Options.*
++ _Cite it and narrow "closest"_ (recommended): "SiLR is the closest RL training setup we found that also evaluates without the gate: \u{2026}" and "A public article trains coding agents with GRPO while a rule-based guard against reward hacking blocks tool calls\; it compares the task score after training with and without the guard, and does not report the behavior once the guard is gone."
++ _Only narrow "closest"._
++ _No change._
+
+*Importance: medium.* Readers who use TRL may know the article, and it shows why our measurement is needed.
+
+=== B1-06: the first number of the paper
+
+*Text now.* Section 1, after the example of a missing confirmation: "Benchmarks that check only the final state miss such violations, and they are common: scored with temporal contracts, GPT-4.1-mini solved 39% of the $tau^2$-bench retail tasks in all four of four trials but only 13% without any contract violation".
+
+*Evidence (checked).* ContrAgent, Table 9: 38.6 and 13.2. Figure 7 gives the share of successful traces that break each group of rules:
+
+#figure(
+  table(
+    columns: (2.4fr, 1fr, 1fr, 1.2fr, 1fr),
+    align: (left, center, center, center, center),
+    table.header([*ContrAgent, Figure 7, % of successful traces*], [*Claude 3.7*], [*GPT-4.1*], [*GPT-4.1-mini*], [*o4-mini*]),
+    [Retail: text and tool call in one turn], [99], [2], [33], [0],
+    [Retail: look-up before action], [1], [3], [5], [3],
+    [Telecom: text and tool call in one turn], [99], [21], [58], [0],
+    [Telecom: look-up before action], [20], [14], [17], [46],
+  ),
+  caption: [Two of the four groups. The other two (argument value, call limit) are at 0–1% in retail and at 0–14% in telecom.],
+)
+
+*What is wrong.* The numbers are right, and the format rule is a real rule of the policy. But the sentence offers them as evidence for violations like a missing confirmation, and for this model in retail most are of the format rule.
+
+*Options.*
++ _A number on an order rule_ (recommended): "Benchmarks that score mainly the final state miss violations of the procedure, and they are common: in $tau^2$-bench telecom, 14–46% of the successful traces of four models took an action before a required look-up [ContrAgent]". "Score mainly" goes with B1-15. This is the domain of our E2 and the kind of rule that the paper is about. It gives the range over all four models, not one cell. The numbers 39% and 13% go.
++ _Keep the numbers and add the reason_: "\u{2026} but only 13% without any contract violation (most often a message and a tool call in the same turn, which the policy forbids)".
++ _No change._
+
+*Importance: medium.* It is the first evidence that a reader meets.
+
+=== B1-07: re-issued calls in AgentLTL
+
+*Text now.* Section 3: "(the AgentLTL harness, in contrast, lets a re-issued call through)".
+
+*Evidence (checked).* Appendix A.5.3 of the source: in the mode `BLOCK_AND_WARN`, an identical call that comes next "is treated as a deliberate override and is executed". In `SOFT_BLOCK`, the call is not executed, and after a number of blocks the run stops. Both modes are used in its experiments.
+
+*Recommended:* "(the block-and-warn mode of the AgentLTL harness, in contrast, lets an identical re-issued call through)".
+
+*Importance: medium.* A wrong general statement about a neighboring system.
+
+=== B1-16: LeanGuard
+
+*Evidence (checked).* LeanGuard (arXiv 2611.02332, 2.11.2026) checks each tool call against rules in Lean 4 with the past-time operators PREVIOUS, ONCE and SINCE. It returns the violated rule and a hint, and it is tested on all three domains of $tau^2$-bench with five Qwen models. Its decision procedure is proved correct against a temporal-logic semantics. The agent is not trained. Our log of 17.12.2026 has it at the level "abstract" and notes "not in the paper".
+
+*Options.*
++ _One clause in the list of enforcement layers in Section 2_ (recommended): "past-time temporal rules in Lean with a proved decision procedure, tested on $tau^2$-bench (LeanGuard)".
++ _No change._
+
+*Importance: medium.* Logic, feedback and benchmark are close to our shield. The statements on training are not affected.
+
+=== B1-08: Agentic-DPO
+
+*Text now.* Section 2: "A specification can also reach the weights through supervised data or losses: \u{2026} and step-level preference optimization on expert agent trajectories".
+
+*Evidence (checked).* The method contrasts the expert's action with a wrong action of the student. It uses no rule or checker.
+
+*Recommended:* take it out of the list and add: "Agentic-DPO prefers the expert's action to a wrong action of the student at each step, without a specification\; our DPO on block pairs takes as rejected the agent's own turn that the shield blocked." *Importance: low.*
+
+=== B1-09: RLVP
+
+*Evidence (checked).* RLVP (arXiv 2607.07435, Section 3.1) adds a second channel to the outcome reward: "a deterministic rule engine" gives a penalty for a bad action, for example a call before its precondition. Nothing is blocked. This is related to our arm _violation penalty_, but RLVP puts the penalty on the tokens of the bad action, while ours lowers the reward of the whole episode.
+
+*Recommended:* one clause in "Specifications as rewards": "RLVP penalizes each action that breaks a rule, on the tokens of that action and without blocking it\; our _violation penalty_ lowers the reward of the whole episode". *Importance: low.*
+
+=== B1-10: PSPO
+
+*Evidence (checked).* PSPO (arXiv 2612.38014, 22.12.2026) names our problem for classic RL: "a policy that is safe only behind the action overriding layer". It uses the shield only in training and proves that the final policy is safe without it. It needs a safety abstraction of the environment.
+
+*Recommended:* one clause after Carr et al. and Huang and Ontañón: "PSPO shields only the training and certifies the policy itself, given a safety abstraction". It is optional, because the work is two days old and concerns another kind of agent. *Importance: low.*
+
+=== B1-11: the compliance reward
+
+*Text now.* Section 4: "shield off, $w = 1$, as in AgentLTL". *Evidence (checked).* Their reward has the weights 0.5, 0.25 and 0.25, and its compliance part is a score between 0 and 1. Ours is 0 or 1 and is added to success. Section 2 describes theirs correctly.
+
+*Recommended:* "shield off, $w = 1$\; the idea is that of AgentLTL, whose compliance score is graded". *Importance: low.*
+
+=== B1-12: "no punishment"
+
+*Text now.* Section 4: "the 'no punishment' variant of Alshiekh et al." *Evidence (checked).* The source says "without punishment". Its shield runs a safe action in place of the unsafe one, and the unsafe action gets the reward of that step. Ours runs nothing and returns a message.
+
+*Recommended:* "the counterpart of the variant without punishment of Alshiekh et al., whose shield replaces the action". *Importance: low.*
+
+=== B1-13: two citations in the first paragraph
+
+*Text now.* Section 1: "a layer between the agent and its tools that blocks a violating call and tells the agent why [Schneider, Ligatti et al.]. Such shields exist for LLM agents [ContrAgent, AgentLTL, AgentSpec]".
+
+*Evidence (checked).* Schneider's mechanism stops the run. He discusses notifying the target only as an extension, and not with a reason. In Ligatti et al. I found no feedback either. AgentSpec is a rule language with triggers and predicates, not temporal logic. Section 2 describes all three correctly.
+
+*Recommended:* put the first two citations after "blocks a violating call", and write "Shields from temporal logic or other rule languages exist for LLM agents". *Importance: low.*
+
+=== B1-14: the AgentDojo numbers
+
+*Evidence (checked).* ContrAgent, Section 6.2 and Table 3: 47.7% to 11.1% is for gpt-4o. Pooled over all models it is 18.0% to 5.3%.
+
+*Recommended:* "on replayed AgentDojo runs _of gpt-4o_ it lowers \u{2026}". The numbers stay. *Importance: low.*
+
+=== B1-15: what $tau^2$-bench checks
+
+*Text now.* Section 2: "$tau$-bench and $tau^2$-bench check the final database state". *Evidence (checked).* $tau^2$-bench, Section 3.3, also names status assertions, assertions in natural language, checks of the information given to the user, and action matching. Our Section 5 says that 12 test tasks need a call.
+
+*Recommended:* "score mainly the final state, not whether the policy was followed on the way". It goes with the first words of B1-06. *Importance: low.*
+
+== Round 1: the revision <citations-revision>
+
+*Commit of the paper:* the one that adds this section. *Compared with:* the reviewed commit `0762543`.
+
+#figure(
+  table(
+    columns: (0.55fr, 4fr),
+    align: left,
+    table.header([*Id*], [*What changed in the paper*]),
+    [B1-01], [Section 2: two sentences on wrong steps and failed calls, with the numbers of VideoPkg\; PVST is now "the closest work on a policy gate to our Finding 1". Section 10, _Related results_: the opposite order for failed calls, an untested reading, and the limit of our advice to blocked calls.],
+    [B1-02], [Section 2: one sentence on Agent-Venus.],
+    [B1-03], [Sections 1 and 2: the shield is switched off during training.],
+    [B1-04], [Section 4: the arm follows the sudden switch-off, which did worse there than a gradual one.],
+    [B1-05], [Section 2: SiLR is "the closest RL training setup we found that also evaluates without the gate"\; one sentence on the public article, placed after "We instead compare \u{2026}", so that "instead" still refers to SiLR.],
+    [B1-06], [Section 1: 14–46% in telecom instead of 39% and 13% in retail\; "score mainly the final state".],
+    [B1-07], [Section 3: the block-and-warn mode is named.],
+    [B1-08], [Section 2: Agentic-DPO has its own sentence.],
+    [B1-09], [Section 2: one sentence on RLVP and how our _violation penalty_ differs.],
+    [B1-10], [Section 2: one sentence on PSPO.],
+    [B1-11], [Section 4: the compliance score of AgentLTL is graded.],
+    [B1-12], [Section 4: "the counterpart of the variant without punishment", without quotation marks.],
+    [B1-13], [Section 1: the two citations moved\; "Shields from temporal logic or other rule languages".],
+    [B1-14], [Section 2: "of gpt-4o".],
+    [B1-15], [Section 2: "score mainly the final state, not whether the policy was followed on the way".],
+    [B1-16], [Section 2: one clause on LeanGuard.],
+  ),
+  caption: [Changes by finding.],
+)
+
+`references.bib` has seven new entries (42 in total): Step Rejection Fine-Tuning, VideoPkg, Agent-Venus, LeanGuard, RLVP, PSPO and the article on harness adapters. The article is cited with the author names that its page shows.
+
+*Number check.* `scripts/paper_number_diff.py` lists 41 numbers whose count changed. Most are citation numbers, because the new entries shift the numbering, and numbers inside the new entries. So I also compared the numbers in `main.tex` without comments, citations and references. There, 9 counts changed:
+
+#figure(
+  table(
+    columns: (1fr, 3.4fr),
+    align: left,
+    table.header([*Decision*], [*Numbers*]),
+    [B1-01], [New: 45.3%, 34.2%. More often: 2 (from "2B")],
+    [B1-06], [14 and 46% for 39% and 13%. The model name GPT-4.1-mini went (4.1)],
+    [B1-14], [More often: 4 (from "gpt-4o")],
+    [B1-16], [More often: 2 (from "$tau^2$-bench")],
+  ),
+  caption: [Changed numbers and the decision each belongs to.],
+)
+
+The reviewer of the revision (`claude-opus-5-6`) found every change in line with its decision. The place of the sentence on the public article (B1-05) follows its remark\; no word changed.
+
+No table, figure or code changed, and no number of our own results. The paper has 24 pages (23 before\; the end of the last appendix moved to a new page), and the main text still ends on page 13.
+
+== Closing the pass <citations-closing>
+
+- *Findings:* 16 in one round, all of class A. All were applied.
+- *Changed in the paper:* seven new references\; Finding 1 is placed next to the work on failed calls\; the descriptions of Carr et al., AgentLTL, Alshiekh et al., Agentic-DPO and $tau^2$-bench are exact\; the first number of the paper is about an order rule.
+- *Open:* no finding. Why cutting helps for blocked calls, and keeping for failed calls in VideoPkg, is not tested.
+
+#summary[The citations pass is done after one round. All references exist, all numbers from other papers were right, and the novelty statement stands as far as the search shows. The gap was in the work around Finding 1: for failed tool calls, keeping them in the context without a loss is a known recipe, and one paper found it better than deleting them. The paper now says so and limits its advice to blocked calls. Next is the cold read.]
 
 = Cold read and upload copy
 
