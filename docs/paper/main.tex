@@ -513,7 +513,7 @@ validation: 20 official training tasks; training: 304 other tasks. Zero-shot Qwe
 rarely for GRPO, so by a rule fixed in advance all E2 methods start from an \emph{SFT start}:
 Qwen3-4B fine-tuned on 1\,284 successful episodes of Qwen3-14B in 8-bit precision (FP8), without a rule filter: episodes with
 broken rules stayed in (39\% break a step rule, often by an undue payment request). GRPO runs take 200 steps with at most 30
-tool rounds (5--7.5 hours on one A100); the two SFT methods use the 2\,281--2\,463 joint-success
+tool rounds (5--7 hours on one A100); the two SFT methods use the 2\,281--2\,463 joint-success
 episodes (1\,363--1\,617 distinct after cutting) of \emph{shield, free blocks}, where every blocked call was alone in its turn, so on E2
 they train exactly the same agent turns. Each adapter was evaluated on the 40 test tasks $\times$ 4
 trials, shield off and on, with vLLM.
@@ -724,8 +724,9 @@ enforce end
 rules, and shielded runs on E1 did break the end rule in training. What preventing the violations
 costs in task success was a few points on E1 (task success without the shield: \emph{no shield}
 0.98--1.00, \emph{shield, block cost} 0.91--0.97,
-\emph{free blocks} 0.94--1.00; not tested) and open on E2 (lower training success under the cost
-in seed~0, 0.71 against 0.87, not in seeds~1 and 2). We did not measure sample efficiency.
+\emph{free blocks} 0.94--1.00; not tested) and open on E2 (training success over
+the last 50 steps: \emph{shield, block cost} lower than \emph{no shield} in seed~0, 0.71 against
+0.93, not in seeds~1 and 2). We did not measure sample efficiency.
 
 \paragraph{Vacuous compliance (check).} For the methods with six seeds on E1 and the trained
 adapters on E2, the answer is mostly no. Without the shield, the E1 methods stop early in at most
@@ -739,11 +740,11 @@ joint success itself can reward this vacuous strategy (Appendix~\ref{app:small})
 
 \paragraph{Other results.} On E1, the three-seed arms without the shield, or with it switched off
 halfway, spread widely over seeds, and listing the allowed next calls in the block message did not
-help (Appendix~\ref{app:e1}). On E2, \emph{no shield} had low joint success without the shield in
+help (Appendix~\ref{app:e1}). On E2 validation, \emph{no shield} had low joint success without the shield in
 two of three seeds, through different habits. DPO on block pairs and the rule loss pushed the agent
 toward not acting (E1 test, without the shield: DPO 0.13 / 0.45 / 0.57; the rule loss alone 0.00 /
-0.04 / 0.00, with no refund); correct actions lost log-probability while precondition calls hardly
-changed (Appendix~\ref{app:dpo}). \emph{Shield, block cost} seed~2 on E2 lost, at the end of
+0.04 / 0.00, with no refund); correct actions lost more log-probability than precondition calls
+(Appendix~\ref{app:dpo}). \emph{Shield, block cost} seed~2 on E2 lost, at the end of
 training, a behavior (adding data when the plan is used up) that its training policy still showed
 a few steps before (Appendix~\ref{app:refuel}).
 
@@ -815,7 +816,7 @@ no loss at the cut came out between the two methods, so it separates neither rea
 
 \paragraph{Free blocks and the seed.} With free blocks nothing in the reward pushes blocked attempts
 down, and their rate differed widely between seeds (on E2 the undue request rose to 94\% of late
-training episodes in one seed and stayed at 3--5\% in two); the three seeds had the same starting
+training episodes in one seed and was at 3--5\% in the two others); the three seeds had the same starting
 policy, so the start alone does
 not decide whether a habit forms.
 
@@ -1184,7 +1185,7 @@ call adds data, right after the over-limit reading, by re-scoring the episode te
 adapters; the probe is faithful (it gives the sampled call of the training rollouts of step~199 a
 median probability of 0.99). \emph{Shield, free blocks} seed~2 would add data in the validation
 contexts of \emph{shield, block cost} seed~2 (median 0.99), but the final adapter of
-\emph{shield, block cost} gives it a median below 0.001 even in its own training contexts of steps~151--156 and 191--196, after which the training policy did add data. The last such task in
+\emph{shield, block cost} gives it a median below 0.001 even in its own training contexts of steps~151--156 and 191--196, after which the training policy added data at some later point in 40 of 40 and 31 of 37 cases, respectively. The last such task in
 training was at step~196, and the checkpoints of steps~190--198 were not kept, so when and why the
 behavior was lost is not shown. Our reading, not tested: GRPO gives no signal in a group whose
 rollouts agree, so a behavior that most groups share is not held in place by the loss.

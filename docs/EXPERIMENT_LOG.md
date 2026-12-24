@@ -4339,3 +4339,25 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   to layout. Checks: black, ruff, pyrefly, pytest (218 tests) pass. The main text now ends on page
   13 (12 before).
 * The README stays unchanged (Igor). Next: `/paper-review numbers`.
+
+## 2026-12-24 B7: paper review, numbers pass done (laptop, no GPU)
+
+* Fourth pass of the review procedure, two rounds. Record: `reports/29-paper-review/`, Part V.
+  Reviewer `claude-opus-5-6` (paper, data files, plot scripts, this log; reviewed commit
+  `7964d38`); session and the reviewers of the report and of the revision `claude-opus-5-6`.
+* No result has a wrong digit: the reviewer's 196 rows of hand-typed numbers have 166 with a data
+  file, 18 with this log as the only source, 6 without a source in its folder (5 from cited
+  papers, 1 run time: 2.4-4.2 h on E1, which fits the 2.3-4.1 h of the runs without
+  interruption in their run folders) and 6 findings.
+* Round 1: 6 findings, all of class A, all applied (in the commit of this entry): the cost of preventing violations on E2 is
+  compared with no shield (0.71 against 0.93, seed 0; before, 0.87 of shield/free blocks); four
+  descriptions made exact; E2 GRPO runs took 5-7 hours, not 5-7.5.
+* Round 2: 2 findings from the review of the revision, both applied (same commit): the E2 comparison
+  names its window (last 50 steps; over all 200 steps the cost is lower in seed 1 too, 0.713
+  against 0.749), and one word in Appendix E.
+* Recount for Appendix E (`b6-a3-s2`, calls that ran): data added at some point after the
+  over-limit reading in 40 of 40 episodes of steps 151-156 and 31 of 37 of steps 191-196 (next
+  call: 40 and 30). Report 20's "35 of 37" counted calls that did not run.
+* Number check against `7964d38`: 8 numbers with a changed count, each assigned to a decision. No
+  table, figure or code changed.
+* Next: `/paper-review citations`.

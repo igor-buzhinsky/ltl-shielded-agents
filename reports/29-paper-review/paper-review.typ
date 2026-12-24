@@ -2,7 +2,7 @@
 #show: report.with(
   title: [Review passes of the paper: findings, decisions and changes],
   subtitle: [The procedure of the reviews, one decision sheet for all findings, and one part for each pass],
-  date: "23.12.2026",
+  date: "24.12.2026",
 )
 
 #show figure: set block(breakable: true)
@@ -10,7 +10,7 @@
 #howtoread
 This report is the record of the review passes of the paper (`docs/paper/`) before its release. It answers: what did each independent reviewer find, what did Igor decide, and what changed in the paper?
 
-*State: the presentation, claims and method passes are done; the other passes have not run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII get one section for each round of a pass. Part VIII will hold the outcome.
+*State: the presentation, claims, method and numbers passes are done; the last two passes have not run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII get one section for each round of a pass. Part VIII will hold the outcome.
 
 *For Igor:* read the decision sheet (Part I.3). Each row points to the place with the detail. Only class A findings need a decision.
 
@@ -111,8 +111,16 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [M1-09], [A], [low], [Means of task success over three and six seeds are compared.], [Option 2: number of seeds at each mean], [applied],
     [M1-10], [A], [low], [Missing data sizes and numbers of distinct examples.], [Option 1], [applied],
     [M1-11], [C], [low], [0.645 in the table, 64% in the text.], [], [rejected],
+    [N1-01], [A], [medium], [The cost of preventing violations on E2 compares two shielded arms (0.71 against 0.87).], [Option 1: compare with _no shield_], [applied\; rest in N2-01],
+    [N1-02], [A], [medium], ["Precondition calls hardly changed" does not hold for the rule loss.], [Option 1: state the comparison], [applied],
+    [N1-03], [A], [low], [The undue request did not "stay" at 3–5% in two seeds.], [Option 1: only the late value], [applied],
+    [N1-04], [A], [low], [_No shield_ "low in two of three seeds" on E2 is a validation count, not named as such.], [Option 2: name the split only], [applied],
+    [N1-05], [A], [low], [Appendix E: data was added in 31 of 37 late contexts, not in all.], [Option 1: give the counts], [applied],
+    [N1-06], [A], [low], ["5–7.5 hours" per run on E2: the runs took 5.2 to 7.1.], [Option 1: 5–7 hours], [applied],
+    [N2-01], [A], [medium], [From N1-01: the window of the training success on E2 is not named, and the comparison in seed 1 depends on it.], [Option 1: name the window], [applied],
+    [N2-02], [B], [low], [Appendix E: which count belongs to which steps.], [], [applied],
   ),
-  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV.],
+  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV, that of the N1 and N2 rows in Part V.],
 )
 
 == Status of the passes
@@ -125,8 +133,8 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [Presentation], [done], [1], [`176db2a`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Claims and statistics], [done], [1], [`d4247c3`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Method and scripts], [done], [1], [`6425e0d`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
-    [Numbers], [not started], [], [], [], [Start with `/paper-review numbers`.],
-    [Citations and novelty], [not started], [], [], [], [After the wording is settled.],
+    [Numbers], [done], [2], [`7964d38`], [`claude-opus-5-6`\; `claude-opus-5-6`], [None. The pass is closed.],
+    [Citations and novelty], [not started], [], [], [], [Start with `/paper-review citations`.],
     [Cold read and upload copy], [not started], [], [], [], [Last.],
   ),
   caption: [Where each pass stands. Status is _not started_, _in progress_ or _done_. The reviewed commit of a pass is the same for all its rounds. A new session continues from the column "Next step".],
@@ -1030,7 +1038,267 @@ Without the shield, the cost is then further ahead than before. The rule of E1 w
 
 = Numbers
 
-Not started.
+== Round 1: the review <numbers-round-1>
+
+*Reviewer:* Claude Opus 5.6 (stated id `claude-opus-5-6`), fresh context. *Reviewed commit:* `7964d38`. *It could read:* the paper's source, tables, figures and PDF, the JSON files under `reports/`, `scripts/plots/` and the experiment log, in a copy that held only these files. *Igor's extra input:* none.
+
+*What it checked.* The reviewer listed the numbers typed by hand in 196 rows (a row can hold several numbers of one statement) and looked for the source of each:
+
+#figure(
+  table(
+    columns: (3.2fr, 0.6fr),
+    align: (left, right),
+    table.header([*Result*], [*Rows*]),
+    [Correct, source is a data file], [166],
+    [Correct, source is only the experiment log], [18],
+    [The digits are correct, but the comparison or description around them is not (N1-01 to N1-05)], [5],
+    [Upper end of a range matches no single run (N1-06)], [1],
+    [No source in its folder], [6],
+  ),
+  caption: [The reviewer's checklist (_reviewer_\; I checked the last three rows).],
+)
+
+*What holds.* Every number that has a data file matches it (_reviewer_). The plot scripts reproduce all files in `docs/paper/tables/` (_reviewer_). A separate script of the reviewer compared 307 entries of eight tables with the data and found no difference (_reviewer_). The same quantity has the same value in the abstract, the sections, the captions and the appendices (_reviewer_).
+
+*Not checked by the reviewer:* the numbers of cited papers (5 of the 6 rows without a source\; they belong to the citations pass)\; the settings of the runs against their config files\; the counts in the JSON files against the episode records\; that success asks for a call in 12 test tasks (checked in the method pass, M1-01)\; most bootstrap intervals of Table 11 and parts of Tables 8, 10 and 12, other than by running the paper's scripts again.
+
+*Verification.* I looked up the six findings in the data files, and all stand. I also filled two gaps of the list above. The settings in the config files of the 29 E1 and 9 E2 GRPO runs (model, learning rate, LoRA, group size, sampling, token, round and step limits) are those of Sections 4 and 5. The sixth row without a source is the run time on E1, "2.4–4.2 hours": the 16 of 23 runs of seeds 0–2 that were not interrupted took 2.3 to 4.1 hours from start to end in their run folders, without the setup of the machine. So the range fits for runs without interruption\; with repeated steps the log has up to 4.6 hours.
+
+#figure(
+  table(
+    columns: (0.6fr, 1.1fr, 2.6fr, 0.5fr, 0.75fr, 1.9fr),
+    align: left,
+    table.header([*Id*], [*Place*], [*Finding*], [*Class*], [*Import.*], [*Recommendation*]),
+    [N1-01], [Section 8, RQ2], [The cost of preventing violations on E2 is given as 0.71 against 0.87. But 0.87 is _shield, free blocks_, which is shielded too\; _no shield_ has 0.93.], [A], [medium], [Compare with _no shield_: 0.71 against 0.93.],
+    [N1-02], [Section 8, other results], ["Precondition calls hardly changed" holds for DPO from the base model, not for the rule loss (−2.6 to −3.3 nats).], [A], [medium], [Say that correct actions lost more than precondition calls.],
+    [N1-03], [Section 10], [The undue request did not "stay" at 3–5% in the two other seeds\; these are the late values only.], [A], [low], ["was at 3–5%".],
+    [N1-04], [Section 8, other results], ["Low joint success in two of three seeds" is a count on validation, and the sentence does not say so. On test all three seeds are below 100 of 160.], [A], [low], [Add "on validation".],
+    [N1-05], [Appendix E], ["After which the training policy did add data" holds in 31 of 37 contexts of steps 191–196, not in all.], [A], [low], [Give the counts (the reviewer: 30 of 37, next call only).],
+    [N1-06], [Section 5, E2], ["5–7.5 hours" per run: the runs took 5.2 to 7.1 hours.], [A], [low], ["5–7 hours".],
+  ),
+  caption: [Findings of round 1 of the numbers pass. Classes B and C are empty. Table numbers in this part are those of the reviewed PDF.],
+)
+
+== Igor's decisions on round 1 of the numbers pass <numbers-decisions>
+
+- *N1-01, N1-02, N1-03, N1-05, N1-06:* the recommended option. For N1-05 this replaces the decision of 23.12.2026.
+- *N1-04:* option 2. The sentence names the split and gets no test values, which stand in Table 2.
+
+== The class A findings and their options <numbers-findings>
+
+=== N1-01: the cost of preventing violations on E2
+
+*Text now.* Section 8: "What preventing the violations costs in task success was a few points on E1 (\u{2026}) and open on E2 (lower training success under the cost in seed 0, 0.71 against 0.87, not in seeds 1 and 2)."
+
+*Evidence (checked).* `reports/20-b6-seed2/nine/train.json`, key `windows50["150-199"].success`, the values that Table 7 prints:
+
+#figure(
+  table(
+    columns: (2fr, 1fr, 1fr, 1fr),
+    align: (left, center, center, center),
+    table.header([*E2, training success, steps 150–199*], [*Seed 0*], [*Seed 1*], [*Seed 2*]),
+    [No shield], [0.93], [0.92], [0.77],
+    [Shield, free blocks], [0.87], [0.93], [0.86],
+    [Shield, block cost], [0.71], [0.92], [0.92],
+  ),
+  caption: [Both shielded arms prevented all violations of step rules. Only the first row shows training without prevention.],
+)
+
+*What is wrong.* The sentence asks what prevention costs, and its E1 half compares with _no shield_. On E2 it compares two arms that both prevent. The difference between them is the effect of the cost per block, not of prevention. A reader takes 0.87 for _no shield_.
+
+*Options.*
++ _Compare with no shield_ (recommended): "(training success of _shield, block cost_ lower than of _no shield_ in seed 0, 0.71 against 0.93, not in seeds 1 and 2)". The number 0.87 becomes 0.93. "Not in seeds 1 and 2" holds for this comparison too (0.921 against 0.918, 0.915 against 0.769).
++ _Name both_: "0.71 with the cost and 0.87 with free blocks against 0.93 for _no shield_". "Not in seeds 1 and 2" holds for _free blocks_ too (0.930 against 0.918, 0.855 against 0.769).
++ _Keep the numbers_ and write "0.71 against 0.87 for _free blocks_". The sentence then does not answer its own question.
+
+*Importance: medium.* It is the only number for the E2 half of this part of RQ2. The verdict "open" stays.
+
+=== N1-02: precondition calls under DPO and the rule loss
+
+*Text now.* Section 8: "DPO on block pairs and the rule loss pushed the agent toward not acting (\u{2026})\; correct actions lost log-probability while precondition calls hardly changed (Appendix D)."
+
+*Evidence (checked).* `s2_logprobs_common.json`, `s3_logprobs_s0.json` and `s3_logprobs_s12_l0.1.json` in `reports/6-b5-baselines/`, change against the base model in nats per turn. The last row (`sftdpo_logprobs_s0.json` to `_s2.json`) is against the SFT model, on other episodes. Appendix D prints the same numbers.
+
+#figure(
+  table(
+    columns: (2.4fr, 1.6fr, 1.6fr),
+    align: (left, center, center),
+    table.header([*Method (seeds)*], [*Correct actions*], [*Precondition calls*]),
+    [DPO, $beta = 0.1$ (0)], [−64.2], [−0.8],
+    [DPO, $beta = 0.5$ (0 / 1 / 2)], [−28.9 / −2.9 / −5.1], [0.0 / 1.7 / −0.7],
+    [Rule loss (0 / 1 / 2)], [−30.8 / −32.4 / −30.1], [−2.6 / −3.3 / −3.0],
+    [SFT, blocks cut, then DPO (0 / 1 / 2)], [−42.7 / −12.6 / −9.1], [−3.5 / −2.8 / −4.7],
+  ),
+  caption: [A loss of 3 nats makes a turn about 20 times less likely.],
+)
+
+*What is wrong.* "Hardly changed" is right only for DPO from the base model. In every run the actions lost more than the precondition calls\; this is the point of the sentence, and it stands.
+
+*Options.*
++ _State the comparison_ (recommended): "correct actions lost more log-probability than precondition calls (Appendix D)". True for every row above, and shorter.
++ _Split it_: "\u{2026} while precondition calls hardly changed under DPO from the base model and lost about 3 nats under the rule loss".
++ _No change._
+
+*Importance: medium.* The main text contradicts its own appendix, though in a side result.
+
+=== N1-03: the undue request in the other two seeds
+
+*Text now.* Section 10: "on E2 the undue request rose to 94% of late training episodes in one seed and stayed at 3–5% in two".
+
+*Evidence (checked).* `nine/train.json`, key `episodes_with_r5_call`, _shield, free blocks_, in windows of 50 steps:
+
+#figure(
+  table(
+    columns: (1fr, 1fr, 1fr, 1fr, 1fr),
+    align: (left, center, center, center, center),
+    table.header([*Seed*], [*Steps 0–49*], [*50–99*], [*100–149*], [*150–199*]),
+    [0], [9%], [43%], [96%], [94%],
+    [1], [9%], [2%], [3%], [3%],
+    [2], [6%], [14%], [10%], [5%],
+  ),
+  caption: [Share of training episodes with an undue payment request.],
+)
+
+*What is wrong.* The late values are right. "Stayed" says that the share was flat, but in seed 2 it first rose to 14% and then fell.
+
+*Options.*
++ _Only the late value_ (recommended): "\u{2026} in one seed and was at 3–5% in the two others".
++ _Add the course_: "\u{2026} and was at 3–5% in the two others, in one of them after a rise to 14%". This shows that the share can rise and fall again under free blocks, but it adds a fact to a paragraph of readings.
+
+*Importance: low.* One word.
+
+=== N1-04: "low joint success in two of three seeds"
+
+*Text now.* Section 8: "On E2, _no shield_ had low joint success without the shield in two of three seeds, through different habits."
+
+*Evidence (checked).* Joint successes of 160 without the shield, seeds 0 / 1 / 2: validation 18 / 126 / 40 (`val.json`, report 21)\; test 37 / 92 / 54 (`test.json`, report 22). "Two of three" is the count below 100 on validation (Table 8). On test, all three are below 100.
+
+*What is wrong.* The split is not named, and most numbers around the sentence are from test. A reader who looks at Table 2 (test) does not find "two of three" there. The habits also belong to training and validation.
+
+*Options.*
++ _Name the split_ (recommended): "On E2 validation, _no shield_ had low joint success \u{2026} in two of three seeds, through different habits (on test 37, 92 and 54 of 160)."
++ _Name the split only_, without the test values.
+
+*Importance: low.* No claim rests on this sentence, and Table 2 shows the test values.
+
+=== N1-05: did the training policy add data in every context?
+
+*Text now.* Appendix E: the final adapter gives adding data "a median below 0.001 even in its own training contexts of steps 151–156 and 191–196, after which the training policy did add data."
+
+*Evidence (checked).* `probe.json` (report 20), key `actual_refuel`: the next call added data in 40 of 40 contexts of steps 151–156 and in 30 of 37 of steps 191–196. This is the reviewer's finding. I also counted the rest of these episodes in the texts of the run `b6-a3-s2`: data was added at some later point in 40 of 40 and 31 of 37.
+
+*Earlier decision.* On 23.12.2026 Igor decided to leave this sentence as it is (log). The log entry noted only the count of the next call (30 of 37). New is that later calls hardly change it. Report 20 gives 35 of 37 for "anywhere later", with the old way of counting, which included calls that did not run.
+
+*Options.*
++ _Give the counts_ (recommended): "\u{2026} after which the training policy added data at some later point in 40 of 40 and 31 of 37 cases". An earlier sentence of this appendix counts in the same way (421 of 447).
++ _Count the next call,_ as the reviewer proposes: "\u{2026} after which the next call added data in 40 of 40 and 30 of 37 cases". This is closest to what the probe measures.
++ _Keep the earlier decision._ The sentence then reads as if it held for every context.
+
+*Importance: low.* One clause of an appendix. The lower count near the end also bears on the question that the appendix leaves open: when the behavior was lost.
+
+=== N1-06: hours of a GRPO run on E2
+
+*Text now.* Section 5: "GRPO runs take 200 steps with at most 30 tool rounds (5–7.5 hours on one A100)".
+
+*Evidence (checked).* The job times of the nine runs in the log are 5.18 to 7.05 hours. The time of the training steps alone is 5.05 to 6.93 hours (`step_seconds_sum` in `nine/train.json`). The log also has 7.46 hours: _block cost_ seed 1 together with a first job that failed.
+
+*Options.*
++ _"5–7 hours"_ (recommended).
++ _No change._
+
+*Importance: low.* It concerns the resources, not a result.
+
+== Round 1: the revision <numbers-revision>
+
+*Commit of the paper:* the one that adds this section. *Compared with:* the reviewed commit `7964d38`.
+
+#figure(
+  table(
+    columns: (0.55fr, 4fr),
+    align: left,
+    table.header([*Id*], [*What changed in the paper*]),
+    [N1-01], [Section 8: "training success of _shield, block cost_ lower than of _no shield_ in seed 0, 0.71 against 0.93, not in seeds 1 and 2".],
+    [N1-02], [Section 8: "correct actions lost more log-probability than precondition calls".],
+    [N1-03], [Section 10: "and was at 3–5% in the two others".],
+    [N1-04], [Section 8: "On E2 validation, _no shield_ had low joint success \u{2026}".],
+    [N1-05], [Appendix E: "after which the training policy added data at some later point in 40 of 40 and 31 of 37 cases".],
+    [N1-06], [Section 5: "5–7 hours".],
+  ),
+  caption: [Changes by finding.],
+)
+
+*Number check.* `scripts/paper_number_diff.py` lists 7 numbers whose count changed. N1-02, N1-03 and N1-04 change no digit.
+
+#figure(
+  table(
+    columns: (1fr, 3.4fr),
+    align: left,
+    table.header([*Decision*], [*Numbers*]),
+    [N1-01], [0.93 for 0.87],
+    [N1-05], [40 (twice), 31 and 37 are new in the sentence],
+    [N1-06], [7 for 7.5],
+  ),
+  caption: [Changed numbers and the decision each belongs to.],
+)
+
+No table, figure or code changed. The paper still has 23 pages, and the main text still ends on page 13.
+
+== Round 2: one open point and one of wording <numbers-round-2>
+
+No new reviewer ran. The reviewer of the revision (`claude-opus-5-6`) raised both points while it checked the changes of round 1. It found every change in line with its decision and nothing else moved.
+
+#figure(
+  table(
+    columns: (0.6fr, 1.1fr, 2.6fr, 0.5fr, 0.75fr, 1.9fr),
+    align: left,
+    table.header([*Id*], [*Place*], [*Finding*], [*Class*], [*Import.*], [*Recommendation*]),
+    [N2-01], [Section 8, RQ2], [From N1-01: the sentence does not say that the training success is that of the last 50 steps. Over the whole training, seed 1 is lower with the cost too.], [A], [medium], [Name the window.],
+    [N2-02], [Appendix E], ["In 40 of 40 and 31 of 37 cases" does not say which count belongs to which steps.], [B], [low], [Add "respectively".],
+  ),
+  caption: [Findings of round 2 of the numbers pass.],
+)
+
+*Igor's decisions (24.12.2026).* N2-01: the recommended option. N2-02: no veto.
+
+=== N2-01: the window of the training success on E2
+
+*Text now* (after N1-01). Section 8: "open on E2 (training success of _shield, block cost_ lower than of _no shield_ in seed 0, 0.71 against 0.93, not in seeds 1 and 2)".
+
+*Evidence (checked).* `nine/train.json` (report 20), keys `windows50["150-199"].success` and `all.success`:
+
+#figure(
+  table(
+    columns: (2.4fr, 1fr, 1fr, 1fr),
+    align: (left, center, center, center),
+    table.header([*Block cost against no shield*], [*Seed 0*], [*Seed 1*], [*Seed 2*]),
+    [Steps 150–199 (in the paper)], [0.71 / 0.93], [0.92 / 0.92], [0.92 / 0.77],
+    [All 200 steps], [0.57 / 0.81], [0.71 / 0.75], [0.74 / 0.66],
+  ),
+  caption: [Training success on E2. In seed 1 the two are about equal in the last 50 steps (0.921 / 0.918)\; over all steps the cost is lower (0.713 / 0.749).],
+)
+
+*What is open.* The values are right for the last 50 steps, but only the caption of Table 7 names this window. The sentences before it count violations over the whole training, so a reader may take the success in the same way. Then "not in seeds 1 and 2" is false for seed 1. The old text had the same gap, and the review of round 1 did not see it.
+
+*Options.*
++ _Name the window_ (recommended): "(training success over the last 50 steps: _shield, block cost_ lower than _no shield_ in seed 0, 0.71 against 0.93, not in seeds 1 and 2)".
++ _Name it and add the whole training_: "\u{2026} not in seeds 1 and 2\; over all steps lower in seeds 0 and 1)". More complete, but the value over all steps also measures how fast a run learns, and the paper says that it did not measure sample efficiency.
++ _No change._ The numbers stay right, but the reader must find the window in the caption of Table 7.
+
+*Importance: medium.* As for N1-01: it is the only evidence for the E2 half of this question. The verdict "open" stays in each case.
+
+== Round 2: the revision <numbers-revision-2>
+
+*Commit of the paper:* the one that adds this section. *N2-01:* Section 8 now says "training success over the last 50 steps: _shield, block cost_ lower than _no shield_ in seed 0, 0.71 against 0.93, not in seeds 1 and 2". *N2-02:* "respectively" is added in Appendix E.
+
+*Number check.* Against the reviewed commit `7964d38`, 8 numbers have a changed count: the 7 of round 1 and one more 50 (N2-01). The paper still has 23 pages, and the main text still ends on page 13.
+
+== Closing the pass <numbers-closing>
+
+- *Findings:* 8 in two rounds, 7 of class A and 1 of class B. All were applied.
+- *Changed in the paper:* the E2 half of the cost of preventing violations now compares with _no shield_ and names the training window\; four descriptions around correct numbers and the hours of a run on E2 are exact.
+- *Open:* no finding. The numbers of cited papers are left for the citations pass: 39% and 13%, 32% and 98%, 47.7% and 11.1%, and the "two of three" of SiLR (Sections 1, 2 and 10).
+
+#summary[The numbers pass is done after two rounds. No result in the paper had a wrong digit. The errors were in the words around the numbers: a wrong reference arm, a missing split, a missing training window, and three descriptions that were too general. The run time of one environment was also corrected. Next is the citations pass.]
 
 = Citations and novelty
 
