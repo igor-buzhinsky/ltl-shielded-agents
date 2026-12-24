@@ -60,11 +60,11 @@ Learning the Rules or Leaning on the Shield?}
 \begin{abstract}
 Tool-using LLM agents must follow procedures, such as verifying a customer before a refund. A
 runtime shield compiled from temporal-logic rules can block a rule-breaking call and tell the
-agent why. When this shield is active during training, do agents learn the rules or lean on the
-shield? We train with GRPO under the shield, remove it at test time, and measure the gap: how much
+agent why. When it is active in training, do agents learn the rules or lean on the
+shield? We train with GRPO under the shield, remove it at test, and measure the gap: how much
 joint success (task solved, no rule broken) is lost. On a synthetic order desk (Qwen3-1.7B, six
 seeds), agents trained with free blocks (no cost for a blocked call) relied on the shield in every
-seed, with a mean gap of 0.38. We test two remedies. The first changes the reward: a cost for each
+seed, with a mean gap of 0.38 (untrained: 0.29). We test two remedies. The first changes the reward: a cost for each
 blocked call removed about two-thirds of this gap on average. The second, our main result, reuses
 the logs: fine-tuned on the joint-success episodes of the free-block run, an agent relies on the
 shield less if the blocked calls are cut out of these episodes. Compared with keeping them
@@ -253,7 +253,8 @@ they were kept in the context: in each of six seeds on a synthetic order desk (E
 on test) and each of three seeds on the telecom domain of $\tau^2$-bench (E2). It also had the
 highest mean joint success without the shield of the GRPO arms and the three SFT methods.
 \emph{Finding~2} (E1 only; Section~\ref{sec:cost}): GRPO with the shield and free blocks left an
-agent that depended on the shield in every seed, and a cost per block removed about two-thirds of
+agent that depended on the shield in every seed (mean gap 0.38; the untrained model has 0.29, and
+the difference is not clear over seeds), and a cost per block removed about two-thirds of
 this dependence on average (between about half and \eoShareMaxPct\% by seed); both ``every seed'' and the
 size depend on E1's success rule, which needs no final answer (Section~\ref{sec:cost}). \emph{Limit}: on E2
 a large dependence under free blocks appeared in one seed of three (a gap of 0.89; 0.14 and 0.23 in
@@ -413,7 +414,7 @@ success with the shield on minus its joint success with the shield off, on the s
 agent \emph{needs the shield less} than another when its gap is smaller, and we call the gap its
 \emph{dependence} on the shield. A small gap alone does not show that the rules were learned: an
 agent that fails with and without the shield has one too. Nor does a large gap show that training
-with the shield caused it: agents trained without the shield have gaps too (Section~\ref{sec:cost}).
+with the shield caused it: agents trained without the shield, and the untrained model, have gaps too (Section~\ref{sec:cost}).
 Tables~\ref{tab:main}
 and~\ref{tab:e2test} therefore show the gap together with the joint success without the shield.
 The \emph{share} of a dependence that a change removed is one
@@ -582,7 +583,8 @@ test tasks. We do not correct for multiple tests. Section~\ref{sec:limits} lists
 % b6-s1splice-s<k>; E2 also in reports/21-b6-s1-splice/data.json).
 % Report 29, Part VII: mean gaps of the arms trained without the shield, the standard error of one
 % gap, violations of the teacher episodes and the steps at which seeds 3 and 5 stopped giving final
-% answers from reports/29-paper-review/cold_read.json (scripts/plots/cold_read_numbers.py).
+% answers from reports/29-paper-review/cold_read.json (scripts/plots/cold_read_numbers.py);
+% the untrained model from reports/29-paper-review/untrained_e1.json (scripts/plots/untrained_e1.py).
 \section{Finding~1: SFT with the blocked calls cut out or kept (RQ1, RQ3)}
 \label{sec:cut}
 
@@ -639,7 +641,10 @@ and that of \emph{blocks cut} \eoGapCutMin--\eoGapCutMax{} (Table~\ref{tab:main}
 of six seeds, by \ci{eoPone}. This repeated on the three seeds added later (\eoPoneNewMean~[0.060,
 0.197] on these seeds alone),
 with a smaller effect than in the first three seeds. On validation the difference is \ci{eovPone},
-positive in \eovPonePos{} of 6 seeds. Without the shield, \emph{blocks cut} has more joint
+positive in \eovPonePos{} of 6 seeds. The untrained model has a gap of 0.29
+(Section~\ref{sec:cost}): \emph{blocks cut} ends below it in every seed, and the interval of
+\emph{blocks kept} contains it (post hoc; with a final answer required, \emph{blocks cut} has 0.080 and
+the untrained model 0.100). Without the shield, \emph{blocks cut} has more joint
 successes than \emph{blocks kept} in every seed ($p < 0.0002$ by task; Table~\ref{tab:tests}).
 \emph{Seed~5}: the data filter, fixed in advance, keeps only episodes that end with the agent's own
 final answer, and the \emph{shield, free blocks} run of seed~5 stopped giving final answers early
@@ -701,8 +706,16 @@ cost removed \eoShareMinPct\% to \eoShareMaxPct\% of this gap, \eoSharePct\% on 
 two-thirds (on validation \eovShareMinPct\%--\eovShareMaxPct\%, mean \eovSharePct\%). On seeds~0--2 the arms trained without the shield had smaller gaps
 (\emph{no shield} 0.075, \emph{compliance reward} 0.122, \emph{violation penalty} 0.115) than
 \emph{free blocks} (0.373); \emph{no shield}, though, mostly failed with the shield on too (joint
-success 0.31). Without the
-shield, \emph{shield, block cost} had more joint successes in every seed (\ci{eoPtwo};
+success 0.31). The untrained Qwen3-1.7B, evaluated once on the same tasks after all other runs,
+already has a gap of 0.290 ([0.220, 0.360], bootstrap over tasks; joint success 0.44 without the
+shield, 0.73 with it). So the gap of \emph{free blocks} does not show by itself that training with
+free blocks created the dependence. Their mean gap, 0.378, is above this interval, so by the rule
+fixed before the run it is larger. But without seed~5 the mean is 0.342, inside the interval, and
+over seeds the difference is 0.088~[$-$0.016, 0.191] (post hoc). Every other GRPO arm has a smaller
+gap than the untrained model in every seed (post hoc; \emph{block cost} by 0.164~[0.119, 0.210] on
+average). With a final answer required, the untrained gap is 0.100, and the gaps of \emph{free
+blocks} and \emph{block cost} do not differ clearly from it. Without the
+shield, \emph{shield, block cost} had more joint successes than \emph{free blocks} in every seed (\ci{eoPtwo};
 $p \le 0.0007$ by task in each), but the size of this difference comes mostly from seeds~4 and 5,
 where \emph{shield, free blocks} broke down without the shield. On seeds~3--5 alone both
 differences are
@@ -892,7 +905,7 @@ in the rollouts, and measured what they needed the shield for by removing it at 
 Fine-tuning on the joint-success episodes of a shielded run left an agent that needed the shield
 less when the blocked calls were cut out than when they were kept, on a synthetic order desk (six
 seeds) and on $\tau^2$-bench telecom (three seeds). On the order desk, where success needs no final
-answer, a cost per block removed about two-thirds of the dependence that free blocks left; on $\tau^2$-bench, free blocks led to a
+answer, a cost per block removed about two-thirds of the dependence that free blocks left (mean gap 0.38; untrained 0.29); on $\tau^2$-bench, free blocks led to a
 large dependence in one seed of three, and the cost did not teach one rule:
 almost every training rollout on its tasks made the forbidden call, and without the shield the
 agents trained with the cost still made it. Why cutting the blocked calls helps is open.
@@ -971,7 +984,7 @@ on the episodes of \emph{shield, free blocks}.}
 \begin{table}[!htbp]
 \centering
 \scriptsize
-\caption{E1 GRPO arms on the 200 test tasks. Joint success with the shield off and on (reason
+\caption{E1 GRPO arms and the untrained model (one run) on the 200 test tasks. Joint success with the shield off and on (reason
 message, also for the hints arm), per seed and mean over the seeds of the row; task success with
 the shield off; step-rule violations executed in the 4\,800 training episodes of each run.}
 \label{tab:arms}
@@ -1266,7 +1279,12 @@ committed before the first job (experiment log, commit \href{\repo/commit/2dde71
 directions and both ``repeated'' verdicts held; the predicted means of seeds~3--5 (0.20 for the
 difference in Finding~1, measured 0.128; 0.20 for the difference without the shield in Finding~2,
 measured 0.422, with seeds~4 and 5 also outside the predicted range 0.10--0.30) and the predicted
-position of the check (near \emph{blocks kept}) failed.
+position of the check (near \emph{blocks kept}) failed. Last, after a review of this paper, the
+untrained model was evaluated once, with a prediction and a reading committed before the run
+(commit \href{\repo/commit/c41a168}{\texttt{c41a168}}). Both rates and the gap were in the predicted
+ranges. Three predictions failed: that its interval contains the mean gap of \emph{free blocks}
+(65\% expected), that most episodes end at the round limit, and that both rates are below 0.30 with
+a final answer required.
 
 \emph{E2.} After a zero-shot probe and the choice of a teacher by rules fixed in advance, the
 SFT start; then the GRPO arms seed by seed, each analyzed on validation before the next was

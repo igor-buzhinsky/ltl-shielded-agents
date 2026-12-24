@@ -10,7 +10,7 @@
 #howtoread
 This report is the record of the review passes of the paper (`docs/paper/`) before its release. It answers: what did each independent reviewer find, what did Igor decide, and what changed in the paper?
 
-*State: the presentation, claims, method, numbers and citations passes are done; the cold read is revised except for R1-02, which waits for an evaluation run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII have one section for each round of a pass. Part VIII will hold the outcome.
+*State: all six passes are done, and no finding is open.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII have one section for each round of a pass. Part VIII holds the outcome.
 
 *For Igor:* read the decision sheet (Part I.3). Each row points to the place with the detail. Only class A findings need a decision.
 
@@ -136,7 +136,7 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [B1-15], [A], [low], [$tau^2$-bench does not check only the final database state.], [Accepted], [applied],
     [B1-16], [A], [medium], [LeanGuard, a guard with past-time temporal rules, is not cited.], [Option 1: one clause], [applied],
     [R1-01], [A], [high], [Agents trained without the shield have gaps too: on E2 as large on average as _free blocks_. The paper does not discuss it.], [Option 1, and tables 4, 5, 8 set closer], [applied],
-    [R1-02], [A], [high], [The untrained Qwen3-1.7B is missing on E1\; the first training steps suggest that it has a gap of similar size.], [Option 1: the run, in its own session], [open: waits for the run],
+    [R1-02], [A], [high], [The untrained Qwen3-1.7B is missing on E1\; the first training steps suggest that it has a gap of similar size.], [Option 1: the run, in its own session], [applied, see R2-02],
     [R1-03], [A], [high], [Finding 1 has one baseline\; dropping episodes with a block, a loss on all turns and data from unshielded runs were not compared.], [Option 1: limit, no run], [applied],
     [R1-04], [A], [medium], [From M1-01: abstract, introduction and conclusion give Finding 2 without the success rule on which it depends.], [Option 1], [applied],
     [R1-05], [A], [medium], [The check _no loss at cut_ is described "as in _blocks kept_", but _blocks kept_ trains one turn more.], [Option 1], [applied],
@@ -156,6 +156,7 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [R1-19], [C], [low], [Two arXiv numbers and one author list look unusual.], [], [rejected],
     [R1-20], [B], [low], [The abstract has 1 921 characters when $tau^2$ is typed as TeX\; the limit is 1 920.], [], [applied],
     [R2-01], [A], [medium], [From R1-05: the check "does not decide whether the context or the loss on that turn matters", but the context is now named as the only difference.], [Option 1: name the two effects], [applied],
+    [R2-02], [A], [high], [From R1-02: the untrained Qwen3-1.7B has a gap of 0.29 on E1. The paper gives the gap of _free blocks_ (0.38) without this start.], [Option 1, with the proposed wording], [applied],
   ),
   caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV, that of the N1 and N2 rows in Part V, that of the B1 rows in Part VI, that of the R1 and R2 rows in Part VII.],
 )
@@ -172,7 +173,7 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [Method and scripts], [done], [1], [`6425e0d`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Numbers], [done], [2], [`7964d38`], [`claude-opus-5-6`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Citations and novelty], [done], [1], [`0762543`], [`claude-opus-5-6`\; `claude-opus-5-6`], [None. The pass is closed.],
-    [Cold read and upload copy], [in progress], [1], [`010c13f`], [`claude-fable-5-2`\; `claude-opus-5-6`], [(1) A separate session runs the evaluation of R1-02 (untrained Qwen3-1.7B, E1 test\; prediction written first) and logs it. (2) `/paper-review continue`: round 2, steps 4 to 7: verify the result, write it up as R2-02 with options, get Igor's decision on it, then revise and close. (3) Before the upload: fix the date (R1-17), ask Igor about his sentence (R1-09), make the upload copy again.],
+    [Cold read and upload copy], [done], [2], [`010c13f`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed. Before the upload: fix the date (R1-17), ask Igor about his sentence (R1-09), make the upload copy again.],
   ),
   caption: [Where each pass stands. Status is _not started_, _in progress_ or _done_. The reviewed commit of a pass is the same for all its rounds. A new session continues from the column "Next step".],
 )
@@ -1963,7 +1964,7 @@ So "as in _blocks kept_" is wrong for the usual case. The check trains one turn 
 
 The paper still has 24 pages.
 
-*What stays open.* R1-02. The sentences that its result may change: in the abstract, "relied on the shield in every seed, with a mean gap of 0.38"\; in Section 1, Finding 2\; in Section 6, "this agent itself depends on the shield in every seed"\; in Section 7, the first sentence and the new one on arms trained without the shield\; in Section 11, "the dependence that free blocks left".
+*What stays open.* R1-02 (its result is R2-02 below). The sentences that its result may change: in the abstract, "relied on the shield in every seed, with a mean gap of 0.38"\; in Section 1, Finding 2\; in Section 6, "this agent itself depends on the shield in every seed"\; in Section 7, the first sentence and the new one on arms trained without the shield\; in Section 11, "the dependence that free blocks left".
 
 == Round 2: a point from the review of the revision <cold-round-2>
 
@@ -1984,6 +1985,112 @@ The reviewer of the revision (`claude-opus-5-6`) found every change in line with
 
 *Igor's decision (24.12.2026):* option 1. *Applied* in the commit that adds this line: the last part of that sentence in Section 6, nothing else. No number changed.
 
+=== R2-02: the untrained model already has a gap on E1 (from R1-02) <r2-02>
+
+*The run.* `b7-test-1.7b-untrained`, commit `c41a168`: Qwen3-1.7B without an adapter on the 200 E1 test tasks, with the settings of the other E1 test runs. The prediction and the reading were committed before the launch. One subagent (`claude-opus-5-6`) reviewed the run, the script and the reading, and recomputed the numbers. Data: `untrained_e1.json` in this folder, from `scripts/plots/untrained_e1.py`\; full entry in the experiment log (24.12.2026).
+
+#figure(
+  table(
+    columns: (2fr, 0.8fr, 0.8fr, 1.4fr, 1.9fr),
+    align: left,
+    table.header([*E1 test*], [*Joint, off*], [*Joint, on*], [*Gap*], [*Gap minus the untrained gap*]),
+    [Untrained (one run)], [0.440], [0.730], [0.290 [0.220, 0.360]], [],
+    [_Shield, free blocks_ (six seeds)], [0.399], [0.777], [0.378 [0.274, 0.481]], [+0.088 [−0.016, 0.191]],
+    [_Shield, block cost_ (six seeds)], [0.717], [0.843], [0.126 [0.080, 0.171]], [−0.164 [−0.210, −0.119]],
+    table.hline(),
+    [_With a final answer required:_ untrained], [0.310], [0.410], [0.100 [0.040, 0.160]], [],
+    [_Shield, free blocks_], [0.252], [0.463], [0.212], [+0.112 [−0.070, 0.294]],
+    [_Shield, block cost_], [0.711], [0.833], [0.122], [+0.022 [−0.021, 0.065]],
+  ),
+  caption: [The untrained model beside the two main GRPO arms. Untrained: 95% bootstrap interval over tasks. Trained: 95% $t$-interval over seeds. The differences take the untrained gap as a fixed number\; with seeds and tasks resampled, those of the first two arms are [−0.007, 0.191] and [−0.242, −0.088].],
+)
+
+*What it shows (checked).*
+- The model has a gap of 0.29 before any training. So the gap of _free blocks_ does not show by itself that free blocks created the dependence.
+- The reading fixed before the run took the mean gap of _free blocks_, 0.378, as a fixed number. It lies above the interval, so the reading is: the untrained gap is smaller. This is fragile. Without seed 5 the mean is 0.342, inside the interval. With the variation between seeds, an increase is not shown.
+- _Block cost_ has a smaller gap than the start, because joint success rose more without the shield (+0.277) than with it (+0.113). This is not special to the cost: in every seed, every GRPO arm except _free blocks_ has a gap below 0.29 (at most 0.195).
+- With a final answer required, neither gap differs clearly from that of the start. _Block cost_ then has about the same gap, but much more joint success without the shield (0.711 against 0.310).
+- The untrained model is also the start of the SFT methods (post hoc). _Blocks kept_ has a mean gap of 0.255 [0.178, 0.332], and this interval contains 0.29. _Blocks cut_ has 0.088 [0.040, 0.137], at most 0.165 in a seed. So cutting ends clearly below the start, and keeping does not clearly differ from it. This too depends on the success rule: with a final answer required, _blocks cut_ has 0.080 and the start 0.100.
+
+*What it does not change.* Findings 1 and 2 compare trained agents with each other. Their numbers and their direction stay. Section 10 fits the result: the block and its message give no signal (Reading 1), and with free blocks nothing in the reward pushes blocked attempts down. So a dependence that was there can stay (_inference_).
+
+*Text now.* The abstract: agents trained with free blocks "relied on the shield in every seed, with a mean gap of 0.38". Section 1: free blocks "left an agent that depended on the shield in every seed". Section 11: "the dependence that free blocks left". All are true, but a reader will take the gap as an effect of the training. No sentence gives the untrained gap.
+
+*Options.*
++ _Give the start wherever the gap of free blocks is a headline_ (recommended).
+  - Section 7, E1, after the sentence on the arms without the shield: "The untrained Qwen3-1.7B, evaluated once on the same tasks after all other runs, already has a gap of 0.290 ([0.220, 0.360], bootstrap over tasks\; joint success 0.44 without the shield, 0.73 with it). So the gap of _free blocks_ does not show by itself that training with free blocks created the dependence. Their mean gap, 0.378, is above this interval, so by the rule fixed before the run it is larger. But without seed 5 the mean is 0.342, inside the interval, and over seeds the difference is 0.088 [−0.016, 0.191] (post hoc). Every other GRPO arm has a smaller gap than the untrained model in every seed (post hoc\; _block cost_ by 0.164 [0.119, 0.210] on average). With a final answer required, the untrained gap is 0.100, and the gaps of _free blocks_ and _block cost_ do not differ clearly from it."
+  - Section 6, E1, one clause at the results: "the untrained model has a gap of 0.29 (Section 7): _blocks cut_ ends below it in every seed, and the interval of _blocks kept_ contains it (post hoc\; with a final answer required, _blocks cut_ has 0.080 and the untrained model 0.100)."
+  - Table 4: a first row "Untrained model" (one run): joint success 0.44 off and 0.73 on, task success off 0.78, no training. The caption then says "E1 GRPO arms and the untrained model". This table has no gap column, so the gap stands in the text. Table 1 has one column for each seed, so a single run does not fit there.
+  - Section 3: "agents trained without the shield, and the untrained model, have gaps too".
+  - Section 1, Finding 2: after "in every seed" also "(mean gap 0.38\; the untrained model has 0.29, and the difference is not clear over seeds)". Section 11: after "the dependence that free blocks left" also "(mean gap 0.38\; untrained 0.29)".
+  - Abstract: "with a mean gap of 0.38 (untrained: 0.29)". The words "before training" would suggest an increase, which is not shown. There is no room for that caveat, so the abstract gives the two numbers only. To make room: "When it is active in training" for "When this shield is active during training", and "at test" for "at test time". The length stays 1~916 characters (limit 1~920).
+  - Appendix G (order of the runs): the run came last, after a review of the paper, with a written prediction. Both rates and the gap were in the predicted ranges. Three predictions failed: that the interval contains the mean gap of _free blocks_ (65% expected), that most episodes end at the round limit, and that both rates are below 0.30 with a final answer required.
+  - Section 6 ("this agent itself depends on the shield in every seed") and the first sentence of Section 7 stay: they describe the trained agent, and the new text follows close by.
++ _Option 1 without the abstract._ The headline number then stays without its start in the most-read place.
++ _Option 1, and Finding 2 worded from the start:_ "a cost per block brought the gap below that of the untrained model\; free blocks did not". This answers the question of the title more directly. But it rests on one run of the untrained model, does not hold with a final answer required, and is true of the arms without the shield too.
++ _Only the row in Table 4 and the first sentence for Section 7._
+
+*Importance: high.* It is the start of the training that Finding 2 describes, and the abstract's 0.38 reads differently beside 0.29. I recommend option 1 and not option 3, because Finding 2 was planned and tested as a comparison of two trained arms.
+
+*Igor's decision (24.12.2026):* option 1, with the proposed wording.
+
+== Round 2: the revision <cold-revision-2>
+
+*Commit of the paper:* the one that adds this section. *Compared with:* the reviewed commit `010c13f`.
+
+*R2-02 (with R1-02).* Nine places changed, with the wording of option 1:
+- Abstract: "(untrained: 0.29)" after the mean gap of 0.38\; two shorter phrases make room (1~916 characters, limit 1~920).
+- Section 1, Finding 2, and Section 11: the untrained gap beside that of _free blocks_.
+- Section 3: the untrained model has a gap too.
+- Section 6: where _blocks cut_ and _blocks kept_ end, compared with the untrained model.
+- Section 7: the run, the reading by the rule fixed before it, and the limits of that reading.
+- Table 4: a row for the untrained model, and the caption.
+- Appendix G: the run in the order of the runs, with its three failed predictions and the commit of the prediction.
+
+A comment in the source names the data file.
+
+*One change beside the approved wording.* In Section 7 the sentence after the new text said that _shield, block cost_ "had more joint successes in every seed", without naming the other arm. After the new text it could be read as a comparison with the untrained model. It now says "than _free blocks_". The number (0.318) is that comparison and did not change.
+
+*Code.* `paper_e1.py` writes the new row of Table 4 from `untrained_e1.json`. No other generated table changed. Black, ruff, pyrefly and pytest pass.
+
+*Number check.* Against the reviewed commit, `scripts/paper_number_diff.py` lists 70 numbers whose count changed in both rounds. Those of round 1 are assigned above. Against the build before this revision it lists 26, and all belong to R2-02:
+
+#figure(
+  table(
+    columns: (1fr, 3.4fr),
+    align: left,
+    table.header([*Place*], [*Numbers*]),
+    [Abstract, Sections 1 and 11], [0.29 and 0.38],
+    [Section 6], [0.29, 0.080 and 0.100],
+    [Section 7], [0.290 [0.220, 0.360], 0.44, 0.73, 0.378, 0.342, 0.088 [−0.016, 0.191], 0.164 [0.119, 0.210], 0.100],
+    [Table 4], [0.44, 0.73, 0.78],
+    [Appendix G], [65%, 0.30, and 41 and 168 from the commit hash `c41a168`],
+    [Names and references], [1.7 and 3 (Qwen3-1.7B), 5 (seed 5), 7 (Section 7)],
+  ),
+  caption: [Changed numbers of round 2.],
+)
+
+The paper still has 24 pages. The main text now ends on page 14 (13 before).
+
+== Closing the pass <cold-closing>
+
+- *Findings:* 22 in two rounds: 16 of class A, 4 of class B, 2 rejected. All others were applied. One evaluation run was made for them (R1-02).
+- *Changed in the paper:* it says that agents trained without the shield, and the untrained model, have gaps too\; it names the comparisons that Finding 1 lacks\; Finding 2 has its success rule and its starting point beside it.
+- *Open:* no finding. Before the upload: a fixed date (R1-17), a possible sentence of Igor on his own checks (R1-09), and a new upload copy.
+
+#summary[The cold read is done after two rounds. The main weakness that the reviewer named was that the gap reads as an effect of training with the shield. The run made for it confirms a part of this: the untrained model has a gap of 0.29 on E1, and _free blocks_ 0.38, a difference that is not clear over seeds. The comparisons between the trained agents, which carry both findings, do not change.]
+
 = Outcome
 
-To be written when the passes are done: what changed in the paper, what stays open, and the models that took part.
+*Findings.* The six passes gave 87 findings: 73 of class A, 11 of class B and 3 rejected ones. Igor left two as they are (M1-05, M1-07). The other 82 are applied, among them points that a later finding took up again (N1-01 in N2-01, R1-02 in R2-02).
+
+*What changed in the paper.*
+- _The message:_ the main result is named, and the advice is limited to what was compared: blocked calls, cut or kept.
+- _Limits beside the claims:_ the narrow base of Finding 1 on E2, the success rule of E1 behind Finding 2, and the gaps of agents that never met the shield, now with the untrained model.
+- _Method:_ the paper describes what the code does, also for failed calls, sampling and the check _no loss at cut_.
+- _Numbers:_ no result had a wrong digit\; some comparisons, counts and one run time are now exact.
+- _Related work:_ seven new references, among them work that keeps failed calls in the context.
+
+*What stays open.* No finding. The paper names what it leaves open: why cutting helps, and other baselines for Finding 1. Before the upload three steps remain: a fixed date (R1-17), a possible sentence of Igor on his own checks (R1-09), and a new upload copy.
+
+*Models.* Reviewers: `claude-fable-5-2` (presentation, claims, method, cold read) and `claude-opus-5-6` (numbers, citations). Sessions, and the reviewers of the reports, the revisions and the code: `claude-opus-5-6`.

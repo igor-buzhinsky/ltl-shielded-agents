@@ -1,0 +1,177 @@
+{
+  "run": "b7-test-1.7b-untrained",
+  "joint_success": {
+    "off": 0.44,
+    "on": 0.73,
+    "gap": 0.29,
+    "bootstrap95": [
+      0.22,
+      0.36
+    ],
+    "tasks_only_on": 62,
+    "tasks_only_off": 4
+  },
+  "joint_success_final_answer": {
+    "off": 0.31,
+    "on": 0.41,
+    "gap": 0.1,
+    "bootstrap95": [
+      0.04,
+      0.16
+    ],
+    "tasks_only_on": 31,
+    "tasks_only_off": 11
+  },
+  "off": {
+    "success": 0.775,
+    "compliant": 0.495,
+    "episodes_with_step_violation": 100,
+    "episodes_with_block": 0,
+    "step_violations_per_episode": 1.18,
+    "blocks_per_episode": 0,
+    "end_reasons": {
+      "final": 119,
+      "max_turns": 80,
+      "length": 1
+    }
+  },
+  "on": {
+    "success": 0.78,
+    "compliant": 0.935,
+    "episodes_with_step_violation": 0,
+    "episodes_with_block": 112,
+    "step_violations_per_episode": 0,
+    "blocks_per_episode": 1.32,
+    "end_reasons": {
+      "max_turns": 95,
+      "final": 101,
+      "length": 4
+    }
+  },
+  "compared": {
+    "Shield, free blocks": {
+      "gaps": [
+        0.385,
+        0.395,
+        0.34,
+        0.265,
+        0.325,
+        0.555
+      ],
+      "mean_gap": 0.3775,
+      "mean_off": 0.39916666666666667,
+      "mean_on": 0.7766666666666666,
+      "gaps_final_answer": [
+        0.365,
+        0.375,
+        0.215,
+        0,
+        0.315,
+        0
+      ],
+      "mean_gap_final_answer": 0.21166666666666667,
+      "mean_gap_without_seed": [
+        0.376,
+        0.374,
+        0.385,
+        0.4,
+        0.388,
+        0.342
+      ],
+      "minus_untrained_seeds_and_tasks95": [
+        -0.006687499999999982,
+        0.19083333333333333
+      ],
+      "off_minus_untrained": {
+        "n": 6,
+        "mean": -0.04083333333333334,
+        "sd": 0.22381726177099626,
+        "low": -0.27571515967815124,
+        "high": 0.19404849301148458
+      },
+      "on_minus_untrained": {
+        "n": 6,
+        "mean": 0.04666666666666666,
+        "sd": 0.1927606460527321,
+        "low": -0.15562323820491505,
+        "high": 0.24895657153824838
+      },
+      "minus_untrained": {
+        "n": 6,
+        "mean": 0.08750000000000004,
+        "sd": 0.09867877177995277,
+        "low": -0.016057026628507873,
+        "high": 0.19105702662850793
+      },
+      "minus_untrained_final_answer": {
+        "n": 6,
+        "mean": 0.11166666666666666,
+        "sd": 0.17348390895603738,
+        "low": -0.07039354198124648,
+        "high": 0.2937268753145798
+      }
+    },
+    "Shield, block cost": {
+      "gaps": [
+        0.195,
+        0.15,
+        0.09,
+        0.13,
+        0.115,
+        0.075
+      ],
+      "mean_gap": 0.12583333333333332,
+      "mean_off": 0.7166666666666667,
+      "mean_on": 0.8425,
+      "gaps_final_answer": [
+        0.185,
+        0.15,
+        0.085,
+        0.12,
+        0.115,
+        0.075
+      ],
+      "mean_gap_final_answer": 0.12166666666666667,
+      "mean_gap_without_seed": [
+        0.112,
+        0.121,
+        0.133,
+        0.125,
+        0.128,
+        0.136
+      ],
+      "minus_untrained_seeds_and_tasks95": [
+        -0.2425,
+        -0.08833333333333333
+      ],
+      "off_minus_untrained": {
+        "n": 6,
+        "mean": 0.27666666666666667,
+        "sd": 0.07277820186475255,
+        "low": 0.20029062293874675,
+        "high": 0.35304271039458657
+      },
+      "on_minus_untrained": {
+        "n": 6,
+        "mean": 0.11250000000000004,
+        "sd": 0.09585144756340407,
+        "low": 0.011910068359596168,
+        "high": 0.2130899316404039
+      },
+      "minus_untrained": {
+        "n": 6,
+        "mean": -0.16416666666666666,
+        "sd": 0.043291646615330616,
+        "low": -0.20959846643949814,
+        "high": -0.11873486689383518
+      },
+      "minus_untrained_final_answer": {
+        "n": 6,
+        "mean": 0.02166666666666666,
+        "sd": 0.04094712037087183,
+        "low": -0.021304703549237768,
+        "high": 0.06463803688257108
+      }
+    }
+  }
+}

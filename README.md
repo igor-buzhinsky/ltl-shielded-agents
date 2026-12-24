@@ -102,10 +102,12 @@ and the command line):
   of a blocked turn are not trained.
 
 Results on the 200 test tasks (paper, Tables 1, 4 and 5). Joint success with the shield off is
-given per seed; the mean and the gap are over all seeds of the method.
+given per seed; the mean and the gap are over all seeds of the method. The untrained model already
+has a gap, and that of "shield, free blocks" is not clearly larger over seeds (paper, Section 7).
 
 | Method | Seeds | Joint success, shield off, per seed | Mean | Mean gap | Step-rule violations executed in training |
 |---|---|---|---|---|---|
+| Untrained model | – | 0.44 (one run) | – | 0.29 | – |
 | No shield | 3 | 0.01 / 0.46 / 0.23 | 0.23 | 0.08 | 6,357 / 3,129 / 2,932 |
 | Compliance reward | 3 | 0.78 / 0.81 / 0.43 | 0.67 | 0.12 | 1,567 / 2,842 / 2,487 |
 | Shield, free blocks | 6 | 0.44 / 0.58 / 0.53 / 0.61 / 0.11 / 0.14 | 0.40 | 0.38 | 0 in every run |

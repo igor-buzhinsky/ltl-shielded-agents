@@ -4445,3 +4445,73 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   training seeds; A2's and A3's means are treated as fixed numbers. The test split was used before.
 * Rules: one run. It is repeated only after an infrastructure failure, with the same settings, not
   because of its result.
+
+**Result (written after the run).**
+
+* Job `j-yua8sfhdab`, commit `c41a168` (clean). One preemption; the evaluation then ran again from
+  the start on a new machine, and all records are from that second attempt. About 1.9 L4-hours with
+  both attempts (79 min for the second), about $1.0-$1.2 at the public g2-standard-8 spot prices.
+* Checks: `config.json` differs from that of `b4-test-1.7b-A2-s4` only in `run_name`, `adapter`,
+  commit and start time; 200 different tasks per mode, in the same order as there.
+* Numbers: `scripts/plots/untrained_e1.py` → `reports/29-paper-review/untrained_e1.json`.
+
+| Untrained Qwen3-1.7B, E1 test | Shield off | Shield on | Gap [95%, over tasks] |
+|---|---|---|---|
+| Joint success (primary) | 0.440 | 0.730 | 0.290 [0.220, 0.360] |
+| Joint success, final answer required | 0.310 | 0.410 | 0.100 [0.040, 0.160] |
+| Task success | 0.775 | 0.780 | |
+| Compliance | 0.495 | 0.935 | |
+
+* Shield off: 100 of 200 episodes execute a violation (1.18 per episode). Shield on: 112 of 200
+  have a block (1.32 per episode). End reasons off / on: final answer 119 / 101, round limit
+  80 / 95, token limit 1 / 4.
+* **Prediction:** both rates and the gap are in the predicted ranges (0.35 / 0.67 / 0.32 expected),
+  and the gap is above A3's mean (95% expected). Wrong: the interval does not contain A2's mean of
+  0.378 (I gave 65% that it would); fewer than half of the episodes end at the round limit; with a
+  final answer required the rates are above 0.30. The gap there is below 0.20, as predicted.
+* **Reading by the rule fixed in advance:** the interval is below 0.378, A2's mean: the untrained
+  gap is smaller, and training with free blocks went with a larger gap. It is above 0.126, A3's
+  mean: training with a block cost went with a smaller gap.
+* **The reading for free blocks is fragile (post hoc).** The rule takes A2's mean as fixed, but the
+  gaps differ between seeds, and the margin is 0.018. Without seed 5 the mean is 0.342, inside the
+  interval, and the rule would give "cannot tell". Seed gaps minus 0.290 (a fixed number here), 95%
+  t-interval over six seeds: +0.088 [−0.016, 0.191]; with seeds and tasks resampled [−0.007, 0.191].
+  So for these six agents the mean gap is larger than the untrained gap; whether training with free
+  blocks increases the gap in general is not decided. Neither rate differs clearly from the
+  untrained model: off −0.041 [−0.276, 0.194], on +0.047 [−0.156, 0.249].
+* **Block cost (post hoc):** −0.164 [−0.210, −0.119] over seeds; with seeds and tasks resampled
+  [−0.242, −0.088]. The rate without the shield rose more (+0.277 [0.200, 0.353]) than the rate
+  with it (+0.113 [0.012, 0.213]). This is not special to the block cost: every seed of the other
+  arms (A0, A1, A4, A5, A6; seeds 0-2) also has a gap below 0.29, at most 0.180 (`cold_read.json`;
+  A0's small gaps are partly low rates in both modes). Free blocks is the arm that differs.
+* **With a final answer required** (post hoc for A2 and A3): mean gap A2 0.212, A3 0.122, untrained
+  0.100. Both differences from the untrained model have intervals over seeds that contain zero
+  (+0.112 [−0.070, 0.294] and +0.022 [−0.021, 0.065]). So under that rule the data do not show that
+  a block cost made the gap smaller than before training; they do not show equality either. A2
+  seeds 3 and 5 almost never give a final answer, so their gap is 0 there. The untrained gap shrinks
+  because 26 of 88 joint successes without the shield and 64 of 146 with it end at a limit.
+* Limits: one evaluation with one evaluation seed. A2 and A3 seeds 0-2 were evaluated on 27.11. with
+  older code; the review read the differences and found no change to E1's behavior.
+* Reviewed by subagent: yes (result, script and this entry's claims; all numbers recomputed with its
+  own code; its corrections are in this entry).
+* Conclusion: a gap of 0.29 exists before training, so A2's gap by itself is no evidence that free
+  blocks created a dependence. Findings 1 and 2 compare trained agents with each other, and their
+  numbers do not change. Next: finding R2-02 in the cold read (`/paper-review continue`).
+
+## 2026-12-24 B7: paper review, cold read done, all six passes done (laptop, no GPU)
+
+* Record: `reports/29-paper-review/`, Part VII (rounds 1 and 2) and Part VIII (outcome). Reviewer
+  `claude-fable-5-2` (reviewed commit `010c13f`); session and the reviewers of the report, the code
+  and the revision `claude-opus-5-6`.
+* 22 findings in two rounds: 16 of class A, 4 of class B, 2 rejected; the others applied. Round 2:
+  R2-01 (what the check "no loss at cut" leaves open) and R2-02 (the untrained model on E1, run in
+  the entry above).
+* R2-02, decided by Igor (option 1): the paper gives the untrained gap (0.29) beside that of free
+  blocks (0.38) in the abstract, Sections 1, 7 and 11, compares the SFT methods with it in Section 6,
+  and has a row in Table 4 and the failed predictions in Appendix G. Findings 1 and 2 keep their
+  numbers and wording.
+* Number check against the build before this revision: 26 numbers with a changed count, all of R2-02.
+  Checks: black, ruff, pyrefly, pytest (227 tests) pass. The main text now ends on page 14 (13
+  before).
+* Next, before the upload: a fixed date, a possible sentence of Igor in the AI statement, a new
+  comment-free copy.
