@@ -4397,3 +4397,51 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   Igor approved one evaluation run, in its own session.
 * Round 2 so far: R2-01 (what the check "no loss at cut" leaves open), decided and applied.
 * Next: that run, then `/paper-review continue`.
+
+## 2026-12-24 B7: untrained Qwen3-1.7B on the E1 test split (R1-02; GCP spot L4)
+
+**Written before the run.**
+
+* Goal: the missing baseline of finding R1-02 (`reports/29-paper-review/`, Part VII; approved by
+  Igor, 24.12.). Does the untrained model already have a gap (joint success with the shield minus
+  without it) as large as the agents trained with *shield, free blocks* (A2)?
+* Run: `b7-test-1.7b-untrained`, one evaluation, no adapter:
+  `JOB=eval_job MAX_PRICE=0.65 TIMEOUT=4h DEADLINE=12h scripts/gcp/launch.sh
+  b7-test-1.7b-untrained none --model Qwen/Qwen3-1.7B --split test --n-tasks 200 --modes off
+  block_warn`, at the commit of this entry.
+* Settings: those of the other E1 test runs (compared with the `config.json` of
+  `b4-test-1.7b-A2-s4`): bf16, HF generate, thinking off, rules in the prompt, T 0.7, top-p 0.8,
+  top-k 20, eval seed 0, batch 16, 12 rounds, 512 tokens per turn, 2 048 per episode, one episode
+  per task and mode. Only `run_name` and `adapter` (none) may differ; checked again after the run.
+  Since the commit of the last E1 test runs (`8aadfb2`), only docstrings changed in the shield, in
+  E1 and in the formulas; `evaluate.py`, `data/e1` and `poetry.lock` did not change.
+* Expected time and cost (estimate): 60-110 min of VM time, about $0.5-$1.2 at the public
+  g2-standard-8 spot prices. The test runs of trained agents took 32-96 min; the untrained model
+  uses more rounds per episode.
+* Known before the run: old 4-bit runs on 100 validation tasks before the absence rules 0.42
+  (shield off) / 0.66 (on), gap 0.24; first five training steps on 30 training tasks 0.35 / 0.72,
+  difference 0.37. Test, six seeds: A2 gaps 0.385, 0.395, 0.340, 0.265, 0.325, 0.555 (mean 0.378);
+  A3 (*block cost*) 0.195, 0.150, 0.090, 0.130, 0.115, 0.075 (mean 0.126).
+* **Primary measure:** the gap on the 200 test tasks, with a 95% paired bootstrap interval over
+  tasks (10 000 samples, seed 0).
+* **Prediction:** joint success about 0.35 without the shield (range 0.25-0.45) and about 0.67 with
+  it (0.55-0.77); gap about 0.32 (0.22-0.42). Confidence that the gap is above A3's mean of 0.126:
+  about 95%; that the interval contains A2's mean of 0.378: about 65%. Most episodes (over half)
+  end at the round limit, so with a final answer required both rates are below 0.30 and the gap is
+  below 0.20.
+* **Reading, fixed in advance:**
+  * interval contains 0.378: the untrained model has a gap that this run cannot tell from A2's mean.
+    Free blocks then left a dependence that was there before; the data do not show that they
+    created or increased it. (This does not show that the two gaps are equal.)
+  * interval below 0.378: the untrained gap is smaller; training with free blocks went with a
+    larger gap.
+  * interval above 0.378: the untrained gap is larger; training with free blocks went with a
+    smaller gap.
+  * The same comparison with A3's mean, 0.126, says whether training with a block cost went with a
+    smaller gap than at the start.
+* Secondary: success, compliance, blocks, violations executed and end reasons per mode; the gap
+  with a final answer required (rule of `scripts/plots/e1_final_answer.py`).
+* Limits: one sampled episode per task and mode, so the interval covers tasks and sampling, not
+  training seeds; A2's and A3's means are treated as fixed numbers. The test split was used before.
+* Rules: one run. It is repeated only after an infrastructure failure, with the same settings, not
+  because of its result.
