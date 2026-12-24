@@ -194,21 +194,18 @@ def executed_in_training(run: dict, arm: str) -> str:
     """Step-rule-breaking calls executed in the 3 200 training episodes of a run.
 
     With the shield on, no such call runs (checked here on the episode records); without it,
-    the count of executed (not failed) calls from the records' `rule_calls`.
+    the count of executed (not failed) calls. A call that broke two rules counts once.
 
     :param run: One run of `nine/train.json`.
     :param arm: The run's arm.
     :returns: The count as LaTeX text.
-    :raises ValueError: If a shielded run has an executed violation, or an unshielded run has
-        no `rule_calls` records.
+    :raises ValueError: If a shielded run has an executed violation.
     """
     if SHIELD_IN_TRAINING[arm] == "on":
         if run["all"]["episodes_with_step_violation"] != 0:
             raise ValueError("A shielded run executed a step-rule violation.")
         return "0"
-    if not run["has_rule_calls"]:
-        raise ValueError("An unshielded run without rule_calls cannot be counted.")
-    return thousands(sum(run["executed_rules"].values()))
+    return thousands(run["executed_calls"])
 
 
 def runs_table(train: dict, val: dict, base: dict, teacher: dict) -> str:

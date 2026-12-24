@@ -4319,3 +4319,23 @@ held-out test of choices made on test; no setting of this batch is chosen on any
 * Number check against `d4247c3`: 49 numbers with a changed count, each assigned to a decision or
   to layout; no table value changed. No code changed. The main text still ends on page 12.
 * Next: `/paper-review method`.
+
+## 2026-12-24 B7: paper review, method pass done (laptop, no GPU)
+
+* Third pass of the review procedure, one round. Record: `reports/29-paper-review/`, Part IV.
+  Reviewer `claude-fable-5-2` (paper, code, scripts, tests, data files; reviewed commit `6425e0d`);
+  session and the reviewers of the report, of the revision and of the code `claude-opus-5-6`.
+* 11 findings: 9 of class A, 1 of class B, 1 rejected. 8 applied (in the commit of this entry); Igor left two as they
+  are (source of the E2 training tasks, TRL defaults). The paper's description of shield, rewards,
+  masks and cutting matches the code, and the scripts reproduce the tables.
+* Success rule (post hoc, E1 test): with a final answer required, as on E2, the difference of the
+  gaps is 0.133 [0.038, 0.229] for Finding 1 (6 of 6 seeds) and 0.090 [−0.067, 0.247] for Finding 2
+  (4 of 6; shield/free blocks seeds 3 and 5 then have joint success 0 with and without the shield).
+  Script `scripts/plots/e1_final_answer.py`, data `reports/29-paper-review/e1_final_answer.json`.
+* E2 violations executed in training were counted per call and rule (3 778 / 661 / 2 082); counted
+  per call they are 3 774 / 661 / 2 073 (new field `executed_calls` in report 20's
+  `nine/train.json`).
+* Number check against `6425e0d`: 36 numbers with a changed count, each assigned to a decision or
+  to layout. Checks: black, ruff, pyrefly, pytest (218 tests) pass. The main text now ends on page
+  13 (12 before).
+* The README stays unchanged (Igor). Next: `/paper-review numbers`.

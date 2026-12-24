@@ -10,7 +10,7 @@
 #howtoread
 This report is the record of the review passes of the paper (`docs/paper/`) before its release. It answers: what did each independent reviewer find, what did Igor decide, and what changed in the paper?
 
-*State: the presentation pass and the claims pass are done; the other passes have not run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII get one section for each round of a pass. Part VIII will hold the outcome.
+*State: the presentation, claims and method passes are done; the other passes have not run.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII get one section for each round of a pass. Part VIII will hold the outcome.
 
 *For Igor:* read the decision sheet (Part I.3). Each row points to the place with the detail. Only class A findings need a decision.
 
@@ -100,8 +100,19 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [C1-12], [A], [medium], [End rules in training, and joint success on E2, are missing.], [Option 1: Section 8 and E2 values in the abstract], [applied],
     [C1-13], [A], [medium], [The advice to cut blocked calls is wider than the comparison.], [Option 1: narrower advice], [applied],
     [C1-14], [A], [medium], [The advice to test with the shield off has no limit.], [Option 1], [applied],
+    [M1-01], [A], [high], [On E1 an episode that ends at a limit can be a success, on E2 not\; the paper does not say so, and the gap in Finding 2 depends on it.], [Option 1: rule and effect\; abstract stays], [applied],
+    [M1-02], [A], [medium], [The E2 violations in training count pairs of a call and a rule, not calls.], [Option 1: count calls], [applied],
+    [M1-03], [A], [medium], [Calls that end in a tool error are outside the trace, but the penalty counts them.], [Option 1], [applied],
+    [M1-04], [A], [medium], [The test episodes are sampled\; the paper does not say so.], [Option 1, without the backends], [applied],
+    [M1-05], [A], [medium], [The source of 250 of the 304 E2 training tasks is not given.], [No change], [vetoed],
+    [M1-06], [A], [low], [The second setting belongs to _SFT + rule loss_, not to the rule loss.], [Correct it, but shorter\; new wording in Part IV.4], [applied],
+    [M1-07], [A], [low], [Settings fixed by the code are not named.], [No change], [vetoed],
+    [M1-08], [B], [low], ["Paired" interval is said of rows of one method.], [], [applied],
+    [M1-09], [A], [low], [Means of task success over three and six seeds are compared.], [Option 2: number of seeds at each mean], [applied],
+    [M1-10], [A], [low], [Missing data sizes and numbers of distinct examples.], [Option 1], [applied],
+    [M1-11], [C], [low], [0.645 in the table, 64% in the text.], [], [rejected],
   ),
-  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III.],
+  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV.],
 )
 
 == Status of the passes
@@ -113,8 +124,8 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     table.header([*Pass*], [*Status*], [*Round*], [*Reviewed commit*], [*Models (reviewer\; session)*], [*Next step*]),
     [Presentation], [done], [1], [`176db2a`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Claims and statistics], [done], [1], [`d4247c3`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
-    [Method and scripts], [not started], [], [], [], [Start with `/paper-review method`.],
-    [Numbers], [not started], [], [], [], [After the wording is settled.],
+    [Method and scripts], [done], [1], [`6425e0d`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
+    [Numbers], [not started], [], [], [], [Start with `/paper-review numbers`.],
     [Citations and novelty], [not started], [], [], [], [After the wording is settled.],
     [Cold read and upload copy], [not started], [], [], [], [Last.],
   ),
@@ -796,7 +807,226 @@ A few more words were fitted to their place without a change of meaning (for exa
 
 = Method and scripts
 
-Not started.
+== Round 1: the review <method-round-1>
+
+*Reviewer:* Claude Fable 5.2 (stated id `claude-fable-5-2`), fresh context. *Reviewed commit:* `6425e0d`. *It could read:* the paper's source and PDF, the package, the scripts, the tests, `data/`, the JSON files under `reports/`, and the installed TRL source. It worked in a copy that held only these files. *Igor's extra input:* none.
+
+*Not checked by the reviewer:* the settings of the actual runs (the run folders and the log were not in its copy)\; the JSON files against the run folders\; cited papers\; the Lean part\; `s3_loss.py` line by line. I read the settings in the `config.json` files of the runs: steps, switch-off at step 150, $lambda$, round and token limits, sampling and learning rates are as the paper says.
+
+*What holds.* The reviewer found the shield, the reward of all seven arms, the token masks, the cutting with its replay check, the loss masks of the three SFT data sets and Figure 1 in agreement with the code. The four paper scripts reproduce all 14 files in `docs/paper/tables/` and the figure of the gaps byte for byte (_checked_\; `e1_joint.pdf` differs from the committed file, by the reviewer's comparison only in its creation date). All 216 tests pass (_reviewer_). No table computes something else than its caption says, except one column (M1-02).
+
+*Verification.* I read each code place and recomputed the numbers from the episode records in the run folders. No finding is refuted. M1-01 turned out to matter more than the reviewer could see, so I raised its importance from medium to high.
+
+#figure(
+  table(
+    columns: (0.6fr, 1.1fr, 2.6fr, 0.5fr, 0.75fr, 1.9fr),
+    align: left,
+    table.header([*Id*], [*Place*], [*Finding*], [*Class*], [*Import.*], [*Recommendation*]),
+    [M1-01], [Sections 3, 5, 7], [On E2 an episode that ends at the round or token limit counts as failed\; on E1 its final state is scored. The paper says neither, nor the token budget, nor that success on E2 also checks a call in some tasks.], [A], [high], [Say it, and give the effect on both findings.],
+    [M1-02], [Table 7, Section 8], [The E2 violations executed in training count pairs of a call and a rule, not calls.], [A], [medium], [Count calls: 3 774 / 661 / 2 073.],
+    [M1-03], [Section 3, Eq. 1], [A call that its tool rejects with an error is outside the trace and is no executed violation, but the penalty $v$ counts it. The paper does not say so.], [A], [medium], [Add one sentence.],
+    [M1-04], [Sections 4, 5], [The test runs sample at temperature 0.7, and the paper does not say so.], [A], [medium], [Add one sentence.],
+    [M1-05], [Section 5, E2], [250 of the 304 training tasks come from outside the official split, with a filter against overlap. The paper says only "304 other tasks".], [A], [medium], [Say it.],
+    [M1-06], [Section 4], [$kappa = 0.1$ was the second setting of _SFT, blocks cut + rule loss_, not of the rule loss.], [A], [low], [Correct the sentence.],
+    [M1-07], [Section 4], [Settings that the code fixes are not named (TRL defaults, schedules, DPO rate).], [A], [low], [Add two sentences.],
+    [M1-08], [Table 1, Section 5], ["Paired" $t$-interval is also said of rows of one method, where nothing is paired.], [B], [low], ["95% $t$-interval over seeds, paired for differences".],
+    [M1-09], [Sections 1, 8], [The means of task success on E1 compare three seeds with six.], [A], [low], [Compare on seeds 0–2.],
+    [M1-10], [Sections 5, 6], [Missing sizes: 2 000 training tasks on E1, 200 validation tasks of which 100 are used, and how many SFT examples are distinct.], [A], [low], [Add the numbers.],
+    [M1-11], [Table 1, Section 7], [The mean share of the gap removed is 0.645 in the table and 64% in the text.], [C], [low], [None. The value is 0.6449, so both are rounded correctly\; the reviewer accepts "leave as is".],
+  ),
+  caption: [Findings of round 1 of the method pass. Table numbers are those of the reviewed PDF.],
+)
+
+== Igor's decisions on round 1 of the method pass <method-decisions>
+
+- *M1-01, M1-02, M1-03, M1-10:* the recommended option.
+- *M1-04:* the recommended sentence without the names of the backends.
+- *M1-05, M1-07:* no change. The paper stays as it is in these places.
+- *M1-06:* correct the sentence, but with a text that is not much longer than the old one. He confirmed the new wording (Part IV.4) on 24.12.2026.
+- *M1-09:* option 2, the number of seeds at each mean. The values stay.
+- *M1-08 (class B):* no veto.
+
+== The class A findings and their options <method-findings>
+
+=== M1-01: what counts as success when an episode hits a limit
+
+*Text now.* Section 3: "The episode ends at a turn without a tool call or at a limit", and a check "tests the final state". Section 5, E2: "$tau^2$-bench's evaluators decide success on the final state".
+
+*Evidence (checked).* On E2, `score_any` (`train.py`) and `score_episode` (`e2_telecom.py`) set success to false when an episode did not end with the agent's final answer. This follows $tau^2$-bench. On E1 the final state is scored however the episode ends. In 12 of the 40 E2 test tasks success also asks for a certain call (`ACTION` in the task's reward basis). The token budget after the prompt is 2 048 on E1 and 6 144 on E2. The E2 agent also has no `done` tool, unlike in $tau^2$-bench: a turn without a tool call ends the episode, as Section 3 says for both environments, so I propose no text for this.
+
+*Why it matters.* On E1, _shield, free blocks_ reached a limit in all 200 test episodes of seed 3 and in 199 of 200 of seed 5 (shield off). The paper says that these seeds "stopped ending episodes with a final answer", but not that such episodes can count as solved. I rescored the E1 test episodes with the rule of E2 (_post hoc_\; from the `episodes_*.jsonl` files of the test runs):
+
+#figure(
+  table(
+    columns: (2.3fr, 1.7fr, 2.6fr, 0.8fr),
+    align: left,
+    table.header([*E1 test, difference*], [*As in the paper*], [*A final answer required*], [*Seeds > 0*]),
+    [Finding 1: gap, _kept_ − _cut_], [0.167 [0.094, 0.239]], [0.133 [0.038, 0.229]], [6 of 6],
+    [Finding 1: joint, off, _cut_ − _kept_], [0.214 [0.131, 0.297]], [0.215 [0.131, 0.299]], [6 of 6],
+    [Finding 2: gap, _free_ − _cost_], [0.252 [0.126, 0.377]], [0.090 [−0.067, 0.247]], [4 of 6],
+    [Finding 2: joint, off, _cost_ − _free_], [0.318 [0.087, 0.548]], [0.459 [0.223, 0.696]], [6 of 6],
+  ),
+  caption: [Both findings under the two rules for success\; six seeds, mean and 95% interval. The last column is for the right-hand rule\; under the paper's rule it is 6 of 6 in every row.],
+)
+
+Finding 1 holds under both rules. The gap in Finding 2 does not: with a final answer required, _free blocks_ seeds 3 and 5 have joint success 0 with and without the shield, so their gap is 0. This is the case that Section 3 warns of: a small gap of an agent that fails. The mean gap of _free blocks_ falls from 0.378 to 0.212.
+
+Three statements of the abstract, repeated in Sections 1, 7 and 10, rest on the same rule: "relied on the shield in every seed" (it would be four of six), "a mean gap of 0.38" (0.21), and "removed about two-thirds of this gap". The share has no value in seeds 3 and 5 when their gap is 0\; in the other four seeds it would be 49–63%, and the ratio of the mean gaps gives 43%.
+
+Without the shield, the cost is then further ahead than before. The rule of E1 was fixed before the runs, so the paper's numbers stand\; a reader must be able to see what they rest on.
+
+*Options.*
++ _Definition and effect_ (recommended). Section 5, E1: "Success is checked on the final state, also when an episode ends at a limit." E2: "$tau^2$-bench's evaluators decide success on the final state and, in 12 of the test tasks, on a required call\; as in $tau^2$-bench, an episode that ends at a limit is not a success." Section 4: the token budgets. Section 7, after the sentence on seeds 3 and 5: "Such episodes count as solved on E1 if the final state is right. If a final answer were required, as on E2 (post hoc), these two seeds would fail with and without the shield and have a gap of 0\; the difference of the gaps would be 0.090 [−0.067, 0.247], positive in four of six seeds, and the difference without the shield 0.459 [0.223, 0.696]. The share removed would be 49–63% in the other four seeds. Finding 1 would hold in every seed (0.133 [0.038, 0.229])." Limits: one clause that the gap in Finding 2, and so the two-thirds, depend on this rule. The abstract stays. A small script writes these numbers to a data file.
++ _Definition only._ The reader learns the rule, but not that Finding 2 is sensitive to it.
++ _Option 1 and the abstract._ The three statements named above get a condition. There are 5 characters left, so something else must go.
+
+*Importance: high.* The size of the gap in Finding 2, and "in every seed", depend on a rule that the paper does not state.
+
+=== M1-02: violations executed in training on E2
+
+*Text now.* Table 7, caption: "step-rule-breaking calls executed in all 3 200 training episodes". Section 8: "on E2 _no shield_ 3 778, 661 and 2 082 per run".
+
+*Evidence (checked).* `paper_e2.py` sums `executed_rules`, which has one entry for each rule that a call broke. A call that breaks two rules counts twice. E1 counts calls, as Section 3 defines. The episode records of the runs `b6-a0-s0` to `-s2` give 3 774, 661 and 2 073 calls.
+
+*Options.*
++ _Count calls_ (recommended). `b6_a3.py` writes the count of calls to the data file, `paper_e2.py` reads it. Table 7 and Section 8 change to 3 774 / 661 / 2 073.
++ _Keep the numbers_ and write "pairs of an executed call and a rule it broke". The two environments then have different units.
+
+*Importance: medium.* The difference is under 0.5%, but the numbers answer RQ2 and do not follow their definition.
+
+=== M1-03: calls that end in a tool error
+
+*Text now.* Section 3: "The _trace_ of an episode is the sequence $e_1 dots e_n$ of executed calls". Section 4: "$v$ the number of calls that break a step rule and are not blocked".
+
+*Evidence (checked).* `Shield.failed` keeps a call that raised an error out of the trace: it cannot satisfy or break a rule, and compliance ignores it. `episode_reward` uses `attempted_violations`, which includes such calls. In training on E1 the two counts differ by 7 to 84 calls for the three runs of _violation penalty_ (1 247–1 983 executed) and by 4 to 30 for _shield, then off_ (460–836). A call with missing or wrong arguments never reaches the shield. On E2, a replay of the logged episodes found 4 862 failed calls, and none changed a database (log, entry on failed calls).
+
+*Options.*
++ _One sentence in Section 3_ (recommended): "A call that its tool rejects with an error is not part of the trace: it can neither satisfy nor break a rule." After Eq. 1: "($v$ also counts rule-breaking calls that the tool then rejected with an error)".
++ _No change._
+
+*Importance: medium.* It belongs to the definition of trace and compliance. No result changes.
+
+=== M1-04: the test episodes are sampled
+
+*Text now.* Section 5: "Each adapter is run once per test task with the shield off and on". The sampling settings stand only at the training rollouts.
+
+*Evidence (checked).* All validation and test runs behind the tables of trained adapters use temperature 0.7, top-$p$ 0.8 and top-$k$ 20, with evaluation seed 0. E1 ran with Hugging Face `generate`, E2 with vLLM. So one E1 test number rests on one sampled episode per task, and a McNemar test within a seed also contains sampling noise.
+
+*Options.*
++ _One sentence in Section 5_ (recommended): "Test and validation episodes are sampled with the settings of training and one evaluation seed (E1 with Hugging Face `generate`, E2 with vLLM), so the comparisons within a seed include sampling noise."
++ _Only the settings,_ without the last clause.
+
+*Importance: medium.* A reader needs it to read the tests and to repeat them.
+
+=== M1-05: where the E2 training tasks come from
+
+*Text now.* "Test: the 40 official test tasks\; validation: 20 official training tasks\; training: 304 other tasks."
+
+*Evidence (checked).* `e2_splits.py` and `data/e2/splits.json`: 54 of the 304 are the other official training tasks. The other 250 are drawn from the 2 285 tasks of $tau^2$-bench's full telecom set. A task is left out if a validation or test task has the same intent and the same set of sub-tasks. I ran `check_leakage` on the file, and it passes.
+
+*Options.*
++ _Say it_ (recommended): "training: the other 54 official training tasks and 250 tasks from $tau^2$-bench's full set of 2 285, none with the same task family and the same set of sub-tasks as a validation or test task." (The family must be named: one training task has the sub-tasks of a test task of another family.)
++ _No change._
+
+*Importance: medium.* The separation of training and test on E2 rests on it, and the text now hides a strength.
+
+=== M1-06: the second setting of the rule loss
+
+*Text now.* Section 4: "a method that clearly failed on validation with seed 0 could get one other setting, which DPO ($beta = 0.5$) and the rule loss ($kappa = 0.1$) used."
+
+*Evidence (checked).* Report 6 (Parts I.4 and the results on S3): the rule loss alone was a diagnostic and got no other setting. _SFT, blocks cut + rule loss_ with $kappa = 1$ reached 0.79 on validation, more than 0.10 below _SFT, blocks cut_ (0.90), and got $kappa = 0.1$ (0.88). The rule fixed in advance was kept. The sentence names the wrong method, and $kappa$ is not defined.
+
+*Options.*
++ _Correct it_ (recommended): "\u{2026} which DPO used ($beta = 0.5$ after 0.1). The follow-up _SFT, blocks cut + rule loss_ got a second weight of the rule loss ($kappa = 0.1$ after 1) by a like rule: with $kappa = 1$ it was more than 0.10 below _SFT, blocks cut_."
++ _No change._
+
+*Importance: low.* It concerns a side result.
+
+=== M1-07: settings that the paper does not name
+
+*Text now.* Section 4, "Implementation", lists model, LoRA rank, group size, sampling, learning rate and versions.
+
+*Evidence (checked in the saved training arguments).* GRPO: TRL's defaults, that is the DAPO form of the loss, rewards scaled by the standard deviation of the group, clipping 0.2, and a correction for the difference between vLLM and the trained model that drops a rollout whose probability ratio is above 3. The 15 main runs that log it dropped 0.7–2.2% of their rollouts on average. The learning rate is constant, and LoRA is on all linear layers. SFT and DPO: cosine schedule with 5% warm-up\; DPO at $2 dot 10^(-5)$.
+
+*Options.*
++ _Two sentences in "Implementation"_ (recommended): "Other GRPO settings are TRL's defaults: the DAPO loss, rewards normalized within the group, clipping 0.2, and an importance-sampling correction that drops rollouts with a ratio above 3 (0.7–2.2% on average in the 15 main runs that log it). LoRA is on all linear layers\; the learning rate is constant for GRPO, and has a cosine schedule with 5% warm-up for SFT and DPO (peak $2 dot 10^(-5)$ for DPO)."
++ _No change_: the code is public.
+
+*Importance: low.* It helps a reader who repeats the runs.
+
+=== M1-09: means over different seeds
+
+*Text now.* Section 1: "mean task success at test without the shield was 0.98 for _no shield_, 0.97 for _shield, free blocks_ and 0.95 for _shield, block cost_ (not tested)". Section 8: "a few points on E1".
+
+*Evidence (checked).* _No shield_ has seeds 0–2, the other two have six. On seeds 0–2 the means are 0.982, 0.983 and 0.953. So _free blocks_ shows no cost on matched seeds, and _block cost_ about three points.
+
+*Options.*
++ _Matched seeds_ (recommended). Section 1: "on E1, seeds 0–2, mean task success at test without the shield was 0.98 for _no shield_, 0.98 for _shield, free blocks_ and 0.95 for _shield, block cost_ (not tested)". Section 8: "was about three points on E1 for _shield, block cost_ and none for _free blocks_ on seeds 0–2", with the ranges of these seeds (_no shield_ 0.98–1.00, _block cost_ 0.93–0.97, _free blocks_ 0.96–1.00). This changes the numbers that C1-11 brought in.
++ _Only name the number of seeds_ at each mean.
+
+*Importance: low.* The text marks the comparison as not tested.
+
+=== M1-10: sizes of the data
+
+*Text now.* "Splits are disjoint (validation 100, test 200 tasks)"\; "trained on 158 examples from 34 tasks (other seeds 2 489–3 677)"\; "2 281–2 463 joint-success episodes".
+
+*Evidence (checked).* `data/e1/`: 2 000 training and 200 validation tasks\; the evaluations use the first 100. The training episodes of a task are often identical, and repeats stay in the SFT data. For _blocks cut_, distinct examples are 1 193–1 840 of the 2 489–3 677 on E1, 90 of the 158 in seed 5, and 1 363–1 617 of the 2 281–2 463 on E2 (run configs).
+
+*Options.*
++ _Add the numbers_ (recommended): the sizes in Section 5, and the number of examples that are distinct after cutting in brackets at the three places (for _blocks kept_ it differs by at most 9).
++ _Only the size of the E1 training split._
+
+*Importance: low.* A reader would take the examples for distinct ones.
+
+== Round 1: the revision <method-revision>
+
+*Commit of the paper:* the one that adds this section. *Compared with:* the reviewed commit `6425e0d`.
+
+*M1-06, the shorter wording (confirmed by Igor):* "a method that clearly failed or fell behind on validation with seed 0 could get one other setting, which DPO ($beta = 0.5$) and _SFT, blocks cut + rule loss_ (weight $kappa = 0.1$) used." This is 6 words longer than the old text\; the text proposed first added a whole sentence. "Or fell behind" is new: this method did not fail, it was more than 0.10 below _SFT, blocks cut_, which was its own criterion (Part IV.3). The first settings ($beta = 0.1$, $kappa = 1$) are left out to save space.
+
+#figure(
+  table(
+    columns: (0.55fr, 4fr),
+    align: left,
+    table.header([*Id*], [*What changed in the paper*]),
+    [M1-01], [Section 5 gives the success rule of each environment, Section 4 the token budgets. Section 7 gives the results with a final answer required, and the first item of the limits names the dependence. The new script `scripts/plots/e1_final_answer.py` writes the numbers to `e1_final_answer.json` in the folder of this report.],
+    [M1-02], [Table 7 and Section 8: 3 774 and 2 073 instead of 3 778 and 2 082. `b6_a3.py` writes the new field `executed_calls` into `nine/train.json` of report 20\; all other fields of the file came out the same.],
+    [M1-03], [A clause in Section 3 and one after Eq. 1.],
+    [M1-04], [One sentence in Section 5.],
+    [M1-06], [The sentence above, in Section 4.],
+    [M1-08], [The caption of Table 1 and Section 5.],
+    [M1-09], [Section 1 names three and six seeds.],
+    [M1-10], [Section 5 gives the sizes of the E1 splits\; Sections 5 and 6 give the numbers of distinct examples.],
+  ),
+  caption: [Changes by finding.],
+)
+
+*Number check.* `scripts/paper_number_diff.py` lists 36 numbers whose count changed.
+
+#figure(
+  table(
+    columns: (1fr, 3.4fr),
+    align: left,
+    table.header([*Decision*], [*Numbers*]),
+    [M1-01], [New: −0.067, 0.038, 0.133, 0.223, 0.229, 0.247, 0.459, 0.696, 63%, 2 048 (listed as 048). More often: 0.090, 49, 12, 144 (from 6 144), and 0, 1, 2, 3, 5, 6, 7 in names, seeds, references and the leading digits of 2 048 and 6 144],
+    [M1-02], [3 774 for 3 778 and 2 073 for 2 082, two places each (listed as 774, 778, 073, 082)],
+    [M1-10], [New: 2 000, 1 193, 1 840, 1 363, 1 617 (listed by their last three digits\; the leading 1 four times and 2 once are part of the counts of 1 and 2). More often: 90, 200],
+    [Layout], [The date line of the draft (23, 24), and page or line breaks (19, 21)],
+  ),
+  caption: [Changed numbers and the decision each belongs to.],
+)
+
+*Length.* The paper has 23 pages (22 before), and the main text now ends on page 13 (page 12 before). M1-01 adds the most text. The abstract is unchanged.
+
+== Closing the pass <method-closing>
+
+- *Findings:* 11 in one round: 9 of class A, 1 of class B, 1 of class C. Eight were applied, M1-05 and M1-07 were left as they are, and M1-11 was rejected.
+- *Changed in the paper:* the success rule at limits is stated for each environment, with its effect on both findings on E1\; the E2 violations executed in training are counted as calls\; the definitions of trace and penalty, the sampling of test episodes, the second setting of _SFT, blocks cut + rule loss_, the seeds behind the means of task success and the data sizes are exact.
+- *Open:* no finding. The README still says "in every seed" and "about two-thirds" without the success rule of E1 (M1-01)\; Igor decided to leave it unchanged.
+
+*For the numbers pass:* new numbers typed into the text are those of M1-01 (from `e1_final_answer.json`), M1-10 (from the run configs and `data/e1/`) and the token budgets. The reviewer's file listed the hand-typed numbers that it could not check: hours of the runs, some numbers of the appendices on DPO, the lost behavior and the predictions, and those of the related work.
+
+#summary[The method pass is done after one round. The paper described the shield, the rewards, the masks and the cutting as the code has them. The main gap was a rule that the paper did not state: on E1 an episode can succeed without a final answer. Finding 1 holds under both rules\; the gap in Finding 2 depends on it. No finding needed a new run. Next is the numbers pass.]
 
 = Numbers
 

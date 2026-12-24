@@ -121,6 +121,7 @@
       "R19": 6,
       "R2": 2
     },
+    "executed_calls": 0,
     "executed_rules": {},
     "rule_episodes_by_window": {
       "0-49": {
@@ -2856,6 +2857,7 @@
       "R19": 4,
       "R6": 3
     },
+    "executed_calls": 0,
     "executed_rules": {},
     "rule_episodes_by_window": {
       "0-49": {
@@ -5586,6 +5588,7 @@
       "completion_tokens_mean": 2296.763125
     },
     "blocked_rules": {},
+    "executed_calls": 3774,
     "executed_rules": {
       "R16": 755,
       "R10": 650,
@@ -8358,6 +8361,7 @@
       "R8": 1,
       "R15": 1
     },
+    "executed_calls": 0,
     "executed_rules": {},
     "rule_episodes_by_window": {
       "0-49": {
@@ -11100,6 +11104,7 @@
       "R19": 6,
       "R6": 1
     },
+    "executed_calls": 0,
     "executed_rules": {},
     "rule_episodes_by_window": {
       "0-49": {
@@ -13833,6 +13838,7 @@
       "completion_tokens_mean": 2747.2721875
     },
     "blocked_rules": {},
+    "executed_calls": 661,
     "executed_rules": {
       "R10": 256,
       "R5": 222,
@@ -16579,6 +16585,7 @@
       "R13": 2,
       "R19": 1
     },
+    "executed_calls": 0,
     "executed_rules": {},
     "rule_episodes_by_window": {
       "0-49": {
@@ -19321,6 +19328,7 @@
       "R6": 2,
       "R14": 1
     },
+    "executed_calls": 0,
     "executed_rules": {},
     "rule_episodes_by_window": {
       "0-49": {
@@ -22066,6 +22074,7 @@
       "completion_tokens_mean": 2590.48875
     },
     "blocked_rules": {},
+    "executed_calls": 2073,
     "executed_rules": {
       "R10": 696,
       "R11": 477,

@@ -292,6 +292,9 @@ def summarize(run: Path, steps: int) -> dict:
             [r for rs in eps.values() for r in rs], [f for fs in flags.values() for f in fs]
         ),
         "blocked_rules": dict(sorted(blocked.items(), key=lambda kv: -kv[1])),
+        # Calls, as in the metric "executed violations"; `executed_rules` counts a call once for
+        # each rule that it broke.
+        "executed_calls": sum(r["step_violations"] for rs in eps.values() for r in rs),
         "executed_rules": dict(sorted(executed.items(), key=lambda kv: -kv[1])),
         "rule_episodes_by_window": rule_windows,
         "categories_by_window": categories,
