@@ -565,8 +565,10 @@ def robust_table(frame: dict, b7: dict, final: dict, untrained: dict) -> str:
     start = untrained["joint_success"]["gap"]
     lines += [
         r"\midrule",
-        r"\multicolumn{6}{l}{\emph{Gap minus the gap of the untrained model"
-        rf" ({f3(start)})}}}} \\",
+        # Heads of the lower part: its cells are differences from the untrained model.
+        r"\emph{Gap minus the untrained gap}"
+        rf" & \multicolumn{{2}}{{c}}{{\emph{{SFT minus {f3(start)}}}}}"
+        rf" & \multicolumn{{2}}{{c}}{{\emph{{GRPO minus {f3(start)}}}}} & \\",
     ]
     for label, a, b in (
         ("Blocks kept; free blocks", "gap S1-keep", "gap A2"),

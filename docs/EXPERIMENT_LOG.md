@@ -4533,3 +4533,16 @@ held-out test of choices made on test; no setting of this batch is chosen on any
 * Checks: number check explained in the report; 69 caveats traced; one review subagent
   (`claude-opus-5-6`), findings applied; black, ruff, pyrefly and pytest (229 tests) pass.
 * Next: `/paper-review presentation` in a new session, then Igor's proofreading on the frozen text.
+
+## 2026-12-25 B7: second presentation review of the paper (laptop, no GPU)
+
+* Report 29, end of Part II. Reviewer `claude-fable-5-2` (PDF only), reviewed commit `6191262`;
+  session and the reviewers of the report, the scripts and the revision `claude-opus-5-6`.
+* 22 findings in one round: 11 of class A, 8 of class B, 3 rejected. All others applied.
+* Paper: main result first in the abstract; one home for each caveat, pointers elsewhere; Figure 2
+  with a line for the model before the training (E1 0.29, E2 0.24); Table 2 with mean gaps, without
+  success with the shield on (it equals joint success up to one episode, checked by the script);
+  short method names after Section 4; no digit spaces.
+* No result changed. New in print: 0.24, the gap of the SFT start (38 of 160).
+* Main text: 8,470 to 8,364 words, still ending on page 13.
+* Next: Igor's proofreading on the frozen text, then the steps before the upload.

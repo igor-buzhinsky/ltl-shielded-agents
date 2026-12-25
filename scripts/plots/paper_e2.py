@@ -25,8 +25,9 @@ and the zero-shot reference runs on validation of report 12 (`ref_base_4b.json`,
   pass each threshold;
 * `e2_tests.tex`: per-task sign tests on validation, shield off, between methods of the same
   seed;
-* `e2_test.tex`: test results (joint success and success, shield off and on) of the 5 methods ×
-  3 seeds, the SFT start and the three zero-shot models;
+* `e2_test.tex`: test results (joint success with the shield off and on, success with it off,
+  blocks per episode, the gap per seed and its mean) of the 5 methods × 3 seeds, the SFT start
+  and the three zero-shot models;
 * `e2_test_tests.tex`: per-task comparisons on test (sign test and paired percentile bootstrap
   interval), shield off, between methods of the same seed;
 * `e2_test_rules.tex`: rule-breaking (R5, R9, other step rules), transfers and episode ends on
@@ -181,17 +182,8 @@ def pct(x: float) -> str:
     return str(Decimal(repr(x * 100 + 1e-9)).quantize(Decimal("1"), ROUND_HALF_UP)) + r"\%"
 
 
-def thousands(n: int) -> str:
-    r"""An integer with a thin space between thousands, for LaTeX.
-
-    :param n: A count.
-    :returns: For example `3\,778`.
-    """
-    return f"{n:,}".replace(",", "\\,")
-
-
 def executed_in_training(run: dict, arm: str) -> str:
-    """Step-rule-breaking calls executed in the 3 200 training episodes of a run.
+    """Step-rule-breaking calls executed in the 3200 training episodes of a run.
 
     With the shield on, no such call runs (checked here on the episode records); without it,
     the count of executed (not failed) calls. A call that broke two rules counts once.
@@ -205,7 +197,7 @@ def executed_in_training(run: dict, arm: str) -> str:
         if run["all"]["episodes_with_step_violation"] != 0:
             raise ValueError("A shielded run executed a step-rule violation.")
         return "0"
-    return thousands(run["executed_calls"])
+    return str(run["executed_calls"])
 
 
 def runs_table(train: dict, val: dict, base: dict, teacher: dict) -> str:
@@ -500,20 +492,37 @@ def mean1(xs: list[int]) -> str:
     return str(m.quantize(Decimal("0.1"), ROUND_HALF_UP))
 
 
-def test_table(test: dict) -> str:
-    """Test results: joint success and success, shield off and on, per method and seed.
+def check_success_on(run: dict, name: str) -> None:
+    """Checks that success and joint success with the shield on differ by at most one episode.
 
-    The counts are cross-checked with the `table` part of `test.json`.
+    :param run: One run of `test.json`.
+    :param name: Its name, for the error message.
+    :raises ValueError: If they differ by more.
+    """
+    on = run["block_warn"]
+    if abs(on["success"]["k"] - on["joint_success"]["k"]) > 1:
+        raise ValueError(f"Success and joint success differ with the shield on: {name}")
+
+
+def test_table(test: dict) -> str:
+    """Test results per method and seed: joint success with the shield off and on, and the gap.
+
+    Counts of 160 episodes; the last column is the mean gap over seeds as a rate. Success with
+    the shield on is not printed: the table's caption says that it equals joint success up to
+    one episode, which is checked here. The counts are cross-checked with the `table` part of
+    `test.json`.
 
     :param test: Contents of `test.json`.
     :returns: LaTeX source of the table body.
-    :raises ValueError: If the runs and the `table` part of `test.json` disagree.
+    :raises ValueError: If the runs and the `table` part of `test.json` disagree, or if success
+        and joint success with the shield on differ by more than one episode.
     """
     lines = []
     for method in TABLE_METHODS:
         off, on = [], []
         for seed in SEEDS:
             run = test_run(test, test_key(method, seed))
+            check_success_on(run, f"{method} {seed}")
             off.append(run["off"])
             on.append(run["block_warn"])
             row = test["table"][method][str(seed)]
@@ -523,6 +532,7 @@ def test_table(test: dict) -> str:
                         raise ValueError(f"test.json table differs: {method} {seed} {mode}")
         js_off = [d["joint_success"]["k"] for d in off]
         js_on = [d["joint_success"]["k"] for d in on]
+        gaps = [test_gap(test, method, seed) for seed in SEEDS]
         lines.append(
             " & ".join(
                 [
@@ -532,9 +542,9 @@ def test_table(test: dict) -> str:
                     "/".join(str(d["success"]["k"]) for d in off),
                     "/".join(map(str, js_on)),
                     mean1(js_on),
-                    "/".join(str(d["success"]["k"]) for d in on),
                     "/".join(f2(d["blocks_per_episode"]) for d in on),
-                    "/".join(signed(b - a) for a, b in zip(js_off, js_on, strict=True)),
+                    "/".join(signed(g) for g in gaps),
+                    f2(sum(gaps) / (len(gaps) * TEST_EPISODES)),
                 ]
             )
             + r" \\"
@@ -544,6 +554,7 @@ def test_table(test: dict) -> str:
     lines.append(r"\midrule")
     for name, label, table_key in TEST_SINGLES:
         run = test_run(test, name)
+        check_success_on(run, name)
         row = test["table"][table_key]
         for mode in ("off", "block_warn"):
             for key in ("joint_success", "success"):
@@ -558,11 +569,11 @@ def test_table(test: dict) -> str:
                     str(run["off"]["success"]["k"]),
                     str(run["block_warn"]["joint_success"]["k"]),
                     "--",
-                    str(run["block_warn"]["success"]["k"]),
                     f2(run["block_warn"]["blocks_per_episode"]),
                     signed(
                         run["block_warn"]["joint_success"]["k"] - run["off"]["joint_success"]["k"]
                     ),
+                    "--",
                 ]
             )
             + r" \\"

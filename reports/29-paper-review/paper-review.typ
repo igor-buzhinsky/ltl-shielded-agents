@@ -10,7 +10,7 @@
 #howtoread
 This report is the record of the review passes of the paper (`docs/paper/`) before its release. It answers: what did each independent reviewer find, what did Igor decide, and what changed in the paper?
 
-*State: all six passes are done, and no finding is open.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII have one section for each round of a pass. Part VIII holds the outcome of the passes. Part IX records the edit after them: Igor's framing decision and a shorter main text.
+*State: all six passes are done. A second presentation review, made after them, is done too (end of Part II).* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII have one section for each round of a pass. Part VIII holds the outcome of the passes. Part IX records the edit after them: Igor's framing decision and a shorter main text. The second presentation review came after that edit.
 
 *For Igor:* read the decision sheet (Part I.3). Each row points to the place with the detail. Only class A findings need a decision.
 
@@ -86,6 +86,28 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [P1-14], [B], [low], [The caption of Figure 1 ends with rules it does not show.], [], [applied],
     [P1-15], [B], [low], [Headings of Sections 6 and 7.], [], [applied],
     [P1-16], [A], [low], [Length of the main text.], [Option 1: one paragraph shorter], [applied],
+    [P2-01], [A], [high], [The abstract gives the main result late, as the second of two changes.], [Option 1], [applied],
+    [P2-02], [B], [medium], [Two orders of the two results.], [], [applied],
+    [P2-03], [A], [high], [The abstract gives 0.38 against 0.29 without a reading, so the title's question has no plain answer.], [Option 1], [applied],
+    [P2-04], [A], [high], ["What we found" is one dense block, with caveats that cannot be understood there.], [Option 1], [applied],
+    [P2-05], [B], [medium], [Method names with commas, long and short names mixed.], [], [applied],
+    [P2-06], [A], [high], [Two paragraphs of Section 7 repeat Table 3 in prose.], [Option 1], [applied],
+    [P2-07], [A], [high], [The same caveats and process notes come back five to eight times.], [Option 2: one home for each caveat], [applied],
+    [P2-08], [A], [medium], [E2 in counts and in rates\; Table 2 has no mean gap.], [Option 1], [applied],
+    [P2-09], [A], [medium], [The contributions do not name the main comparison.], [Option 1], [applied],
+    [P2-10], [A], [medium], [The place and the order of the related work.], [Option 1], [applied],
+    [P2-11], [A], [medium], [Section 4 defines side arms at length.], [Option 1], [applied],
+    [P2-12], [A], [medium], [The history of the runs stands before the first result.], [Option 1], [applied],
+    [P2-13], [B], [medium], [Section 6, E2: counts without a unit, and two different 23.], [], [applied],
+    [P2-14], [A], [medium], [Figure 2 has no line for the model before the training, and shows no joint success.], [Option 1], [applied],
+    [P2-15], [B], [low], ["Limit" and "the check" have several meanings.], [], [applied],
+    [P2-16], [B], [low], [Terms before or without a definition.], [], [applied],
+    [P2-17], [B], [low], [The lower part of Table 3 does not fit its column heads.], [], [applied],
+    [P2-18], [C], [low], [The R5 and R9 counts are in an appendix table.], [], [rejected],
+    [P2-19], [B], [low], [The heading "Further results" hides the violation counts.], [], [applied],
+    [P2-20], [C], [low], [Decimals, percentages and $p$-values are written in several ways.], [], [rejected],
+    [P2-21], [C], [low], [Table 7: the cited comparisons are hard to find.], [], [rejected],
+    [P2-22], [B], [low], [Igor's input: remove the space between digit groups.], [Accepted], [applied],
     [C1-01], [A], [high], [On E2, Finding 1 is stated in a measure chosen after the test\; the planned one has an interval that includes zero.], [Option 1: both intervals, limits, new abstract sentence], [applied],
     [C1-02], [A], [high], [The E2 difference of Finding 1 comes mostly from two rules in 9 of 40 tasks.], [Option 1], [applied],
     [C1-03], [A], [medium], [Two yardsticks on E2: "close", "level" and "large".], [Option 1], [applied],
@@ -138,7 +160,7 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [R1-01], [A], [high], [Agents trained without the shield have gaps too: on E2 as large on average as _free blocks_. The paper does not discuss it.], [Option 1, and tables 4, 5, 8 set closer], [applied],
     [R1-02], [A], [high], [The untrained Qwen3-1.7B is missing on E1\; the first training steps suggest that it has a gap of similar size.], [Option 1: the run, in its own session], [applied, see R2-02],
     [R1-03], [A], [high], [Finding 1 has one baseline\; dropping episodes with a block, a loss on all turns and data from unshielded runs were not compared.], [Option 1: limit, no run], [applied],
-    [R1-04], [A], [medium], [From M1-01: abstract, introduction and conclusion give Finding 2 without the success rule on which it depends.], [Option 1], [applied],
+    [R1-04], [A], [medium], [From M1-01: abstract, introduction and conclusion give Finding 2 without the success rule on which it depends.], [Option 1], [applied\; in part replaced by P2-07],
     [R1-05], [A], [medium], [The check _no loss at cut_ is described "as in _blocks kept_", but _blocks kept_ trains one turn more.], [Option 1], [applied],
     [R1-06], [A], [medium], [From C1-02: the abstract gives Finding 1 on E2 without its narrow base (9 of 40 tasks).], [Option 1], [applied],
     [R1-07], [A], [medium], [From M1-05: the source of the E2 training tasks and of the teacher episodes is not given.], [Option 1], [applied],
@@ -156,9 +178,9 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     [R1-19], [C], [low], [Two arXiv numbers and one author list look unusual.], [], [rejected],
     [R1-20], [B], [low], [The abstract has 1 921 characters when $tau^2$ is typed as TeX\; the limit is 1 920.], [], [applied],
     [R2-01], [A], [medium], [From R1-05: the check "does not decide whether the context or the loss on that turn matters", but the context is now named as the only difference.], [Option 1: name the two effects], [applied],
-    [R2-02], [A], [high], [From R1-02: the untrained Qwen3-1.7B has a gap of 0.29 on E1. The paper gives the gap of _free blocks_ (0.38) without this start.], [Option 1, with the proposed wording], [applied],
+    [R2-02], [A], [high], [From R1-02: the untrained Qwen3-1.7B has a gap of 0.29 on E1. The paper gives the gap of _free blocks_ (0.38) without this start.], [Option 1, with the proposed wording], [applied\; in part replaced by P2-07],
   ),
-  caption: [All findings and their decisions. The detail of the P1 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV, that of the N1 and N2 rows in Part V, that of the B1 rows in Part VI, that of the R1 and R2 rows in Part VII.],
+  caption: [All findings and their decisions. The detail of the P1 and P2 rows is in Part II, that of the C1 rows in Part III, that of the M1 rows in Part IV, that of the N1 and N2 rows in Part V, that of the B1 rows in Part VI, that of the R1 and R2 rows in Part VII.],
 )
 
 == Status of the passes
@@ -169,6 +191,7 @@ One row per finding, across all passes. Status: _waits for Igor_, _default_ (cla
     align: left,
     table.header([*Pass*], [*Status*], [*Round*], [*Reviewed commit*], [*Models (reviewer\; session)*], [*Next step*]),
     [Presentation], [done], [1], [`176db2a`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
+    [Presentation, second review], [done], [2], [`6191262`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed. The steps before the upload are in the row of the cold read.],
     [Claims and statistics], [done], [1], [`d4247c3`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Method and scripts], [done], [1], [`6425e0d`], [`claude-fable-5-2`\; `claude-opus-5-6`], [None. The pass is closed.],
     [Numbers], [done], [2], [`7964d38`], [`claude-opus-5-6`\; `claude-opus-5-6`], [None. The pass is closed.],
@@ -478,6 +501,317 @@ The gloss on the gold solutions now says "lookups and checks" instead of "check 
 - *Open:* no finding. The main text is one page longer (12 pages), against the 8–9 pages of the decision of 20.12.2026.
 
 #summary[The presentation pass is done after one round. The reviewer could not find the main claim in the abstract and missed a results figure\; both are fixed. No finding needed a new run. Next is the pass on claims and statistics.]
+
+== Second review, round 2: the review <presentation-round-2>
+
+#motivation After the six passes the paper got a new framing and a shorter main text (Part IX). The first presentation review read a much older text. This one asks the same question of the present text. The class rule is the new one of Part IX: a clearer wording that leaves the claim as it is is class B, and a fix must not make the main text longer.
+
+*Reviewer:* Claude Fable 5.2 (stated id `claude-fable-5-2`), fresh context, not told of the first review. *Reviewed commit:* `6191262` (25 pages\; main text 8 470 words, title to the end of the conclusion). *It could read:* the PDF only. *Igor's extra input,* opened by the reviewer after its own list: is it a good idea to drop the space between digit groups ("1 363" to "1363")? *Not checked by the reviewer:* numbers against data, statements about cited papers, the reference list, hyperlinks, the figures without color, font sizes in print\; Appendices D, E and I got one reading.
+
+*Skim test.* From the title, the abstract and the figures the reviewer got both findings and their sizes, and two recipes (test with the shield off\; cut blocked calls from the logs). Figure 2 gave this "in ten seconds"\; the abstract took two readings. It could not tell whether "0.38 on average\; the untrained model already has 0.29" means that training with the shield made the gap larger. The introduction added "qualifiers, not reasons". It would read on in Section 6, skip Section 2, and probably stop in Section 7. It found nothing to change in Section 3 (but for one word), Section 11, Figure 3 and Tables 5, 9, 10 and 12.
+
+*Verification.* I read each place and judged whether a reader would stumble, and counted what can be counted. Three statements of the reviewer are not exact: the abstract has 15 numbers in digits (with 1.7B and 4B of the model names), not about 25\; the heading of its finding 11 says that the main text does not use six methods again, but its own text names places where they return, and Section 8 gives the violations of three of them\; the paper has 27 numbers with a digit space, not 29. No finding falls because of this, but the second one changes my recommendation for P2-11.
+
+#figure(
+  table(
+    columns: (0.6fr, 1.1fr, 2.4fr, 0.5fr, 0.75fr, 2.1fr),
+    align: left,
+    table.header([*Id*], [*Place*], [*Finding*], [*Class*], [*Import.*], [*Recommendation*]),
+    [P2-01], [Abstract], [It gives the result that is weaker and holds on E1 only first, and the main result late, among many numbers and six parentheses.], [A], [high], [Swap the two changes, keep the caveats.],
+    [P2-02], [Whole paper], [Two orders of the two results: GRPO first in the abstract, Figure 1, Section 4 and Table 1\; SFT first in the introduction, Figure 2, Sections 6 and 7, and Table 3.], [B], [medium], [The swap of P2-01 brings the abstract in line. Not done: Figure 1, Section 4 and Table 1 stay in the order of time, because the SFT data come from the GRPO run.],
+    [P2-03], [Abstract, introduction, Section 7], [The question of the title gets no plain answer: 0.38 against 0.29 has no reading in the abstract.], [A], [high], [Say what the two numbers do not show.],
+    [P2-04], [Introduction, "What we found"], [One block of 15 lines\; caveats interrupt the findings, and two of them cannot be understood there.], [A], [high], [Three paragraphs, two caveats in plainer words.],
+    [P2-05], [Sections 5–10, Appendix B], [Method names with commas make sentences hard to parse ("Without the shield, _shield, block cost_ had more")\; long and short names are mixed.], [B], [medium], [After Section 4, the running text uses _free blocks_, _block cost_, _blocks kept_ and _blocks cut_, and Section 4 says so. Tables, captions and headings keep the full names. Not done: names without a comma.],
+    [P2-06], [Section 7, two E1 paragraphs], [About 30 numbers in 22 lines, many of them already in Table 3\; "the place where a reader stops".], [A], [high], [Shorter, see below.],
+    [P2-07], [Whole paper], [The same caveats and process notes come back five to eight times (final answer, 0.29, seed 5, R9, what was fixed when).], [A], [high], [Two repeats out, the rest stays.],
+    [P2-08], [Table 2, Figure 2, Sections 6 and 7], [E2 is in counts of 160 in Table 2 and in rates elsewhere\; Table 2 has no mean gap.], [A], [medium], [A column with the mean gap as a rate.],
+    [P2-09], [Introduction, "Contributions"], [The main result is hidden in item 2\; item 1 is the comparison that Section 8 reports.], [A], [medium], [New order, main comparison first.],
+    [P2-10], [Section 2], [1.7 pages before the first definition\; it repeats parts of the introduction\; the work nearest to Finding 1 comes last in its paragraph.], [A], [medium], [Keep the place, change the order in one paragraph.],
+    [P2-11], [Section 4], [Methods that matter little in the main text are defined there at length (four E1 arms, DPO, rule loss, the check).], [A], [medium], [Shorten the four arms only.],
+    [P2-12], [Section 5, "Seeds and statistics"], [The history of the runs and the rule for "repeated" stand before any result.], [A], [medium], [Move the rule and the commit to Appendix G.],
+    [P2-13], [Section 6, E2], ["23, 12 and 16 episodes" has no unit, and "the 23 episodes" of the next sentence is another 23.], [B], [medium], [Name the unit: the difference of the two gaps, in episodes of 160. Write "of the 23 in total (16 + 7)" for seed 2. Checked with Table 2: the totals are 22, 13 and 23.],
+    [P2-14], [Figure 2], [It shows only the gap, and has no line for the model before the training.], [A], [medium], [Add a dashed line.],
+    [P2-15], [Sections 1, 6, 7, 9, 10, Appendix G], ["Limit" has three meanings, and "the check" is used as the name of a method.], [B], [low], [Section 10: "in line with our result on the cost per block on E2"\; Appendix G: the name _no loss at cut_. Not done: the other places, which are clear in context.],
+    [P2-16], [Figure 1, Sections 1, 5–10], [Terms before or without a definition: "E1", "SFT start", "habit" and "ritual", "arm" and "method", "step rules" and "step part", the groups of E2 tasks, "our prediction from Reading 1".], [B], [low], [Name E1 and E2 where the introduction says what we ask\; "a request in almost every episode" in place of "ritual"\; a pointer to Appendix G at the prediction. Not done: the overlap of the task groups (Appendix C has it), and the pairs "arm"/"method" and "step part"/"step rules", which differ in meaning or are clear.],
+    [P2-17], [Table 3], [Below the line the cells mean something else than the column heads say.], [B], [low], [A second row of heads for the lower part ("minus untrained"), and a shorter caption. Not done: a table of its own.],
+    [P2-18], [Sections 6–8, Table 11], [The R5 and R9 counts, the most concrete evidence on E2, are in an appendix table.], [C], [low], [Not followed (judgment): Sections 6 and 7 give these counts in the text. The reviewer calls it "low to medium".],
+    [P2-19], [Section 8], ["Further results" hides the counts of violations, which the abstract names\; "Other results" only points to the appendix.], [B], [low], [New heading: "Violations during training and vacuous compliance". Not done: removing "Other results", the only paragraph of the main text that gives the low joint success of DPO and the rule loss.],
+    [P2-20], [Whole paper], [Numbers are written in several ways: thousands, two or three decimals, shares and percentages, ".0001" and "0.0001", counts and rates.], [C], [low], [The thousands are P2-22, counts and rates are P2-08. The rest stays (judgment): the abstract and Figure 2 round, and the wide Tables 5 to 7 have no room for a third decimal or the zero.],
+    [P2-21], [Appendix tables, Table 7], [Table 7 is a full page, and the comparisons that the main text cites are hard to find.], [C], [low], [These comparisons already stand in the first six rows, under the head "Six seeds".],
+    [P2-22], [Whole paper], [Igor's input: digit spaces. "2 932–6 357" in Section 8 is "6357/3129/2932" in Table 5.], [B], [low], [Yes: remove all of them, see below.],
+  ),
+  caption: [Findings of round 2: 11 of class A, 8 of class B, 3 of class C.],
+)
+
+*P2-22, the digit spaces.* The reviewer and I agree: write "1363". The facts, counted in the PDF text and the source:
+- 27 numbers have the space: 25 in the text and the captions, 2 in the cells of Table 8 ("3 774", "2 073"). The 9 four-digit cells of Table 5 have none, under a caption with "4 800". So it is one table, not all tables, that has no space today.
+- All these numbers have four digits. None of 10 000 or more stands outside the reference list, so the hard case does not occur.
+- Cells such as "6357/3129/2932" have no room for a space, so the space can never be used everywhere.
+- In ranges the space misleads the eye: "2 281–2 463 joint-success episodes (1 363–1 617 distinct".
+- A comma is common in this field, but here the numbers stand in lists: "3,774, 661 and 2,073".
+
+The change touches `main.tex` and the function `thousands` of `scripts/plots/paper_e2.py`. No value changes. The number check will list all 27, because it reads "1 363" as two numbers\; I will compare them one by one. The README keeps its commas.
+
+== Igor's decisions on round 2 <presentation-decisions-2>
+
+- *P2-07:* option 2, as the reviewer proposes: one home for each caveat, a short pointer elsewhere. This replaces R2-02 and R1-04 where they put the untrained gap and the success rule beside each headline number.
+- *P2-22:* the digit spaces go.
+- *All others:* the recommended option (class A), no veto (class B).
+
+*Where P2-07 meets the accepted texts.* The abstract of P2-01 and P2-03 is used word for word, with the untrained gap and the 158 examples. The three paragraphs of P2-04 stay, but their two long caveats become pointers. The second paragraph of P2-06 and the sentence on the primary measures (P2-12) stay as accepted.
+
+== Second review: the class A findings and their options <presentation-findings-2>
+
+=== P2-01: the order of the abstract
+
+*Text now.* "Two changes gave smaller gaps. With a cost for each blocked call, the gap was about two-thirds smaller on average. The second, our main result, reuses the logs: ..." Later, for E2: first cutting, then "the reward result".
+
+*Evidence (checked).* The main result starts after 127 of 308 words and is called "the second". The abstract also changes its own order: E1 has the cost first, E2 has cutting first. Finding 1 of the paper is the second change of the abstract. The story step by step is Igor's decision (P1-01), confirmed on 25.12.2026. The two caveats that the reviewer would take out, "(one with only 158 examples)" and "(mostly from 9 of 40 test tasks)", are decisions too (P1-05, R1-06).
+
+*Options.*
++ _Swap the two changes_ (recommended). The main result is the first change, as in the paper. Nothing is cut. This replaces a part of two decisions: the text of P1-01 has the cost first, and P1-04 accepted that the abstract has another order than the sections. The rest of the story stays: question, gap, two changes, E2, advice.
++ _The reviewer's outline:_ the main result directly after the definition of the gap, one pair of numbers for each environment, about half the length. Easier to read, but it loses the two caveats, joint success without the shield, the violation counts, the untrained model and the rule that was not taught.
++ _No change._
+
+*Text for option 1, with P2-03* (1 919 characters with $tau^2$ typed as TeX\; the limit is 1 920). New or moved: from "0.38 on average" to "than the 0.38", and "The cost result".
+
+#block(inset: (left: 1em, right: 1em))[
+Tool-using LLM agents must follow procedures, such as verifying a customer before a refund. A runtime shield compiled from temporal-logic rules can block a rule-breaking call and tell the agent why. When it is active in training, do agents learn the rules or lean on the shield? We train with GRPO under the shield, remove it at test, and measure the gap: how much joint success (task solved, no rule broken) is lost. On a synthetic order desk (Qwen3-1.7B, six seeds), agents trained with free blocks (no cost for a blocked call) had a gap in every seed, 0.38 on average\; this alone does not show that training created it: the untrained model already has 0.29. Two changes gave smaller gaps. The first, our main result, reuses the logs: we fine-tune on the joint-success episodes of the free-block run. With the blocked calls cut out of these episodes instead of kept in the context, the gap was smaller in every seed (one with only 158 examples), 0.09 against 0.26 on average, and mean joint success without the shield was 0.82 against 0.60. With the second, a cost for each blocked call, the gap was on average about two-thirds smaller than the 0.38. On $tau^2$-bench telecom (Qwen3-4B, 23 rules), cutting gave a smaller gap in each of three seeds, by 0.12 on average (mostly from 9 of 40 test tasks), and mean joint success without the shield of 0.84 against 0.72. The cost result was less clear there: free blocks had a large gap in one seed of three, and the cost did not teach one rule that almost every training rollout on its tasks tried to break. By construction, no rule-breaking call ran during training under the shield\; runs with it off throughout executed hundreds to thousands each. Our results suggest testing shield-trained agents with the shield off, and cutting the blocked calls out of joint-success shielded episodes before fine-tuning. Code: https://github.com/igor-buzhinsky/ltl-shielded-agents.
+]
+
+*Importance: high.* It is the only part that most readers see.
+
+=== P2-03: what 0.38 against 0.29 means
+
+*Text now.* Abstract: "had a gap in every seed, 0.38 on average\; the untrained model already has 0.29."
+
+*Evidence (checked).* The reviewer took the abstract's two numbers for the answer to the title and could not read them. Section 7 has the reading: "The gap of _free blocks_ does not show by itself that training with free blocks created it." On 25.12.2026 Igor decided not to write "the difference is not clear over seeds" in the abstract, because there are two readings. By the rule fixed before the run the gap of _free blocks_ is larger: 0.378 is above the interval of the untrained model, [0.220, 0.360]. Post hoc, it is not clear: without seed 5 the mean is 0.342, inside the interval, and over seeds the difference is 0.088 [−0.016, 0.191]. The reviewer proposes such a phrase ("not clearly more than the untrained model"), so its wording would reverse that decision.
+
+*Options.*
++ _The sentence of Section 7_ (recommended): "0.38 on average\; this alone does not show that training created it: the untrained model already has 0.29". It is true under both readings, so the decision of 25.12.2026 stands.
++ _The reviewer's wording:_ "not clearly more than the untrained model (0.29)". It picks the post hoc reading.
++ _No change._
+
+*Not done:* the introduction and Section 11. The introduction has "not clear over seeds"\; the conclusion only compares.
+
+*Importance: high.* It is the question of the title.
+
+=== P2-04: "What we found"
+
+*Text now.* One paragraph of 15 lines. Two of its clauses: "both 'every seed' and the size depend on E1's success rule, which needs no final answer (Section 7)" and "without the shield (measured on test only) the agents still made it".
+
+*Evidence (checked).* The success rule is defined in Section 5 and explained in Section 7. A reader of page 2 does not know why a final answer could matter. The first clause follows R1-04, and the review of the last edit asked for both (Part IX). So their content should stay.
+
+*Options.*
++ _Three paragraphs, plainer words_ (recommended), text below. Both clauses keep their content. Out: "(between about half and 86% by seed)", which Section 7 has as 49% to 86%.
++ _Three paragraphs only,_ words as now.
++ _The reviewer's version:_ pointers in place of the two clauses, and a pair of means for each finding. The success rule would no longer stand beside Finding 2 (against R1-04).
+
+*Text for option 1.* E1 and E2 are named in the paragraph before it (P2-16).
+
+#block(inset: (left: 1em, right: 1em))[
+*What we found.* We measure how much an agent needs the shield by its _gap_: joint success (task solved, no rule broken) with the shield on minus off (Section 3).
+
+_Finding 1_ (both environments\; Section 6\; Figure 2): supervised fine-tuning (SFT) on the joint-success episodes of a GRPO run with the shield and free blocks left an agent that needed the shield less when the blocked calls were cut out of the episodes than when they were kept in the context: in each of six seeds on E1 (by 0.167 [0.094, 0.239] on test) and each of three seeds on E2. It also had the highest mean joint success without the shield of the GRPO arms and the three SFT methods.
+
+_Finding 2_ (E1 only\; Section 7): GRPO with the shield and free blocks gave an agent with a gap in every seed (mean 0.38\; the untrained model has 0.29, and the difference is not clear over seeds). With a cost per block the gap was smaller in every seed, by about two-thirds on average. Both "every seed" and the size depend on E1 counting a task as solved without a final answer (Section 7).
+
+_Limit_: on E2, free blocks had a large gap in one seed of three, and the cost per block did not teach one rule, whose forbidden call almost every training rollout on its tasks made. Without the shield the agents still made it\; this was measured on test only, because no validation task checks the rule. We give no mechanism\; Section 10 offers readings.
+]
+
+*Importance: high.* This paragraph decides whether a reader goes on.
+
+=== P2-06: the two dense paragraphs of Section 7
+
+*Text now.* "E1: against the untrained model" and "E1: what Finding 2 depends on" (page 10, under Table 3).
+
+*Evidence (checked).* These statements repeat cells of Table 3: four of six seeds and the interval with zero (final answer required), every seed on the step rules, the intervals with zero on seeds 3–5. The sentence on the untrained gap with a final answer required stands in the first paragraph but belongs to the second. Not in Table 3 are the two results on joint success (0.459 and 0.422) and the shares (49–63%\; 43% to 83%, mean 66%).
+
+*Options.*
++ _Shorter_ (recommended). The first paragraph only loses its last sentence, which moves to the second. The second becomes the text below. The shares move to Appendix B\; the reason given for the wide intervals ("because their size varies strongly between seeds") goes. Every other statement stays.
++ _As the reviewer proposes:_ only one statement and a pointer in each paragraph, a third of the section less. The results on joint success, which show that the cost still helps when a final answer is required, would leave the main text.
++ _No change._
+
+*Text for option 1,* second paragraph ("post hoc" goes with P2-07):
+
+#block(inset: (left: 1em, right: 1em))[
+Finding 2 depends on the success rule of E1, which needs no final answer\; Finding 1 holds with and without one (Table 3). If a final answer were required, as on E2 (post hoc), seeds 3 and 5 of _free blocks_ would fail with and without the shield and have a gap of 0. The gap with a cost would then be smaller in only four of six seeds, the interval would include zero, and the gap of neither arm would differ clearly from the untrained one (0.100). The difference in joint success without the shield would stay clear (0.459 [0.223, 0.696]). On the step rules alone, without the end rule that the shield does not enforce, both findings hold in every seed. On seeds 3–5 alone, both differences between the two arms are positive in each seed, but their intervals include zero (joint success 0.422 [−0.310, 1.153]).
+]
+
+*Importance: high.* It is the second finding, and the reviewer would stop here.
+
+=== P2-07: caveats that come back
+
+*Evidence (checked).* In the main text with its captions and tables, the success rule without a final answer comes up seven times, the untrained gap of 0.29 six times, R9 is named 11 times, and "post hoc" stands five times in the running text and five times in Table 3. Most of these places are decisions of earlier passes: the untrained gap beside every headline 0.38 (R2-02), the success rule beside Finding 2 (R1-04), the 158 examples (P1-05). The edit of 25.12.2026 checked 69 caveats and kept them. P2-06 and P2-12 already remove some repeats.
+
+*Options.*
++ _Two repeats out_ (recommended):
+  - Section 9, "Seeds": "'Every seed' in Finding 1 includes seed 5, a special case." It stays in the abstract, Section 6, the caption of Table 1 and Table 3.
+  - "Post hoc" in the two sentences that point to rows of Table 3 with this mark (Section 6 on seed 5, Section 7 on the final answer).
++ _One home for each caveat, a short pointer elsewhere,_ as the reviewer proposes. The text gets clearly shorter, but the untrained gap and the success rule would no longer stand beside the headline numbers. This reverses R2-02 and R1-04.
++ _No change._
+
+*Importance: high* for the reviewer: "the main reason the paper feels longer than 13 pages". I would rather keep a caveat too many near a headline number than one too few.
+
+=== P2-08: counts and rates on E2
+
+*Text now.* Table 2, column "Gap": "143/22/36" and "10/21/−4". The text and Figure 2 give 0.89, 0.42, 0.18 and 0.06.
+
+*Evidence (checked).* Table 2 gives means of joint success in counts, but no mean gap. "_No shield_ had gaps on average as large as _free blocks_ (0.42)" can be checked only by adding three counts and dividing by 480. In the column "Success" under "Shield on", every cell equals "Joint" except two, which differ by one episode (131 against 130, 149 against 148).
+
+*Options.*
++ _A mean gap as a rate_ (recommended): a new column after "Gap" with 0.42, 0.42, 0.14, 0.18 and 0.06 for the five trained methods, and "--" for the four single runs. The column "Success" under "Shield on" goes, and the caption says that it equals "Joint" up to one episode. The script computes the column from `test.json`. The 0.42 of _no shield_ is in the text, the other four are in Figure 2.
++ _Also the counts of R5 and R9_ from Table 11 (P2-18), in place of the blocks per episode. The table tells more of the E2 story but loses a column that shows how often the shield acts.
++ _No change._
+
+*Importance: medium.* It concerns the second environment of the main result.
+
+=== P2-09: the contributions
+
+*Text now.* "(1) A controlled comparison of RL with and without the shield in the rollouts [...] (2) A comparison with methods without RL rewards that learn from the shielded runs' episodes, including two negative results (DPO on block pairs and a loss on the rules)."
+
+*Evidence (checked).* The words "cut" and "kept" do not occur in the list, although the abstract calls this comparison the main result. The edit of 25.12.2026 put the comparison of RL runs first. It is the only item with a statement on novelty.
+
+*Options.*
++ _Main comparison first_ (recommended): "(1) A comparison of SFT on the same shielded episodes with the blocked calls cut out and kept, in two environments, and of two further methods without RL rewards with negative results on E1 (DPO on block pairs and a loss on the rules). (2) A controlled comparison of RL with and without the shield [as now, with its statement on novelty]." Items 3 and 4 stay. Item 1 gets no statement on novelty: Section 2 says what we found there.
++ _The same, and item 3 (the note on GRPO) goes_ into Section 3, which already has it.
++ _No change._
+
+*Importance: medium.* The list should name what the abstract names.
+
+=== P2-10: the place and order of the related work
+
+*Evidence (checked).* Carr et al., Huang and Ontañón, SiLR and AgentLTL are described in the introduction and again in Section 2. The last edit already moved details to Appendix I. In "Logic in training without RL rewards" the work nearest to Finding 1 (PVST, VideoPkg, Agent-Venus) comes after four other lines of work.
+
+*Options.*
++ _Keep the place, change one paragraph_ (recommended): it starts with PVST and the work on failed calls\; the losses, the controllers ranked by a checker and Agentic-DPO follow. The heading becomes "Learning from traces and logic without RL rewards". No sentence changes its content.
++ _Move Section 2 behind Section 8,_ as the reviewer proposes. The definitions then come on page 3. But the introduction leans on this work to say what is open, and a reader who knows the field looks for it early.
++ _No change._
+
+*Importance: medium.* I follow the reviewer only in part.
+
+=== P2-11: the four further arms in Section 4
+
+*Text now.* About eight lines define _compliance reward_, _block cost, hints_, _shield, then off_ and _violation penalty_, with their relation to AgentLTL and Carr et al.
+
+*Evidence (checked).* The arms do return in the main text: Section 7 gives the gaps of two of them, and Section 8 the violations of three. So a reader needs to know what they are, but not their history. DPO and the rule loss have one bullet with a pointer to Appendix D.
+
+*Options.*
++ _One sentence for the four arms_ (recommended): "Four more arms run on E1 only (Appendix B): _compliance reward_ (shield off, $w = 1$), _violation penalty_ (shield off, $mu = 1$), _shield, then off_ (block cost for 150 of 300 steps, then shield off\; $mu = lambda = 1$) and _shield, block cost, hints_ (the block message also lists the allowed next calls)." To Appendix B, unchanged, go the relation to AgentLTL (B1-11), the sentence on the sudden switch-off of Carr et al. with "not tested here" (B1-04), and the role of _violation penalty_ as the control of _shield, then off_. The rest of Section 4 stays.
++ _As the reviewer proposes:_ also DPO, the rule loss and the midpoint rule of the check to the appendix. The midpoint rule is what makes the check undecided, so the main text should keep it.
++ _No change._
+
+*Importance: medium.* It shortens the way to the results.
+
+=== P2-12: "Seeds and statistics"
+
+*Text now.* "Seeds 3–5 on E1 were added after seeds 0–2, with measures, statistic, the rule for 'repeated' and predictions committed before the first job (experiment log, commit `2dde718`). A difference is _repeated_ if its mean over the new seeds has the same sign as its mean over the first three and the six-seed interval excludes zero."
+
+*Evidence (checked).* The main text uses "repeated" once, in Section 6. Appendix G names the same commit and the verdicts. The next sentence, on the primary measures and on the seeds that prompted the claims, is a limit from the claims pass (C1-04).
+
+*Options.*
++ _Move the rule and the commit_ (recommended): the first sentence ends with "committed before the first job (Appendix G)"\; the definition of "repeated" moves to Appendix G\; Section 6 says "The difference repeated on the three seeds added later (by a rule fixed in advance, Appendix G)", and goes on as now. The sentence on the primary measures stays.
++ _Move the primary measures too._ Then the main text says only in the caption of Table 3 that the gap was a secondary measure for Finding 2.
++ _No change._
+
+*Importance: medium.* The reader's attention drops here, just before the main result.
+
+=== P2-14: a line for the model before the training
+
+*Text now.* Figure 2 shows the gaps of four methods in each environment. Section 3 says that a gap must be read together with joint success, and that the untrained model has a gap too.
+
+*Evidence (checked).* The model before the training is the untrained Qwen3-1.7B on E1 (gap 0.290) and the SFT start on E2 (38 of 160, or 0.24). All methods of the figure start from it. Both values are in the paper, each from one run.
+
+*Options.*
++ _A dashed line in each panel_ (recommended), at 0.29 and 0.24, with the label "before". The caption says what it is, and that it is one run. On average _blocks kept_, _blocks cut_ and _block cost_ are below it in both environments, and _free blocks_ above it. The printed 0.24 is new.
++ _A second row of panels_ with joint success without the shield. It shows the other half of the main result, but takes about a quarter of a page. Figure 3 has it for E1.
++ _Both,_ or _no change._
+
+*Changes meaning:* no claim changes, but the figure invites the comparison with the start. Section 7 has this comparison with its limits: on E1 the difference between _free blocks_ and the untrained model is not clear over seeds, and on E2 "the gaps do not show that training with the shield made the agents need it more", because _no shield_ has a mean gap of 0.42 too. The line alone could suggest the opposite, so the caption must point to Section 7.
+
+*Importance: medium.* The figure is what a reader in a hurry keeps.
+
+== Round 2: the revision <presentation-revision-2>
+
+*Commit of the paper:* the one that adds this section. *Compared with:* the reviewed commit `6191262`.
+
+#figure(
+  table(
+    columns: (0.55fr, 4fr),
+    align: left,
+    table.header([*Id*], [*What changed in the paper*]),
+    [P2-01, P2-03], [The abstract is the text of Part II.8, word for word.],
+    [P2-02], [Follows from P2-01. Nothing else moved.],
+    [P2-04], [Three paragraphs in "What we found". As P2-07 asks, the two caveats are pointers: "Section 7 compares it with the untrained model" and "depend on how E1 counts a success (Section 7)". The limit says "on test (Section 7)".],
+    [P2-05], [A sentence at the end of Section 4 names the four short names\; 51 long names in the text after it are shortened. Tables, captions and headings keep the long names.],
+    [P2-06], [The second paragraph is the accepted text with two changes from P2-07: "(post hoc)" is out, and the 0.080 of _blocks cut_ is in. The first lost its last sentence. The shares (43% to 83%, mean 66%\; 49–63%) are in Appendix B.],
+    [P2-07], [One home for each caveat, listed below.],
+    [P2-08], [Table 2 has a mean gap as a rate and no "Success" with the shield on. The script stops if this success and joint success ever differ by more than one episode.],
+    [P2-09], [The accepted text. Items 3 and 4 as before.],
+    [P2-10], [The paragraph starts with PVST and the failed calls, under its new heading. No sentence changed.],
+    [P2-11], [One sentence for the four arms. Appendix B has the relation to AgentLTL and to Carr et al., and the role of _violation penalty_.],
+    [P2-12], [The rule for "repeated" is in Appendix G, where the commit already was.],
+    [P2-13], [The unit and the total of seed 2 (16 + 7) are named.],
+    [P2-14], [Dashed lines at 0.29 and 0.24, drawn from the data files. The caption ends: "The line does not show what the training caused (Section 7)."],
+    [P2-15], [The two places of the table.],
+    [P2-16], [E1 and E2 are named in the paragraph on what we ask, and E1 in the caption of Figure 1. "Ritual" is gone. Section 10 points to Appendix G for the prediction.],
+    [P2-17], [Heads "SFT minus 0.290" and "GRPO minus 0.290" in the lower part of Table 3\; the caption is shorter.],
+    [P2-19], [New heading of Section 8.],
+    [P2-22], [No digit spaces in the paper. `thousands` is gone from `scripts/plots/paper_e2.py`.],
+  ),
+  caption: [Changes by finding.],
+)
+
+*P2-07: where each caveat lives now.*
+
+#figure(
+  table(
+    columns: (1.5fr, 1.7fr, 2.2fr),
+    align: left,
+    table.header([*Caveat*], [*Home*], [*Elsewhere*]),
+    [E1 needs no final answer], [Section 7, with Table 3], [Defined in Section 5\; one line in Section 9\; pointers in Sections 1 and 11. Out of Section 6: the 0.080 of _blocks cut_ and the 0.100 of the untrained model are now in Section 7.],
+    [The untrained gap of 0.29], [Section 7, with Table 3], [Abstract, Figure 2\; in words in Section 3\; a pointer in Section 1. Out of Sections 6 and 11. The comparison of _blocks cut_ and _blocks kept_ with it moved from Section 6 to Section 7.],
+    [Seed 5], [Section 6], [Abstract\; a row of Table 3\; a pointer in the caption of Table 1. Out of Section 9.],
+    [R9 was not taught], [Section 7, now with "measured on test only"], [Short in the abstract and in Sections 1 and 11\; Section 10 uses it as evidence. Out of Section 9 and of "In practice".],
+    [What was fixed or chosen when], [Section 9 and Appendix G], [Short in Sections 5 to 7, where a rule or a control is used\; the column of Table 3.],
+    ["Post hoc"], [The column of Table 3, Appendix G], [Once in the text, at the share of 49% to 86%, which Table 3 does not have. Appendix G now also names two results that Table 3 does not have: the comparison of the other GRPO arms with the untrained model, and joint success with a final answer required.],
+  ),
+  caption: [One home for each caveat.],
+)
+
+What this costs: the text of the introduction and the conclusion no longer says that the untrained model has a gap of 0.29, nor what the success rule is. The abstract and Figure 2 still give the 0.29.
+
+*Number check.* `scripts/paper_number_diff.py` lists 85 numbers, most of them because of the digit spaces. With the 27 spaced numbers of the old text joined, the set of four-digit numbers is the same in both builds, and these changes remain:
+
+#figure(
+  table(
+    columns: (1fr, 3.4fr),
+    align: left,
+    table.header([*Decision*], [*Numbers*]),
+    [P2-08], [More often: 0.42, 0.14, 0.18, 0.06 (new column). Less often: the cells of the removed column, such as 101, 120, 131, 159, 24, 36, 46 and 88],
+    [P2-14], [0.24 and 0.29 (labels of Figure 2)],
+    [P2-04, P2-07], [Less often: 0.29, 0.100 and 86%],
+    [P2-17], [0.290 (two heads in place of one)],
+    [P2-13], [16, 7 and 160 (the unit and the total)],
+    [P2-12], [718 (the commit `2dde718`, now named once)],
+    [Layout], [Section, seed and environment numbers\; page numbers],
+  ),
+  caption: [Changed numbers after joining the digit groups.],
+)
+
+New in print is only 0.24, the gap of the SFT start (38 of 160). No result changed.
+
+*Length.* The main text has 8 364 words (8 470 before) and ends on page 13. The abstract has 1 919 characters.
+
+*The two reviews of the revision.* Both by `claude-opus-5-6`. The review of the scripts recomputed the new values, found no error, and asked for clearer docstrings. The review of the paper and of this section found no wrong number and no stronger claim. Its corrections are in the text above and in the paper: Appendix G marks one more result as post hoc, the 0.080 has its own clause in Section 7, and three sentences are clearer (Section 7 on E2, Section 11, Appendix B).
+
+== Closing the second review <presentation-closing-2>
+
+- *Findings:* 22 in one round: 11 of class A, 8 of class B, 3 rejected. All others are applied.
+- *Changed in the paper:* the abstract has the main result first and says what the untrained gap does not show\; one home for each caveat\; a line for the model before the training in Figure 2\; mean gaps in Table 2\; short method names\; no digit spaces. No result changed.
+- *Open:* no finding.
+
+#summary[The second presentation review is done after one round. The main text is shorter and says each caveat in one place, with short pointers elsewhere. Next is Igor's own proofreading on the frozen text, then the steps before the upload.]
 
 = Claims and statistics
 
