@@ -4661,3 +4661,12 @@ each evaluation after its training.
 **Time and cost (estimate).** 12 trainings and 24 evaluations, about 27 L4-hours (20-34), about $15-$17 at
 the public g2-standard-8 spot prices. From report 26: 0.23 min per SFT step, 7.5 min of setup, 33 min per
 validation, 68 min per test evaluation. No job is near an ask-first limit (longest about 1.6 h, $1).
+
+## 2026-12-25 B7 baselines for Finding 1: launches (GCP spot L4)
+
+* Frame and code: commit `ae4b240`. All jobs run from a frozen copy of this commit, one at a time, in
+  the order of the frame; a polling script on the laptop (not committed) launches the next job when the
+  one before has succeeded, relaunches a failed environment install once, and stops at any other
+  failure.
+* First job checked before the rest: `b5-1.7b-S1drop-s0` (`j-epbuz8psk3`): environment ready after
+  199 s; 1971 examples with the hash of the laptop dry run (`8afba6a2`); first losses 0.113, 0.056.
