@@ -4546,3 +4546,118 @@ held-out test of choices made on test; no setting of this batch is chosen on any
 * No result changed. New in print: 0.24, the gap of the SFT start (38 of 160).
 * Main text: 8,470 to 8,364 words, still ending on page 13.
 * Next: Igor's proofreading on the frozen text, then the steps before the upload.
+
+## 2026-12-25 B7 baselines for Finding 1 (R1-03): checks and the frame fixed before launch (laptop; nothing launched)
+
+This entry is the frame of the runs. It is committed before the first job; nothing in it is changed
+after the results. Igor chose option 2 of the session's options (25.12.): comparison (a) on six seeds
+and (c) from two sources without the shield, E1 only.
+
+**Questions.** (a) Is it better to cut the blocked calls out of the episodes than to leave out the
+episodes that have one? (c) Is a shielded run needed for such data, or do the compliant successes of a
+run without the shield teach as much?
+
+**Known before the runs (post hoc analysis of 25.12., reviewed by a subagent; no GPU).** On E1 test,
+about 95% of the effect of Finding 1 comes from the 83 of 200 tasks with the rule
+`approval_high_value` (approval before the refund of an order over $100): difference of the gaps
+(*blocks kept* minus *blocks cut*) 0.384 [0.207, 0.560] there and 0.013 [-0.017, 0.042] on the other
+117 tasks (validation 0.428 and 0.024). The other tasks leave little room: *blocks kept* has a gap of
+0.06 there. Joint-success episodes on training tasks with this rule that end with a final answer, before the replay filters:
+*blocks cut* 1134 / 1132 / 849 / 849 / 781 / 74 (seeds 0-5); those without a block 110 / 166 / 182 /
+365 / 66 / 11; *no shield* 19 / 116 / 109; *compliance reward* 940 / 705 / 340 (seeds 0-2). So (a) and
+*no shield* differ from *blocks cut* mainly in the examples of this rule.
+
+**Data and methods.** SFT with the settings of S1-splice and S1-keep (one pass, 16 examples per step,
+peak learning rate 1e-4, LoRA 16/32, training seed = source seed). New in `lsa-offline`:
+`--drop-blocked`, and source runs without the shield, replayed without it. Examples (distinct), from
+dry runs on the laptop, and the first eight digits of the data hash:
+
+| Run | Source | Examples, seeds in order | Hash |
+|---|---|---|---|
+| `b5-1.7b-S1drop-s<k>`, k = 0-5 (*blocked episodes dropped*) | `b4-1.7b-A2-s<k>` | 1971 (902), 2600 (1271), 1908 (1033), 2189 (992), 1363 (642), 94 (60) | `8afba6a2`, `e81f8fdf`, `54d1802a`, `a7b02b8f`, `b500b5d4`, `6b843619` |
+| `b5-1.7b-S1splice-A0src-s<k>`, k = 0-2 (*no shield* as source) | `b4-1.7b-A0-s<k>` | 687 (318), 2093 (1014), 1715 (679) | `abd7d51f`, `b4a9cfc5`, `7c1cdb5b` |
+| `b5-1.7b-S1splice-A1src-s<k>`, k = 0-2 (*compliance reward* as source) | `b4-1.7b-A1-s<k>` | 3440 (1437), 2813 (1570), 2541 (1391) | `f3f77a59`, `487aed0e`, `59abfd68` |
+
+The new code gives the old hashes for S1-splice and S1-keep, seeds 0 and 5. The runs without a shield
+have no blocked call, so `--splice` changes nothing in their episodes.
+
+**Compared with** the existing *blocks cut* (S1-splice) and *blocks kept* (S1-keep) of the same seeds;
+these are not run again. Seeds 3-5 of them were evaluated at `8aadfb2`; since then, `evaluate.py`,
+`offline.py`, `data/e1` and `poetry.lock` did not change before this commit, and in the shield and in
+E1 only docstrings did. Seeds 0-2, the only ones that (c) uses, were evaluated earlier, at `185ae93` and
+`578c3f8`. After that `evaluate.py`, `offline.py`, `rollout.py` and `poetry.lock` changed (E2, vLLM). By
+the code diff the path of E1 with HF generate is equivalent, and the recorded versions of torch,
+transformers and trl are the same. S1-nofix of report 26 was compared with these seeds in the same way.
+
+**A known difference in (c).** Without the shield, a rule-breaking call that its tool rejects with an
+error does not count as a violation, so an episode with one can be a compliant success, and the call is
+trained on. With the shield it would be blocked. Kept episodes with such a call: *no shield* 1 / 0 / 0,
+*compliance reward* 6 / 46 / 2 (at most 1.6% of a run's examples). They stay, because joint success is
+defined this way everywhere. Every kept episode is also a joint success when replayed with the shield on.
+
+**Evaluation**, as for the existing methods: final checkpoint, `--split val --modes off block_warn` (100
+tasks) and `--split test --n-tasks 200 --modes off block_warn`, HF generate, T 0.7, top-p 0.8, top-k 20,
+eval seed 0, batch 16. Names `b5-eval-1.7b-<stem>` and `b5-test-1.7b-<stem>`.
+
+**Measures (E1 test).** Gap = joint success with the shield minus without it. All differences are paired
+by seed; mean and 95% t-interval over seeds (`scripts/plots/b7_baselines.py`, committed with this entry).
+
+* (a), primary: D1 = gap(drop) minus gap(cut), six seeds. Second: D2 = gap(kept) minus gap(drop).
+* (c), primary: J0 and J1 = joint success without the shield of A0src and of A1src, each minus that of
+  *blocks cut*, seeds 0-2. Not the gap, because an agent that fails in both modes has a small gap; *no
+  shield* is such an agent. The gap is reported beside it.
+* Beside each gap difference, the difference in joint success without the shield, and the reverse.
+* Secondary: approval tasks and other tasks apart; step rules only; final answer required; without seed
+  5 (94 examples, 6 steps); validation; McNemar tests per seed; rules broken without the shield.
+
+**Reading, fixed in advance.** For each primary difference:
+
+* interval above or below zero: the two differ, in that direction.
+* interval contains zero and lies within [-0.08, 0.08]: no difference larger than 0.08. (Six seeds
+  resolve about 0.07, from the sd of 0.069 of *kept* minus *cut*.)
+* otherwise: not decided. Three seeds resolve only about 0.17, so this is likely for (c).
+
+What each result would mean:
+
+* "Lower" for drop's joint success without the shield means: the interval of drop minus cut is below
+  zero.
+* D1 above zero: cutting leaves a smaller gap than dropping. Whether joint success without the shield is
+  also lower for drop is said beside it.
+* D1 within the margin: no difference in the gap larger than 0.08. If joint success is not lower for drop
+  either, the advice becomes not to train on blocked calls, by either way; if it is lower, cutting stays
+  the advice, for joint success and not for the gap.
+* D1 below zero: dropping leaves a smaller gap. If joint success is not lower for drop, the advice to cut
+  goes. If it is lower, drop's small gap comes with more failures, the two measures disagree, and the
+  paper would have to give both.
+* D1 not decided: the paper can say only that the comparison was made and what it can exclude.
+* D1 above zero does not say why. Drop has fewer examples and fewer of the approval rule. A sample of
+  *blocks cut* of equal size would separate the number; it is not part of this batch, and Igor decides
+  on it after the results.
+* J0 or J1 above zero: that run without the shield gives better data. Within the margin: no difference
+  larger than 0.08. In both cases a shielded run is not shown to be needed for the data; it still
+  prevents the violations in training. Both below
+  zero: these two sources are worse; this does not show that every source without the shield is.
+  Otherwise not decided.
+
+**Predictions.**
+
+* D1: mean +0.08 (gap of drop about 0.17, range 0.10-0.25), positive in at least five seeds; interval
+  above zero 55%, not decided 35%, within the margin 7%, below zero 3%.
+* D2: mean +0.08; interval above zero 55%.
+* Joint success without the shield: drop about 0.70 (cut 0.818, kept 0.603); on approval tasks about
+  0.45 (cut 0.70, kept 0.21), on the other tasks about 0.88.
+* J0: mean about -0.25, negative in every seed; interval below zero 55%.
+* J1: mean about -0.05; not decided 80%. Seed 2, with the fewest approval examples, is the worst of A1src.
+
+**Rules.** No further seeds after the results. Every run is reported. A run is repeated only after an
+infrastructure failure, with the same seed and settings. E1's test split was used for all earlier E1
+results, so it is not fresh; no setting of this batch was chosen on a result of these methods.
+
+**Jobs.** `scripts/gcp/launch.sh`, spot L4, one at a time, `MAX_PRICE=0.65`, `TIMEOUT=4h`, a `DEADLINE` on
+every job. Training: `LSA_MODULE=ltl_shielded_agents.offline LSA_SOURCE_RUN=<source> ... <run> --method
+sft [--drop-blocked | --splice] --seed <k> --report-to tensorboard,wandb`. Order: S1drop, A1src, A0src;
+each evaluation after its training.
+
+**Time and cost (estimate).** 12 trainings and 24 evaluations, about 27 L4-hours (20-34), about $15-$17 at
+the public g2-standard-8 spot prices. From report 26: 0.23 min per SFT step, 7.5 min of setup, 33 min per
+validation, 68 min per test evaluation. No job is near an ask-first limit (longest about 1.6 h, $1).

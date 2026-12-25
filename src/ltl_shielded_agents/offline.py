@@ -75,6 +75,8 @@ class OfflineConfig:
         keeping them in the context without loss (S1-keep).
     :ivar nofix: SFT with `splice` only: no loss on the turns that take the place of a turn
         with a blocked call (the control S1-nofix; `offline_data.fix_turns`).
+    :ivar drop_blocked: SFT without `splice` only: leave out the episodes with a blocked call
+        (S1-drop).
     :ivar seed: Random seed (data order, LoRA init).
     :ivar epochs: Passes over the data.
     :ivar learning_rate: Peak learning rate (0: the method's default, `DEFAULT_LR`).
@@ -117,6 +119,7 @@ class OfflineConfig:
     source_run: Path = Path("runs/b4-1.7b-A2-s0")
     splice: bool = False
     nofix: bool = False
+    drop_blocked: bool = False
     seed: int = 0
     epochs: float = 1.0
     learning_rate: float = 0.0
@@ -448,6 +451,7 @@ def train_offline(config: OfflineConfig) -> dict[str, Any]:
             config.keep,
             config.steps,
             config.nofix,
+            config.drop_blocked,
         )
     if config.sample_examples:
         # Sorted back into file order, so only the choice of examples is random.
@@ -525,6 +529,9 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
     p.add_argument(
         "--nofix", action="store_true", help="S1-nofix: --splice without loss on the fixes."
     )
+    p.add_argument(
+        "--drop-blocked", action="store_true", help="S1-drop: only episodes without a block."
+    )
     p.add_argument("--seed", type=int, default=d.seed)
     p.add_argument("--epochs", type=float, default=d.epochs)
     p.add_argument("--learning-rate", type=float, default=d.learning_rate)
@@ -555,6 +562,8 @@ def parse_args(argv: list[str] | None = None) -> OfflineConfig:
         p.error("--splice is for SFT only.")
     if config.nofix and not config.splice:
         p.error("--nofix needs --splice.")
+    if config.drop_blocked and (config.method != "sft" or config.splice or config.e2_source_runs):
+        p.error("--drop-blocked is for SFT on a GRPO run's episodes, without --splice.")
     if config.s3_nll and config.method != "s3":
         p.error("--s3-nll is for S3 only.")
     if config.init_adapter and config.method not in ("sft", "dpo"):

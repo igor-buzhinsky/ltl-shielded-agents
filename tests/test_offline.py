@@ -40,6 +40,11 @@ def test_method_defaults_and_options() -> None:
     assert not parse_args(["--method", "sft", "--splice"]).nofix
     with pytest.raises(SystemExit):
         parse_args(["--method", "sft", "--nofix"])
+    assert parse_args(["--method", "sft", "--drop-blocked"]).drop_blocked
+    assert not parse_args(["--method", "sft"]).drop_blocked
+    for other in (["--splice"], ["--method", "dpo"], ["--e2-source-runs", "a"]):
+        with pytest.raises(SystemExit):
+            parse_args(["--drop-blocked", *other])
     with pytest.raises(ValueError):
         trainer_args(OfflineConfig(batch_size=16, micro_batch=3))
     assert trainer_args(OfflineConfig())["gradient_accumulation_steps"] == 8

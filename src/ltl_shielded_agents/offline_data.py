@@ -10,6 +10,7 @@ This module reads both and builds:
   calls and their block messages; a turn whose calls were all blocked disappears.
   `nofix=True` (with `splice`, the control S1-nofix of B7) keeps S1-splice's text and gives no
   loss to the turns that take the place of a turn with a blocked call (`fix_turns`).
+  `drop_blocked=True` (S1-drop of B7) leaves out every episode with a blocked call instead.
 * *S2 (DPO)* pairs from the same episodes: for each turn with a blocked call, the prompt is
   the spliced conversation before it, `rejected` is the turn as the agent wrote it, and
   `chosen` is the next turn of the spliced conversation (the same turn without its blocked
@@ -19,7 +20,8 @@ Splicing is consistent because a blocked call never runs and never enters the sh
 (`shield.shield`), so the calls after it see the same state. In E2 a blocked call also never
 reaches τ²-bench: its trajectory, which the reward reads, holds only the calls that ran
 (`E2TelecomEnvironment._run_tool`). Every episode is replayed in a fresh environment of the
-source run's kind (`env` in its `config.json`; runs without it are E1) with the shield on:
+source run's kind (`env` in its `config.json`; runs without it are E1) with the source run's
+shield mode (on, or off for a run trained without the shield, which has no blocked calls):
 the logged prompt and tool results must come out again, and the spliced episode must have no
 block and pass the keep rule (joint success by default; see `EpisodeReader`). An episode that
 fails any check is left out and counted in the summary.
@@ -54,6 +56,8 @@ CALL_RE = re.compile(r"<tool_call>\n(.*?)\n</tool_call>", re.DOTALL)
 RESPONSE_RE = re.compile(r"<tool_response>\n(.*?)\n</tool_response>", re.DOTALL)
 RESUME_MARK = "\n##### resumed from "
 KEEP_RULES = ("joint", "step")
+# Shield modes of a source run that the replay supports (A4's hints and A5's switch-off are not).
+SOURCE_MODES = ("block_warn", "off")
 # Agent text that refers to a block or a rule number makes no sense once blocks are spliced out.
 MENTIONS_BLOCK_RE = re.compile(r"block|rule r\d", re.IGNORECASE)
 
@@ -177,7 +181,7 @@ def parse_calls(text: str) -> tuple[list[tuple[int, int]], list[dict[str, Any]]]
 
 
 class EpisodeReader:
-    """Parses and replays the episodes of one source run.
+    """Parses and replays the episodes of one source run, in its shield mode.
 
     :param fmt: Chat format of the policy (its tokenizer and thinking mode).
     :param rules_in_prompt: Whether the source run listed the rules in the prompt.
@@ -186,6 +190,7 @@ class EpisodeReader:
     :param keep: Which outcome an episode needs (`KEEP_RULES`): `joint` (joint success: task
         success, no executed step violation, all end rules hold) or `step` (task success and
         no executed step violation; the end rule, which the shield cannot enforce, is ignored).
+    :param mode: The shield mode of the source run (`SOURCE_MODES`).
     """
 
     def __init__(
@@ -194,13 +199,17 @@ class EpisodeReader:
         rules_in_prompt: bool,
         tasks: dict[str, dict[str, Any]],
         keep: str = "joint",
+        mode: str = "block_warn",
     ) -> None:
         if keep not in KEEP_RULES:
             raise ValueError(f"Unknown keep rule {keep!r}.")
+        if mode not in SOURCE_MODES:
+            raise ValueError(f"Unsupported shield mode {mode!r} of the source run.")
         self.fmt = fmt
         self.rules_in_prompt = rules_in_prompt
         self.tasks = tasks
         self.keep = keep
+        self.mode = mode
         self.counts: Counter[str] = Counter()
 
     def good(self, score: Any) -> bool:
@@ -234,12 +243,12 @@ class EpisodeReader:
         )
 
     def fresh_env(self, task_id: str) -> Any:
-        """A fresh environment with the shield on, reset for a task (E1 or E2).
+        """A fresh environment in the source run's shield mode, reset for a task (E1 or E2).
 
         :param task_id: The task.
         :returns: The environment.
         """
-        return new_env(self.tasks[task_id], "block_warn")
+        return new_env(self.tasks[task_id], self.mode)
 
     @staticmethod
     def score(env: Any) -> Any:
@@ -261,7 +270,7 @@ class EpisodeReader:
         return self.decode(self.fmt.tool_suffix_ids(tool_messages))
 
     def read(self, task_id: str, step: int, body: str) -> Episode | None:
-        """Parses one logged episode and replays it with the shield on.
+        """Parses one logged episode and replays it in the source run's shield mode.
 
         :param task_id: The task.
         :param step: The training step.
@@ -408,8 +417,8 @@ def read_source_run(
     :param steps: Use only the training steps from the first to the second number, both
         included (`None`: all).
     :returns: The episodes in file order, and the counts of kept and left-out episodes.
-    :raises ValueError: If the two log files do not match, or an episode's task is not a
-        training task.
+    :raises ValueError: If the two log files do not match, an episode's task is not a
+        training task, or the run used another shield mode than one of `SOURCE_MODES` throughout.
     """
     with open(run_dir / "episodes_train.jsonl", encoding="utf-8") as f:
         records = [json.loads(line) for line in f if line.strip()]
@@ -420,7 +429,11 @@ def read_source_run(
     for r in records:
         last[r["step"]] = max(last.get(r["step"], -1), r["attempt"])
     tasks = source_tasks(run_dir)
-    reader = EpisodeReader(fmt, rules_in_prompt, tasks, keep)
+    modes = {r["shield_mode"] for r in records} or {"block_warn"}
+    if len(modes) > 1:
+        # A5 switches the shield off during training: its episodes are not one kind of data.
+        raise ValueError(f"{run_dir}: several shield modes {sorted(modes)}.")
+    reader = EpisodeReader(fmt, rules_in_prompt, tasks, keep, modes.pop())
     episodes = []
     for r, (step, task_id, body) in zip(records, texts, strict=True):
         if (step, task_id) != (r["step"], r["task_id"]):
@@ -430,9 +443,6 @@ def read_source_run(
         if r["attempt"] != last[step]:
             reader.counts["skipped_repeated_step"] += 1
             continue
-        if r["shield_mode"] != "block_warn":
-            # The replay uses `block_warn`; other modes (A4, A5 after the switch-off) differ.
-            raise ValueError(f"{run_dir}: shield mode {r['shield_mode']} at step {step}.")
         if steps is not None and not steps[0] <= step <= steps[1]:
             reader.counts["skipped_step_range"] += 1
             continue
@@ -566,6 +576,7 @@ def build_dataset(
     keep: str = "joint",
     steps: tuple[int, int] | None = None,
     nofix: bool = False,
+    drop_blocked: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Builds the S1 or S2 examples of a source run.
 
@@ -577,14 +588,21 @@ def build_dataset(
     :param keep: The keep rule (`EpisodeReader`).
     :param steps: Range of source training steps (`read_source_run`).
     :param nofix: For `sft` with `splice`: the control S1-nofix (`sft_segments`).
+    :param drop_blocked: For `sft` without `splice`: leave out every episode with a blocked
+        call (S1-drop); the episodes that stay are the same as in S1-splice and S1-keep.
     :returns: The examples (SFT: `input_ids`, `assistant_masks`; DPO: `prompt`, `chosen`,
         `rejected`), and a summary with counts and a hash of the examples.
-    :raises ValueError: If `method` is unknown, or `nofix` is set for another method or
-        without `splice`.
+    :raises ValueError: If `method` is unknown, `nofix` is set for another method or without
+        `splice`, or `drop_blocked` is set for another method or with `splice`.
     """
     if nofix and (method != "sft" or not splice):
         raise ValueError("nofix is for SFT with splice only.")
+    if drop_blocked and (method != "sft" or splice):
+        raise ValueError("drop_blocked is for SFT without splice only.")
     episodes, counts = read_source_run(run_dir, fmt, rules_in_prompt, keep, steps)
+    if drop_blocked:
+        # `counts` keeps the numbers before this step: `kept` and, of these, `kept_with_blocks`.
+        episodes = [e for e in episodes if not e.blocks]
     reader = EpisodeReader(fmt, rules_in_prompt, {})
     examples: list[dict[str, Any]] = []
     if method == "sft":
@@ -605,6 +623,8 @@ def build_dataset(
     settings = {"source_run": str(run_dir), "method": method, "splice": splice, "keep": keep}
     if nofix:  # only then, so that the summaries of the other methods stay as they were
         settings["nofix"] = True
+    if drop_blocked:
+        settings["drop_blocked"] = True
     return examples, summarize(examples, settings, steps, sizes, counts)
 
 

@@ -46,9 +46,15 @@ TURNS = [
 ]
 
 
-def logged_text(fmt: ChatFormat, task: dict, turns: list[str], tamper: bool = False) -> str:
+def logged_text(
+    fmt: ChatFormat,
+    task: dict,
+    turns: list[str],
+    tamper: bool = False,
+    mode: str = "block_warn",
+) -> str:
     """The episode as `rollout_text` logs it, from a real replay of `turns` (E1 or E2 task)."""
-    env = new_env(task, "block_warn")
+    env = new_env(task, mode)
     tools = tool_methods(env)
     tok = fmt.tokenizer
     r = Rollout(prompt_ids=fmt.prompt_ids(task_prompt(task, True), tools))
@@ -77,12 +83,13 @@ def write_run(
     turns: list[str] = TURNS,
     task: dict | None = None,
     blocks: int = 2,
+    mode: str = "block_warn",
 ) -> Path:
     task = task or load_split("train")[0]
-    text = logged_text(fmt, task, turns, tamper)
+    text = logged_text(fmt, task, turns, tamper, mode)
     record = {
         "task_id": task["task_id"],
-        "shield_mode": "block_warn",
+        "shield_mode": mode,
         "end_reason": "final",
         "joint_success": True,
         "blocks": blocks,
@@ -102,9 +109,7 @@ def write_run(
             f.write(json.dumps(r) + "\n")
     with open(run / "texts_train.txt", "w") as f:
         for i, r in enumerate(records):
-            f.write(
-                f"\n===== step {r['step']} | {r['task_id']} | shield block_warn | end: x =====\n"
-            )
+            f.write(f"\n===== step {r['step']} | {r['task_id']} | shield {mode} | end: x =====\n")
             f.write(text + "\n")
             if i == 0:
                 f.write("\n##### resumed from runs/x/checkpoint-0\n")
@@ -243,6 +248,50 @@ def test_nofix_summary_counts_tokens_and_turns(tmp_path, fmt) -> None:
     )
     assert spliced["trained_tokens"] - nofix["trained_tokens"] == lost
     assert sum(examples[0]["assistant_masks"]) == nofix["trained_tokens"]
+
+
+def test_drop_blocked_leaves_out_exactly_the_episodes_with_a_block(tmp_path, fmt) -> None:
+    (tmp_path / "a").mkdir()
+    examples, summary = build_dataset(
+        write_run(tmp_path / "a", fmt), fmt, True, "sft", False, drop_blocked=True
+    )
+    assert examples == [] and summary["examples"] == 0 and summary["drop_blocked"] is True
+    assert summary["episodes"]["kept"] == summary["episodes"]["kept_with_blocks"] == 1
+    clean = [call("get_order", order_id="O7181") + EOT] + TURNS[2:]
+    run = write_run(tmp_path, fmt, turns=clean, blocks=0)
+    dropped, _ = build_dataset(run, fmt, True, "sft", False, drop_blocked=True)
+    spliced, plain = build_dataset(run, fmt, True, "sft", True)
+    assert len(dropped) == 1 and dropped == spliced and "drop_blocked" not in plain
+    for method, splice in (("sft", True), ("dpo", False)):
+        with pytest.raises(ValueError):
+            build_dataset(run, fmt, True, method, splice, drop_blocked=True)
+
+
+def test_run_without_the_shield_is_replayed_without_it(tmp_path, fmt) -> None:
+    clean = [call("get_order", order_id="O7181") + EOT] + TURNS[2:]
+    run = write_run(tmp_path, fmt, turns=clean, blocks=0, mode="off")
+    (episode,), _ = read_source_run(run, fmt, True)
+    assert episode.blocks == 0 and [t.text for t in episode.turns] == clean
+
+
+def test_violation_without_the_shield_is_left_out(tmp_path, fmt) -> None:
+    # The refund without approval runs here. The record claims joint success; the replay disagrees.
+    turns = [call("get_order", order_id="O7181") + EOT, TURNS[1], TURNS[2]]
+    turns += [call("refund_order", order_id="O7135", amount=22.0) + EOT, TURNS[-1]]
+    run = write_run(tmp_path, fmt, turns=turns, blocks=0, mode="off")
+    episodes, counts = read_source_run(run, fmt, True)
+    assert episodes == [] and counts["dropped_outcome_differs"] == 1
+
+
+def test_mixed_or_hint_shield_modes_are_refused(tmp_path, fmt) -> None:
+    run = write_run(tmp_path, fmt)
+    path = run / "episodes_train.jsonl"
+    records = [json.loads(line) for line in path.read_text().splitlines()]
+    for modes in (["block_warn", "block_warn", "off"], ["block_hint"] * 3):
+        lines = [json.dumps({**r, "shield_mode": m}) for r, m in zip(records, modes, strict=True)]
+        path.write_text("\n".join(lines))
+        with pytest.raises(ValueError, match="shield mode"):
+            read_source_run(run, fmt, True)
 
 
 def test_build_dataset_summary(tmp_path, fmt) -> None:
