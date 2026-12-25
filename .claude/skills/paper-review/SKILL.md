@@ -10,7 +10,7 @@ disable-model-invocation: true
 One pass = one independent review of the paper and the work on its findings. The record of all
 passes is report 29, `reports/29-paper-review/paper-review.typ`. Igor reads its decision sheet
 (Part I.3); the parts after it hold the detail. He must not drown in findings: he decides only
-what changes a number or a meaning, and sees the rest as one line each.
+what changes a number or a claim, and sees the rest as one line each.
 
 Arguments: the name of a pass (`presentation`, `claims`, `method`, `numbers`, `citations`,
 `cold-read`), optionally followed by Igor's extra input for the reviewer; or `continue`, to go
@@ -78,15 +78,16 @@ The reviewer runs once per pass, in round 1. Rounds 2 and 3 start no new reviewe
 Check every finding yourself against the sources (the paper's text, data files, code, cited
 papers). Then give each a class:
 
-* **A**: the fix changes a number, a claim, or the meaning of a sentence; or it needs a new
+* **A**: the fix changes a number or what a claim says; or it needs a new
   run; or you disagree with the reviewer as a matter of judgment and the finding's importance
   is medium or high. Igor decides.
-* **B**: wording, order or layout; the meaning stays the same. Applied by default after Igor
+* **B**: wording, order or layout; the claim stays the same. A qualifier or a clearer wording
+  that leaves the claim as it is belongs here. Applied by default after Igor
   has seen the list; he can veto.
 * **C**: rejected, because a fact that can be checked refutes the finding (the source is
   quoted), or because you disagree as a matter of judgment and its importance is low.
 
-When in doubt between A and B, choose A. Give every finding an importance (high, medium, low)
+Give every finding an importance (high, medium, low)
 for the paper, separate from its class. Ids: pass letter, round, number, for example `P1-03`
 (letters: P presentation, C claims, M method, N numbers, B citations, R cold read). A point
 that is raised again in a later round gets a new id of that round with "from P1-03"; the old

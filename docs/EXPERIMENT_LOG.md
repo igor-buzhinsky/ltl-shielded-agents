@@ -4515,3 +4515,21 @@ held-out test of choices made on test; no setting of this batch is chosen on any
   before).
 * Next, before the upload: a fixed date, a possible sentence of Igor in the AI statement, a new
   comment-free copy.
+
+## 2026-12-25 B7: framing and presentation edit of the paper (laptop, no GPU)
+
+* Record: `reports/29-paper-review/`, Part IX. Start: commit `e860559`. No run and no changed result.
+* Framing (Igor, option A of three): the paper no longer describes the gap as something that training
+  with the shield caused ("relied on", "remedies", "the dependence that free blocks left"). Title and findings stay.
+  The abstract gives the untrained gap (0.29) beside that of *free blocks* (0.38).
+* Edit: new Table 3 (`tables/e1_robust.tex`, from `paper_e1.py`: both findings on other seeds and
+  under other rules, and against the untrained model), no RQ labels, a shorter introduction, related
+  work and limits, new appendices H (settings) and I (details of related work). README in line.
+* New numbers, approved by Igor, all from files the paper already used: Finding 2 without seed 5
+  0.206 [0.148, 0.264]; gap minus the untrained gap: *blocks kept* −0.035 [−0.112, 0.042],
+  *blocks cut* −0.202 [−0.250, −0.153].
+* Main text: page 14 to the middle of page 13; 9,071 to 8,470 words. The target of 12 pages would
+  need results to move to the appendix.
+* Checks: number check explained in the report; 69 caveats traced; one review subagent
+  (`claude-opus-5-6`), findings applied; black, ruff, pyrefly and pytest (229 tests) pass.
+* Next: `/paper-review presentation` in a new session, then Igor's proofreading on the frozen text.

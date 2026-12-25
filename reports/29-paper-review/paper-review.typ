@@ -2,7 +2,7 @@
 #show: report.with(
   title: [Review passes of the paper: findings, decisions and changes],
   subtitle: [The procedure of the reviews, one decision sheet for all findings, and one part for each pass],
-  date: "24.12.2026",
+  date: "25.12.2026",
 )
 
 #show figure: set block(breakable: true)
@@ -10,7 +10,7 @@
 #howtoread
 This report is the record of the review passes of the paper (`docs/paper/`) before its release. It answers: what did each independent reviewer find, what did Igor decide, and what changed in the paper?
 
-*State: all six passes are done, and no finding is open.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII have one section for each round of a pass. Part VIII holds the outcome.
+*State: all six passes are done, and no finding is open.* Part I gives the procedure, the decision sheet and the status of the passes. Parts II to VII have one section for each round of a pass. Part VIII holds the outcome of the passes. Part IX records the edit after them: Igor's framing decision and a shorter main text.
 
 *For Igor:* read the decision sheet (Part I.3). Each row points to the place with the detail. Only class A findings need a decision.
 
@@ -2094,3 +2094,119 @@ The paper still has 24 pages. The main text now ends on page 14 (13 before).
 *What stays open.* No finding. The paper names what it leaves open: why cutting helps, and other baselines for Finding 1. Before the upload three steps remain: a fixed date (R1-17), a possible sentence of Igor on his own checks (R1-09), and a new upload copy.
 
 *Models.* Reviewers: `claude-fable-5-2` (presentation, claims, method, cold read) and `claude-opus-5-6` (numbers, citations). Sessions, and the reviewers of the reports, the revisions and the code: `claude-opus-5-6`.
+
+= After the passes: framing and presentation edit <after-passes>
+
+#motivation After the six passes the text of Section 7 said that free blocks did not clearly create a gap, but the framing still did: "relied on the shield", "two remedies", "the dependence that free blocks left". The main text had also grown to 14 pages. This part records one edit for both. It changes no result. Starting commit: `e860559`.
+
+== Igor's framing decision
+
+Three framings were proposed, each with a full abstract:
+- _A, smallest change:_ title and order stay\; only words that say that training caused the gap go.
+- _B, compare ways of training:_ new title, Finding 1 first, and an early sentence that an untrained model can have a gap. The session recommended this one.
+- _C, start from the untrained model:_ the question becomes which training makes an existing gap smaller. It would have put a post hoc comparison into the headline. That comparison rests on one run, does not hold with a final answer required, and is true of the arms without the shield too.
+
+*Decision (24. and 25.12.2026):* framing A, no change of the title. Igor first chose an adjusted B and then went back to A, to keep the changes minimal. The abstract gives the untrained gap (0.29) without "the difference is not clear over seeds". The reason: by the rule fixed before the run, the gap of _free blocks_ is larger, and "not clear" is the post hoc reading. Section 7 gives both. "Dependence" is no longer a name for the gap.
+
+*Abstract before* (the framing sentences): "agents trained with free blocks (no cost for a blocked call) relied on the shield in every seed, with a mean gap of 0.38 (untrained: 0.29). We test two remedies. The first changes the reward: a cost for each blocked call removed about two-thirds of this gap on average. The second, our main result, reuses the logs: fine-tuned on the joint-success episodes of the free-block run, an agent relies on the shield less if the blocked calls are cut out of these episodes. Compared with keeping them in the context, cutting them reduced the gap in every seed (one with only 158 examples), from 0.26 to 0.09 on average, and raised mean joint success without the shield from 0.60 to 0.82. On τ²-bench telecom (Qwen3-4B, 23 rules), cutting reduced the gap in each of three seeds, by 0.12 on average (mostly from 9 of 40 test tasks), and raised mean joint success without the shield from 0.72 to 0.84. The reward result was less clear: free blocks led to a large gap in one seed of three".
+
+*Abstract after:* "agents trained with free blocks (no cost for a blocked call) had a gap in every seed, 0.38 on average\; the untrained model already has 0.29. Two changes gave smaller gaps. With a cost for each blocked call, the gap was about two-thirds smaller on average. The second, our main result, reuses the logs: we fine-tune on the joint-success episodes of the free-block run. With the blocked calls cut out of these episodes instead of kept in the context, the gap was smaller in every seed (one with only 158 examples), 0.09 against 0.26 on average, and mean joint success without the shield was 0.82 against 0.60. On τ²-bench telecom (Qwen3-4B, 23 rules), cutting gave a smaller gap in each of three seeds, by 0.12 on average (mostly from 9 of 40 test tasks), and mean joint success without the shield of 0.84 against 0.72. The reward result was less clear there: free blocks had a large gap in one seed of three".
+
+The sentences before and after these did not change in content.
+
+== The moves
+
+#figure(
+  table(
+    columns: (1.5fr, 3.4fr),
+    align: left,
+    table.header([*Move*], [*What went where*]),
+    [Robustness table], [New Table 3, from `paper_e1.py`: the gap differences of both findings with all rules, on seeds 3–5 alone, without seed 5, on the step rules, with a final answer required, and the four methods against the untrained model. Marks "in advance" and "post hoc". Sections 6 and 7 point to it. The appendix tables move up by one number.],
+    [Section 7, E1], [Three paragraphs that open with their result: cost against free blocks\; against the untrained model\; what Finding 2 depends on. The behavior of the free-block runs by seed is in Appendix B.],
+    [Introduction], [Two findings and the limit. The list of questions and the RQ labels are gone\; one paragraph says what we ask. Violations in training and vacuous compliance are in Section 8. The controlled comparison is the first contribution, the note on GRPO the third.],
+    [Success rule of E1], [Defined in Section 5, its effect in Section 7 and Table 3, one line in the limits, short clauses in Sections 1 and 11.],
+    [Limits], [The first bullet keeps what a reader needs to judge the findings. The record of the other choices made after results is in Appendix G.],
+    [Settings, related work], [New Appendix H (settings of GRPO and SFT, E2 data) and Appendix I (details of related work). Every reference is still cited.],
+    [Small items], [The four arms that run on E1 only are one paragraph\; the unused `\todo` macro is gone\; the README has the new framing, the success rule and the new table numbers.],
+  ),
+  caption: [The moves of the edit.],
+)
+
+== Counts
+
+#figure(
+  table(
+    columns: (2.6fr, 1fr, 1fr),
+    align: left,
+    table.header([], [*Before*], [*After*]),
+    [Main text ends on page], [14 (top)], [13 (middle)],
+    [Words, title to the end of the conclusion], [9 071], [8 470],
+    [Pages of the PDF], [24], [25],
+    [Abstract, characters in the PDF text], [1 912], [1 841],
+  ),
+  caption: [Words are counted in the output of `pdftotext`, with tables and captions.],
+)
+
+The target was about 12 pages. The rest of the way, about half a page, would cost content in the main text: for example the comparison of _blocks cut_ with _block cost_, or the check _no loss at cut_, would have to move to the appendix. The edit stops before that.
+
+== Number check
+
+`scripts/paper_number_diff.py` against `e860559` lists 72 numbers with a changed count. No number disappeared from the paper.
+- _New, approved by Igor:_ Finding 2 without seed 5, 0.206 [0.148, 0.264]\; the gap minus the untrained gap for _blocks kept_, −0.035 [−0.112, 0.042], and _blocks cut_, −0.202 [−0.250, −0.153]. All come from files that the paper already used.
+- _Other sign:_ _block cost_ against the untrained model was "by 0.164 [0.119, 0.210]" in the text and is −0.164 [−0.210, −0.119] in Table 3.
+- _More often:_ 0.167, 0.252 and their intervals, and 0.290, are now also in Table 3.
+- _Less often:_ numbers said twice before (0.89, 0.14, 0.23 for the free-block gaps on E2\; 0.378), and numbers that a table already shows (the DPO and rule-loss rates, the E2 gaps by seed, the task success on E1 by seed).
+- _Not results:_ table and section numbers, citations, seed names, the date.
+
+== The caveats and their places
+
+Before the edit, a list of 69 limits and caveats of the paper was made. Places after the edit (S: section, T: table):
+
+#figure(
+  table(
+    columns: (3.2fr, 1.6fr),
+    align: left,
+    table.header([*Caveat*], [*Now in*]),
+    [Seed 5 of the SFT methods: 158 examples, a special case], [Abstract, S6, T1, S9],
+    [Finding 1 is smaller on the later seeds\; holds without seed 5], [S6, T3],
+    [Finding 1 on E2 rests on 9 of 40 tasks\; 11 of 23 episodes of seed 2 come from the shield-on side], [Abstract, S6, S9],
+    [On the measure fixed before the E2 test, the interval includes zero\; sign test], [S6],
+    [The gap became the measure after test results\; _blocks kept_ on E2 is a later control], [S9\; S6, App. G],
+    [_Blocks cut_ leads only on average\; its lead over _block cost_ is smaller on the step rules], [S6],
+    [The check decides nothing\; no mechanism\; the readings are untested], [S1, S6, S10, S11],
+    [Which comparisons for cutting are missing\; blocked calls only\; the opposite order for failed calls], [S2, S10],
+    [SFT needs a finished shielded run\; its filter adds the end rules], [S4, S6, S9],
+    [The untrained gap of 0.29\; both readings of the difference\; one run\; true of the other arms too], [Abstract, S1, S3, S7, T3, S11, App. G],
+    [Final answer required: Finding 2 in four of six seeds, interval with zero], [S5, S7, T3, S9\; short in S1, S11],
+    [Finding 2: intervals on seeds 3–5\; size from seeds 4 and 5\; post hoc share\; changed task set], [S7, T3, S9, App. G],
+    [Gaps of agents trained without the shield, on E1 and E2], [S3, S7],
+    [E2: one seed of three\; seed 1 the other way\; other weaknesses with the cost], [Abstract, S1, S7, S11, App. E],
+    [R9 was not taught, and is checked on test only], [Abstract, S1, S7, S9, S11],
+    [A small or large gap alone does not show learning or its cause], [S3, S7],
+    [Statistics: normal seed values, three seeds, one evaluation seed, no correction, narrow bootstrap, seeds that prompted the claims, test split used before], [S5, S9],
+    [Design: end rules not enforced, λ chosen with one seed, one model and length, No-User mode, transfer tasks, our reading of the policies], [S3, S4, S5, S8, S9],
+    [Choices after results: third E2 seed, thresholds, follow-ups, transfer tasks], [App. C, G],
+    [Violations and their cost\; vacuous compliance and its exceptions], [Abstract, S8, App. B],
+    [Failed predictions\; the lost behavior is one adapter\; small-model comparison], [App. E, F, G],
+    [Cutting avoids R9 only in part], [S7, S10],
+    [_Shield, then off_ supports no conclusion\; only the sudden switch-off was tested], [S4, App. B],
+    [The advised test needs a sandbox and shows only rules that its tasks reach], [S10],
+    [The counts of executed violations leave rejected calls out], [S4],
+    [Novelty is limited to what we found], [S1, S2],
+  ),
+  caption: [The caveats, grouped.],
+)
+
+== The review of the edit
+
+One subagent (`claude-opus-5-6`, fresh context) read the diff of the paper and the README with four questions: is a claim stronger, is a limit weaker or gone, does Table 3 show what its caption says, did a number change. It found no stronger claim and no changed number, and recomputed every cell of Table 3 with its own code. It checked the 69 caveats one by one. Its findings, all applied:
+- _Multiple tests:_ the sentence that nothing is corrected for them had stayed only in a bullet on E2. It is back in Section 5, and the limits name E1 and E2.
+- _Introduction:_ Finding 2 again says that "every seed" and the size depend on the success rule, and what the rule is. So this caveat is said more often than the plan had it. The limit again says that the agents still made the forbidden call without the shield, measured on test only.
+- _Table 3, caption:_ "in advance" is about the measure\; the six seeds include seeds 0–2, which prompted the claims. The lower rows are explained better. The frame of 17.12.2026 wrote its statistic down for the primary measures only, so for Finding 2 the interval on seeds 3–5 alone was not written down in advance, only the measure.
+- _Small points:_ "with no refund" for the rule loss (now in Appendix D)\; E1's test split "is not fresh" for seeds 3–5\; "post hoc" beside the result without seed 5\; four clearer phrases in Sections 3 and 4.
+
+== What follows
+
+The class rule of the review skill changed. A qualifier or a clearer wording that leaves a claim as it is is now class B, and "in doubt, class A" is gone (Part I describes the rule of the six passes). A fix of the presentation pass must not make the main text longer. Next: `/paper-review presentation` in a new session, then Igor's own proofreading on the frozen text. The steps before the upload stay as in Part VIII.
+
+#summary[Framing A: the paper says that gaps are smaller or larger, not that shield training caused them. Title, findings and results are as before. The main text is about 0.7 pages shorter, and Table 3 shows on which rules and seeds each finding holds.]

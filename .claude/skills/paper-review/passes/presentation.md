@@ -31,6 +31,10 @@ enforcement. They decide in a few minutes whether to read the paper.
 **Limits.** Do not propose a stronger claim. If a change you suggest would make a claim
 stronger or weaker, say so in the finding ("Changes meaning: yes").
 
+**Length.** A fix of this pass must not make the main text longer. What it adds, it takes out
+elsewhere or moves to the appendix. Compare the word count of the main text (title to the end of the
+conclusion, `pdftotext`) before and after the revision.
+
 **Main session, at verification.** A presentation finding is verified by reading the place
 and judging whether a reader would stumble; say so in one line. Class B covers most of them.
 Class A: a change of the abstract's or a finding's wording that shifts what is claimed, a new

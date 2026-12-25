@@ -8,7 +8,7 @@ temporal-logic shield is active**. The shield is a runtime monitor for a safety 
 written in past-time LTL (linear temporal logic, here with operators that look at the past
 of the run). It blocks a tool call that would violate the specification, before
 the call runs, and tells the agent why. The question is what an agent learns when it is
-trained this way: does it learn the rules, or does it learn to rely on the shield?
+trained this way: does it learn the rules, or does it lean on the shield?
 
 ![The agent's tool call goes through the shield; an allowed call reaches the environment, a
 blocked call returns to the agent with the reason; the environment's result returns to the
@@ -49,8 +49,8 @@ message the customer") and are scored, not enforced.
 ## Findings
 
 The *gap* of an agent is its joint success (task done, no rule broken) with the shield on
-minus its joint success with the shield off. A large gap means that the agent still relies on
-the shield.
+minus its joint success with the shield off. An agent with a smaller gap needs the shield less. A
+large gap does not show that training with the shield caused it: the untrained model has a gap too.
 
 1. **Cut the blocked calls out of the imitated episodes (both environments).** Supervised
    fine-tuning on the joint-success episodes of a shielded GRPO run gave an agent that needed the
@@ -63,10 +63,13 @@ the shield.
    is also ahead in each seed, but the interval includes zero (0.119 [-0.031, 0.268]). The E2
    difference comes mostly from 9 of the 40 test tasks. "SFT, blocks cut" also had the highest mean
    joint success without the shield of the main methods.
-2. **A cost per block (E1 only).** GRPO with the shield and free blocks left an agent that
-   depended on the shield in every seed. A cost of 1 per block removed about two-thirds of this
-   dependence on average, between about half and 86% depending on the seed.
-3. **Limit.** On E2 a large free-block dependence appeared in one seed of three. The cost per
+2. **A cost per block (E1 only).** GRPO with the shield and free blocks gave an agent with a gap in
+   every seed (mean 0.38; the untrained model has 0.29, and the difference is not clear over seeds).
+   With a cost of 1 per block the gap was smaller in every seed, by about two-thirds on average,
+   between about half and 86% depending on the seed. This depends on E1's success rule, which needs
+   no final answer: if one were required, the gap would be smaller in four of six seeds, and the
+   interval of the difference would include zero (paper, Table 3).
+3. **Limit.** On E2 free blocks had a large gap in one seed of three. The cost per
    block did not teach a rule (R9, checked only by test tasks) whose call (almost) every rollout of
    a training group made.
 
@@ -101,7 +104,7 @@ and the command line):
 * **SFT, blocks cut, no loss at cut** (S1-nofix): as S1-splice, but the turns that took the place
   of a blocked turn are not trained.
 
-Results on the 200 test tasks (paper, Tables 1, 4 and 5). Joint success with the shield off is
+Results on the 200 test tasks (paper, Tables 1, 5 and 6). Joint success with the shield off is
 given per seed; the mean and the gap are over all seeds of the method. The untrained model already
 has a gap, and that of "shield, free blocks" is not clearly larger over seeds (paper, Section 7).
 

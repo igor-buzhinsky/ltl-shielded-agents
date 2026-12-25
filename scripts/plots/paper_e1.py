@@ -11,13 +11,17 @@ Reads:
   S1-nofix, seeds 0-5, and their McNemar tests (seeds 0-2 checked against report 6);
 * `reports/26-b7-e1-seeds/b7_frame.json` (`b7_frame.py`): the six-seed measures of the frame;
 * the log-probability files of report 6 (`b5_s2_logprobs.py`);
-* `reports/29-paper-review/untrained_e1.json` (`untrained_e1.py`): the untrained model.
+* `reports/29-paper-review/untrained_e1.json` (`untrained_e1.py`): the untrained model;
+* `reports/29-paper-review/e1_final_answer.json` (`e1_final_answer.py`): the gaps if an episode
+  counts as solved only when it ends with a final answer.
 
 It writes into `docs/paper/`:
 
 * `tables/e1_main.tex`: joint success without the shield and the gap (with minus without) of
   the methods with six seeds, per seed, with the six-seed mean and paired 95% t-interval, and
   the contrasts between them (new in B7; it replaces the E1 parts of the old text);
+* `tables/e1_robust.tex`: the differences of the gaps of Findings 1 and 2 under other rules and
+  on other seeds, and the gaps of the four methods minus that of the untrained model;
 * `tables/e1_arms.tex`: the untrained model and all GRPO arms on test, seeds 0-2 and, for A2
   and A3, seeds 3-5;
 * `tables/e1_baselines.tex`: the SFT variants (six seeds) and the B5 follow-ups;
@@ -25,7 +29,7 @@ It writes into `docs/paper/`:
 * `tables/e1_logprobs.tex`: change of the log-probability of correct turns under DPO
   (unchanged from before B7);
 * `tables/e1_numbers.tex`: LaTeX macros with the in-text numbers that no table shows (the
-  six-seed summaries and the shares of the gap removed);
+  six-seed summaries and by which share the gap is smaller with the block cost);
 * `figures/e1_joint.pdf` (and `.png` for the README): joint success with the shield off and
   on, one dot per seed.
 
@@ -60,6 +64,7 @@ B5 = ROOT / "reports/6-b5-baselines/b5_data.json"
 B7 = ROOT / "reports/26-b7-e1-seeds/b7_data.json"
 FRAME = ROOT / "reports/26-b7-e1-seeds/b7_frame.json"
 UNTRAINED = ROOT / "reports/29-paper-review/untrained_e1.json"
+FINAL_ANSWER = ROOT / "reports/29-paper-review/e1_final_answer.json"
 # Log-probability tests of the B5 report (Parts II.1 and II.6), computed by `b5_s2_logprobs.py`.
 S2_LOGPROBS = ROOT / "reports/6-b5-baselines/s2_logprobs_common.json"
 SFTDPO_LOGPROBS = [ROOT / f"reports/6-b5-baselines/sftdpo_logprobs_s{k}.json" for k in range(3)]
@@ -440,7 +445,7 @@ def frame_values(frame: dict, measure: str, split: str = "test") -> list[float]:
 
 
 def share_removed(frame: dict, split: str = "test") -> list[float]:
-    """Per seed, the share of the free-block gap that the block cost removed.
+    """Per seed, by which share the gap is smaller with the block cost than with free blocks.
 
     Share = 1 - gap(Shield, block cost) / gap(Shield, free blocks), seed by seed.
 
@@ -496,10 +501,81 @@ def main_table(frame: dict) -> str:
         ),
         ("Block cost $-$ free blocks", "joint, off", frame_values(frame, "P2")),
         ("Free blocks $-$ block cost", "gap", frame_values(frame, "gap A2 minus gap A3")),
-        ("Share of the gap removed", "ratio", share_removed(frame)),
+        ("How much smaller (share)", "ratio", share_removed(frame)),
     ]
     for label, measure, v in contrasts:
         lines.append(" & ".join([label, measure, *map(f3, v), summary_cell(v)]) + r" \\")
+    return "\n".join(lines) + "\n"
+
+
+def step_rule_gaps(seeds: list[dict]) -> list[float]:
+    """Per seed, the gap on the step rules alone: the end rule is not counted.
+
+    :param seeds: Seed entries of `b7_data.json` with a `test` part, in seed order.
+    :returns: One gap per seed.
+    """
+    return [s["test"]["block_warn"]["step_joint"] - s["test"]["off"]["step_joint"] for s in seeds]
+
+
+def robust_table(frame: dict, b7: dict, final: dict, untrained: dict) -> str:
+    """The differences behind Findings 1 and 2 on E1 under other rules and on other seeds.
+
+    Finding 1: gap of S1-keep minus gap of S1-splice. Finding 2: gap of A2 minus gap of A3. The
+    rows below the line are the gaps of these four methods minus the untrained model's gap,
+    which is taken as a fixed number.
+
+    :param frame: Contents of `b7_frame.json`.
+    :param b7: Contents of `b7_data.json`.
+    :param final: Contents of `e1_final_answer.json`.
+    :param untrained: Contents of `untrained_e1.json`.
+    :returns: LaTeX source of the table body.
+    """
+
+    def cells(values: list[float]) -> list[str]:
+        # The tolerance keeps a difference of two equal rates from counting as positive.
+        return [summary_cell(values), f"{sum(v > 1e-9 for v in values)}/{len(values)}"]
+
+    def step_difference(a: str, b: str) -> list[float]:
+        gaps_a, gaps_b = (step_rule_gaps(list(b7["methods"][m]["seeds"].values())) for m in (a, b))
+        return [x - y for x, y in zip(gaps_a, gaps_b, strict=True)]
+
+    one, two = frame_values(frame, "P1"), frame_values(frame, "gap A2 minus gap A3")
+    required = final["final_answer_required"]["differences"]
+    advance, post_hoc = "in advance", "post hoc"
+    rows = [
+        ("All rules, six seeds", one, two, advance),
+        ("Seeds~3--5 alone", one[len(OLD) :], two[len(OLD) :], advance),
+        ("Without seed~5", one[:5], two[:5], post_hoc),
+        (
+            "Step rules only",
+            step_difference("S1-keep", "S1-splice"),
+            step_difference("A2", "A3"),
+            post_hoc,
+        ),
+        (
+            "Final answer required",
+            required["finding1_gap"]["per_seed"],
+            required["finding2_gap"]["per_seed"],
+            post_hoc,
+        ),
+    ]
+    lines = [
+        " & ".join([label, *cells(a), *cells(b), fixed]) + r" \\" for label, a, b, fixed in rows
+    ]
+    start = untrained["joint_success"]["gap"]
+    lines += [
+        r"\midrule",
+        r"\multicolumn{6}{l}{\emph{Gap minus the gap of the untrained model"
+        rf" ({f3(start)})}}}} \\",
+    ]
+    for label, a, b in (
+        ("Blocks kept; free blocks", "gap S1-keep", "gap A2"),
+        ("Blocks cut; block cost", "gap S1-splice", "gap A3"),
+    ):
+        differences = [[v - start for v in frame_values(frame, m)] for m in (a, b)]
+        lines.append(
+            " & ".join([label, *cells(differences[0]), *cells(differences[1]), post_hoc]) + r" \\"
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -672,9 +748,17 @@ def main() -> None:
     tables.mkdir(parents=True, exist_ok=True)
     header = "% Generated by scripts/plots/paper_e1.py from {}; do not edit.\n"
     (tables / "e1_main.tex").write_text(header.format(FRAME.name) + main_table(frame))
+    untrained = json.loads(UNTRAINED.read_text())
+    (tables / "e1_robust.tex").write_text(
+        header.format(
+            f"{FRAME.name}, {B7.name} (report 26), {FINAL_ANSWER.name} and {UNTRAINED.name}"
+            " (report 29)"
+        )
+        + robust_table(frame, b7, json.loads(FINAL_ANSWER.read_text()), untrained)
+    )
     (tables / "e1_arms.tex").write_text(
         header.format(f"{B4.name} (reports 5 and 26) and {UNTRAINED.name} (report 29)")
-        + arms_table(arms, json.loads(UNTRAINED.read_text()))
+        + arms_table(arms, untrained)
     )
     (tables / "e1_baselines.tex").write_text(
         header.format(f"{B5.name} and {B7.name}") + baselines_table(b5, sft)
