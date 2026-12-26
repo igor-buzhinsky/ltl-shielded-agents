@@ -4670,3 +4670,46 @@ validation, 68 min per test evaluation. No job is near an ask-first limit (longe
   failure.
 * First job checked before the rest: `b5-1.7b-S1drop-s0` (`j-epbuz8psk3`): environment ready after
   199 s; 1971 examples with the hash of the laptop dry run (`8afba6a2`); first losses 0.113, 0.056.
+
+## 2026-12-26 B7 baselines for Finding 1: results (report 30)
+
+* **Runs.** All 12 trainings and 24 evaluations of the frame are complete, at `ae4b240`, clean tree. Data
+  hashes as in the frame; configs differ from *blocks cut* only in the data; final checkpoints; 100 and
+  200 tasks in both modes. Two jobs failed in the environment install before any work and were started
+  again once (`b5-1.7b-S1drop-s2`, `j-vdtw9ztjyr`, `b5-test-1.7b-S1drop-s3`, `j-xwuq2jqdwp`).
+* **Time and cost.** About 26 L4-hours of VM time, about $14-$16 at the public g2-standard-8 spot prices
+  (estimate 27 hours, $15-$17). By kind: trainings about 6.7 h, validation 6.3 h, test 13.1 h.
+
+| Run | Training | Validation | Test |
+|---|---|---|---|
+| `S1drop-s0` | `j-epbuz8psk3` | `j-su2fn4jcwc` | `j-tjx55cdzgp` |
+| `S1drop-s1` | `j-abkw4n67zt` | `j-fkyqmdw3s3` | `j-zgaqk2uxgd` |
+| `S1drop-s2` | `j-8bttm8vqtj` | `j-bpdxa5q6a6` | `j-bvxqhtx6kc` |
+| `S1drop-s3` | `j-t3ynq9qbsm` | `j-gbgnzj88e7` | `j-aj4ejpvh3v` |
+| `S1drop-s4` | `j-8wrk3m3khf` | `j-5xqspts545` | `j-jhu787atdk` |
+| `S1drop-s5` | `j-zhq29bkkxu` | `j-bgmee9jcje` | `j-s4bty8jfgu` |
+| `S1splice-A1src-s0` | `j-6ytvetqfbj` | `j-wwvkjannxa` | `j-7dfydcsv82` |
+| `S1splice-A1src-s1` | `j-zxp2xxb5vj` | `j-hu2rrgfpfq` | `j-5heykfyfgk` |
+| `S1splice-A1src-s2` | `j-xpjs7zaeyt` | `j-cgq4jae3hu` | `j-4f2kc8hmhc` |
+| `S1splice-A0src-s0` | `j-wsktz8zaj3` | `j-jtnkvhsfcs` | `j-sd4sd9gfb9` |
+| `S1splice-A0src-s1` | `j-gnemqgjck3` | `j-z3qjfwavam` | `j-akzemuvz32` |
+| `S1splice-A0src-s2` | `j-bb9bzng3b6` | `j-a4d8ntb3wf` | `j-vq86x2w6q6` |
+
+* **D1** (gap, *dropped* minus *cut*, six seeds, test) 0.145 [0.095, 0.195], positive in 6 of 6: above zero.
+  Joint success without the shield -0.207 [-0.278, -0.135]. Validation 0.188 and -0.232. Cutting is better
+  than dropping the episodes with a block.
+* **D2** (gap, *kept* minus *dropped*) 0.022 [-0.023, 0.066]: no difference larger than 0.08.
+* **J0** (joint success without the shield, source *no shield* minus *cut*, three seeds) -0.235
+  [-0.432, -0.038]: below zero. **J1** (source *compliance reward*) -0.027 [-0.141, 0.088]: not decided.
+* **Predictions.** Held: the reading of D1, J0, J1. Failed: the size of D1 (+0.08 expected), D2 (+0.08
+  expected), joint success of *dropped* (0.70 expected, 0.611 measured; approval tasks 0.45 and 0.227).
+* **Post hoc.** Nearly all of the difference is in the 83 approval tasks. The prompt lists the rules in a
+  random order; the approval episodes of *free blocks* without a block list this rule first in 764 of 900
+  cases (all of them in four of six seeds). On test tasks that list it later, *dropped* reaches 0.092 without the
+  shield, *cut* 0.670, *kept* 0.098. So dropping leaves out the cases the agent does not handle yet.
+  This does not explain the tasks that list it first (*dropped* 0.443, *cut* 0.745). Not tested.
+  `scripts/plots/b7_rule_order.py`.
+* **Reviews.** A subagent recomputed the measures with its own code (no difference), found the rule
+  order and corrected the explanation. A second one reviewed the report (11 points, all applied).
+  E1 test is not fresh.
+* **Report:** `reports/30-finding-1-baselines/`, with options for the paper. `docs/paper/` is not changed.
