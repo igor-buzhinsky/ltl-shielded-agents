@@ -41,20 +41,20 @@ METHODS: dict[str, tuple[str, str]] = {
         "SFT, blocks kept",
         "the same episodes, blocked calls and block messages kept, no loss on their turns",
     ),
-    "S1-nofix": (
-        "SFT, blocks cut, no loss at cut",
-        "as SFT, blocks cut, with no loss on the turns that took a blocked turn's place",
-    ),
     "S1-drop": (
         "SFT, blocked episodes dropped",
         "as SFT, blocks cut, but episodes with a blocked call are left out",
     ),
+    "S1-nofix": (
+        "SFT, blocks cut, no loss at cut",
+        "as SFT, blocks cut, with no loss on the turns that took a blocked turn's place",
+    ),
     "S1-A1src": (
-        "SFT, source compliance reward",
+        "SFT, compliance-reward episodes",
         "as SFT, blocks cut, on the episodes of Compliance reward, which have no block",
     ),
     "S1-A0src": (
-        "SFT, source no shield",
+        "SFT, no-shield episodes",
         "as SFT, blocks cut, on the episodes of No shield, which have no block",
     ),
     "S2": ("DPO on block pairs", "DPO: blocked turn rejected, the next clean turn chosen"),

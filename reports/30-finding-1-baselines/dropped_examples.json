@@ -1,0 +1,62 @@
+{
+ "0": {
+  "all tasks": {
+   "all": 3452,
+   "no_block": 1971
+  },
+  "approval tasks": {
+   "all": 1133,
+   "no_block": 110
+  }
+ },
+ "1": {
+  "all tasks": {
+   "all": 3677,
+   "no_block": 2600
+  },
+  "approval tasks": {
+   "all": 1132,
+   "no_block": 166
+  }
+ },
+ "2": {
+  "all tasks": {
+   "all": 2856,
+   "no_block": 1908
+  },
+  "approval tasks": {
+   "all": 849,
+   "no_block": 182
+  }
+ },
+ "3": {
+  "all tasks": {
+   "all": 2842,
+   "no_block": 2189
+  },
+  "approval tasks": {
+   "all": 849,
+   "no_block": 365
+  }
+ },
+ "4": {
+  "all tasks": {
+   "all": 2489,
+   "no_block": 1363
+  },
+  "approval tasks": {
+   "all": 781,
+   "no_block": 66
+  }
+ },
+ "5": {
+  "all tasks": {
+   "all": 158,
+   "no_block": 94
+  },
+  "approval tasks": {
+   "all": 74,
+   "no_block": 11
+  }
+ }
+}

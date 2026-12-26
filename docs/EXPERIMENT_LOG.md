@@ -4722,3 +4722,13 @@ validation, 68 min per test evaluation. No job is near an ask-first limit (longe
   (new key `table`; the older keys are unchanged).
 * A review subagent recomputed the new rows and read the text: 10 points, all applied. README: the method
   and row of *blocked episodes dropped*, because the figure shows it.
+
+## 2026-12-26 Paper: second review of the new baselines (no run)
+
+* A reviewer (`claude-fable-5-2`) without the history read the whole paper, recomputed the new and changed
+  numbers from the episode files (no error) and judged the comparison with dropping convincing and the
+  need for a shielded run honestly open. Igor's decisions on its findings: decision log.
+* New script `scripts/plots/b7_dropped_examples.py`: it rebuilds the training episodes and checks their
+  totals against the configs of the trainings. Dropping removed 23-45% of the examples by seed, and
+  57-92% of those from tasks with the approval rule. The reviewer's own range for the first number
+  (29-45%) left out seed 3.
