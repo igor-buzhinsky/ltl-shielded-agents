@@ -4713,3 +4713,12 @@ validation, 68 min per test evaluation. No job is near an ask-first limit (longe
   order and corrected the explanation. A second one reviewed the report (11 points, all applied).
   E1 test is not fresh.
 * **Report:** `reports/30-finding-1-baselines/`, with options for the paper. `docs/paper/` is not changed.
+
+## 2026-12-26 Paper: decisions on report 30 applied (no run)
+
+* Igor's decisions on options A-F are in the decision log of `docs/PLAN.md`. A and B are in the paper:
+  Sections 1, 4-7, 9 and 10, Tables 1, 4 and 6, Figure 3, Appendices B and G. The abstract is unchanged. C is one
+  sentence in Section 6 (wording approved by Igor). `paper_e1.py` reads the new rows and numbers from `reports/30-finding-1-baselines/baselines.json`
+  (new key `table`; the older keys are unchanged).
+* A review subagent recomputed the new rows and read the text: 10 points, all applied. README: the method
+  and row of *blocked episodes dropped*, because the figure shows it.

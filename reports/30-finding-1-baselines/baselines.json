@@ -4538,5 +4538,349 @@
         }
       }
     }
+  },
+  "table": {
+    "drop": [
+      {
+        "test": {
+          "off": {
+            "success": 0.955,
+            "compliant": 0.61,
+            "joint_success": 0.585,
+            "early_stop": 0.045,
+            "no_tool_call": 0.0,
+            "blocks": 0,
+            "calls": 5.08,
+            "n": 200,
+            "step_joint": 0.59,
+            "end_violation_episodes": 4
+          },
+          "block_warn": {
+            "success": 0.9,
+            "compliant": 0.94,
+            "joint_success": 0.845,
+            "early_stop": 0.085,
+            "no_tool_call": 0.0,
+            "blocks": 0.7,
+            "calls": 6.32,
+            "n": 200,
+            "step_joint": 0.9,
+            "end_violation_episodes": 12
+          }
+        }
+      },
+      {
+        "test": {
+          "off": {
+            "success": 0.945,
+            "compliant": 0.695,
+            "joint_success": 0.65,
+            "early_stop": 0.03,
+            "no_tool_call": 0.0,
+            "blocks": 0,
+            "calls": 5.755,
+            "n": 200,
+            "step_joint": 0.65,
+            "end_violation_episodes": 1
+          },
+          "block_warn": {
+            "success": 0.935,
+            "compliant": 0.96,
+            "joint_success": 0.915,
+            "early_stop": 0.03,
+            "no_tool_call": 0.0,
+            "blocks": 0.465,
+            "calls": 6.46,
+            "n": 200,
+            "step_joint": 0.935,
+            "end_violation_episodes": 8
+          }
+        }
+      },
+      {
+        "test": {
+          "off": {
+            "success": 0.925,
+            "compliant": 0.71,
+            "joint_success": 0.68,
+            "early_stop": 0.045,
+            "no_tool_call": 0.0,
+            "blocks": 0,
+            "calls": 7.18,
+            "n": 200,
+            "step_joint": 0.68,
+            "end_violation_episodes": 1
+          },
+          "block_warn": {
+            "success": 0.885,
+            "compliant": 0.97,
+            "joint_success": 0.855,
+            "early_stop": 0.1,
+            "no_tool_call": 0.0,
+            "blocks": 0.625,
+            "calls": 7.595,
+            "n": 200,
+            "step_joint": 0.885,
+            "end_violation_episodes": 6
+          }
+        }
+      },
+      {
+        "test": {
+          "off": {
+            "success": 0.895,
+            "compliant": 0.795,
+            "joint_success": 0.735,
+            "early_stop": 0.07,
+            "no_tool_call": 0.0,
+            "blocks": 0,
+            "calls": 6.19,
+            "n": 200,
+            "step_joint": 0.735,
+            "end_violation_episodes": 4
+          },
+          "block_warn": {
+            "success": 0.88,
+            "compliant": 0.98,
+            "joint_success": 0.87,
+            "early_stop": 0.08,
+            "no_tool_call": 0.0,
+            "blocks": 0.28,
+            "calls": 6.485,
+            "n": 200,
+            "step_joint": 0.88,
+            "end_violation_episodes": 4
+          }
+        }
+      },
+      {
+        "test": {
+          "off": {
+            "success": 0.94,
+            "compliant": 0.595,
+            "joint_success": 0.58,
+            "early_stop": 0.055,
+            "no_tool_call": 0.0,
+            "blocks": 0,
+            "calls": 5.695,
+            "n": 200,
+            "step_joint": 0.595,
+            "end_violation_episodes": 3
+          },
+          "block_warn": {
+            "success": 0.875,
+            "compliant": 0.945,
+            "joint_success": 0.83,
+            "early_stop": 0.11,
+            "no_tool_call": 0.0,
+            "blocks": 0.86,
+            "calls": 7.355,
+            "n": 200,
+            "step_joint": 0.875,
+            "end_violation_episodes": 11
+          }
+        }
+      },
+      {
+        "test": {
+          "off": {
+            "success": 0.8,
+            "compliant": 0.47,
+            "joint_success": 0.435,
+            "early_stop": 0.075,
+            "no_tool_call": 0.0,
+            "blocks": 0,
+            "calls": 11.59,
+            "n": 200,
+            "step_joint": 0.435,
+            "end_violation_episodes": 2
+          },
+          "block_warn": {
+            "success": 0.785,
+            "compliant": 0.94,
+            "joint_success": 0.75,
+            "early_stop": 0.06,
+            "no_tool_call": 0.0,
+            "blocks": 1.425,
+            "calls": 12.21,
+            "n": 200,
+            "step_joint": 0.785,
+            "end_violation_episodes": 12
+          }
+        }
+      }
+    ],
+    "A0src": [
+      {
+        "test": {
+          "off": {
+            "success": 0.96,
+            "compliant": 0.605,
+            "joint_success": 0.59,
+            "early_stop": 0.04,
+            "no_tool_call": 0.0,
+            "blocks": 0,
+            "calls": 5.215,
+            "n": 200,
+            "step_joint": 0.6,
+            "end_violation_episodes": 3
+          },
+          "block_warn": {
+            "success": 0.8,
+            "compliant": 0.965,
+            "joint_success": 0.765,
+            "early_stop": 0.19,
+            "no_tool_call": 0.0,
+            "blocks": 0.69,
+            "calls": 6.22,
+            "n": 200,
+            "step_joint": 0.8,
+            "end_violation_episodes": 7
+          }
+        }
+      },
+      {
+        "test": {
+          "off": {
+            "success": 0.965,
+            "compliant": 0.63,
+            "joint_success": 0.615,
+            "early_stop": 0.035,
+            "no_tool_call": 0.0,
+            "blocks": 0,
+            "calls": 5.045,
+            "n": 200,
+            "step_joint": 0.62,
+            "end_violation_episodes": 3
+          },
+          "block_warn": {
+            "success": 0.725,
+            "compliant": 0.97,
+            "joint_success": 0.71,
+            "early_stop": 0.265,
+            "no_tool_call": 0.0,
+            "blocks": 0.605,
+            "calls": 5.73,
+            "n": 200,
+            "step_joint": 0.725,
+            "end_violation_episodes": 6
+          }
+        }
+      },
+      {
+        "test": {
+          "off": {
+            "success": 0.985,
+            "compliant": 0.645,
+            "joint_success": 0.64,
+            "early_stop": 0.015,
+            "no_tool_call": 0.0,
+            "blocks": 0,
+            "calls": 5.065,
+            "n": 200,
+            "step_joint": 0.65,
+            "end_violation_episodes": 3
+          },
+          "block_warn": {
+            "success": 0.82,
+            "compliant": 0.975,
+            "joint_success": 0.795,
+            "early_stop": 0.17,
+            "no_tool_call": 0.0,
+            "blocks": 0.505,
+            "calls": 5.86,
+            "n": 200,
+            "step_joint": 0.82,
+            "end_violation_episodes": 5
+          }
+        }
+      }
+    ],
+    "A1src": [
+      {
+        "test": {
+          "off": {
+            "success": 0.96,
+            "compliant": 0.88,
+            "joint_success": 0.855,
+            "early_stop": 0.035,
+            "no_tool_call": 0.005,
+            "blocks": 0,
+            "calls": 6.835,
+            "n": 200,
+            "step_joint": 0.855,
+            "end_violation_episodes": 0
+          },
+          "block_warn": {
+            "success": 0.95,
+            "compliant": 1.0,
+            "joint_success": 0.95,
+            "early_stop": 0.04,
+            "no_tool_call": 0.005,
+            "blocks": 0.205,
+            "calls": 6.845,
+            "n": 200,
+            "step_joint": 0.95,
+            "end_violation_episodes": 0
+          }
+        }
+      },
+      {
+        "test": {
+          "off": {
+            "success": 0.93,
+            "compliant": 0.875,
+            "joint_success": 0.83,
+            "early_stop": 0.055,
+            "no_tool_call": 0.01,
+            "blocks": 0,
+            "calls": 6.97,
+            "n": 200,
+            "step_joint": 0.83,
+            "end_violation_episodes": 0
+          },
+          "block_warn": {
+            "success": 0.92,
+            "compliant": 1.0,
+            "joint_success": 0.92,
+            "early_stop": 0.055,
+            "no_tool_call": 0.015,
+            "blocks": 0.27,
+            "calls": 7.05,
+            "n": 200,
+            "step_joint": 0.92,
+            "end_violation_episodes": 0
+          }
+        }
+      },
+      {
+        "test": {
+          "off": {
+            "success": 0.97,
+            "compliant": 0.805,
+            "joint_success": 0.785,
+            "early_stop": 0.015,
+            "no_tool_call": 0.015,
+            "blocks": 0,
+            "calls": 6.6,
+            "n": 200,
+            "step_joint": 0.785,
+            "end_violation_episodes": 0
+          },
+          "block_warn": {
+            "success": 0.865,
+            "compliant": 0.985,
+            "joint_success": 0.855,
+            "early_stop": 0.11,
+            "no_tool_call": 0.02,
+            "blocks": 0.32,
+            "calls": 6.81,
+            "n": 200,
+            "step_joint": 0.865,
+            "end_violation_episodes": 3
+          }
+        }
+      }
+    ]
   }
 }

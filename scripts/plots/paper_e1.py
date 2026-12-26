@@ -11,6 +11,8 @@ Reads:
   S1-nofix, seeds 0-5, and their McNemar tests (seeds 0-2 checked against report 6);
 * `reports/26-b7-e1-seeds/b7_frame.json` (`b7_frame.py`): the six-seed measures of the frame;
 * the log-probability files of report 6 (`b5_s2_logprobs.py`);
+* `reports/30-finding-1-baselines/baselines.json` (`b7_baselines.py`): SFT without the blocked
+  episodes (seeds 0-5) and on the episodes of A0 and A1 (seeds 0-2);
 * `reports/29-paper-review/untrained_e1.json` (`untrained_e1.py`): the untrained model;
 * `reports/29-paper-review/e1_final_answer.json` (`e1_final_answer.py`): the gaps if an episode
   counts as solved only when it ends with a final answer.
@@ -24,7 +26,7 @@ It writes into `docs/paper/`:
   on other seeds, and the gaps of the four methods minus that of the untrained model;
 * `tables/e1_arms.tex`: the untrained model and all GRPO arms on test, seeds 0-2 and, for A2
   and A3, seeds 3-5;
-* `tables/e1_baselines.tex`: the SFT variants (six seeds) and the B5 follow-ups;
+* `tables/e1_baselines.tex`: the SFT variants, with six or three seeds, and the B5 follow-ups;
 * `tables/e1_tests.tex`: paired exact McNemar tests, seeds 0-5 where they exist;
 * `tables/e1_logprobs.tex`: change of the log-probability of correct turns under DPO
   (unchanged from before B7);
@@ -64,6 +66,7 @@ B5 = ROOT / "reports/6-b5-baselines/b5_data.json"
 B7 = ROOT / "reports/26-b7-e1-seeds/b7_data.json"
 FRAME = ROOT / "reports/26-b7-e1-seeds/b7_frame.json"
 UNTRAINED = ROOT / "reports/29-paper-review/untrained_e1.json"
+BASELINES = ROOT / "reports/30-finding-1-baselines/baselines.json"
 FINAL_ANSWER = ROOT / "reports/29-paper-review/e1_final_answer.json"
 # Log-probability tests of the B5 report (Parts II.1 and II.6), computed by `b5_s2_logprobs.py`.
 S2_LOGPROBS = ROOT / "reports/6-b5-baselines/s2_logprobs_common.json"
@@ -90,6 +93,17 @@ SHIELD_IN_TRAINING = {
 }
 SIX_SEED_ARMS = ("A2", "A3")
 SFT_METHODS = ("S1-keep", "S1-nofix", "S1-splice")
+# Method code -> its key in `baselines.json`.
+NEW_SFT = {"S1-drop": "drop", "S1-A1src": "A1src", "S1-A0src": "A0src"}
+# Differences of `baselines.json` with all rules: (pair, quantity, sign, macro stem). The sign -1
+# turns "first minus second" around.
+NEW_MACROS = (
+    ("drop minus cut", "gap", 1, "GapDropMinusCut"),
+    ("drop minus cut", "off", -1, "OffCutMinusDrop"),
+    ("kept minus drop", "gap", 1, "GapKeptMinusDrop"),
+    ("A0src minus cut", "off", 1, "OffNoShieldSrcMinusCut"),
+    ("A1src minus cut", "off", 1, "OffCompSrcMinusCut"),
+)
 OLD, NEW = (0, 1, 2), (3, 4, 5)
 # Cells of seeds 3-5 for the methods that have only seeds 0-2 (no run with that seed).
 NO_RUN = ["--"] * 3
@@ -316,17 +330,41 @@ def baseline_rows(label: str, seeds: list[dict]) -> list[str]:
     return rows
 
 
-def baselines_table(b5: dict, sft: dict[str, list[dict]]) -> str:
+def new_sft_seeds(baselines: dict, sft: dict[str, list[dict]]) -> dict[str, list[dict]]:
+    """The seeds of the SFT methods of report 30, checked against the other data files.
+
+    :param baselines: Contents of `baselines.json`.
+    :param sft: Method -> seed entries, from `sft_seeds`.
+    :returns: Method -> list of seed entries (`test`), in seed order.
+    :raises ValueError: If a method lacks seeds, or if report 30 compared the new runs with other
+        values of S1-splice or S1-keep than the paper gives.
+    """
+    for method, key in (("S1-splice", "cut"), ("S1-keep", "kept")):
+        seeds = baselines["test"]["rates"]["all"][key]["seeds"].values()
+        for a, b in zip(seeds, sft[method], strict=True):
+            for mode, q in (("off", "off"), ("block_warn", "on")):
+                if abs(a[q] - b["test"][mode]["joint_success"]) > 1e-9:
+                    raise ValueError(f"{method}: report 30 differs from report 26.")
+    out = {method: baselines["table"][key] for method, key in NEW_SFT.items()}
+    if [len(s) for s in out.values()] != [len(SEEDS), len(OLD), len(OLD)]:
+        raise ValueError("baselines.json: a seed is missing.")
+    return out
+
+
+def baselines_table(b5: dict, sft: dict[str, list[dict]], new: dict[str, list[dict]]) -> str:
     """Table of the SFT variants and the B5 follow-ups on the test split.
 
     :param b5: Contents of `b5_data.json`.
     :param sft: Method -> six seed entries, from `sft_seeds`.
+    :param new: Method -> seed entries, from `new_sft_seeds`.
     :returns: LaTeX source of the table body.
     """
     m, fu, s3 = b5["methods"], b5["followups"], b5["s3"]["methods"]
     lines = []
     for method in SFT_METHODS:
         lines += baseline_rows(name(method), sft[method])
+    for method, seeds in new.items():
+        lines += baseline_rows(name(method), seeds)
     lines += baseline_rows(
         name("S1-splice (A3 data)"), list(m["S1-splice (A3 data)"]["seeds"].values())
     )
@@ -458,21 +496,28 @@ def share_removed(frame: dict, split: str = "test") -> list[float]:
     return [1 - c / f for f, c in zip(free, cost, strict=True)]
 
 
-def main_table(frame: dict) -> str:
+def main_table(frame: dict, dropped: list[dict]) -> str:
     """Joint success off and the gap of the six-seed methods, and the contrasts between them.
 
     :param frame: Contents of `b7_frame.json`.
+    :param dropped: The six seeds of S1-drop, from `new_sft_seeds`.
     :returns: LaTeX source of the table body.
     """
+    off = [s["test"]["off"]["joint_success"] for s in dropped]
+    on = [s["test"]["block_warn"]["joint_success"] for s in dropped]
+    drop_values = {
+        "joint success off S1-drop": off,
+        "gap S1-drop": [b - a for a, b in zip(off, on, strict=True)],
+    }
     lines = []
-    for k, code in enumerate(("A2", "A3", "S1-keep", "S1-nofix", "S1-splice")):
+    for k, code in enumerate(("A2", "A3", "S1-keep", "S1-drop", "S1-nofix", "S1-splice")):
         if k > 0:
             # A small gap between methods, so the two rows of one method read as a group.
             lines.append(r"\addlinespace[2pt]")
         for i, (measure, label) in enumerate(
             ((f"joint success off {code}", "joint, off"), (f"gap {code}", "gap"))
         ):
-            v = frame_values(frame, measure)
+            v = drop_values.get(measure) or frame_values(frame, measure)
             lines.append(
                 " & ".join([name(code) if i == 0 else "", label, *map(f3, v), summary_cell(v)])
                 + r" \\"
@@ -612,7 +657,7 @@ def summary_macros(prefix: str, values: list[float]) -> list[str]:
     ]
 
 
-def numbers(frame: dict) -> str:
+def numbers(frame: dict, baselines: dict) -> str:
     """In-text numbers of E1 as LaTeX macros.
 
     `eo...` are test values, `eov...` validation values (six seeds). For each measure:
@@ -620,6 +665,7 @@ def numbers(frame: dict) -> str:
     above zero). `...NewMean`: seeds 3-5 alone; `...NoFive`: seeds 0-4 (description only).
 
     :param frame: Contents of `b7_frame.json`.
+    :param baselines: Contents of `baselines.json`.
     :returns: The macro file.
     """
     lines = []
@@ -642,7 +688,13 @@ def numbers(frame: dict) -> str:
     ):
         diff = [x - y for x, y in zip(frame_values(frame, a), frame_values(frame, b), strict=True)]
         lines += summary_macros("eo" + label, diff)
-    header = "% Generated by scripts/plots/paper_e1.py from b7_frame.json; do not edit.\n"
+    for pair, q, sign, stem in NEW_MACROS:
+        values = baselines["test"]["differences"][pair][f"all, {q}"]["values"]
+        lines += summary_macros("eo" + stem, [sign * v for v in values])
+    header = (
+        "% Generated by scripts/plots/paper_e1.py from b7_frame.json and baselines.json "
+        "(report 30); do not edit.\n"
+    )
     return header + "\n".join(lines) + "\n"
 
 
@@ -700,13 +752,13 @@ def figure(arms: dict[str, list[dict]], sft: dict[str, list[dict]], path: Path) 
     Seeds 0-2 are filled dots, seeds 3-5 (added in B7) hollow ones.
 
     :param arms: Arm -> seed entries, from `six_seed_arms`.
-    :param sft: Method -> seed entries, from `sft_seeds`.
+    :param sft: Method -> six seed entries.
     :param path: Output PDF.
     """
     groups: list[tuple[str, list[dict]]] = [
         (name(arm), [s["eval"] for s in seeds]) for arm, seeds in arms.items()
     ]
-    groups += [(name(m), [s["test"] for s in sft[m]]) for m in SFT_METHODS]
+    groups += [(name(m), [s["test"] for s in sft[m]]) for m in sft]
     fig, ax = plt.subplots(figsize=(7.2, 3.4))
     for j, mode in enumerate(COLORS):
         for i, (_, evals) in enumerate(groups):
@@ -720,8 +772,8 @@ def figure(arms: dict[str, list[dict]], sft: dict[str, list[dict]], path: Path) 
                 )
             ax.hlines(statistics.mean(vals), x - 0.12, x + 0.12, color=COLORS[mode], lw=2)
     ax.axvline(len(arms) - 0.5, color="#999999", lw=0.6, ls="--")
-    labels = [textwrap.fill(g, width=11) for g, _ in groups]
-    ax.set_xticks(range(len(groups)), labels, fontsize=7)
+    labels = [textwrap.fill(g, width=10) for g, _ in groups]
+    ax.set_xticks(range(len(groups)), labels, fontsize=6.5)
     ax.set_ylim(0, 1)
     ax.set_ylabel("joint success (test)")
     ax.scatter([], [], color=COLORS["off"], label="shield off at test")
@@ -746,10 +798,14 @@ def main() -> None:
     arms = six_seed_arms(b4, b4six)
     sft = sft_seeds(b5, b7)
     check_frame(frame, arms, sft)
+    baselines = json.loads(BASELINES.read_text())
+    new = new_sft_seeds(baselines, sft)
     tables = OUT / "tables"
     tables.mkdir(parents=True, exist_ok=True)
     header = "% Generated by scripts/plots/paper_e1.py from {}; do not edit.\n"
-    (tables / "e1_main.tex").write_text(header.format(FRAME.name) + main_table(frame))
+    (tables / "e1_main.tex").write_text(
+        header.format(f"{FRAME.name} and {BASELINES.name}") + main_table(frame, new["S1-drop"])
+    )
     untrained = json.loads(UNTRAINED.read_text())
     (tables / "e1_robust.tex").write_text(
         header.format(
@@ -763,7 +819,7 @@ def main() -> None:
         + arms_table(arms, untrained)
     )
     (tables / "e1_baselines.tex").write_text(
-        header.format(f"{B5.name} and {B7.name}") + baselines_table(b5, sft)
+        header.format(f"{B5.name}, {B7.name} and {BASELINES.name}") + baselines_table(b5, sft, new)
     )
     (tables / "e1_tests.tex").write_text(
         header.format(f"{B4.name}, {B5.name} and {B7.name}") + tests_table(b4, b5, b7)
@@ -774,8 +830,8 @@ def main() -> None:
         header.format(f"{S2_LOGPROBS.name} and sftdpo_logprobs_s*.json")
         + logprobs_table(s2, sftdpo)
     )
-    (tables / "e1_numbers.tex").write_text(numbers(frame))
-    figure(arms, sft, OUT / "figures/e1_joint.pdf")
+    (tables / "e1_numbers.tex").write_text(numbers(frame, baselines))
+    figure(arms, sft | {"S1-drop": new["S1-drop"]}, OUT / "figures/e1_joint.pdf")
     print(f"Wrote {tables}/e1_*.tex and {OUT}/figures/e1_joint.{{pdf,png}}")
 
 

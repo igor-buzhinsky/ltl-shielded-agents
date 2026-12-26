@@ -27,6 +27,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
 from b4_results import mcnemar  # noqa: E402
+from b5_results import rates as folder_rates  # noqa: E402
 from b7_frame import interval  # noqa: E402
 
 from ltl_shielded_agents.envs.e1_generator import load_split  # noqa: E402
@@ -38,6 +39,7 @@ STEMS = {
     "A0src": "S1splice-A0src-s{}",
     "A1src": "S1splice-A1src-s{}",
 }
+NEW = ("drop", "A0src", "A1src")  # the methods run for this comparison
 SPLITS = {"test": "b5-test-1.7b-", "val": "b5-eval-1.7b-"}
 MODES = ("off", "block_warn")
 # (first, second): every measure is first minus second, paired by seed.
@@ -197,16 +199,31 @@ def count_rules(episodes: Episodes, rules: dict[str, list[str]]) -> dict[str, in
     return dict(sorted(out.items()))
 
 
+def table_rates(runs: Path) -> dict[str, list[dict[str, Any]]]:
+    """Test rates of the new runs with the columns of the paper's table of the E1 methods.
+
+    :param runs: The folder with the run folders.
+    :returns: Method -> one entry per seed, `{"test": {mode: rates}}`, as in `b5_data.json`.
+    """
+    out: dict[str, list[dict[str, Any]]] = {}
+    for m in NEW:
+        folders = [runs / (SPLITS["test"] + STEMS[m].format(k)) for k in range(6)]
+        found = [folder_rates(f) for f in folders if (f / "summary.json").exists()]
+        out[m] = [{"test": {mode: r[mode] for mode in MODES}} for r in found]
+    return out
+
+
 def main() -> None:
     """Writes `baselines.json` and prints the main differences."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("runs", type=Path)
     p.add_argument("folder", type=Path)
     a = p.parse_args()
-    out = {split: analyze(a.runs, split) for split in SPLITS}
+    results = {split: analyze(a.runs, split) for split in SPLITS}
+    out = results | {"table": table_rates(a.runs)}
     a.folder.mkdir(parents=True, exist_ok=True)
     (a.folder / "baselines.json").write_text(json.dumps(out, indent=2) + "\n")
-    for split, o in out.items():
+    for split, o in results.items():
         for name, d in o["differences"].items():
             for q in ("gap", "off"):
                 x = d[f"all, {q}"]

@@ -103,6 +103,8 @@ and the command line):
   out, so that the episodes look like those of an agent that never tried them.
 * **SFT, blocks cut, no loss at cut** (S1-nofix): as S1-splice, but the turns that took the place
   of a blocked turn are not trained.
+* **SFT, blocked episodes dropped** (S1-drop): as S1-splice, but episodes with a blocked call are
+  left out.
 
 Results on the 200 test tasks (paper, Tables 1, 5 and 6). Joint success with the shield off is
 given per seed; the mean and the gap are over all seeds of the method. The untrained model already
@@ -119,6 +121,7 @@ has a gap, and that of "shield, free blocks" is not clearly larger over seeds (p
 | Shield, then off | 3 | 0.44 / 0.29 / 0.66 | 0.46 | 0.11 | 836 / 655 / 460 |
 | Violation penalty | 3 | 0.59 / 0.39 / 0.81 | 0.60 | 0.12 | 1,924 / 1,983 / 1,247 |
 | SFT, blocks kept | 6 | 0.57 / 0.61 / 0.66 / 0.76 / 0.59 / 0.45 | 0.60 | 0.26 | – (runs no tool) |
+| SFT, blocked episodes dropped | 6 | 0.59 / 0.65 / 0.68 / 0.74 / 0.58 / 0.44 | 0.61 | 0.23 | – (runs no tool) |
 | SFT, blocks cut, no loss at cut | 6 | 0.78 / 0.65 / 0.80 / 0.80 / 0.80 / 0.41 | 0.70 | 0.17 | – (runs no tool) |
 | SFT, blocks cut | 6 | 0.86 / 0.91 / 0.79 / 0.88 / 0.84 / 0.64 | 0.82 | 0.09 | – (runs no tool) |
 | DPO on block pairs (β = 0.5)\* | 3 | 0.13 / 0.45 / 0.57 | 0.38 | 0.12 | – (runs no tool) |
@@ -129,7 +132,8 @@ turn, and a loss on the shield's step rules. One model and one synthetic environ
 tests, the λ sweep and the limitations are in the paper draft and the reports
 ([E1 runs](reports/5-b4-results/b4-results.pdf),
 [methods without RL](reports/6-b5-baselines/b5-baselines.pdf),
-[seeds 3–5](reports/26-b7-e1-seeds/b7-e1-seeds.pdf)).
+[seeds 3–5](reports/26-b7-e1-seeds/b7-e1-seeds.pdf),
+[blocked episodes dropped](reports/30-finding-1-baselines/finding-1-baselines.pdf)).
 
 ## Results: τ²-bench telecom (E2)
 

@@ -317,4 +317,6 @@ Not recommended before the upload. An equal-size sample of _blocks cut_ was the 
   caption: [Decisions for Igor.],
 )
 
+*Decided by Igor (26.12.2026).* A: accepted without the sentence on a loss on every turn. B: accepted as a regular paragraph after the one on seed 5, without the header and without the clause on the measures committed before the runs. C: accepted as one sentence, wording approved, no change of the abstract. D and E: rejected. F: no more runs. A, B and C are in the paper. A review of that change led to a few further words there: the three methods were chosen after all other E1 results, and "highest mean" names the methods compared.
+
 #summary[The new runs support the advice to cut and make Finding 1 stronger against the obvious alternative. The same analysis shows that on E1 it rests mainly on one rule. Recommended for the paper: A, B and C, and D in the appendix.]
