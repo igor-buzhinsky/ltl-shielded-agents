@@ -4732,3 +4732,8 @@ validation, 68 min per test evaluation. No job is near an ask-first limit (longe
   totals against the configs of the trainings. Dropping removed 23-45% of the examples by seed, and
   57-92% of those from tasks with the approval rule. The reviewer's own range for the first number
   (29-45%) left out seed 3.
+
+## 2026-12-26 W&B project public (no run)
+
+* Igor made the W&B project `LTL Shields` public. README: new section "Training logs" with the link,
+  which opens without a login.

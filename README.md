@@ -179,6 +179,13 @@ The E2 reports are numbers 7–22 in [`reports/`](reports/).
   * a copy of the paper for arXiv;
   * the release of the trained adapters.
 
+## Training logs
+
+The training curves and configs of the runs are public on Weights & Biases:
+[LTL Shields](https://forge.coreweave.com/wandb/igorbuz-/LTL%20Shields/workspace). A run name gives
+the method code and the seed: `b4-1.7b-A2-s0` is "shield, free blocks" on E1 with seed 0, and
+`b6-a2-s0` is the same method on E2.
+
 ## Paper draft
 
 The current draft is [docs/paper/main.pdf](docs/paper/main.pdf); its LaTeX source is in
